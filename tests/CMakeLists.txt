@@ -32,6 +32,7 @@ target_sources(taller_tests
     animals_test.cpp
     marnie_animals_test.cpp
     enemy_test.cpp
+    furniture_session_test.cpp
     furniture_test.cpp
     test_helpers.cpp
     ../server/world_view.cpp
@@ -70,6 +71,7 @@ target_sources(taller_tests
     ../server/domain/animals/animal_catalog.cpp
     ../server/domain/animals/chicken.cpp
     ../server/domain/animals/cow.cpp
+    ../server/domain/furniture/furniture_catalog.cpp
     ../server/domain/furniture/furniture.cpp
     ../server/domain/furniture/bed.cpp
     ../server/domain/furniture/chest_entity.cpp

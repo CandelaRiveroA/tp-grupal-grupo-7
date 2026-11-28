@@ -349,4 +349,48 @@ TEST(BroadcastNetworkTest, CentroSincronizaProgresoYEnviaLaDonacionDelLote) {
     EXPECT_EQ(client.worldState().communitySets.size(), 2u);
 }
 
+TEST(BroadcastNetworkTest, CodigoCooperativoUsaCapacidadAunqueSoloHayaUnJugador) {
+    MockSocket wire;
+    ProtocolSender sender(wire);
+    sender.send_welcome(ServerWelcome{1, "ad2"});
+    sender.send_server_message(ServerSessionInfo{2, "granja_ana"});
+    sender.send_server_message(ServerReset{});
+    sender.send_server_message(ServerMapChange{"farm"});
+    sender.send_server_message(ServerStatus{1, 1, 1, Direction::DOWN, {}, 100, 100, 10000, 10000, 0});
+    sender.send_server_message(ServerWorldPlayers{{{1, "farm", 1, 1, {}}}});
+    sender.send_server_message(ServerFurniture{2, 3, "sillon_1", 1, true, false, 3, 1});
+    sender.send_server_message(ServerSyncEnd{});
+    BroadcastPeer peer(wire.sent_bytes(), {}, {15, 0, 2, 0, 3});
+    const world::CharacterCatalog characters;
+    game::NetworkGameClient client(Socket("127.0.0.1", peer.port()), 1, characters, "Ana");
+    client.update(0);
+    const auto& view = client.worldState();
+    EXPECT_EQ(view.matchCapacity, 2);
+    EXPECT_EQ(view.joinCode, "granja_ana");
+    EXPECT_EQ(view.entities.size(), 1u);
+    ASSERT_EQ(view.placedFurniture.size(), 1u);
+    EXPECT_EQ(view.placedFurniture[0].footprint.columns, 3);
+    EXPECT_EQ(view.placedFurniture[0].footprint.rows, 1);
+    client.requestGrab({"sillon_1", {2, 3}});
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+    while (!peer.afterMatched() && std::chrono::steady_clock::now() < deadline) std::this_thread::yield();
+    EXPECT_TRUE(peer.afterMatched());
+}
+
+TEST(BroadcastNetworkTest, MundoIndividualNoExponeCodigoEnLaVista) {
+    MockSocket wire;
+    ProtocolSender sender(wire);
+    sender.send_welcome(ServerWelcome{1, "ad"});
+    sender.send_server_message(ServerSessionInfo{1, "no debe mostrarse"});
+    sender.send_server_message(ServerReset{});
+    sender.send_server_message(ServerMapChange{"farm"});
+    sender.send_server_message(ServerSyncEnd{});
+    BroadcastPeer peer(wire.sent_bytes());
+    const world::CharacterCatalog characters;
+    game::NetworkGameClient client(Socket("127.0.0.1", peer.port()), 1, characters, "Ana");
+    client.update(0);
+    EXPECT_EQ(client.worldState().matchCapacity, 1);
+    EXPECT_TRUE(client.worldState().joinCode.empty());
+}
+
 }  // namespace

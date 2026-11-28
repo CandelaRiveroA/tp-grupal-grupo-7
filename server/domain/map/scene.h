@@ -28,6 +28,7 @@ protected:
     uint16_t height;
     std::vector<std::vector<Cell>> grid;
     std::vector<Merchant*> merchants;
+    std::vector<IEntity*> furniture;
 
     // Hook para que las subclases limpien sus listas de punteros no-dueños
     // (crops, animals, enemies, merchants) justo antes de destruir la entidad.

@@ -1,4 +1,5 @@
 #include "world_view.h"
+#include "domain/furniture/furniture_catalog.h"
 
 #include <map>
 #include <optional>
@@ -40,11 +41,13 @@ std::string content_id_for(ItemID id) {
     return it != content_ids.end() ? it->second : "";
 }
 
+std::string content_id_for(ItemID id, uint16_t model) {
+    const auto* def = FurnitureCatalog::find(id, model);
+    return def ? def->content_id : content_id_for(id);
+}
+
 std::string content_id_for(const Item& item) {
-    if (item.get_id() == ItemID::DECORATION) {
-        return "mesa_" + std::to_string(item.get_model_id());
-    }
-    return content_id_for(item.get_id());
+    return content_id_for(item.get_id(), item.get_model_id());
 }
 
 static ResourceDamage damage_for(uint8_t hits_taken, uint8_t hits_to_destroy) {
@@ -110,7 +113,8 @@ std::vector<ServerMessage> WorldView::sync(const World& world, uint8_t player_id
             if (soil == SoilState::WATERED) {
                 out.push_back(ServerGroundEffect{x, y, GroundEffect::Watered});
             }
-            for (const IEntity* entity: scene.get_entity_at(x, y)) {
+            for (const auto& held: scene.get_cell(x, y).entities) {
+                const IEntity* entity = held.get();
                 if (const auto animal = entity->animal_snapshot()) {
                     out.push_back(ServerAnimal{animal->id, animal->kind, x, y, animal->facing,
                                                animal->ready_to_milk});
@@ -138,12 +142,17 @@ std::vector<ServerMessage> WorldView::sync(const World& world, uint8_t player_id
                 } else if (snap->kind == CellSnapshot::Kind::Furniture) {
                     // El mueble va como ServerFurniture: el cliente no debe
                     // tratarlo como un ítem del piso recogible.
-                    out.push_back(ServerFurniture{x, y, content_id_for(snap->item),
-                            entity->furniture_facing(), world.container_available(player_id, x, y),
-                            world.container_in_use(scene_id, x, y)});
+                    const auto* def = FurnitureCatalog::find(snap->item, entity->get_model_id());
+                    const std::string content = def ? def->content_id : content_id_for(snap->item);
+                    const bool container = entity->container_inventory() != nullptr;
+                    const bool interactive = container ? world.container_available(player_id, x, y) : def != nullptr;
+                    out.push_back(ServerFurniture{x, y, content, entity->furniture_facing(),
+                            interactive, world.container_in_use(scene_id, x, y),
+                            def ? def->columns : uint8_t{1}, def ? def->rows : uint8_t{1}});
                 } else {
                     const bool interactive = entity->pickup_on_take();
-                    out.push_back(ServerDropped{x, y, content_id_for(snap->item), interactive});
+                    const auto* def = FurnitureCatalog::find(snap->item, entity->get_model_id());
+                    out.push_back(ServerDropped{x, y, def ? def->content_id : content_id_for(snap->item), interactive});
                 }
             }
         }
@@ -195,10 +204,10 @@ std::vector<ServerMessage> WorldView::sync(const World& world, uint8_t player_id
 ServerInventorySlot WorldView::inventory_slot(const Inventory& inventory, uint8_t slot) const {
     const Item* item = inventory.peek_item(slot);
     if (item == nullptr) return {slot, 0, "", false};
-    const uint8_t footprint = item->get_id() == ItemID::CHEST ? 1 : 0;
+    const auto* def = FurnitureCatalog::find(item->get_id(), item->get_model_id());
     // get_quality() es virtual: Product devuelve la calidad real;
     // Item base devuelve Quality::BASE = 1 (herramientas, minerales).
     return {slot, inventory.get_amount(slot), content_id_for(*item),
             item->can_be_traded(), static_cast<uint8_t>(item->get_quality()),
-            footprint, footprint};
+            def ? def->columns : uint8_t{0}, def ? def->rows : uint8_t{0}};
 }

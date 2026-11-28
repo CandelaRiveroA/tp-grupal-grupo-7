@@ -9,6 +9,7 @@
 #include "../animals/animal_catalog.h"
 #include "../furniture/bed.h"
 #include "../furniture/chest_entity.h"
+#include "../furniture/furniture_catalog.h"
 #include "../inventory/decoration_item.h"
 #include "../inventory/product.h"
 #include "portal.h"
@@ -1041,8 +1042,8 @@ std::set<uint8_t> World::take_inventory_full() {
     return result;
 }
 
-void World::record_pickup(uint8_t player_id, ItemID item) {
-    this->pickups.push_back(PlayerPickup{player_id, item});
+void World::record_pickup(uint8_t player_id, ItemID item, uint16_t model_id) {
+    this->pickups.push_back(PlayerPickup{player_id, item, model_id});
 }
 
 std::vector<PlayerPickup> World::take_pickups() {
@@ -1570,33 +1571,58 @@ void World::discard_item(uint8_t player_id, uint8_t slot, uint8_t amount) {
     for (unsigned i = 0; i < amount; ++i) inventory.consume_item(slot);
 }
 
-void World::place_chest(uint8_t player_id, uint16_t x, uint16_t y, uint8_t slot, uint8_t facing) {
+void World::place_furniture(uint8_t player_id, uint16_t x, uint16_t y, uint8_t slot, uint8_t facing) {
     if (!can_use_container(player_id, x, y) || facing > 3) return;
-    Player& p = get_player(player_id);
-    if (slot >= p.get_inventory().get_max_slots()) return;
-    Scene& scene = get_scene(p.get_scene());
-    const Item* item = p.get_inventory().peek_item(slot);
-    if (!item || item->get_id() != ItemID::CHEST || !scene.in_bounds(x, y) ||
-        !scene.can_walk_to(x, y) || !scene.get_entity_at(x, y).empty()) return;
-    for (const uint8_t id: get_player_ids_in_scene(p.get_scene())) {
-        if (get_player(id).get_x() == x && get_player(id).get_y() == y) return;
+    Player& player = get_player(player_id);
+    const Item* item = player.get_inventory().peek_item(slot);
+    if (!item) return;
+    const auto* def = FurnitureCatalog::find(item->get_id(), item->get_model_id());
+    if (!def || !def->supports(facing)) return;
+    const auto span = def->footprint(facing);
+    Scene& scene = get_scene(player.get_scene());
+    if (static_cast<unsigned>(y) + 1 < span.second) return;
+    for (unsigned dy = 0; dy < span.second; ++dy) {
+        for (unsigned dx = 0; dx < span.first; ++dx) {
+            const unsigned cx = static_cast<unsigned>(x) + dx;
+            const unsigned cy = static_cast<unsigned>(y) - dy;
+            if (cx >= scene.get_width() || cy >= scene.get_height() ||
+                !scene.can_walk_to(cx, cy) || !scene.get_entity_at(cx, cy).empty()) return;
+            for (const uint8_t id: get_player_ids_in_scene(player.get_scene())) {
+                if (get_player(id).get_x() == cx && get_player(id).get_y() == cy) return;
+            }
+        }
     }
-    scene.set_entity_at(x, y, std::make_unique<ChestEntity>(x, y, ItemID::CHEST, 1, facing));
-    p.get_inventory().consume_item(slot);
+    std::unique_ptr<IEntity> piece;
+    if (item->get_id() == ItemID::CHEST) {
+        piece = std::make_unique<ChestEntity>(x, y, def->item, def->model, facing);
+    } else {
+        piece = std::make_unique<Furniture>(x, y, def->item, def->model, facing);
+    }
+    scene.set_entity_at(x, y, std::move(piece));
+    player.get_inventory().consume_item(slot);
 }
 
-void World::grab_chest(uint8_t player_id, uint16_t x, uint16_t y) {
+void World::grab_furniture(uint8_t player_id, uint16_t x, uint16_t y) {
+    if (!can_use_container(player_id, x, y)) return;
     validate_containers();
-    if (!container_available(player_id, x, y)) return;
-    Player& p = get_player(player_id);
-    IEntity* entity = find_container(p.get_scene(), x, y);
-    const Inventory& storage = *entity->container_inventory();
-    for (uint8_t slot = 0; slot < storage.get_max_slots(); ++slot) {
-        if (!storage.is_slot_empty(slot)) return; // El contenido debe retirarse primero.
+    Player& player = get_player(player_id);
+    Scene& scene = get_scene(player.get_scene());
+    for (IEntity* entity: scene.get_entity_at(x, y)) {
+        const auto snapshot = entity->snapshot();
+        if (!snapshot || snapshot->kind != CellSnapshot::Kind::Furniture) continue;
+        const auto* def = FurnitureCatalog::find(snapshot->item, entity->get_model_id());
+        if (!def) return; // Las camas del mapa conservan su interacción habitual.
+        if (const Inventory* storage = entity->container_inventory()) {
+            if (!container_available(player_id, entity->get_x(), entity->get_y())) return;
+            for (uint8_t i = 0; i < storage->get_max_slots(); ++i) {
+                if (!storage->is_slot_empty(i)) return;
+            }
+        }
+        if (!try_pick_up_item(player, std::make_unique<DecorationItem>(def->item, def->model))) return;
+        scene.remove_entity(entity);
+        record_pickup(player_id, def->item, def->model);
+        return;
     }
-    if (!try_pick_up_item(p, std::make_unique<DecorationItem>(ItemID::CHEST, 1))) return;
-    get_scene(p.get_scene()).remove_entity(entity);
-    record_pickup(player_id, ItemID::CHEST);
 }
 
 bool World::try_remove_animals(ItemID type, uint16_t quantity) {

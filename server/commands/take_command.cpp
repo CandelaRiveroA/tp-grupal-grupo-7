@@ -36,11 +36,11 @@ void apply(World& world, uint8_t player_id, const protocol::ContainerTransferMes
 }
 
 void apply(World& world, uint8_t player_id, const protocol::PlaceFurnitureMessage& m) {
-    world.place_chest(player_id, m.x, m.y, m.slot, m.facing);
+    world.place_furniture(player_id, m.x, m.y, m.slot, m.facing);
 }
 
 void apply(World& world, uint8_t player_id, const protocol::GrabFurnitureMessage& m) {
-    world.grab_chest(player_id, m.x, m.y);
+    world.grab_furniture(player_id, m.x, m.y);
 }
 
 }  // namespace commands

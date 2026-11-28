@@ -21,6 +21,7 @@ public:
     void update(World& w) override;
     std::optional<CellSnapshot> snapshot() const override;
     bool pickup_on_take() const override;
+    uint16_t get_model_id() const override;
 };
 
 #endif  // DROPPED_ITEM_H

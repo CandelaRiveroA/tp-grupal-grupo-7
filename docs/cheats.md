@@ -45,8 +45,10 @@ la cama, el cofre y las decoraciones solo admiten `1`/`base`.
 
 Los nombres coinciden con los comandos en español: por ejemplo `pico`, `pala`,
 `regadera`, `espada`, `frutilla`, `semilla_frutilla`, `leche`, `huevo`, `carbon`,
-`lapislazuli`, `plata`, `oro`, `roca`, `roca_2` a `roca_6`, `cama`, `cofre`, `decoracion_1` y `decoracion_2`.
-La lista completa y vigente se consulta con `/dar_info`.
+`lapislazuli`, `plata`, `oro`, `cofre`, `decoracion_1` y `decoracion_2`.
+La lista completa y vigente se consulta con `/dar_info`. Incluye los 30 modelos
+del catálogo de Robin (`mesa_*`, `silla_*`, `comoda_*`, `sillon_*`,
+`biblioteca_*`, `planta_*` y `cofre`), además de los objetos anteriores.
 `/dar oro base` entrega el recurso mineral; `/oro` modifica las monedas.
 Los animales son entidades del granero y se compran a Marnie, no se entregan
 como objetos de inventario mediante `/dar`.

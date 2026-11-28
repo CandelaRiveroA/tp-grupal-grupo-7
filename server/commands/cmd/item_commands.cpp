@@ -4,6 +4,7 @@
 #include <utility>
 
 #include "domain/inventory/decoration_item.h"
+#include "domain/furniture/furniture_catalog.h"
 #include "domain/inventory/product.h"
 #include "domain/inventory/tool.h"
 #include "domain/map/world.h"
@@ -58,7 +59,11 @@ ItemCommands::ItemCommands(): items_{
     {"lapislazuli", product(ItemID::LAPIS_ORB, 100)},
     {"plata", product(ItemID::SILVER_ORB, 250)},
     {"oro", product(ItemID::GOLD_ORB, 750)}
-} {}
+} {
+    for (const auto& def: FurnitureCatalog::all()) {
+        items_[def.content_id] = furniture(def.item, def.model);
+    }
+}
 
 bool ItemCommands::parse_quantity(const std::string& text, uint16_t& quantity) {
     try {

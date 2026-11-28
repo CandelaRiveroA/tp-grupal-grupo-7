@@ -34,3 +34,6 @@ void IEntity::update(World& /*w*/) {}
 Inventory* IEntity::container_inventory() { return nullptr; }
 const Inventory* IEntity::container_inventory() const { return nullptr; }
 uint8_t IEntity::furniture_facing() const { return 0; }
+
+uint16_t IEntity::get_model_id() const { return 0; }
+bool IEntity::occupies(uint16_t x, uint16_t y) const { return get_x() == x && get_y() == y; }

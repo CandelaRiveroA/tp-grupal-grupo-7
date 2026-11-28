@@ -2,8 +2,10 @@
 #include <QFile>
 #include <QFont>
 #include <QFontDatabase>
+#include <QPalette>
 #include <QStyle>
 #include <QStyleFactory>
+#include <Qt>
 #include <QtGlobal>
 
 #include "Constants.h"
@@ -13,7 +15,8 @@ int main(int argc, char** argv) {
 	QApplication app(argc, argv);
 
 	app.setStyle(QStyleFactory::create("Fusion"));
-	app.setPalette(app.style()->standardPalette());
+	// Paleta fija clara: standardPalette() de Fusion copia el modo oscuro del sistema desde Qt 6.5.
+	app.setPalette(QPalette(Qt::white));
 
 	for (const char* path :
 	     {":/fonts/stardew.ttf", ":/fonts/pixel_operator.ttf"}) {

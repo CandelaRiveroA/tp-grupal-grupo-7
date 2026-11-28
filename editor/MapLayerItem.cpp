@@ -16,6 +16,7 @@
 #include "common/world_model/Marker.h"
 #include "common/world_model/Portal.h"
 #include "common/world_model/PrefabCatalog.h"
+#include "common/world_model/World.h"
 
 MapLayerItem::MapLayerItem(const worldmodel::PrefabCatalog& catalog,
 			   const TilesetCache& tilesets,
@@ -24,6 +25,7 @@ MapLayerItem::MapLayerItem(const worldmodel::PrefabCatalog& catalog,
 	  tilesets_(tilesets),
 	  markerSprites_(markerSprites),
 	  portalSprite_(editor::kPortalSpritePath),
+	  arrivalSprite_(editor::kPortalArrivalSpritePath),
 	  previewChecks_{
 		  {EditorTool::Place, &MapLayerItem::hasPrefabPreview},
 		  {EditorTool::Move, &MapLayerItem::hasMovePreview},
@@ -47,6 +49,11 @@ MapLayerItem::MapLayerItem(const worldmodel::PrefabCatalog& catalog,
 void MapLayerItem::setMap(const worldmodel::Map* map) {
 	prepareGeometryChange();
 	map_ = map;
+	update();
+}
+
+void MapLayerItem::setWorld(const worldmodel::World* world) {
+	world_ = world;
 	update();
 }
 
@@ -333,10 +340,8 @@ void MapLayerItem::drawMarkersAndPortals(QPainter* painter, int ts, int minCol,
 			rules_.markerSpec(marker.kind);
 		const worldmodel::TilePos origin =
 			rules_.markerOrigin(marker.kind, marker.cell);
-		if (origin.column + spec.width - 1 >= minCol &&
-		    origin.column <= maxCol &&
-		    origin.row + spec.height - 1 >= minRow &&
-		    origin.row <= maxRow) {
+		if (areaVisible(origin, spec.width, spec.height, minCol, maxCol,
+				minRow, maxRow)) {
 			const QRect rect(origin.column * ts, origin.row * ts,
 					 spec.width * ts, spec.height * ts);
 			painter->drawPixmap(rect,
@@ -345,29 +350,118 @@ void MapLayerItem::drawMarkersAndPortals(QPainter* painter, int ts, int minCol,
 		}
 	}
 
-	painter->setPen(QPen(QColor(190, 100, 255, 200), 0));
-	painter->setBrush(QColor(170, 70, 230, 60));
+	const QColor portalBorder(190, 100, 255, 200);
+	const QColor portalFill(170, 70, 230, 60);
 	for (const auto& portal : map_->portals) {
-		if (portal.cell.column + portal.width - 1 < minCol ||
-		    portal.cell.column > maxCol ||
-		    portal.cell.row + portal.height - 1 < minRow ||
-		    portal.cell.row > maxRow) {
+		if (areaVisible(portal.cell, portal.width, portal.height,
+				minCol, maxCol, minRow, maxRow)) {
+			drawSpriteArea(painter, ts, portal.cell, portal.width,
+				       portal.height, portalSprite_,
+				       portalBorder, portalFill);
+		}
+	}
+	drawDoorPortals(painter, ts, minCol, maxCol, minRow, maxRow);
+	drawPortalArrivals(painter, ts, minCol, maxCol, minRow, maxRow);
+	painter->setBrush(Qt::NoBrush);
+}
+
+void MapLayerItem::drawDoorPortals(QPainter* painter, int ts, int minCol,
+				   int maxCol, int minRow, int maxRow) const {
+	if (!rules_.isInteriorHost(map_->id)) {
+		return;
+	}
+	const QColor portalBorder(190, 100, 255, 200);
+	const QColor portalFill(170, 70, 230, 60);
+	for (const auto& obj : map_->objects) {
+		if (!obj.door.has_value()) {
 			continue;
 		}
-		painter->drawRect(portal.cell.column * ts,
-				  portal.cell.row * ts, portal.width * ts,
-				  portal.height * ts);
-		for (int r = 0; r < portal.height; ++r) {
-			for (int c = 0; c < portal.width; ++c) {
-				painter->drawPixmap(
-					QRect((portal.cell.column + c) * ts,
-					      (portal.cell.row + r) * ts, ts,
-					      ts),
-					portalSprite_);
+		const bool linksInterior = std::any_of(
+			rules_.all().begin(), rules_.all().end(),
+			[&](const worldmodel::MapRule& rule) {
+				return rule.interiorObject == obj.role &&
+				       rule.interiorExitTarget == map_->id;
+			});
+		if (!linksInterior) {
+			continue;
+		}
+		const int dw = obj.doorWidth > 0 ? obj.doorWidth : 1;
+		if (areaVisible(*obj.door, dw, 1, minCol, maxCol, minRow,
+				maxRow)) {
+			drawSpriteArea(painter, ts, *obj.door, dw, 1,
+				       portalSprite_, portalBorder, portalFill);
+		}
+	}
+}
+
+void MapLayerItem::drawPortalArrivals(QPainter* painter, int ts, int minCol,
+				      int maxCol, int minRow,
+				      int maxRow) const {
+	const QColor arrivalBorder(40, 230, 110, 200);
+	const QColor arrivalFill(40, 230, 110, 45);
+	if (world_ != nullptr) {
+		for (const auto& [srcId, srcMap] : world_->maps) {
+			(void)srcId;
+			for (const auto& portal : srcMap.portals) {
+				if (portal.targetMap != map_->id ||
+				    !map_->contains(portal.targetCell)) {
+					continue;
+				}
+				if (areaVisible(portal.targetCell, portal.width,
+						portal.height, minCol, maxCol,
+						minRow, maxRow)) {
+					drawSpriteArea(painter, ts,
+						       portal.targetCell,
+						       portal.width,
+						       portal.height,
+						       arrivalSprite_,
+						       arrivalBorder,
+						       arrivalFill);
+				}
 			}
 		}
 	}
-	painter->setBrush(Qt::NoBrush);
+	const worldmodel::MapRule* rule = rules_.find(map_->id);
+	if (rule == nullptr || !rule->interiorObject.has_value()) {
+		return;
+	}
+	for (const auto& portal : map_->portals) {
+		if (portal.kind == worldmodel::PortalKind::InteriorExit &&
+		    areaVisible(portal.cell, 1, 1, minCol, maxCol, minRow,
+				maxRow)) {
+			drawSpriteArea(painter, ts, portal.cell, 1, 1,
+				       arrivalSprite_, arrivalBorder,
+				       arrivalFill);
+			break;
+		}
+	}
+}
+
+void MapLayerItem::drawSpriteArea(QPainter* painter, int ts,
+				  worldmodel::TilePos origin, int width,
+				  int height, const QPixmap& sprite,
+				  const QColor& border,
+				  const QColor& fill) const {
+	painter->setPen(QPen(border, 0));
+	painter->setBrush(fill);
+	painter->drawRect(origin.column * ts, origin.row * ts, width * ts,
+			  height * ts);
+	for (int r = 0; r < height; ++r) {
+		for (int c = 0; c < width; ++c) {
+			painter->drawPixmap(QRect((origin.column + c) * ts,
+						  (origin.row + r) * ts, ts,
+						  ts),
+					    sprite);
+		}
+	}
+}
+
+bool MapLayerItem::areaVisible(worldmodel::TilePos origin, int width, int height,
+			       int minCol, int maxCol, int minRow,
+			       int maxRow) const {
+	return origin.column + width - 1 >= minCol &&
+	       origin.column <= maxCol &&
+	       origin.row + height - 1 >= minRow && origin.row <= maxRow;
 }
 
 void MapLayerItem::drawCellGrid(QPainter* painter, int ts, int minCol, int maxCol,

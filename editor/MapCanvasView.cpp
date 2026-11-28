@@ -67,6 +67,10 @@ void MapCanvasView::setMap(worldmodel::Map* map) {
 	scene_->setSceneRect(layerItem_->boundingRect());
 }
 
+void MapCanvasView::setWorld(const worldmodel::World* world) {
+	layerItem_->setWorld(world);
+}
+
 void MapCanvasView::setShowCollision(bool show) {
 	layerItem_->setShowCollision(show);
 }

@@ -55,6 +55,7 @@ WorkspaceView::WorkspaceView(const worldmodel::ScenarioLibrary& scenarios,
 
 	tree_ = new MapTreeWidget(this);
 	canvas_ = new MapCanvasView(catalog_, tilesets_, markerSprites_, this);
+	canvas_->setWorld(&world_);
 	palette_ = new PaletteView(catalog_, tilesets_, markerSprites_, this);
 	portals_ = new PortalsView(catalog_, tilesets_, this);
 	rightTabs_ = new QTabWidget(this);

@@ -44,8 +44,12 @@ private:
 
 	world::WorldMapLayout layoutFor(int screenW, int screenH,
 					const std::string& exterior) const;
-	void drawPin(const game::WorldMapPin& pin,
-		     const world::WorldMapLayout& layout) const;
+	void drawPins(const std::vector<game::WorldMapPin>& pins,
+		      const world::WorldMapLayout& layout, bool localOnly);
+	void drawPinHead(const game::WorldMapPin& pin,
+			 const world::WorldMapLayout& layout) const;
+	void drawPinLabel(const game::WorldMapPin& pin,
+			  const world::WorldMapLayout& layout);
 
 	TextRenderer& text_;
 	const PlayerAppearancePainter& appearancePainter_;

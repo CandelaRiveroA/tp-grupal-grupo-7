@@ -26,6 +26,14 @@ WorldMapConfig::WorldMapConfig(const std::string& path) {
 		const TomlConfigReader pins = root.subtable("pins");
 		pinSize = pins.positiveInt("size");
 		pinBorder = pins.nonNegativeInt("border");
+		if (pins.hasKey("label_font")) {
+			pinLabel.font = pins.nonEmptyString("label_font");
+		}
+		pinLabel.fontSize = pins.positiveInt("label_font_size");
+		pinLabel.bold = pins.boolOr("label_bold", false);
+		pinLabel.gap = pins.nonNegativeInt("label_gap");
+		pinLabel.height = pins.positiveInt("label_height");
+		pinLabel.padX = pins.nonNegativeInt("label_pad_x");
 
 		const TomlConfigReader text = root.subtable("text");
 		unavailableText = text.nonEmptyString("unavailable");

@@ -197,6 +197,7 @@ bool PlaySession::run() {
 void PlaySession::tick(int iteration) {
     gameClient_.update(iteration);
     const game::LocalWorldView& state = gameClient_.worldState();
+    settings_.setMultiplayer(state.matchCapacity > 1);
     const world::DialogData* thanks = dialogCatalog_.find(world::Indication::GiftThanks);
     giftThanks_.update(state.giftAcceptedPlayers,
                        thanks ? thanks->animation.durationTicks() : 0);
@@ -880,6 +881,12 @@ void PlaySession::tick(int iteration) {
         if (clicked.kind == game::PickTarget::Kind::Furniture) {
             if (isInteractive(clicked, state)) {
                 const game::ViewFurniture& furniture = state.placedFurniture[clicked.index];
+                // Solo la cama es transitable: caminar hacia un mueble sólido
+                // nunca llega (el servidor rechaza el paso) y deja el
+                // auto-movimiento trabado. Levantar muebles es con Take.
+                if (furniture.contentId != "bed") {
+                    continue;
+                }
                 const game::ViewEntity& local = state.entities[game::kLocalPlayerIndex];
                 if (local.cellX == furniture.cellX && local.cellY == furniture.cellY) {
                     player_.interact();
@@ -1136,17 +1143,20 @@ void PlaySession::drawSettings() {
 }
 
 bool PlaySession::overSettingsControl(const world::PixelPoint& point) const {
-    const world::SettingsBoxes boxes = settingsLayout_.boxes(settingsPanel());
+    const world::SettingsBoxes boxes = settingsLayout_.boxes(settingsPanel(), settings_.isMultiplayer());
     return settingsLayout_.onQrButton(boxes, point) ||
            settingsLayout_.onLeaveButton(boxes, point) ||
            settingsLayout_.sliderAt(boxes, point).has_value();
 }
 
 void PlaySession::handleSettingsClick(const game::PointerClick& click) {
-    const world::SettingsBoxes boxes = settingsLayout_.boxes(settingsPanel());
+    const world::SettingsBoxes boxes = settingsLayout_.boxes(settingsPanel(), settings_.isMultiplayer());
     const world::PixelPoint point{click.x, click.y};
     if (settingsLayout_.onQrButton(boxes, point)) {
         settings_.requestQr();
+        if (settings_.takeQrRequest()) {
+            settings_.setQrCode(gameClient_.worldState().joinCode);
+        }
         return;
     }
     if (settingsLayout_.onLeaveButton(boxes, point)) {
@@ -1173,7 +1183,7 @@ void PlaySession::dragSettingsSlider() {
 }
 
 void PlaySession::setVolumeFromPointer(const world::SoundCategory category, const int x) {
-    const world::SettingsBoxes boxes = settingsLayout_.boxes(settingsPanel());
+    const world::SettingsBoxes boxes = settingsLayout_.boxes(settingsPanel(), settings_.isMultiplayer());
     for (const world::VolumeRowBoxes& row: boxes.volume) {
         if (row.category == category) {
             settings_.setVolume(category, settingsLayout_.slider.percentAt(row.track, x));

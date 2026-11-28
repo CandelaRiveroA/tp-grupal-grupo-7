@@ -43,7 +43,7 @@ offset = [12, 5]
 # servidor mostrará el código) y el botón OK que lo pide.
 [settings.multiplayer]
 title       = "Partida multiplayer"
-qr_label    = "Generar codigo: "
+qr_label    = "Codigo de union: "
 # area_width: espacio reservado para el código; el botón va pegado a él.
 area_width  = 60
 button_size = [28, 28]

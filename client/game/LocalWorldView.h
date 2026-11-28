@@ -291,6 +291,8 @@ struct ViewNotice {
 };
 
 struct LocalWorldView {
+    uint8_t matchCapacity = 1;
+    std::string joinCode;
     std::vector<ViewEntity> entities;
     std::vector<ViewResource> resources;
     std::vector<ViewObtained> obtained;

@@ -223,6 +223,11 @@ world::CropQuality NetworkGameClient::qualityFor(const uint8_t q) const {
 }
 
 void NetworkGameClient::apply(const ServerMessage& message) {
+    if (const auto* session = std::get_if<ServerSessionInfo>(&message)) {
+        view_.matchCapacity = session->capacity;
+        view_.joinCode = session->capacity > 1 ? session->join_code : std::string{};
+        return;
+    }
     // El chat es un evento, no estado: se aplica ya (fuera del lote).
     if (const auto* chat = std::get_if<ServerChat>(&message)) {
         receiveChat(chat->player_id,
@@ -540,7 +545,7 @@ void NetworkGameClient::applyNow(const ServerMessage& message) {
     if (const auto* furniture = std::get_if<ServerFurniture>(&message)) {
         furniture_.push_back(
                 ViewFurniture{furniture->content_id, furniture->x, furniture->y,
-                              {1, 1}, furniture->interactive,
+                              {furniture->footprint_columns, furniture->footprint_rows}, furniture->interactive,
                               static_cast<world::FurnitureFacing>(furniture->facing), furniture->open});
         return;
     }

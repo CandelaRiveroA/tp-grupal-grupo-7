@@ -75,22 +75,30 @@ void WorldMapPainter::draw(const std::string& activeExterior,
 
 	modalPainter_.drawArrows(layout.modal());
 
-	// Dibujar primero compañeros y al final al jugador local para que su
-	// aro dorado quede visible incluso compartiendo puerta o portal.
+	// Compañeros primero (cabezas y luego nombres para que una cabeza no
+	// tape otro nombre); el jugador local al final para que su aro dorado
+	// y su nombre queden siempre visibles.
+	drawPins(pins, layout, false);
+	drawPins(pins, layout, true);
+}
+
+void WorldMapPainter::drawPins(const std::vector<game::WorldMapPin>& pins,
+			       const world::WorldMapLayout& layout,
+			       const bool localOnly) {
 	for (const game::WorldMapPin& pin : pins) {
-		if (!pin.isLocal) {
-			drawPin(pin, layout);
+		if (pin.isLocal == localOnly) {
+			drawPinHead(pin, layout);
 		}
 	}
 	for (const game::WorldMapPin& pin : pins) {
-		if (pin.isLocal) {
-			drawPin(pin, layout);
+		if (pin.isLocal == localOnly) {
+			drawPinLabel(pin, layout);
 		}
 	}
 }
 
-void WorldMapPainter::drawPin(const game::WorldMapPin& pin,
-			      const world::WorldMapLayout& layout) const {
+void WorldMapPainter::drawPinHead(const game::WorldMapPin& pin,
+				  const world::WorldMapLayout& layout) const {
 	const world::PixelBox outerBox =
 		layout.pinOuterBox(pin.normX, pin.normY);
 	const world::PixelBox innerBox = layout.pinInnerBox(outerBox);
@@ -104,6 +112,23 @@ void WorldMapPainter::drawPin(const game::WorldMapPin& pin,
 				    SDL2pp::Rect(innerBox.x, innerBox.y,
 						 innerBox.width,
 						 innerBox.height));
+}
+
+void WorldMapPainter::drawPinLabel(const game::WorldMapPin& pin,
+				   const world::WorldMapLayout& layout) {
+	if (pin.displayName.empty()) {
+		return;
+	}
+	const world::PixelBox outerBox =
+		layout.pinOuterBox(pin.normX, pin.normY);
+	const int textWidth = text_.textWidth(
+		pin.displayName, config_.pinLabel.fontSize,
+		config_.pinLabel.bold, config_.pinLabel.font);
+	const world::PixelBox box = layout.pinLabelBox(outerBox, textWidth);
+	modalPainter_.fillRect(box, config_.modal.parchmentColor);
+	text_.draw(pin.displayName, box, config_.modal.inkColor,
+		   config_.pinLabel.fontSize, config_.pinLabel.bold,
+		   config_.pinLabel.font);
 }
 
 }  // namespace sdl

@@ -11,6 +11,7 @@
 #include "world/CharacterLayout.h"
 #include "world/CharacterPalettes.h"
 #include "world/EntityAppearance.h"
+#include "world/PixelBox.h"
 
 namespace sdl {
 
@@ -67,46 +68,81 @@ void PlayerAppearancePainter::draw(const game::ViewEntity& entity,
 		     action, frameIndex)) {
 		return;
 	}
-
-	// `dest` es la celda cuadrada. CharacterLayout
-	// lo ubica centrado y apoyado abajo para no deformarlo.
-	const world::LayerFrame& base = pose.front();
-	const world::CharacterLayout layout(
-		world::PixelRect{dest.x, dest.y, dest.w, dest.h},
-		characters_.drawnWidth(entity.kind),
-		characters_.drawnHeight(entity.kind));
-	const world::PixelRect body = layout.layerRect(base, base);
-
-	composer_.present(
-		SDL2pp::Rect(body.x, body.y, body.width, body.height), flip);
+	presentPose(entity.kind, pose, dest, flip);
 }
 
 void PlayerAppearancePainter::drawHead(const CharacterAppearance& appearance,
 				       const SDL2pp::Rect& dest) const {
-	if (dest.w <= 0 || dest.h <= 0) {
-		return;
-	}
-	const world::CreatureData* creature =
-		characters_.find(world::CreatureKind::Player);
-	if (creature == nullptr) {
-		return;
-	}
-	const world::AppearanceResolver resolver(*creature);
-	const world::EntityAppearance entityAppearance = resolver.appearanceFor(
-		world::Direction::Front, world::ActionKind::Idle, 0);
-	if (entityAppearance.pose == nullptr ||
-	    entityAppearance.pose->empty()) {
-		return;
-	}
-	if (!compose(world::CreatureKind::Player, world::Direction::Front,
-		     appearance, *entityAppearance.pose,
-		     world::ActionKind::Idle, 0)) {
+	if (dest.w <= 0 || dest.h <= 0 ||
+	    composeFrontIdle(appearance) == nullptr) {
 		return;
 	}
 	const int headSize =
 		characters_.sheetCellWidth(world::CreatureKind::Player);
 	composer_.presentRegion(SDL2pp::Rect(0, 0, headSize, headSize), dest,
 				Flip::None);
+}
+
+void PlayerAppearancePainter::drawBody(const CharacterAppearance& appearance,
+				       const SDL2pp::Rect& dest) const {
+	if (dest.w <= 0 || dest.h <= 0) {
+		return;
+	}
+	const world::Pose* pose = composeFrontIdle(appearance);
+	if (pose == nullptr) {
+		return;
+	}
+	const world::LayerFrame& base = pose->front();
+	const int nativeW =
+		base.cols *
+		characters_.sheetCellWidth(world::CreatureKind::Player);
+	const int nativeH =
+		base.rows *
+		characters_.sheetCellHeight(world::CreatureKind::Player);
+	const world::PixelBox fitted =
+		world::PixelBox{dest.x, dest.y, dest.w, dest.h}.fitCentered(
+			world::PixelSize{nativeW, nativeH});
+	const SDL2pp::Rect fittedDest(fitted.x, dest.y + dest.h - fitted.height,
+				      fitted.width, fitted.height);
+	composer_.present(fittedDest, Flip::None);
+}
+
+const world::Pose* PlayerAppearancePainter::composeFrontIdle(
+	const CharacterAppearance& appearance) const {
+	const world::CreatureData* creature =
+		characters_.find(world::CreatureKind::Player);
+	if (creature == nullptr) {
+		return nullptr;
+	}
+	const world::AppearanceResolver resolver(*creature);
+	const world::EntityAppearance entityAppearance = resolver.appearanceFor(
+		world::Direction::Front, world::ActionKind::Idle, 0);
+	if (entityAppearance.pose == nullptr ||
+	    entityAppearance.pose->empty()) {
+		return nullptr;
+	}
+	if (!compose(world::CreatureKind::Player, world::Direction::Front,
+		     appearance, *entityAppearance.pose,
+		     world::ActionKind::Idle, 0)) {
+		return nullptr;
+	}
+	return entityAppearance.pose;
+}
+
+void PlayerAppearancePainter::presentPose(const world::CreatureKind kind,
+					  const world::Pose& pose,
+					  const SDL2pp::Rect& dest,
+					  const Flip flip) const {
+	// `dest` es la celda cuadrada. CharacterLayout
+	// lo ubica centrado y apoyado abajo para no deformarlo.
+	const world::LayerFrame& base = pose.front();
+	const world::CharacterLayout layout(
+		world::PixelRect{dest.x, dest.y, dest.w, dest.h},
+		characters_.drawnWidth(kind), characters_.drawnHeight(kind));
+	const world::PixelRect body = layout.layerRect(base, base);
+
+	composer_.present(
+		SDL2pp::Rect(body.x, body.y, body.width, body.height), flip);
 }
 
 bool PlayerAppearancePainter::compose(

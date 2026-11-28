@@ -9,15 +9,15 @@ WorldMapLayout::WorldMapLayout(const int screenW, const int screenH,
 			       const PixelSize& mapTextureSize)
 	: modal_(screenW, screenH, config.modal,
 		 config.titleTopPad + config.titleHeight + config.mapTopGap,
-		 config.modal.framePad)
+		 config.modal.shell.framePad)
 	, mapBorder_(config.mapBorder)
 	, pinSize_(config.pinSize)
 	, pinBorder_(config.pinBorder) {
 	const PixelBox& box = modal_.panel();
 	titleBox_ = PixelBox{
-		box.x + config.modal.framePad,
+		box.x + config.modal.shell.framePad,
 		box.y + config.titleTopPad,
-		box.width - 2 * config.modal.framePad,
+		box.width - 2 * config.modal.shell.framePad,
 		config.titleHeight,
 	};
 	mapRect_ = modal_.innerContentRect().fitCentered(mapTextureSize);

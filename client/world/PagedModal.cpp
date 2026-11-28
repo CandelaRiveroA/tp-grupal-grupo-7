@@ -8,9 +8,9 @@
 
 namespace world {
 
-PagedModalSpec::PagedModalSpec() = default;
+ModalShellSpec::ModalShellSpec() = default;
 
-PagedModalSpec::PagedModalSpec(const tomlcfg::TomlDocument& doc) {
+ModalShellSpec::ModalShellSpec(const tomlcfg::TomlDocument& doc) {
 	const TomlConfigReader root(doc);
 
 	const TomlConfigReader panel = root.subtable("panel");
@@ -31,6 +31,18 @@ PagedModalSpec::PagedModalSpec(const tomlcfg::TomlDocument& doc) {
 	framePad = panel.nonNegativeInt("frame_pad");
 	bgInset = panel.nonNegativeInt("bg_inset");
 
+	const TomlConfigReader colors = root.subtable("colors");
+	backdropColor = colors.color("backdrop");
+	parchmentColor = colors.color("parchment");
+	woodBorderColor = colors.color("wood_border");
+	inkColor = colors.color("ink");
+}
+
+PagedModalSpec::PagedModalSpec() = default;
+
+PagedModalSpec::PagedModalSpec(const tomlcfg::TomlDocument& doc)
+	: shell(doc) {
+	const TomlConfigReader root(doc);
 	const TomlConfigReader arrows = root.subtable("arrows");
 	const PixelSize arrowSize = arrows.positiveSize("size");
 	arrowWidth = arrowSize.width;
@@ -42,18 +54,10 @@ PagedModalSpec::PagedModalSpec(const tomlcfg::TomlDocument& doc) {
 	arrowLeftFallback = arrows.nonEmptyString("left_fallback");
 	arrowRightFallback = arrows.nonEmptyString("right_fallback");
 	arrowFontSize = arrows.positiveInt("font_size");
-
-	const TomlConfigReader colors = root.subtable("colors");
-	backdropColor = colors.color("backdrop");
-	parchmentColor = colors.color("parchment");
-	woodBorderColor = colors.color("wood_border");
-	inkColor = colors.color("ink");
 }
 
-PagedModalLayout::PagedModalLayout(const int screenW, const int screenH,
-				   const PagedModalSpec& spec,
-				   const int contentTopOffset,
-				   const int contentBottomMargin)
+ModalShellLayout::ModalShellLayout(const int screenW, const int screenH,
+				   const ModalShellSpec& spec)
 	: bgInset_(spec.bgInset) {
 	int panelW = std::max(
 		spec.minWidth,
@@ -75,20 +79,33 @@ PagedModalLayout::PagedModalLayout(const int screenW, const int screenH,
 		panelW,
 		panelH,
 	};
+}
 
-	const int contentTop = panel_.y + contentTopOffset;
-	const int contentBottom = panel_.y + panel_.height - contentBottomMargin;
+const PixelBox& ModalShellLayout::panel() const { return panel_; }
+
+PixelBox ModalShellLayout::backgroundBox() const {
+	return panel_.inset(bgInset_);
+}
+
+PagedModalLayout::PagedModalLayout(const int screenW, const int screenH,
+				   const PagedModalSpec& spec,
+				   const int contentTopOffset,
+				   const int contentBottomMargin)
+	: ModalShellLayout(screenW, screenH, spec.shell) {
+	const PixelBox& box = panel();
+	const int contentTop = box.y + contentTopOffset;
+	const int contentBottom = box.y + box.height - contentBottomMargin;
 	const int contentH = std::max(1, contentBottom - contentTop);
 	const int arrowY = contentTop + (contentH - spec.arrowHeight) / 2;
 
 	leftArrowRect_ = PixelBox{
-		panel_.x + spec.arrowMargin,
+		box.x + spec.arrowMargin,
 		arrowY,
 		spec.arrowWidth,
 		spec.arrowHeight,
 	};
 	rightArrowRect_ = PixelBox{
-		panel_.x + panel_.width - spec.arrowMargin - spec.arrowWidth,
+		box.x + box.width - spec.arrowMargin - spec.arrowWidth,
 		arrowY,
 		spec.arrowWidth,
 		spec.arrowHeight,
@@ -103,12 +120,6 @@ PagedModalLayout::PagedModalLayout(const int screenW, const int screenH,
 		std::max(1, innerRight - innerLeft),
 		contentH,
 	};
-}
-
-const PixelBox& PagedModalLayout::panel() const { return panel_; }
-
-PixelBox PagedModalLayout::backgroundBox() const {
-	return panel_.inset(bgInset_);
 }
 
 const PixelBox& PagedModalLayout::leftArrowRect() const {

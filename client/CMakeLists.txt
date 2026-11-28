@@ -91,6 +91,7 @@ target_sources(taller_client
     sdl/render/CloseButtonPainter.cpp
     sdl/render/MarketPopupPainter.cpp
     sdl/render/CommunityPopupPainter.cpp
+    sdl/render/ModalShellPainter.cpp
     sdl/render/PagedModalPainter.cpp
     sdl/render/WorldMapPainter.cpp
     sdl/render/ChatPainter.cpp
@@ -301,6 +302,7 @@ target_sources(taller_client
     sdl/render/ButtonPainter.h
     sdl/render/DigitPainter.h
     sdl/render/SettingsPainter.h
+    sdl/render/ModalShellPainter.h
     sdl/render/PagedModalPainter.h
     sdl/render/WorldMapPainter.h
     sdl/render/ChatPainter.h

@@ -11,9 +11,9 @@ CommunityPopupLayout::CommunityPopupLayout(const int screenW, const int screenH,
 		 style_.topBar.superTitleTop + style_.topBar.superTitleHeight +
 			 style_.header.gap + style_.header.height +
 			 style_.card.contentGap,
-		 style_.footer.height + style_.modal.framePad) {
+		 style_.footer.height + style_.modal.shell.framePad) {
 	const PixelBox& panel = modal_.panel();
-	const int framePad = style_.modal.framePad;
+	const int framePad = style_.modal.shell.framePad;
 
 	const int topLeft = panel.x + framePad;
 	const int counterX =
@@ -122,7 +122,7 @@ PixelBox CommunityPopupLayout::pageDotBox(const std::size_t pageCount,
 					  const std::size_t index,
 					  const bool hasDonateButton) const {
 	const PixelBox& panel = modal_.panel();
-	const int framePad = style_.modal.framePad;
+	const int framePad = style_.modal.shell.framePad;
 	const int count = static_cast<int>(pageCount);
 	const int dotSize = style_.footer.dotSize;
 	const int totalW =

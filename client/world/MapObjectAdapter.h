@@ -51,6 +51,8 @@ private:
 	void addStructure(const worldmodel::MapObject& object,
 			  std::size_t elementIndex, SceneDescription& scene) const;
 
+	bool hasBlockedCell(const worldmodel::MapObject& object) const;
+
 	const WorldOverlay& overlay_;
 };
 

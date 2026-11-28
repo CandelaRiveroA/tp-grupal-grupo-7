@@ -26,6 +26,7 @@ struct MatchSeat {
     uint8_t player_id;
     Queue<MatchEvent>* events;
     std::string worldName;
+    uint8_t capacity = 1;
 };
 
 class MatchesMonitor {

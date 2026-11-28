@@ -30,6 +30,7 @@ ProtocolReceiver::ProtocolReceiver(SocketIO& socket):
                  &ProtocolReceiver::receive_toggle_walking_message},
         },
         server_handlers{
+                {ServerMessageType::SessionInfo, &ProtocolReceiver::receive_session_info_message},
                 {ServerMessageType::CommunityProgress, &ProtocolReceiver::receive_community_progress_message},
                 {ServerMessageType::ContainerState, &ProtocolReceiver::receive_container_state_message},
                 {ServerMessageType::WorldPlayers, &ProtocolReceiver::receive_world_players_message},
@@ -317,7 +318,9 @@ ServerMessage ProtocolReceiver::receive_furniture_message() {
     if (facing > 3 || interactive > 1 || open > 1) {
         throw std::invalid_argument("Estado de mueble invalido.");
     }
-    return ServerFurniture{x, y, content, facing, interactive != 0, open != 0};
+    const uint8_t columns = receive_uint8(), rows = receive_uint8();
+    if (columns == 0 || rows == 0) throw std::invalid_argument("Huella de mueble invalida.");
+    return ServerFurniture{x, y, content, facing, interactive != 0, open != 0, columns, rows};
 }
 
 ServerMessage ProtocolReceiver::receive_day_end_message() { return ServerDayEnd{}; }
@@ -598,4 +601,9 @@ ServerMessage ProtocolReceiver::receive_community_progress_message() {
         progress.goals.push_back(std::move(goal));
     }
     return progress;
+}
+
+ServerMessage ProtocolReceiver::receive_session_info_message() {
+    const uint8_t capacity = receive_uint8();
+    return ServerSessionInfo{capacity, receive_string()};
 }

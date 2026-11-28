@@ -222,6 +222,8 @@ void ProtocolSender::send_message(const ServerFurniture& furniture) {
     send_uint8(furniture.facing);
     send_uint8(furniture.interactive ? 1 : 0);
     send_uint8(furniture.open ? 1 : 0);
+    send_uint8(furniture.footprint_columns);
+    send_uint8(furniture.footprint_rows);
 }
 
 void ProtocolSender::send_message(const ServerDayEnd& /*day*/) {
@@ -454,4 +456,10 @@ void ProtocolSender::send_message(const ServerCommunityProgress& message) {
         send_uint16(goal.total);
         send_uint8(goal.completed ? 1 : 0);
     }
+}
+
+void ProtocolSender::send_message(const ServerSessionInfo& message) {
+    send_uint8(static_cast<uint8_t>(ServerMessageType::SessionInfo));
+    send_uint8(message.capacity);
+    send_string(message.join_code);
 }

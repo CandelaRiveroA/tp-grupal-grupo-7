@@ -48,6 +48,7 @@ enum class ServerMessageType : uint8_t {
     WorldPlayers = 36,
     ContainerState = 37,
     CommunityProgress = 38,
+    SessionInfo = 39,
 };
 
 // Estado de daño visible de un recurso picable.
@@ -81,6 +82,11 @@ struct ServerStatus {
             player_id(player_id), x(x), y(y), direction(direction), appearance(appearance),
             health(health), max_health(max_health), energy(energy), max_energy(max_energy),
             fainted(fainted) {}
+};
+
+struct ServerSessionInfo {
+    uint8_t capacity;
+    std::string join_code;
 };
 
 struct ServerWelcome {
@@ -227,6 +233,8 @@ struct ServerFurniture {
     uint8_t facing = 0;
     bool interactive = false;
     bool open = false;
+    uint8_t footprint_columns = 1;
+    uint8_t footprint_rows = 1;
 };
 
 // Cultivo plantado. crop_id es el contentId del producto (ej. "strawberry").
@@ -367,7 +375,7 @@ using ServerMessage =
                      ServerObtained, ServerToolUsed, ServerResourceHit, ServerReset, ServerAnimal,
                      ServerSleep, ServerFurniture, ServerDayEnd, ServerDay, ServerSleepingPlayers,
                      ServerClock, ServerSyncEnd, ServerCrop, ServerGroundEffect, ServerEnemy, ServerProjectile,
-                     ServerChat, ServerGiftRequest, ServerGiftAnswered, ServerSetCompleted, ServerVictory, ServerCommunityProgress,
+                     ServerChat, ServerGiftRequest, ServerGiftAnswered, ServerSetCompleted, ServerVictory, ServerCommunityProgress, ServerSessionInfo,
                      ServerGold, ServerNpcPlacement, ServerMarketOffer, ServerMapChange,
                      ServerPlayerHeld, ServerGiftAccepted, ServerPlayerName, ServerInventoryFull, ServerWorldPlayers, ServerContainerState>;
 

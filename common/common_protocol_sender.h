@@ -27,6 +27,7 @@ private:
 
     void send_message(const protocol::DonateCommunityMessage& message);
     void send_message(const ServerCommunityProgress& message);
+    void send_message(const ServerSessionInfo& message);
     void send_message(const protocol::DiscardMessage& message);
     void send_message(const protocol::OpenContainerMessage& message);
     void send_message(const protocol::CloseContainerMessage& message);

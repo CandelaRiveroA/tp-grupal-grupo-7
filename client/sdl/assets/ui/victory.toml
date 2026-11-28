@@ -1,0 +1,141 @@
+# Pantalla de finalización al completar el Centro Comunitario (ServerVictory).
+# Reutiliza [panel] y [colors] de ModalShellSpec (mismo estilo que community.toml).
+
+[panel]
+width_fraction  = 0.5625
+height_fraction = 0.597
+min_size        = [540, 418]
+max_size        = [580, 440]
+frame_pad       = 22
+bg_inset        = 10
+
+[colors]
+backdrop    = [0, 0, 0, 155]
+parchment   = [246, 212, 158, 255]
+wood_border = [91, 43, 22, 255]
+ink         = [62, 39, 17, 255]
+ink_muted     = [122, 82, 48, 255]
+stage_bg      = [253, 232, 196, 255]
+stat_bg       = [253, 232, 196, 255]
+sparkle_gold  = [245, 198, 66, 255]
+sparkle_cream = [255, 248, 224, 255]
+
+[text]
+title           = "¡Centro Comunitario Restaurado!"
+subtitle        = "El pueblo vuelve a brillar gracias a su esfuerzo."
+days_suffix     = " días"
+day_singular    = " día"
+gold_suffix     = " g"
+continue_button = "Seguir jugando"
+lobby_button    = "Volver al lobby"
+title_size      = 28
+subtitle_size   = 18
+title_height    = 34
+subtitle_height = 22
+top_pad         = 14
+header_gap      = 2
+
+[hero]
+stage_sheet   = "ui/victory_stage.png"
+trophy_sheet  = "ui/victory_trophy.png"
+trophy_size   = [84, 102]
+stage_gap     = 8
+stage_height  = 178
+stage_border  = 2
+stage_pad     = 16
+curtain_pad   = 44
+player_size        = [64, 128]
+player_gap         = 18
+player_foot_offset = 6
+bounce_speed       = 0.14
+bounce_phase_step  = 1.1
+bounce_amplitude   = 2.0
+sparkle_size       = 5
+sparkle_thickness  = 2
+sparkle_speed      = 0.12
+sparkle_phase_step = 1.05
+
+[[hero.sparkles]]
+anchor  = "left"
+dx      = -28
+y_ratio = 0.0
+dy      = 12
+
+[[hero.sparkles]]
+anchor  = "right"
+dx      = 24
+y_ratio = 0.0
+dy      = 16
+
+[[hero.sparkles]]
+anchor  = "left"
+dx      = -42
+y_ratio = 0.5
+dy      = 0
+
+[[hero.sparkles]]
+anchor  = "right"
+dx      = 38
+y_ratio = 0.5
+dy      = -4
+
+[[hero.sparkles]]
+anchor  = "left"
+dx      = -18
+y_ratio = 1.0
+dy      = -12
+
+[[hero.sparkles]]
+anchor  = "right"
+dx      = 16
+y_ratio = 1.0
+dy      = -10
+
+[stats]
+top_gap    = 14
+box_size   = [180, 40]
+gap        = 18
+border     = 2
+pad_x      = 14
+icon_gap   = 10
+days_sheet = "ui/save_clock.png"
+days_icon  = [14, 22]
+gold_sheet = "Ambience/Market/save_coin.png"
+gold_icon  = [22, 22]
+text_size  = 20
+
+[buttons]
+top_gap      = 16
+bottom_pad   = 16
+sheet        = "ui/donate_button.png"
+size         = [164, 42]
+gap          = 20
+border       = 2
+text_size    = 19
+
+[confetti]
+count           = 64
+min_speed       = 2
+max_speed       = 4
+sway_amplitude  = 2
+sway_speed      = 0.08
+flutter_min     = 0.45
+flutter_speed   = 1.4
+min_drawn_width = 2
+min_size        = 4
+max_size        = 7
+
+[[confetti.palette]]
+rgba = [245, 198, 66, 255]
+
+[[confetti.palette]]
+rgba = [217, 95, 67, 255]
+
+[[confetti.palette]]
+rgba = [122, 179, 98, 255]
+
+[[confetti.palette]]
+rgba = [104, 172, 214, 255]
+
+[[confetti.palette]]
+rgba = [255, 244, 214, 255]

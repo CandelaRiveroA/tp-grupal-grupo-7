@@ -50,6 +50,7 @@
 #include "world/SettingsLayout.h"
 #include "world/ToolOverlay.h"
 #include "world/ToolOverlayLoader.h"
+#include "world/VictoryLayout.h"
 #include "world/WorldMapConfig.h"
 #include "world/WorldMapLoader.h"
 #include "world_model/MapRules.h"
@@ -172,6 +173,7 @@ std::optional<int> Application::runGame(SessionConfig session) {
         const world::NameplateLayout nameplate(core::assetPath(core::kTextFile));
         const world::SettingsLayout settings(core::assetPath(core::kSettingsFile));
         const world::WorldMapConfig worldMap(core::assetPath(core::kWorldMapFile));
+        const world::VictoryConfig victory(core::assetPath(core::kVictoryFile));
         const int toolUseDuration =
                 characters.dataFor(world::CreatureKind::Player).toolUseDurationTicks();
         std::unique_ptr<game::NetworkGameClient> gameClient =
@@ -213,7 +215,7 @@ std::optional<int> Application::runGame(SessionConfig session) {
         PlaySession playSession(config_, scenario, *gameClient, characters, npcs, market,
                                 community, inventory,
                                 toolOverlay, resources, banner, digits, cursors, dialogs, font,
-                                prompt, chat, notice, nameplate, settings, worldMap,
+                                prompt, chat, notice, nameplate, settings, worldMap, victory,
                                 // Sin envoltura MockWorldClient: los enemigos
                                 // ahora los manda el server por red, y este
                                 // puntero apagado deja los disparadores de

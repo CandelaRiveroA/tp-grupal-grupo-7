@@ -248,7 +248,9 @@ void MapLayerItem::drawPrefabPreview(QPainter* painter, int ts) const {
 void MapLayerItem::drawMarkerPreview(QPainter* painter, int ts,
 				     worldmodel::MarkerKind kind) const {
 	const worldmodel::MarkerSpec spec = rules_.markerSpec(kind);
-	const QRect rect(hoverCell_->column * ts, hoverCell_->row * ts, ts,
+	const worldmodel::TilePos origin =
+		rules_.markerOrigin(kind, *hoverCell_);
+	const QRect rect(origin.column * ts, origin.row * ts, spec.width * ts,
 			 spec.height * ts);
 	painter->setOpacity(editor::kGhostOpacity);
 	painter->drawPixmap(rect, markerSprites_.sprite(kind));
@@ -327,13 +329,16 @@ void MapLayerItem::drawMarkersAndPortals(QPainter* painter, int ts, int minCol,
 	painter->setPen(QPen(QColor(0, 230, 255, 200), 0));
 	painter->setBrush(Qt::NoBrush);
 	for (const auto& marker : map_->markers) {
-		const int height = rules_.markerSpec(marker.kind).height;
-		if (marker.cell.column >= minCol &&
-		    marker.cell.column <= maxCol &&
-		    marker.cell.row + height - 1 >= minRow &&
-		    marker.cell.row <= maxRow) {
-			const QRect rect(marker.cell.column * ts,
-					 marker.cell.row * ts, ts, height * ts);
+		const worldmodel::MarkerSpec spec =
+			rules_.markerSpec(marker.kind);
+		const worldmodel::TilePos origin =
+			rules_.markerOrigin(marker.kind, marker.cell);
+		if (origin.column + spec.width - 1 >= minCol &&
+		    origin.column <= maxCol &&
+		    origin.row + spec.height - 1 >= minRow &&
+		    origin.row <= maxRow) {
+			const QRect rect(origin.column * ts, origin.row * ts,
+					 spec.width * ts, spec.height * ts);
 			painter->drawPixmap(rect,
 					    markerSprites_.sprite(marker.kind));
 			painter->drawRect(rect);

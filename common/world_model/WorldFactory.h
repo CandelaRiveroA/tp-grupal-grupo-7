@@ -59,6 +59,8 @@ private:
 	void mergeTilesets(World& world, const Scenario& scenario) const;
 	void placeMapPoints(World& world, const std::string& mapId) const;
 	TilePos findWalkableNear(const Map& map, TilePos preferred) const;
+	TilePos findMarkerCellNear(const Map& map, MarkerKind kind,
+				   TilePos preferred) const;
 	void addMarker(Map& map, MarkerKind kind, TilePos cell) const;
 	void addPortal(Map& map, PortalKind kind, TilePos cell) const;
 

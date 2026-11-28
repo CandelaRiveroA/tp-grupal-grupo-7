@@ -378,7 +378,7 @@ front = [
 ]
 
 [[maps.cabin_1.markers]]
-cell = [ 2, 4 ]
+cell = [ 2, 7 ]
 kind = 'bed'
 
 [[maps.cabin_1.portals]]
@@ -450,7 +450,7 @@ front = [
 ]
 
 [[maps.cabin_2.markers]]
-cell = [ 2, 4 ]
+cell = [ 2, 7 ]
 kind = 'bed'
 
 [[maps.cabin_2.portals]]
@@ -522,7 +522,7 @@ front = [
 ]
 
 [[maps.cabin_3.markers]]
-cell = [ 2, 4 ]
+cell = [ 2, 7 ]
 kind = 'bed'
 
 [[maps.cabin_3.portals]]
@@ -594,7 +594,7 @@ front = [
 ]
 
 [[maps.cabin_4.markers]]
-cell = [ 2, 4 ]
+cell = [ 2, 7 ]
 kind = 'bed'
 
 [[maps.cabin_4.portals]]

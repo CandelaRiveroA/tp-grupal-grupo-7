@@ -2207,7 +2207,7 @@ tile_size = 16
 width = 12
 
     [[maps.cabin_1.markers]]
-    cell = [ 9, 5 ]
+    cell = [ 9, 7 ]
     kind = 'bed'
 
     [[maps.cabin_1.portals]]
@@ -2807,7 +2807,7 @@ tile_size = 16
 width = 12
 
     [[maps.cabin_2.markers]]
-    cell = [ 9, 5 ]
+    cell = [ 9, 7 ]
     kind = 'bed'
 
     [[maps.cabin_2.portals]]

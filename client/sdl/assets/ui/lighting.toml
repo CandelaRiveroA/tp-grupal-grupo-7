@@ -12,3 +12,7 @@
 [[overlay]]
 color = [30, 50, 140]
 blend = "multiply"
+
+[unlit]
+maps     = ["general_store", "carpentry", "blacksmith", "ranch"]
+prefixes = ["dungeon"]

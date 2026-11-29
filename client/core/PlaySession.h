@@ -14,6 +14,7 @@
 #include "game/AmbienceDirector.h"
 #include "game/ContainerSession.h"
 #include "game/ChatCue.h"
+#include "game/NightLight.h"
 #include "game/DayPhase.h"
 #include "game/DialogAnimator.h"
 #include "game/EnterSelection.h"
@@ -127,6 +128,7 @@ public:
                 const world::WorldMapConfig& worldMap,
                 const world::HudOverlayCatalog& hudOverlays,
                 const world::HudOverlayCatalog& lighting,
+                const world::MapIdSet& unlitMaps,
                 const world::CharacterPalettes& palettes,
                 const world::AmbienceCatalog& ambience,
                 core::AmbienceMusic& music,
@@ -245,6 +247,7 @@ private:
     // Mientras el botón sigue apretado la perilla sigue al mouse; al
     // soltarlo termina el arrastre y se aplica el volumen al mixer.
     void dragSettingsSlider();
+    void drawNightLight();
     // Fija el volumen de la categoría desde la x del mouse y lo aplica.
     void setVolumeFromPointer(world::SoundCategory category, int x);
 
@@ -341,6 +344,7 @@ private:
     // (ui/lighting.toml) y dibujado antes de los HUD, modulado por la
     // intensidad de DayPhase.
     sdl::HudOverlayPainter lightingPainter_;
+    game::NightLight nightLight_;
     game::ObtainedBannerQueue bannerQueue_;
     sdl::InputManager input_;
     sdl::AudioPlayer audio_;

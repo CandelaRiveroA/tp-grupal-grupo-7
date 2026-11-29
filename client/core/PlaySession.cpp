@@ -46,6 +46,7 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
                          const world::WorldMapConfig& worldMap,
                          const world::HudOverlayCatalog& hudOverlays,
                          const world::HudOverlayCatalog& lighting,
+                         const world::MapIdSet& unlitMaps,
                          const world::CharacterPalettes& palettes,
                          const world::AmbienceCatalog& ambience,
                          core::AmbienceMusic& music,
@@ -89,6 +90,7 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         textRenderer_(sdlContext_, font),
         hudOverlayPainter_(sdlContext_, textRenderer_, hudOverlays),
         lightingPainter_(sdlContext_, textRenderer_, lighting),
+        nightLight_(unlitMaps),
         bannerQueue_(banner.durationTicks, banner.maxVisible),
         input_(inventory_.count),
         screens_(sdlContext_, renderer_, audio_, scenario, camera_.viewport()),
@@ -315,7 +317,7 @@ void PlaySession::tick(int iteration) {
         } else {
             renderer_.drawWorld(scene(), presentation, motion_, actionResolver_, iteration,
                                 camera_.viewport(), dayPhase_.phase());
-            lightingPainter_.draw({}, dayPhase_.nightFactor());
+            drawNightLight();
             drawNameplates(presentation, iteration);
         }
         sdlContext_.fillRect(SDL2pp::Rect(0, 0, sdlContext_.width(), sdlContext_.height()),
@@ -643,7 +645,7 @@ void PlaySession::tick(int iteration) {
 
     // Luz nocturna: es el corte mundo/HUD. Todo lo anterior es mundo
     // (queda tintado); todo lo posterior es interfaz fija (no).
-    lightingPainter_.draw({}, dayPhase_.nightFactor());
+    drawNightLight();
     // Nombres bajo los pies: siguen a la cámara pero van después de la luz
     // nocturna, así no se oscurecen.
     drawNameplates(presentation, iteration);
@@ -1134,6 +1136,10 @@ void PlaySession::handleSettingsClick(const game::PointerClick& click) {
         settings_.beginDrag(*category);
         setVolumeFromPointer(*category, click.x);
     }
+}
+
+void PlaySession::drawNightLight() {
+    lightingPainter_.draw({}, nightLight_.intensityAt(sceneSwitcher_.id(), dayPhase_.nightFactor()));
 }
 
 void PlaySession::dragSettingsSlider() {

@@ -194,6 +194,8 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/world/HourWindow.cpp
         client/world/MapIdSet.cpp
         client/world/MapIdSetReader.cpp
+        client/world/MapIdSetLoader.cpp
+        client/game/NightLight.cpp
         client/game/AmbienceDirector.cpp
         client/world/SceneConfigLoader.cpp
         client/world/SceneTomlReader.cpp

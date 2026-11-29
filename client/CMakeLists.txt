@@ -314,10 +314,12 @@ target_sources(taller_client
     world/AmbienceCatalog.h
     world/MapIdSet.h
     world/MapIdSetReader.h
+    world/MapIdSetLoader.h
     world/AmbienceConfigLoader.h
     world/HourWindow.h
     world/AudioKeys.h
     world/TomlKeys.h
+    game/NightLight.h
     sdl/log/Logger.h
     )
 

@@ -20,6 +20,7 @@
 #include "sdl/audio/MusicPlayer.h"
 #include "sdl/log/Logger.h"
 #include "world/AmbienceConfigLoader.h"
+#include "world/AudioKeys.h"
 #include "world/CharacterCatalog.h"
 #include "world/CharacterCatalogLoader.h"
 #include "world/CharacterPaletteLoader.h"
@@ -36,6 +37,7 @@
 #include "world/Grid.h"
 #include "world/InventoryConfigLoader.h"
 #include "world/InventoryLayout.h"
+#include "world/MapIdSetLoader.h"
 #include "world/MapSceneAdapter.h"
 #include "world/MarketCatalog.h"
 #include "world/NpcCatalog.h"
@@ -160,6 +162,8 @@ std::optional<int> Application::runGame(SessionConfig session) {
         const world::HudOverlayCatalog lighting =
                 world::HudOverlayConfigLoader().loadFromFile(
                         core::assetPath(core::kLightingFile));
+        const world::MapIdSet unlitMaps = world::MapIdSetLoader().loadFromFile(
+                core::assetPath(core::kLightingFile), world::kKeyUnlitMaps);
         // La fuente de texto y el prompt del popup: datos puros cuya
         // traducción vive en su constructor (mismo ConfigError del
         // catch único de este borde).
@@ -219,7 +223,7 @@ std::optional<int> Application::runGame(SessionConfig session) {
                                 // ahora los manda el server por red, y este
                                 // puntero apagado deja los disparadores de
                                 // prueba (teclas de test) inertes.
-                                hudOverlays, lighting, palettes, ambience,
+                                hudOverlays, lighting, unlitMaps, palettes, ambience,
                                 music, nullptr,
                                 worldPath, initialMap, minimapDir);
         if (playSession.run()) {

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <map>
 #include <string>
 
 namespace game {
@@ -63,6 +64,18 @@ private:
     // Convierte la transición en curso en una sostenida en negro.
     void upgradeToHold(const std::string& scene);
 
+    // Un avance de reloj por fase (convención §4: tabla, no cadena de if).
+    void tickIdle(int iteration);
+    void tickFadingOut(int iteration);
+    void tickHolding(int iteration);
+    void tickFadingIn(int iteration);
+
+    // Ticks transcurridos del fundido en curso (fija el inicio la primera
+    // vez, retomando lo ya recorrido si venía de un fundido de entrada).
+    int elapsedAt(int iteration);
+
+    using PhaseTicker = void (SceneTransition::*)(int);
+
     int fadeTicks_;
     bool holdAtBlack_ = false;
     Phase phase_ = Phase::Idle;
@@ -73,6 +86,8 @@ private:
     int resumeElapsed_ = 0;
     int alpha_ = 0;
     bool swapPending_ = false;
+
+    std::map<Phase, PhaseTicker> phaseTickers_;
 };
 
 }  // namespace game

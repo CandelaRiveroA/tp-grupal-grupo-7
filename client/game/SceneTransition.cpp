@@ -5,7 +5,13 @@
 namespace game {
 
 SceneTransition::SceneTransition(const int fadeTicks)
-	: fadeTicks_(fadeTicks > 0 ? fadeTicks : 1) {}
+	: fadeTicks_(fadeTicks > 0 ? fadeTicks : 1),
+	  phaseTickers_{
+		  {Phase::Idle, &SceneTransition::tickIdle},
+		  {Phase::FadingOut, &SceneTransition::tickFadingOut},
+		  {Phase::Holding, &SceneTransition::tickHolding},
+		  {Phase::FadingIn, &SceneTransition::tickFadingIn},
+	  } {}
 
 void SceneTransition::changeTo(const std::string& scene,
 			       const bool holdAtBlack) {
@@ -49,40 +55,45 @@ void SceneTransition::upgradeToHold(const std::string& scene) {
 }
 
 void SceneTransition::tick(const int iteration) {
-	if (phase_ == Phase::Idle) {
-		alpha_ = 0;
-		return;
-	}
-	if (phase_ == Phase::Holding) {
-		// Negro sostenido hasta release().
-		alpha_ = kFadeOpaqueAlpha;
-		return;
-	}
+	(this->*phaseTickers_.at(phase_))(iteration);
+}
+
+int SceneTransition::elapsedAt(const int iteration) {
 	if (startIteration_ < 0) {
 		startIteration_ = iteration - resumeElapsed_;
 		resumeElapsed_ = 0;
 	}
-	const int elapsed = iteration - startIteration_;
+	return iteration - startIteration_;
+}
 
-	if (phase_ == Phase::FadingOut) {
-		if (elapsed < fadeTicks_) {
-			alpha_ = kFadeOpaqueAlpha * elapsed / fadeTicks_;
-			return;
-		}
-		alpha_ = kFadeOpaqueAlpha;
-		if (holdAtBlack_) {
-			// Se queda en negro; el cambio de datos espera al OK.
-			phase_ = Phase::Holding;
-			return;
-		}
-		// Negro total: el instante del cambio de datos.
-		phase_ = Phase::FadingIn;
-		startIteration_ = iteration;
-		swapPending_ = true;
+void SceneTransition::tickIdle(const int /*iteration*/) { alpha_ = 0; }
+
+void SceneTransition::tickHolding(const int /*iteration*/) {
+	// Negro sostenido hasta release().
+	alpha_ = kFadeOpaqueAlpha;
+}
+
+void SceneTransition::tickFadingOut(const int iteration) {
+	const int elapsed = elapsedAt(iteration);
+	if (elapsed < fadeTicks_) {
+		alpha_ = kFadeOpaqueAlpha * elapsed / fadeTicks_;
 		return;
 	}
+	alpha_ = kFadeOpaqueAlpha;
+	if (holdAtBlack_) {
+		// Se queda en negro; el cambio de datos espera al OK.
+		phase_ = Phase::Holding;
+		return;
+	}
+	// Negro total: el instante del cambio de datos.
+	phase_ = Phase::FadingIn;
+	startIteration_ = iteration;
+	swapPending_ = true;
+}
 
-	// FadingIn: el negro baja hasta desaparecer.
+void SceneTransition::tickFadingIn(const int iteration) {
+	// El negro baja hasta desaparecer.
+	const int elapsed = elapsedAt(iteration);
 	if (elapsed < fadeTicks_) {
 		alpha_ = kFadeOpaqueAlpha * (fadeTicks_ - elapsed) / fadeTicks_;
 		return;

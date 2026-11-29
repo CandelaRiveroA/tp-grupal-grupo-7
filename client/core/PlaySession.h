@@ -12,6 +12,7 @@
 #include "core/SessionSounds.h"
 #include "core/WindowConfig.h"
 #include "game/ActionResolver.h"
+#include "game/AmbientSoundScheduler.h"
 #include "game/AmbienceDirector.h"
 #include "game/CommunityBoardResolver.h"
 #include "game/CommunityPopupState.h"
@@ -370,6 +371,7 @@ private:
     ToolUseSounds toolUseSounds_;
     ActionSounds actionSounds_;
     game::ResourceAudioCue resourceAudioCue_;
+    game::AmbientSoundScheduler ambientSounds_;
     SessionSounds sessionSounds_;
     game::FarmSelection farmSelection_;
     game::EnterSelection enterSelection_;

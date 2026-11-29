@@ -578,10 +578,10 @@ void PlaySession::tick(int iteration) {
         bannerQueue_.push(obtained.contentId);
     }
 
-    // Sonidos del mundo (los cues de los animales): los emite la fuente
-    // en el estado, el cliente solo los reproduce. El filtro por sala
-    // (game::SoundGate) se conecta cuando haya más de una (el granero).
-    for (const game::ViewSoundEvent& event: state.soundEvents) {
+    // Sonidos ambientales de las entidades (cacareo, mugido). Los agenda
+    // la presentación: el servidor no sabe de sonidos.
+    for (const game::ViewSoundEvent& event:
+         ambientSounds_.update(state.entities, iteration)) {
         audio_.playCue(event.cue);
     }
     bannerQueue_.tick();

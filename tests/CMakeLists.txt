@@ -120,6 +120,7 @@ target_sources(taller_tests
     world_map_loader_test.cpp
     map_scene_adapter_test.cpp
     scene_element_index_test.cpp
+    ambient_sound_scheduler_test.cpp
     structure_selection_test.cpp
     real_overlay_assets_test.cpp
     real_editor_world_test.cpp

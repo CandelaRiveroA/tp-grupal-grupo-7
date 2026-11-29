@@ -298,7 +298,7 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/game/ObjectPicker.cpp
         client/game/DialogAnimator.cpp
         client/game/SoundCue.cpp
-        client/game/SoundGate.cpp
+        client/game/AmbientSoundScheduler.cpp
         client/game/MoveCommand.cpp
         client/game/PlayerController.cpp
         client/game/ViewMotion.cpp

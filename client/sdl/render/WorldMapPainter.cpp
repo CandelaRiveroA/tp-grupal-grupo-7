@@ -125,8 +125,8 @@ void WorldMapPainter::drawPinLabel(const game::WorldMapPin& pin,
 		pin.displayName, config_.pinLabel.fontSize,
 		config_.pinLabel.bold, config_.pinLabel.font);
 	const world::PixelBox box = layout.pinLabelBox(outerBox, textWidth);
-	modalPainter_.fillRect(box, config_.modal.parchmentColor);
-	text_.draw(pin.displayName, box, config_.modal.inkColor,
+	modalPainter_.fillRect(box, config_.modal.shell.parchmentColor);
+	text_.draw(pin.displayName, box, config_.modal.shell.inkColor,
 		   config_.pinLabel.fontSize, config_.pinLabel.bold,
 		   config_.pinLabel.font);
 }

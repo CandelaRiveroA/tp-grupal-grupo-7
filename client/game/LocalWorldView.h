@@ -385,7 +385,7 @@ struct LocalWorldView {
 
     // Sube solo con los mensajes que llegan de OTRO jugador: no cuenta lo
     // que mandó el local (el servidor se lo devuelve) ni los avisos de
-    // sistema. Lo lee ChatCue para avisar con un sonido.
+    // sistema.
     int incomingChatVersion = 0;
 
     // Suma un contenido al inventario (la regla genérica: apila por

@@ -1,10 +1,12 @@
 #pragma once
 
+#include <optional>
 #include <string>
 #include <vector>
 
 #include "world/Color.h"
 #include "world/Grid.h"
+#include "world/PagedModal.h"
 #include "world/PixelBox.h"
 #include "world/ScenePixelMapper.h"
 #include "world/ViewDirection.h"
@@ -54,15 +56,32 @@ struct PropEnter {
 	Direction facing;
 };
 
+struct PortraitFrame {
+	std::string sheet;
+	int cellWidth = 0;
+	int cellHeight = 0;
+	int inset = 0;
+	int offsetX = 0;
+	int offsetY = 0;
+};
+
+struct FramedPortrait {
+	std::optional<PixelBox> frame;
+	PixelBox portrait;
+};
+
 struct NpcPortrait {
 	std::string sheet;
 	int cellWidth = 0;
 	int cellHeight = 0;
 	GridCell at{0, 0};
 	GridSpan span{1, 1};
+	std::optional<PortraitFrame> frame;
 
 	// Caja destino que contiene al retrato sin deformarlo.
 	PixelBox fit(const PixelBox& box) const;
+
+	FramedPortrait framedBoxes(const PixelBox& portraitBox) const;
 };
 
 // Botón de cerrar de un popup (la X arriba a la derecha, FUERA del panel,
@@ -86,32 +105,15 @@ struct CloseButton {
 	bool contains(const PixelBox& panel, const PixelPoint& point) const;
 };
 
-// Rectángulo de slots del panel del popup.
-struct NpcGridBox {
-	GridCell at{0, 0};
-	GridSpan span{1, 1};
-};
-
 struct NpcPopupStyle {
-	GridSpan grid{0, 0};
-	NpcGridBox portrait;
-	NpcGridBox text;
-	int portraitInset = 0;
-	PixelPoint portraitOffset{0, 0};
-	double portraitScale = 1.0;
-	int textInset = 0;
-	PixelPoint textOffset{0, 0};
+	ModalShellSpec shell;
+	PixelSize portraitSize{0, 0};
+	int padding = 0;
+	int gap = 0;
+	int textWidth = 0;
 	int textSize = 0;
 	int lineGap = 0;
 	Color textColor{0, 0, 0, 255};
-
-	PixelBox portraitBox(const PixelBox& panel) const;
-	PixelBox placePortrait(const PixelBox& fitted) const;
-	PixelBox textBox(const PixelBox& panel) const;
-
-private:
-	PixelBox areaBox(const PixelBox& panel, const NpcGridBox& area,
-			 int inset) const;
 };
 
 }

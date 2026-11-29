@@ -34,6 +34,11 @@ private:
 	// `[roles.<role>]` -> comportamiento del click por rol.
 	void readRoles(WorldOverlay& overlay) const;
 
+	void readWindows(WorldOverlay& overlay) const;
+
+	WindowArt readWindowArt(const std::string& base,
+				const WorldOverlay& overlay) const;
+
 	// `[[maps.<id>.elements]]` -> decoraciones iniciales, con la misma
 	// sintaxis (y el mismo lector) que scenes.toml.
 	void readMapElements(WorldOverlay& overlay) const;

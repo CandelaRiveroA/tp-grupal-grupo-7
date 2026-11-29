@@ -19,11 +19,14 @@
 #include "qt/LobbyWindow.h"
 #include "sdl/audio/MusicPlayer.h"
 #include "sdl/log/Logger.h"
+#include "world/AmbienceConfigLoader.h"
+#include "world/AudioKeys.h"
 #include "world/CharacterCatalog.h"
 #include "world/CharacterCatalogLoader.h"
 #include "world/CharacterPaletteLoader.h"
 #include "world/CharacterPalettes.h"
 #include "world/ChatConfigLoader.h"
+#include "world/CommunityCatalog.h"
 #include "world/ConfigError.h"
 #include "world/CreatureCatalog.h"
 #include "world/CursorConfigLoader.h"
@@ -35,13 +38,14 @@
 #include "world/Grid.h"
 #include "world/InventoryConfigLoader.h"
 #include "world/InventoryLayout.h"
-#include "world/CommunityCatalog.h"
+#include "world/MapIdSetLoader.h"
 #include "world/MapSceneAdapter.h"
 #include "world/MarketCatalog.h"
 #include "world/NpcCatalog.h"
 #include "world/OverlayLoader.h"
 #include "world/ObtainedBannerCatalog.h"
 #include "world/ObtainedBannerConfigLoader.h"
+#include "world/ObtainedSoundConfigLoader.h"
 #include "world/PromptLayout.h"
 #include "world/ResourceCatalog.h"
 #include "world/ResourceConfigLoader.h"
@@ -162,6 +166,8 @@ std::optional<int> Application::runGame(SessionConfig session) {
         const world::HudOverlayCatalog lighting =
                 world::HudOverlayConfigLoader().loadFromFile(
                         core::assetPath(core::kLightingFile));
+        const world::MapIdSet unlitMaps = world::MapIdSetLoader().loadFromFile(
+                core::assetPath(core::kLightingFile), world::kKeyUnlitMaps);
         // La fuente de texto y el prompt del popup: datos puros cuya
         // traducción vive en su constructor (mismo ConfigError del
         // catch único de este borde).
@@ -174,6 +180,11 @@ std::optional<int> Application::runGame(SessionConfig session) {
         const world::SettingsLayout settings(core::assetPath(core::kSettingsFile));
         const world::WorldMapConfig worldMap(core::assetPath(core::kWorldMapFile));
         const world::VictoryConfig victory(core::assetPath(core::kVictoryFile));
+        const world::AmbienceCatalog ambience =
+                world::AmbienceConfigLoader().loadFromFile(core::assetPath(core::kAmbienceFile));
+        const world::ObtainedSoundCatalog obtainedSounds =
+                world::ObtainedSoundConfigLoader().loadFromFile(
+                        core::assetPath(core::kObtainedSoundsFile));
         const int toolUseDuration =
                 characters.dataFor(world::CreatureKind::Player).toolUseDurationTicks();
         std::unique_ptr<game::NetworkGameClient> gameClient =
@@ -212,6 +223,7 @@ std::optional<int> Application::runGame(SessionConfig session) {
         const std::string initialMap = gameClient->initialMapId();
         world::SceneDescription scene = world::MapSceneAdapter(overlay).adapt(world, initialMap);
         world::Scenario scenario(config_, std::move(scene));
+        sdl::MusicPlayer music;
         PlaySession playSession(config_, scenario, *gameClient, characters, npcs, market,
                                 community, inventory,
                                 toolOverlay, resources, banner, digits, cursors, dialogs, font,
@@ -220,8 +232,9 @@ std::optional<int> Application::runGame(SessionConfig session) {
                                 // ahora los manda el server por red, y este
                                 // puntero apagado deja los disparadores de
                                 // prueba (teclas de test) inertes.
-                                hudOverlays, lighting, palettes, nullptr, worldPath, initialMap,
-                                minimapDir);
+                                hudOverlays, lighting, unlitMaps, palettes, ambience,
+                                obtainedSounds, music, nullptr,
+                                worldPath, initialMap, minimapDir);
         if (playSession.run()) {
             return std::nullopt;
         }

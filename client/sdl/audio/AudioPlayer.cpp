@@ -15,6 +15,7 @@ AudioPlayer::AudioPlayer()
 			  AUDIO_CHUNK_SIZE) < 0) {
 		throw SDL2pp::Exception("Mix_OpenAudio");
 	}
+	Mix_AllocateChannels(AUDIO_MIX_CHANNELS);
 
 	for (int i = 0; i < kSoundCount; ++i) {
 		const SoundSpec& spec = kSounds[static_cast<std::size_t>(i)];
@@ -35,7 +36,44 @@ AudioPlayer::~AudioPlayer() {
 	for (Mix_Chunk* chunk : chunks_) {
 		Mix_FreeChunk(chunk);
 	}
+	for (const auto& entry : loopChunks_) {
+		Mix_FreeChunk(entry.second);
+	}
 	Mix_CloseAudio();
+}
+
+void AudioPlayer::playLoop(const std::string& file) {
+	if (loopChannels_.count(file) != 0) {
+		return;
+	}
+	auto found = loopChunks_.find(file);
+	if (found == loopChunks_.end()) {
+		Mix_Chunk* loaded = Mix_LoadWAV(core::soundPath(file).c_str());
+		if (loaded == nullptr) {
+			logger_.warning(AUDIO_LOOP_LOAD_FAILED);
+			logger_.warning(Mix_GetError());
+		}
+		found = loopChunks_.emplace(file, loaded).first;
+	}
+	if (found->second == nullptr) {
+		return;
+	}
+	const int channel = Mix_PlayChannel(-1, found->second, -1);
+	if (channel < 0) {
+		logger_.warning(AUDIO_LOOP_NO_CHANNEL);
+		logger_.warning(Mix_GetError());
+		return;
+	}
+	loopChannels_[file] = channel;
+}
+
+void AudioPlayer::stopLoop(const std::string& file) {
+	const auto found = loopChannels_.find(file);
+	if (found == loopChannels_.end()) {
+		return;
+	}
+	Mix_HaltChannel(found->second);
+	loopChannels_.erase(found);
 }
 
 void AudioPlayer::play(SoundId id) {

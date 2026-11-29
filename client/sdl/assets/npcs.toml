@@ -3,16 +3,26 @@
 # autocontenido; el estilo del popup se comparte por nombre.
 
 [popup_styles.default]
-grid           = [9, 3]
-portrait       = [0, 0, 3, 3]
-text           = [3, 0, 6, 3]
-portrait_inset = 6
-portrait_offset = [7, 0]
-text_inset     = 6
-text_size      = 19
-text_offset    = [-10, 10]
-line_gap       = 0
-text_color     = [62, 39, 17, 255]
+portrait_size = [162, 162]
+padding       = 6
+gap           = 16
+text_width    = 346
+text_size     = 19
+line_gap      = 0
+text_color    = [62, 39, 17, 255]
+
+[popup_styles.default.panel]
+width_fraction  = 0.9
+height_fraction = 0.9
+min_size        = [320, 240]
+frame_pad       = 22
+bg_inset        = 10
+
+[popup_styles.default.colors]
+backdrop    = [0, 0, 0, 140]
+parchment   = [246, 212, 158, 255]
+wood_border = [91, 43, 22, 255]
+ink         = [62, 39, 17, 255]
 
 # Botón de cerrar de los popups de contenedor (el cofre): la X arriba a la
 # derecha, FUERA del panel. `size` es el tamaño en pantalla; `inset` =
@@ -48,6 +58,12 @@ Usa estos comandos en el chat para comerciar:
   cell   = [16, 16]
   region = [0, 0, 4, 4]
 
+    [npcs.portrait.frame]
+    sheet = "ui/marcoRetrato.png"
+    cell  = [80, 80]
+    inset = 6
+    offset = [-3, 0]
+
 # Marnie, Clint y Robin: mismo patrón que Pierre (cuerpo 1x2 celdas de la hoja
 # NPC_<Nombre>.png, retrato 4x4 celdas de <Nombre>Port.png). `at` es la
 # posición POR DEFECTO: la real la manda la fuente de estado (servidor) en
@@ -77,6 +93,12 @@ Usa estos comandos en el chat para comerciar:
   cell   = [16, 16]
   region = [0, 0, 4, 4]
 
+    [npcs.portrait.frame]
+    sheet = "ui/marcoRetrato.png"
+    cell  = [80, 80]
+    inset = 6
+    offset = [-3, 0]
+
 [[npcs]]
 id    = "clint"
 room  = "blacksmith"
@@ -86,7 +108,6 @@ text  = """
 
 Usa estos comandos en el chat para comerciar:
         /consultar_catalogo
-        /comprar producto cantidad
         /vender producto cantidad"""
 
   [npcs.body]
@@ -100,6 +121,12 @@ Usa estos comandos en el chat para comerciar:
   sheet  = "Players/NPCs/ClintPort.png"
   cell   = [16, 16]
   region = [0, 0, 4, 4]
+
+    [npcs.portrait.frame]
+    sheet = "ui/marcoRetrato.png"
+    cell  = [80, 80]
+    inset = 6
+    offset = [-3, 0]
 
 [[npcs]]
 id    = "robin"
@@ -124,6 +151,12 @@ Usa estos comandos en el chat para comerciar:
   sheet  = "Players/NPCs/RobinPort.png"
   cell   = [16, 16]
   region = [0, 0, 4, 4]
+
+    [npcs.portrait.frame]
+    sheet = "ui/marcoRetrato.png"
+    cell  = [80, 80]
+    inset = 6
+    offset = [-3, 0]
 
 # Popup del centro comunitario: contenido de un edificio del editor. No es
 # un NPC de ninguna escena: su `room` ("popup") no coincide con ningún mapa,
@@ -196,18 +229,13 @@ room = "prop"
   cell  = [16, 16]
   at    = [0, 0]
   span  = [2, 4]
-  # 2x4 celdas de 16 px a escala 3 = 3x6 celdas lógicas de 32 px.
-  drawn = [96, 192]
-  zoom  = false
   cells = [ [4,10],[5,10],
             [4,11],[5,11],
             [6,12],[7,12],
             [0,10],[1,10] ]
 
-  # La celda que manda la fuente (la del server, donde se acuesta) es 1 a
-  # la derecha y 2 arriba de la base del sprite.
   [npcs.furniture]
-  anchor = [1, 2]
+  anchor = [0, 1]
 
   # Al dormir, las filas 2-3 (mitad + pie) tapan al jugador; la cabecera
   # queda detrás (la cabeza se ve sobre la almohada).

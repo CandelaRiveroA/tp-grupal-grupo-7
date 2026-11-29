@@ -344,7 +344,7 @@ TEST(WorldValidatorTest, MarkerNotWalkable) {
 	Map& cabin = mapOf(world, "cabin_1");
 	cabin.baseCollision[0] = true;
 	cabin.rebuildCollision();
-	markerOf(cabin, MarkerKind::Bed).cell = {1, 3};
+	markerOf(cabin, MarkerKind::Bed).cell = {0, 2};
 	expectIssue(world, IssueCode::MarkerNotWalkable);
 }
 
@@ -383,18 +383,19 @@ TEST(WorldValidatorTest, TallMarkerChecksSecondRowBoundsAndCollision) {
 	expectIssue(outWorld, IssueCode::MarkerOutOfBounds);
 
 	World overhangLeft = defaultWorld();
-	markerOf(mapOf(overhangLeft, "cabin_1"), MarkerKind::Bed).cell = {0, 4};
+	Map& overhangCabin = mapOf(overhangLeft, "cabin_1");
+	markerOf(overhangCabin, MarkerKind::Bed).cell = {overhangCabin.width - 1, 4};
 	expectIssue(overhangLeft, IssueCode::MarkerOutOfBounds);
 
 	World overhangTop = defaultWorld();
-	markerOf(mapOf(overhangTop, "cabin_1"), MarkerKind::Bed).cell = {2, 2};
+	markerOf(mapOf(overhangTop, "cabin_1"), MarkerKind::Bed).cell = {2, 1};
 	expectIssue(overhangTop, IssueCode::MarkerOutOfBounds);
 
 	World blockedWorld = defaultWorld();
 	Map& blockedCabin = mapOf(blockedWorld, "cabin_1");
 	blockedCabin.baseCollision[blockedCabin.cellIndex({2, 2})] = true;
 	blockedCabin.rebuildCollision();
-	markerOf(blockedCabin, MarkerKind::Bed).cell = {1, 4};
+	markerOf(blockedCabin, MarkerKind::Bed).cell = {2, 4};
 	expectIssue(blockedWorld, IssueCode::MarkerNotWalkable);
 
 	World windowOutWorld = defaultWorld();
@@ -414,7 +415,7 @@ TEST(WorldValidatorTest, MapRulesCanPlaceAndUniqueChecks) {
 
 	EXPECT_TRUE(rules.canPlaceMarker(cabin, MarkerKind::Bed, {4, 4}));
 	EXPECT_FALSE(rules.canPlaceMarker(cabin, MarkerKind::Bed, {1, 4}));
-	EXPECT_FALSE(rules.canPlaceMarker(cabin, MarkerKind::Bed, {0, 3}));
+	EXPECT_FALSE(rules.canPlaceMarker(cabin, MarkerKind::Bed, {0, 1}));
 	EXPECT_FALSE(rules.canPlaceMarker(
 		cabin, MarkerKind::Bed, {2, cabin.height - 1}));
 	EXPECT_TRUE(

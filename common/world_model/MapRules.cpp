@@ -9,10 +9,10 @@ namespace worldmodel {
 
 MapRules::MapRules()
 	: markerSpecs_{
-		  // En SDL la cama ocupa 3x6 celdas y su celda de dormir queda en [1, 3] desde la esquina sup-izq.
-		  {MarkerKind::Bed, MarkerSpec{6, true, false, 3, {-1, -3}}},
+		  {MarkerKind::Bed, MarkerSpec{4, true, false, 2, {0, -2}}},
 		  {MarkerKind::GeneralWindow, MarkerSpec{2, false, true}},
 		  {MarkerKind::CoopWindow, MarkerSpec{1, false, true}},
+		  {MarkerKind::SmallWindow, MarkerSpec{2, false, true}},
 	  } {
 	const auto add = [this](const std::string& id, MapKind kind) -> MapRule& {
 		rules_.push_back(MapRule{});
@@ -37,7 +37,8 @@ MapRules::MapRules()
 		MapRule& cabin = add(cabinId(k), MapKind::Cabin);
 		cabin.allowedMarkers = {MarkerKind::Bed,
 					MarkerKind::GeneralWindow,
-					MarkerKind::CoopWindow};
+					MarkerKind::CoopWindow,
+					MarkerKind::SmallWindow};
 		cabin.requiredMarkers = {{MarkerKind::Bed, true}};
 		cabin.requiredPortals = {PortalKind::InteriorExit};
 		cabin.interiorObject = ObjectRole::Cabin;
@@ -63,7 +64,8 @@ MapRules::MapRules()
 	for (const ShopRuleSpec& spec : shops) {
 		MapRule& shop = add(spec.id, spec.mapKind);
 		shop.allowedMarkers = {spec.merchant, MarkerKind::GeneralWindow,
-				       MarkerKind::CoopWindow};
+				       MarkerKind::CoopWindow,
+				       MarkerKind::SmallWindow};
 		shop.requiredMarkers = {{spec.merchant, true}};
 		shop.requiredPortals = {PortalKind::InteriorExit};
 		shop.interiorObject = spec.role;

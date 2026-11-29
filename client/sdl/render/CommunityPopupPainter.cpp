@@ -27,6 +27,8 @@ CommunityPopupPainter::CommunityPopupPainter(
 	, characters_(characters)
 	, catalog_(catalog)
 	, modalPainter_(context, inventoryHud, text, catalog.style().modal)
+	, sprites_(sheets)
+	, qualitySlots_(modalPainter_, sprites_)
 	, visualDrawers_{
 		  {world::CommunityVisualKind::CropQualities,
 		   &CommunityPopupPainter::drawCropQualitiesVisual},
@@ -112,7 +114,7 @@ void CommunityPopupPainter::drawSetHeader(
 	}
 
 	if (section.done) {
-		drawVisual(style.sprites.setDone,
+		sprites_.draw(style.sprites.setDone,
 			   layout.headerBadgeBox(helpBtn));
 		return;
 	}
@@ -153,7 +155,7 @@ void CommunityPopupPainter::drawCard(const world::CommunityPopupLayout& layout,
 			       style.colors.amountColor,
 			       style.card.amountSize, false);
 	}
-	drawVisual(row.done ? style.sprites.checkboxDone
+	sprites_.draw(row.done ? style.sprites.checkboxDone
 			    : style.sprites.checkboxEmpty,
 		   layout.checkboxBox(card));
 }
@@ -177,18 +179,13 @@ void CommunityPopupPainter::drawCropQualitiesVisual(
 		return;
 	}
 	const world::CommunityPopupStyle& style = catalog_.style();
-	const int harvestStage = crop->finalStage();
+	const QualitySlotLook look{style.colors.spriteSlotBg,
+				   style.modal.shell.woodBorderColor,
+				   style.card.qualitySlotBorder};
 	for (std::size_t i = 0; i < row.visual.cropQualities.size(); ++i) {
 		const world::PixelBox slot = layout.qualitySlotBox(card, i);
-		modalPainter_.drawBorderedBox(slot, style.colors.spriteSlotBg,
-					      style.modal.shell.woodBorderColor,
-					      style.card.qualitySlotBorder);
-		const world::SpriteVisual* sprite = crop->spriteForStage(
-			harvestStage, row.visual.cropQualities[i]);
-		if (sprite != nullptr) {
-			drawFittedVisual(*sprite,
-					 layout.qualitySpriteBox(slot));
-		}
+		qualitySlots_.drawSlot(*crop, row.visual.cropQualities[i], slot,
+				       layout.qualitySpriteBox(slot), look);
 	}
 }
 
@@ -209,7 +206,7 @@ void CommunityPopupPainter::drawCoinVisual(
 	const world::CommunityPopupLayout& layout,
 	const world::CommunityRow& row, const world::PixelBox& card,
 	const int /*iteration*/) {
-	drawFittedVisual(catalog_.style().sprites.coin,
+	sprites_.drawFitted(catalog_.style().sprites.coin,
 			 layout.spriteBox(card, false, row.visual.spriteSize,
 					  row.visual.spriteOffsetY));
 }
@@ -222,7 +219,7 @@ void CommunityPopupPainter::drawContentIconVisual(
 	if (visual == nullptr) {
 		return;
 	}
-	drawFittedVisual(*visual,
+	sprites_.drawFitted(*visual,
 			 layout.spriteBox(card, false, row.visual.spriteSize,
 					  row.visual.spriteOffsetY));
 }
@@ -256,19 +253,6 @@ void CommunityPopupPainter::drawCreature(const world::CreatureKind kind,
 	const Flip flip =
 		appearance.mirrored ? Flip::Horizontal : Flip::None;
 	sprite.draw(*appearance.pose, drawBox, flip);
-}
-
-void CommunityPopupPainter::drawVisual(const world::SpriteVisual& visual,
-				       const world::PixelBox& box) {
-	sheets_.sheet(visual.sheetImage, core::assetPath(visual.sheetImage),
-		      visual.cellWidth, visual.cellHeight)
-		.drawBlock(visual.col, visual.row, visual.cols, visual.rows,
-			   SDL2pp::Rect(box.x, box.y, box.width, box.height));
-}
-
-void CommunityPopupPainter::drawFittedVisual(const world::SpriteVisual& visual,
-					     const world::PixelBox& box) {
-	drawVisual(visual, visual.fitIn(box));
 }
 
 void CommunityPopupPainter::drawFooter(

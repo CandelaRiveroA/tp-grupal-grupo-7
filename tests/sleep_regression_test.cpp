@@ -20,14 +20,14 @@ TEST(SleepRegressionTest, CamaDelServidorSePuedePulsarEnTodaSuCaja) {
     game::LocalWorldView view;
     view.placedFurniture.push_back(game::ViewFurniture{"bed", 9, 5});
 
-    // Base (9,5), esquina superior (9,2), celdas de 32 px.
-    for (const world::PixelPoint point: {world::PixelPoint{288, 64},
-                                        world::PixelPoint{351, 191}}) {
+    // Base (9,6), esquina superior (9,3), celdas de 32 px.
+    for (const world::PixelPoint point: {world::PixelPoint{288, 96},
+                                        world::PixelPoint{351, 223}}) {
         const game::PickTarget target = picker.pick(point, view, motion, 0, 32);
         EXPECT_EQ(target.kind, game::PickTarget::Kind::Furniture);
         EXPECT_EQ(target.index, 0u);
     }
-    EXPECT_EQ(picker.pick({352, 192}, view, motion, 0, 32).kind,
+    EXPECT_EQ(picker.pick({352, 224}, view, motion, 0, 32).kind,
               game::PickTarget::Kind::None);
 }
 

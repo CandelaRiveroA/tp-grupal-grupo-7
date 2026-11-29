@@ -189,6 +189,16 @@ endif()
 if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
     add_library(taller_client_world STATIC
         client/world/ConfigError.cpp
+        client/world/AmbienceCatalog.cpp
+        client/world/AmbienceConfigLoader.cpp
+        client/world/HourWindow.cpp
+        client/world/MapIdSet.cpp
+        client/world/MapIdSetReader.cpp
+        client/world/MapIdSetLoader.cpp
+        client/game/NightLight.cpp
+        client/world/ObtainedSoundCatalog.cpp
+        client/world/ObtainedSoundConfigLoader.cpp
+        client/game/AmbienceDirector.cpp
         client/world/SceneConfigLoader.cpp
         client/world/SceneTomlReader.cpp
         client/world/SceneSwitcher.cpp
@@ -224,10 +234,13 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/world/InventoryLayout.cpp
         client/world/NpcCatalog.cpp
         client/world/NpcVisuals.cpp
+        client/world/NpcPopupLayout.cpp
         client/world/MarketCatalog.cpp
         client/world/CommunityCatalog.cpp
         client/world/CommunityPopupStyle.cpp
-        client/world/MarketPopupStyle.cpp
+        client/world/QualitySlotRow.cpp
+        client/world/MarketPaging.cpp
+        client/world/MarketPopupLayout.cpp
         client/world/MarketSideNames.cpp
         client/world/CropQualityNames.cpp
         client/world/MarketOfferResolver.cpp
@@ -265,6 +278,7 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/world/ChatPanel.cpp
 
         client/world/HudFillLayout.cpp
+        client/world/HudSlotLayout.cpp
         client/world/HudOverlayConfigLoader.cpp
         client/world/ScenePixelMapper.cpp
         client/world/ElementLayout.cpp
@@ -274,7 +288,7 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/game/ViewSpatialIndex.cpp
         client/game/FootstepCue.cpp
         client/game/ResourceAudioCue.cpp
-        client/game/ChatCue.cpp
+        client/game/ValueChangeCue.cpp
         client/game/ObtainedBannerQueue.cpp
         client/game/LocalWorldView.cpp
         client/game/FloorItems.cpp
@@ -292,6 +306,7 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/game/MarketPopupState.cpp
         client/game/CommunityBoardResolver.cpp
         client/game/CommunityPopupState.cpp
+        client/game/PagedModalState.cpp
         client/game/MarketSetCycle.cpp
         client/game/PropAnimator.cpp
         client/game/FurnitureKey.cpp
@@ -345,6 +360,8 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/game/ToolUseCue.cpp
         client/game/ActionStartCue.cpp
         client/core/ToolUseSounds.cpp
+        client/core/ObtainedSounds.cpp
+        client/core/SessionSounds.cpp
         client/core/ActionSounds.cpp
         client/game/CarrySelection.cpp
         client/game/PlantingSelection.cpp

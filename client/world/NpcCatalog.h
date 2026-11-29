@@ -85,6 +85,8 @@ private:
 		const tomlcfg::TomlDocument& doc, const std::string& path) const;
 	NpcDef readNpc(const tomlcfg::TomlDocument& doc,
 		       std::size_t index) const;
+	std::optional<PortraitFrame> readPortraitFrame(const tomlcfg::TomlDocument& doc,
+						       const std::string& base) const;
 
 	std::map<std::string, NpcPopupStyle> styles_;
 	CloseButton closeButton_;

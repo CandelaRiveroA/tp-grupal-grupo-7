@@ -185,7 +185,6 @@ std::vector<ServerMessage> WorldView::sync(const World& world, uint8_t player_id
         }
     }
     out.push_back(ServerGold{world.get_player(player_id).get_gold()});
-    out.push_back(ServerGold{world.get_player(player_id).get_gold()});
     // Cierra el lote: el cliente aplica todo recién al ver este mensaje.
     for (uint8_t id = 1; id <= 5; ++id) {
         const auto set = static_cast<CommunitySet>(id);

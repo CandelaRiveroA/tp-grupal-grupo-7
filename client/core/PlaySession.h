@@ -8,12 +8,15 @@
 #include "core/StartupScreens.h"
 #include "core/ActionSounds.h"
 #include "core/ToolUseSounds.h"
+#include "core/AmbienceMusic.h"
+#include "core/SessionSounds.h"
 #include "core/WindowConfig.h"
 #include "game/ActionResolver.h"
+#include "game/AmbienceDirector.h"
 #include "game/CommunityBoardResolver.h"
 #include "game/CommunityPopupState.h"
 #include "game/ContainerSession.h"
-#include "game/ChatCue.h"
+#include "game/NightLight.h"
 #include "game/DayPhase.h"
 #include "game/DialogAnimator.h"
 #include "game/EnterSelection.h"
@@ -40,6 +43,7 @@
 #include "game/ViewMotion.h"
 #include "game/WorldMapState.h"
 #include "sdl/audio/AudioCatalog.h"
+#include "sdl/audio/AmbienceAudio.h"
 #include "sdl/audio/AudioMixer.h"
 #include "sdl/audio/AudioPlayer.h"
 #include "sdl/context/SdlContext.h"
@@ -57,6 +61,7 @@
 #include "sdl/render/FurnitureGhostPainter.h"
 #include "sdl/render/InventoryHud.h"
 #include "sdl/render/MarketPopupPainter.h"
+#include "world/MarketPopupLayout.h"
 #include "sdl/render/NameplatePainter.h"
 #include "sdl/render/NoticePainter.h"
 #include "sdl/render/NpcPopupPainter.h"
@@ -69,6 +74,7 @@
 #include "world/CommunityCatalog.h"
 #include "sdl/render/WorldMapPainter.h"
 #include "world/CursorCatalog.h"
+#include "world/AmbienceCatalog.h"
 #include "world/CreatureCatalog.h"
 #include "world/DialogCatalog.h"
 #include "world/FarmCatalogs.h"
@@ -132,7 +138,10 @@ public:
                 const world::VictoryConfig& victory,
                 const world::HudOverlayCatalog& hudOverlays,
                 const world::HudOverlayCatalog& lighting,
+                const world::MapIdSet& unlitMaps,
                 const world::CharacterPalettes& palettes,
+                const world::AmbienceCatalog& ambience,
+                const world::ObtainedSoundCatalog& obtainedSounds, core::AmbienceMusic& music,
                 game::EnemyTestTrigger* enemyTestTrigger = nullptr,
                 const std::string& worldPath = "",
                 std::string initialSceneId = "farm",
@@ -233,6 +242,10 @@ private:
     void toggleDemoCatalog();
     void openMarketFromView(const game::LocalWorldView& view);
     void drawMarketCatalog();
+    world::MarketControl marketControlAt(const world::PixelPoint& point) const;
+    void handleMarketClick(const game::PointerClick& click);
+    void prevMarketPage();
+    void nextMarketPage();
 
     // Popup del Centro Comunitario (se abre desde el edificio y se cierra con ESC):
     // las secciones se resuelven de la vista cada frame; el dibujo no cambia
@@ -266,6 +279,7 @@ private:
     // Mientras el botón sigue apretado la perilla sigue al mouse; al
     // soltarlo termina el arrastre y se aplica el volumen al mixer.
     void dragSettingsSlider();
+    void drawNightLight();
     // Fija el volumen de la categoría desde la x del mouse y lo aplica.
     void setVolumeFromPointer(world::SoundCategory category, int x);
 
@@ -364,6 +378,7 @@ private:
     // (ui/lighting.toml) y dibujado antes de los HUD, modulado por la
     // intensidad de DayPhase.
     sdl::HudOverlayPainter lightingPainter_;
+    game::NightLight nightLight_;
     game::ObtainedBannerQueue bannerQueue_;
     sdl::InputManager input_;
     sdl::AudioPlayer audio_;
@@ -376,8 +391,7 @@ private:
     ToolUseSounds toolUseSounds_;
     ActionSounds actionSounds_;
     game::ResourceAudioCue resourceAudioCue_;
-    // Avisa con un sonido cuando llega un mensaje de otro jugador.
-    game::ChatCue chatCue_;
+    SessionSounds sessionSounds_;
     game::FarmSelection farmSelection_;
     game::EnterSelection enterSelection_;
     // De dónde sale la capa frontal -> quién la pinta (tabla, no switch).
@@ -459,6 +473,7 @@ private:
     // Popup del catálogo del comerciante: se declara después de
     // marketCatalog_ y de inventory_ (guarda referencias a ambos).
     game::MarketPopupState marketPopup_;
+    std::map<world::MarketControl, void (PlaySession::*)()> marketActions_;
     // Popup de las metas del Centro Comunitario: se declara después de
     // communityCatalog_ y de inventory_ (guarda referencias a ambos).
     game::CommunityBoardResolver communityResolver_;
@@ -497,6 +512,11 @@ private:
     // Sonido de cada comando de input que lo tiene (hoy ESC: abrir/cerrar
     // la configuración y cerrar el chat). Sumar uno = una fila.
     std::map<game::InputCommand::Kind, sdl::SoundId> commandSounds_;
+
+    const world::AmbienceCatalog& ambienceCatalog_;
+    core::AmbienceMusic& music_;
+    sdl::AmbienceAudio ambienceAudio_;
+    game::AmbienceDirector ambience_;
 };
 
 }  // namespace core

@@ -44,6 +44,7 @@ std::string markerLabel(MarkerKind kind) {
 		{MarkerKind::MerchantRobin, "comerciante Robin"},
 		{MarkerKind::GeneralWindow, "ventana general"},
 		{MarkerKind::CoopWindow, "ventana granero"},
+		{MarkerKind::SmallWindow, "ventana chica"},
 	};
 	return lookupLabel(kind, kMarkers, std::size(kMarkers));
 }

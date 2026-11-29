@@ -173,6 +173,34 @@ front = [
     'scene_barn_chico_front:0,10', 'scene_barn_chico_front:1,10', 'scene_barn_chico_front:2,10', 'scene_barn_chico_front:3,10', 'scene_barn_chico_front:4,10', 'scene_barn_chico_front:5,10', 'scene_barn_chico_front:6,10', 'scene_barn_chico_front:7,10', 'scene_barn_chico_front:8,10', 'scene_barn_chico_front:9,10', 'scene_barn_chico_front:10,10', 'scene_barn_chico_front:11,10', 'scene_barn_chico_front:12,10', 'scene_barn_chico_front:13,10', 'scene_barn_chico_front:14,10', 'scene_barn_chico_front:15,10', 'scene_barn_chico_front:16,10', 'scene_barn_chico_front:17,10',
 ]
 
+[[maps.barn.markers]]
+cell = [ 13, 1 ]
+kind = 'coop_window'
+
+[[maps.barn.markers]]
+cell = [ 3, 1 ]
+kind = 'coop_window'
+
+[[maps.barn.markers]]
+cell = [ 8, 1 ]
+kind = 'coop_window'
+
+[[maps.barn.markers]]
+cell = [ 1, 1 ]
+kind = 'coop_window'
+
+[[maps.barn.markers]]
+cell = [ 5, 1 ]
+kind = 'coop_window'
+
+[[maps.barn.markers]]
+cell = [ 10, 1 ]
+kind = 'coop_window'
+
+[[maps.barn.markers]]
+cell = [ 15, 1 ]
+kind = 'coop_window'
+
 [[maps.barn.portals]]
 cell = [ 11, 10 ]
 kind = 'interior_exit'
@@ -321,6 +349,14 @@ front = [
 cell = [ 2, 7 ]
 kind = 'bed'
 
+[[maps.cabin_1.markers]]
+cell = [ 3, 1 ]
+kind = 'general_window'
+
+[[maps.cabin_1.markers]]
+cell = [ 8, 1 ]
+kind = 'general_window'
+
 [[maps.cabin_1.portals]]
 cell = [ 3, 11 ]
 kind = 'interior_exit'
@@ -390,7 +426,7 @@ front = [
 ]
 
 [[maps.carpentry.markers]]
-cell = [ 5, 6 ]
+cell = [ 4, 6 ]
 kind = 'merchant_robin'
 
 [[maps.carpentry.portals]]
@@ -1769,7 +1805,7 @@ front = [
 ]
 
 [[maps.general_store.markers]]
-cell = [ 8, 7 ]
+cell = [ 7, 7 ]
 kind = 'merchant_pierre'
 
 [[maps.general_store.portals]]
@@ -1837,8 +1873,12 @@ front = [
 ]
 
 [[maps.ranch.markers]]
-cell = [ 5, 5 ]
+cell = [ 3, 4 ]
 kind = 'merchant_marnie'
+
+[[maps.ranch.markers]]
+cell = [ 5, 1 ]
+kind = 'small_window'
 
 [[maps.ranch.portals]]
 cell = [ 3, 10 ]

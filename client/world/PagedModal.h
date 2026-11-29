@@ -11,11 +11,14 @@ class TomlDocument;
 
 namespace world {
 
+class TomlConfigReader;
+
 // Especificación visual base de cualquier modal centrado con pergamino cálido,
 // marco de madera y paleta base ([panel], [colors]).
 struct ModalShellSpec {
 	ModalShellSpec();
 	explicit ModalShellSpec(const tomlcfg::TomlDocument& doc);
+	explicit ModalShellSpec(const TomlConfigReader& root);
 
 	double widthFraction = 0.0;
 	double heightFraction = 0.0;
@@ -54,11 +57,15 @@ struct PagedModalSpec {
 class ModalShellLayout {
 public:
 	ModalShellLayout(int screenW, int screenH, const ModalShellSpec& spec);
+	ModalShellLayout(int screenW, int screenH, const ModalShellSpec& spec,
+			 const PixelSize& content);
 
 	const PixelBox& panel() const;
 	PixelBox backgroundBox() const;
 
 private:
+	void center(int screenW, int screenH, int panelW, int panelH);
+
 	PixelBox panel_{};
 	int bgInset_ = 0;
 };

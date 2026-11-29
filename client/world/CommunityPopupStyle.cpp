@@ -11,7 +11,11 @@ CommunityPopupLayout::CommunityPopupLayout(const int screenW, const int screenH,
 		 style_.topBar.superTitleTop + style_.topBar.superTitleHeight +
 			 style_.header.gap + style_.header.height +
 			 style_.card.contentGap,
-		 style_.footer.height + style_.modal.shell.framePad) {
+		 style_.footer.height + style_.modal.shell.framePad)
+	, qualitySlots_(QualitySlotStyle{style_.card.qualitySlotSize,
+					 style_.card.qualitySlotGap,
+					 style_.card.qualitySlotPad,
+					 style_.card.qualitySlotBorder}) {
 	const PixelBox& panel = modal_.panel();
 	const int framePad = style_.modal.shell.framePad;
 
@@ -173,19 +177,13 @@ PixelBox CommunityPopupLayout::spriteBox(const PixelBox& card,
 
 PixelBox CommunityPopupLayout::qualitySlotBox(const PixelBox& card,
 					      const std::size_t index) const {
-	const int slotSize = style_.card.qualitySlotSize;
-	const int x = card.x + style_.card.padX +
-		      static_cast<int>(index) *
-			      (slotSize + style_.card.qualitySlotGap);
-	return PixelBox{x, card.y + (card.height - slotSize) / 2, slotSize,
-			slotSize};
+	return qualitySlots_.slotBox(
+		card.x + style_.card.padX,
+		card.y + (card.height - style_.card.qualitySlotSize) / 2, index);
 }
 
 PixelBox CommunityPopupLayout::qualitySpriteBox(const PixelBox& slot) const {
-	const PixelBox inner = slot.inset(style_.card.qualitySlotBorder +
-					  style_.card.qualitySlotPad);
-	return PixelBox{inner.x, inner.y, std::max(1, inner.width),
-			std::max(1, inner.height)};
+	return qualitySlots_.spriteBox(slot);
 }
 
 PixelBox CommunityPopupLayout::checkboxBox(const PixelBox& card) const {
@@ -256,11 +254,7 @@ int CommunityPopupLayout::cardLeftX(const PixelBox& card,
 				    const std::size_t qualityCount) const {
 	int columnW = style_.card.iconColumnWidth;
 	if (qualityCount > 0) {
-		const int count = static_cast<int>(qualityCount);
-		const int slotsW =
-			count * style_.card.qualitySlotSize +
-			(count - 1) * style_.card.qualitySlotGap;
-		columnW = std::max(columnW, slotsW);
+		columnW = std::max(columnW, qualitySlots_.width(qualityCount));
 	}
 	return card.x + style_.card.padX + columnW + style_.card.spriteGap;
 }

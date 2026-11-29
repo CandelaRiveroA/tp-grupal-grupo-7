@@ -231,12 +231,8 @@ std::optional<int> Application::runGame(SessionConfig session) {
                                 community, inventory,
                                 toolOverlay, resources, banner, digits, cursors, dialogs, font,
                                 prompt, chat, notice, nameplate, settings, worldMap, victory,
-                                // Sin envoltura MockWorldClient: los enemigos
-                                // ahora los manda el server por red, y este
-                                // puntero apagado deja los disparadores de
-                                // prueba (teclas de test) inertes.
                                 hudOverlays, lighting, unlitMaps, palettes, ambience,
-                                obtainedSounds, music, nullptr,
+                                obtainedSounds, music,
                                 worldPath, initialMap, minimapDir);
         if (playSession.run()) {
             return std::nullopt;

@@ -15,7 +15,6 @@
 #include "game/GameClient.h"
 #include "game/GameConstants.h"
 #include "game/SlotStacker.h"
-#include "game/EnemyTestTrigger.h"
 #include "game/LocalWorldView.h"
 #include "sdl/log/Logger.h"
 #include "sdl/loop/GameLoop.h"
@@ -53,27 +52,12 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
                          const world::AmbienceCatalog& ambience,
                          const world::ObtainedSoundCatalog& obtainedSounds,
                          core::AmbienceMusic& music,
-                         game::EnemyTestTrigger* enemyTestTrigger,
                          const std::string& worldPath,
                          std::string initialSceneId,
                          const std::string& minimapDir):
         sources_(std::string(), worldPath, core::assetPath(core::kOverlayFile)),
         sceneSwitcher_(sources_.byPriority(), std::move(initialSceneId), scenario.scene()),
         gameClient_(gameClient),
-        enemyTestTrigger_(enemyTestTrigger),
-        testActions_{{game::InputCommand::Kind::TestMove, world::ActionKind::Walk},
-                     {game::InputCommand::Kind::TestAttack, world::ActionKind::Attack},
-                     {game::InputCommand::Kind::TestDamage, world::ActionKind::Damage},
-                     {game::InputCommand::Kind::TestDeath, world::ActionKind::Death},
-                     {game::InputCommand::Kind::TestRevive,
-                      world::ActionKind::Revive}},
-        projectileTests_{
-                {game::InputCommand::Kind::TestProjectileAdvance,
-                 &game::EnemyTestTrigger::advanceProjectiles},
-                {game::InputCommand::Kind::TestProjectileDespawn,
-                 &game::EnemyTestTrigger::despawnProjectiles}},
-        attackProjectiles_{{game::InputCommand::Kind::TestGreenFire,
-                            world::CreatureKind::SkullFireGreen}},
         characters_(characters),
         npcCatalog_(npcs),
         marketCatalog_(market),
@@ -488,27 +472,6 @@ void PlaySession::tick(int iteration) {
             // Solo con el mundo libre; sin mueble en la mano no hace nada.
             if (!popupState_.modal() && !isWorldBlocked()) {
                 orientation_.rotate(furnitureGeometry_.views());
-            }
-            continue;
-        }
-        const auto test = testActions_.find(command.kind);
-        if (test != testActions_.end()) {
-            if (enemyTestTrigger_ != nullptr) {
-                enemyTestTrigger_->triggerAll(test->second);
-            }
-            continue;
-        }
-        const auto projectileTest = projectileTests_.find(command.kind);
-        if (projectileTest != projectileTests_.end()) {
-            if (enemyTestTrigger_ != nullptr) {
-                (enemyTestTrigger_->*(projectileTest->second))();
-            }
-            continue;
-        }
-        const auto attackProjectile = attackProjectiles_.find(command.kind);
-        if (attackProjectile != attackProjectiles_.end()) {
-            if (enemyTestTrigger_ != nullptr) {
-                enemyTestTrigger_->triggerAttackWith(attackProjectile->second);
             }
             continue;
         }

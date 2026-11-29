@@ -34,24 +34,6 @@ struct InputCommand {
         // consume PlaySession; NO viaja al GameClient. Se borra cuando el
         // servidor rote los estilos.
         NextMarketSet,
-        // ANDAMIAJE TEMPORAL (prueba): disparan acciones de los
-        // enemigos del mundo simulado (G mover, F atacar, H daño, K
-        // muerte), de sus proyectiles (J avanzar, L desaparecer) y el
-        // fuego verde (V hacerlo aparecer). Los consume PlaySession con
-        // su tabla de despacho; se van cuando el server mande esas
-        // acciones.
-        TestMove,
-        TestAttack,
-        TestDamage,
-        TestDeath,
-        // Revivir (V): la animación de muerte de los enemigos, al revés
-        // (la acción Revive). Se va con el disparador.
-        TestRevive,
-        TestProjectileAdvance,
-        TestProjectileDespawn,
-        // Hace que el Skull ataque con el fuego VERDE (tecla V); el
-        // proyectil despues se mueve/borra con J/L como el azul.
-        TestGreenFire,
         OpenChat,
         // Con el chat abierto: Enter manda y ESC descarta.
         ChatSubmit,

@@ -111,11 +111,6 @@ auto InputManager::defaultCommandBindings() const
     // DEMO: aviso "Inventario lleno" (lo reemplaza el server).
     // DEMO: rota el estilo del catálogo (lo reemplaza el server).
     bindings.insert({SDLK_n, game::InputCommand{Kind::NextMarketSet, 0}});
-    // Los teclas de test de enemigos (G/F/H/K/V/J/L) quedaron SIN bind
-    // a propósito: los enemigos los manda el server por red y la
-    // envoltura MockWorldClient (el disparador de esas pruebas) ya no se
-    // superpone; los comandos Test* siguen en InputCommand para cuando
-    // vuelva un disparador.
     bindings.insert({SDLK_c, game::InputCommand{Kind::OpenChat, 0}});
     bindings.insert({SDLK_r, game::InputCommand{Kind::RotateFurniture, 0}});
     bindings.insert({SDLK_LSHIFT, game::InputCommand{Kind::ToggleWalking, 0}});

@@ -96,7 +96,6 @@
 
 namespace game {
 class GameClient;
-class EnemyTestTrigger;
 struct LocalWorldView;
 }  // namespace game
 
@@ -142,7 +141,6 @@ public:
                 const world::CharacterPalettes& palettes,
                 const world::AmbienceCatalog& ambience,
                 const world::ObtainedSoundCatalog& obtainedSounds, core::AmbienceMusic& music,
-                game::EnemyTestTrigger* enemyTestTrigger = nullptr,
                 const std::string& worldPath = "",
                 std::string initialSceneId = "farm",
                 const std::string& minimapDir = "");
@@ -336,19 +334,6 @@ private:
     world::SceneSources sources_;
     world::SceneSwitcher sceneSwitcher_;
     game::GameClient& gameClient_;
-    // ANDAMIAJE TEMPORAL (prueba): disparador de acciones de enemigos
-    // del mundo simulado (null si no hay). Se va con las teclas de
-    // prueba (G/F/H/K/J/L/V).
-    game::EnemyTestTrigger* enemyTestTrigger_;
-    // ANDAMIAJE TEMPORAL (prueba): despacho de esas teclas a la acción
-    // que disparan (una fila por tecla). Se va con el disparador.
-    std::map<game::InputCommand::Kind, world::ActionKind> testActions_;
-    // Las dos teclas del proyectil (avanzar / desaparecer) también por
-    // tabla: Kind -> método del disparador. Se va con el andamiaje.
-    std::map<game::InputCommand::Kind, void (game::EnemyTestTrigger::*)()> projectileTests_;
-    // Tecla de ataque con un proyectil concreto (hoy el fuego verde V):
-    // Kind -> tipo de proyectil. Se va con el andamiaje.
-    std::map<game::InputCommand::Kind, world::CreatureKind> attackProjectiles_;
     const world::CharacterCatalog& characters_;
     const world::NpcCatalog& npcCatalog_;
     game::NpcPlacementResolver npcPlacements_;

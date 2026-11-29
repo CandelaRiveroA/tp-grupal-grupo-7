@@ -12,11 +12,15 @@
 #include <cstdint>
 #include <vector>
 
+#include "qt/theme/LobbyAssets.h"
 #include "qt/theme/WorldSpriteRects.h"
 #include "qt/widgets/WorldButton.h"
 
-WorldSelectorWidget::WorldSelectorWidget(QWidget* parent):
-        QWidget(parent), columns_(new QHBoxLayout(this)), group_(new QButtonGroup(this)) {
+WorldSelectorWidget::WorldSelectorWidget(const LobbyAssets& assets, QWidget* parent):
+        QWidget(parent),
+        assets_(assets),
+        columns_(new QHBoxLayout(this)),
+        group_(new QButtonGroup(this)) {
     setObjectName("worldSelector");
     columns_->setContentsMargins(0, 0, 0, 0);
     columns_->setSpacing(WorldSpriteRects::kColumnGap);
@@ -30,7 +34,7 @@ WorldSelectorWidget::WorldSelectorWidget(QWidget* parent):
 
 void WorldSelectorWidget::paintEvent(QPaintEvent*) {
     if (panel_.size() != size()) {
-        panel_ = sprites_.panelFrame(width(), height());
+        panel_ = assets_.worldPanelFrame(width(), height());
     }
     QPainter painter(this);
     painter.drawPixmap(0, 0, panel_);
@@ -51,7 +55,7 @@ void WorldSelectorWidget::setWorlds(const std::vector<WorldSummary>& worlds) {
             columnLayout = qobject_cast<QVBoxLayout*>(column->layout());
         }
         auto* button = new WorldButton(worlds[static_cast<std::size_t>(i)],
-                                       static_cast<std::uint32_t>(i + 1), sprites_, column);
+                                       static_cast<std::uint32_t>(i + 1), assets_, column);
         group_->addButton(button, i);
         columnLayout->addWidget(button, 0, Qt::AlignHCenter);
     }
@@ -74,7 +78,7 @@ std::optional<WorldSummary> WorldSelectorWidget::selectedWorld() const {
 }
 
 void WorldSelectorWidget::clearButtons() {
-    //cada columna es un widgety borrarla destruye sus botones y su layout.
+    // cada columna es un widgety borrarla destruye sus botones y su layout.
     while (QLayoutItem* item = columns_->takeAt(0)) {
         delete item->widget();
         delete item;

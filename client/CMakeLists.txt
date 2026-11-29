@@ -49,7 +49,6 @@ target_sources(taller_client
     qt/theme/SkinRecolorer.cpp
     qt/widgets/InputBox.cpp
     qt/widgets/SliderRow.cpp
-    qt/widgets/ParchmentBanner.cpp
     qt/widgets/PromptForm.cpp
     world/Scenario.cpp
     sdl/context/SdlContext.cpp
@@ -155,7 +154,6 @@ target_sources(taller_client
     qt/widgets/UsernamePlate.h
     qt/widgets/WorldSelectorWidget.h
     qt/widgets/SliderRow.h
-    qt/widgets/ParchmentBanner.h
     qt/widgets/PromptForm.h
     client_sender.h
     client_receiver.h

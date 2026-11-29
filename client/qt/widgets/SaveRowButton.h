@@ -5,10 +5,9 @@
 #include <cstdint>
 
 class CharacterLayerSource;
-class QPainter;
+class LobbyAssets;
 class QPaintEvent;
 class QEvent;
-class SaveListSprites;
 struct SaveSummary;
 
 class SaveRowButton: public QAbstractButton {
@@ -16,7 +15,7 @@ class SaveRowButton: public QAbstractButton {
 
 public:
     SaveRowButton(const SaveSummary& save, int rowNumber, const CharacterLayerSource* source,
-                  const SaveListSprites& sprites, QWidget* parent = nullptr);
+                  const LobbyAssets& assets, QWidget* parent = nullptr);
 
 signals:
     void deleteRequested();
@@ -29,17 +28,7 @@ protected:
 private:
     QString formatGold(std::uint32_t gold) const;
     QString formatPlayTime(std::uint32_t seconds) const;
-    QString formatPlayers() const;
+    QString formatPlayers(std::uint32_t connectedPlayers, std::uint32_t maxPlayers) const;
 
-    const SaveListSprites& sprites_;
-
-    QString name_;
-    QString player_;
-    QString date_;
-
-    std::uint32_t gold_;
-    std::uint32_t seconds_;
-    std::uint32_t connectedPlayers_;
-    std::uint32_t maxPlayers_;
-    bool multiplayer_;
+    const LobbyAssets& assets_;
 };

@@ -4,36 +4,23 @@
 
 #include "qt/screens/Screen.h"
 
-namespace core {
-class MusicControl;
-}
-
-class QLineEdit;
+class LobbyAssets;
+class PromptForm;
 class QPaintEvent;
-class TitleButton;
-class QWidget;
 
-class JoinCodeScreen : public Screen {
-	Q_OBJECT
+class JoinCodeScreen: public Screen {
+    Q_OBJECT
 
 public:
-	explicit JoinCodeScreen(QWidget* parent = nullptr,
-				core::MusicControl* music = nullptr);
+    explicit JoinCodeScreen(const LobbyAssets& assets, QWidget* parent = nullptr);
 
-	void onEnter() override;
+    void onEnter() override;
 
 signals:
-	void joinAccepted(std::string code);
+    void joinAccepted(std::string code);
 
 private:
-	core::MusicControl* music_;
-	QLineEdit* code_;
-	TitleButton* ok_;
-	TitleButton* back_;
+    PromptForm* form_;
 
-	void updateJoin();
-	void onJoin();
-	bool canJoin() const;
-
-	void paintEvent(QPaintEvent* event) override;
+    void paintEvent(QPaintEvent* event) override;
 };

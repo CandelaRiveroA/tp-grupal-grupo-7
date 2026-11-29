@@ -10,69 +10,63 @@
 
 #include "common/model/draft/SaveSummary.h"
 #include "qt/services/CharacterLayerSource.h"
+#include "qt/theme/LobbyAssets.h"
 #include "qt/theme/SaveListRects.h"
-#include "qt/theme/SaveListSprites.h"
 #include "qt/widgets/CharacterPreview.h"
 #include "qt_theme/TitleButton.h"
 
 SaveRowButton::SaveRowButton(const SaveSummary& save, int rowNumber,
-                             const CharacterLayerSource* source, const SaveListSprites& sprites,
+                             const CharacterLayerSource* source, const LobbyAssets& assets,
                              QWidget* parent):
-        QAbstractButton(parent),
-        sprites_(sprites),
-        name_(QString::fromStdString(save.gameName))
-        ,
-        player_(save.players.empty() ? QString() :
-                                       QString::fromStdString(save.players.front().name)),
-        date_(QString::fromStdString(save.inGameDate)),
-        gold_(save.gold),
-        seconds_(save.playTimeSeconds),
-        connectedPlayers_(save.connectedPlayers),
-        maxPlayers_(save.maxPlayers),
-        multiplayer_(save.multiplayer) {
+        QAbstractButton(parent), assets_(assets) {
+    const QString name = QString::fromStdString(save.gameName);
+    const QString player =
+            save.players.empty() ? QString() : QString::fromStdString(save.players.front().name);
+    const QString date = QString::fromStdString(save.inGameDate);
+
     setObjectName("saveRow");
-    setAccessibleName(name_);
-    setToolTip(name_);
-    setFixedSize(SAVE_ROW_W, SAVE_ROW_H);
+    setAccessibleName(name);
+    setToolTip(name);
+    setFixedSize(SaveListRects::kRowW, SaveListRects::kRowH);
     setFocusPolicy(Qt::StrongFocus);
     setAttribute(Qt::WA_Hover);
 
     auto* line = new QHBoxLayout(this);
-    line->setContentsMargins(SAVE_ROW_MARGIN_LEFT, SAVE_ROW_MARGIN_TOP, SAVE_ROW_MARGIN_RIGHT,
-                             SAVE_ROW_MARGIN_BOTTOM);
-    line->setSpacing(SAVE_ROW_SPACING);
+    line->setContentsMargins(SaveListRects::kRowMarginLeft, SaveListRects::kRowMarginTop,
+                             SaveListRects::kRowMarginRight, SaveListRects::kRowMarginBottom);
+    line->setSpacing(SaveListRects::kRowSpacing);
 
     auto* index = new QLabel(QString("%1.").arg(rowNumber), this);
     index->setObjectName("saveIndex");
     index->setAttribute(Qt::WA_TransparentForMouseEvents);
     line->addWidget(index, 0, Qt::AlignTop);
 
-
     auto* portrait = new CharacterPreview(source, this);
     portrait->setAttribute(Qt::WA_TransparentForMouseEvents);
     portrait->setAppearance(save.players.empty() ? CharacterAppearance{} :
                                                    save.players.front().appearance);
-    portrait->setFixedSize(SAVE_PORTRAIT_W, SAVE_PORTRAIT_H);
+    portrait->setFixedSize(SaveListRects::kPortraitW, SaveListRects::kPortraitH);
     line->addWidget(portrait, 0, Qt::AlignVCenter);
 
     auto* left = new QVBoxLayout();
-    left->setSpacing(SAVE_ROW_TEXT_GAP);
-    if (!player_.isEmpty()) {
-        auto* playerLabel = new QLabel(player_, this);
+    left->setSpacing(SaveListRects::kRowTextGap);
+    if (!player.isEmpty()) {
+        auto* playerLabel = new QLabel(player, this);
         playerLabel->setObjectName("savePlayer");
         playerLabel->setAttribute(Qt::WA_TransparentForMouseEvents);
         left->addWidget(playerLabel);
     }
-    if (multiplayer_) {
-        auto* playersLabel = new QLabel(formatPlayers(), this);
+    if (save.multiplayer) {
+        auto* playersLabel =
+                new QLabel(formatPlayers(save.connectedPlayers, save.maxPlayers), this);
         playersLabel->setObjectName("savePlayers");
         playersLabel->setAttribute(Qt::WA_TransparentForMouseEvents);
         playersLabel->setToolTip("Jugadores conectados ahora");
         left->addWidget(playersLabel);
     }
     left->addStretch(1);
-    if (!date_.isEmpty()) {
-        auto* dateLabel = new QLabel(date_, this);
+    if (!date.isEmpty()) {
+        auto* dateLabel = new QLabel(date, this);
         dateLabel->setObjectName("saveDate");
         dateLabel->setAttribute(Qt::WA_TransparentForMouseEvents);
         left->addWidget(dateLabel);
@@ -80,11 +74,11 @@ SaveRowButton::SaveRowButton(const SaveSummary& save, int rowNumber,
     line->addLayout(left);
 
     line->addStretch(1);
-    if (multiplayer_) {
+    if (save.multiplayer) {
         auto* badge = new QLabel(this);
         badge->setObjectName("saveBadge");
-        badge->setPixmap(sprites_.coopBadge());
-        badge->setFixedSize(SAVE_COOP_BADGE_W, SAVE_COOP_BADGE_H);
+        badge->setPixmap(assets_.saveList().coopBadge);
+        badge->setFixedSize(SaveListRects::kCoopBadgeW, SaveListRects::kCoopBadgeH);
         badge->setAttribute(Qt::WA_TransparentForMouseEvents);
         badge->setAccessibleName("Cooperativa");
         badge->setToolTip("Cooperativa");
@@ -93,15 +87,16 @@ SaveRowButton::SaveRowButton(const SaveSummary& save, int rowNumber,
     }
 
     auto* right = new QVBoxLayout();
-    right->setSpacing(SAVE_ROW_TEXT_GAP);
+    right->setSpacing(SaveListRects::kRowTextGap);
 
     right->addStretch(1);
     auto* deleteLine = new QHBoxLayout();
     deleteLine->addStretch(1);
-    auto* deleteButton = new TitleButton(sprites_.deleteIcon(), sprites_.deleteIconHover(),
-                                         "Eliminar partida", this);
+    auto* deleteButton =
+            new TitleButton(assets_.saveList().deleteIcon, assets_.saveList().deleteIconHover,
+                            "Eliminar partida", this);
     deleteButton->setObjectName("deleteSaveButton");
-    deleteButton->setFixedSize(SAVE_DELETE_SIZE, SAVE_DELETE_SIZE);
+    deleteButton->setFixedSize(SaveListRects::kDeleteSize, SaveListRects::kDeleteSize);
 
     connect(deleteButton, &QAbstractButton::clicked, this, &SaveRowButton::deleteRequested);
     deleteLine->addWidget(deleteButton);
@@ -110,7 +105,7 @@ SaveRowButton::SaveRowButton(const SaveSummary& save, int rowNumber,
     right->addStretch(1);
     auto* nameLine = new QHBoxLayout();
     nameLine->addStretch(1);
-    auto* nameLabel = new QLabel(name_, this);
+    auto* nameLabel = new QLabel(name, this);
     nameLabel->setObjectName("saveName");
     nameLabel->setAttribute(Qt::WA_TransparentForMouseEvents);
     nameLine->addWidget(nameLabel);
@@ -118,29 +113,29 @@ SaveRowButton::SaveRowButton(const SaveSummary& save, int rowNumber,
 
     right->addStretch(1);
     auto* statsLine = new QHBoxLayout();
-    statsLine->setSpacing(SAVE_ROW_STATS_GAP);
+    statsLine->setSpacing(SaveListRects::kRowStatsGap);
     auto* goldBox = new QHBoxLayout();
-    goldBox->setSpacing(SAVE_ROW_ICON_GAP);
+    goldBox->setSpacing(SaveListRects::kRowIconGap);
     auto* coin = new QLabel(this);
     coin->setObjectName("saveCoinIcon");
-    coin->setPixmap(sprites_.coinIcon());
-    coin->setFixedSize(SAVE_COIN_W, SAVE_COIN_H);
+    coin->setPixmap(assets_.saveList().coinIcon);
+    coin->setFixedSize(SaveListRects::kCoinW, SaveListRects::kCoinH);
     coin->setAttribute(Qt::WA_TransparentForMouseEvents);
     goldBox->addWidget(coin);
-    auto* goldLabel = new QLabel(formatGold(gold_), this);
+    auto* goldLabel = new QLabel(formatGold(save.gold), this);
     goldLabel->setObjectName("saveGold");
     goldLabel->setAttribute(Qt::WA_TransparentForMouseEvents);
     goldBox->addWidget(goldLabel);
     statsLine->addLayout(goldBox);
     auto* timeBox = new QHBoxLayout();
-    timeBox->setSpacing(SAVE_ROW_ICON_GAP);
+    timeBox->setSpacing(SaveListRects::kRowIconGap);
     auto* clock = new QLabel(this);
     clock->setObjectName("saveClockIcon");
-    clock->setPixmap(sprites_.clockIcon());
-    clock->setFixedSize(SAVE_CLOCK_W, SAVE_CLOCK_H);
+    clock->setPixmap(assets_.saveList().clockIcon);
+    clock->setFixedSize(SaveListRects::kClockW, SaveListRects::kClockH);
     clock->setAttribute(Qt::WA_TransparentForMouseEvents);
     timeBox->addWidget(clock);
-    auto* timeLabel = new QLabel(formatPlayTime(seconds_), this);
+    auto* timeLabel = new QLabel(formatPlayTime(save.playTimeSeconds), this);
     timeLabel->setObjectName("savePlayTime");
     timeLabel->setAttribute(Qt::WA_TransparentForMouseEvents);
     timeBox->addWidget(timeLabel);
@@ -153,15 +148,15 @@ SaveRowButton::SaveRowButton(const SaveSummary& save, int rowNumber,
 void SaveRowButton::paintEvent(QPaintEvent*) {
     QPainter painter(this);
     if (!isEnabled()) {
-        painter.setOpacity(SAVE_DISABLED_OPACITY);
-        painter.drawPixmap(rect(), sprites_.rowBox());
+        painter.setOpacity(SaveListRects::kDisabledOpacity);
+        painter.drawPixmap(rect(), assets_.saveList().rowBox);
         return;
     }
     if (underMouse() || hasFocus()) {
-        painter.drawPixmap(rect(), sprites_.rowBoxHover());
+        painter.drawPixmap(rect(), assets_.saveList().rowBoxHover);
         return;
     }
-    painter.drawPixmap(rect(), sprites_.rowBox());
+    painter.drawPixmap(rect(), assets_.saveList().rowBox);
 }
 
 void SaveRowButton::enterEvent(QEnterEvent* event) {
@@ -174,16 +169,15 @@ void SaveRowButton::leaveEvent(QEvent* event) {
     update();
 }
 
-
 QString SaveRowButton::formatGold(std::uint32_t gold) const {
     QString digits = QString::number(gold);
     QString grouped;
-    const int separators = digits.size() / SAVE_GOLD_GROUP_DIGITS;
-    const int suffix = 1;
+    const qsizetype separators = digits.size() / SaveListRects::kGoldGroupDigits;
+    const qsizetype suffix = 1;
     grouped.reserve(digits.size() + separators + suffix);
-    for (int i = 0; i < digits.size(); ++i) {
-        const int remaining = digits.size() - i;
-        if (i > 0 && remaining % SAVE_GOLD_GROUP_DIGITS == 0) {
+    for (qsizetype i = 0; i < digits.size(); ++i) {
+        const qsizetype remaining = digits.size() - i;
+        if (i > 0 && remaining % SaveListRects::kGoldGroupDigits == 0) {
             grouped.append(QLatin1Char('.'));
         }
         grouped.append(digits.at(i));
@@ -193,13 +187,14 @@ QString SaveRowButton::formatGold(std::uint32_t gold) const {
 }
 
 QString SaveRowButton::formatPlayTime(std::uint32_t seconds) const {
-    const std::uint32_t hours = seconds / SAVE_SECONDS_PER_HOUR;
-    const std::uint32_t minutes = (seconds % SAVE_SECONDS_PER_HOUR) / SAVE_SECONDS_PER_MINUTE;
-    return QString("%1:%2").arg(hours).arg(minutes, SAVE_MINUTES_WIDTH, SAVE_DECIMAL_BASE,
-                                           QLatin1Char('0'));
+    const std::uint32_t hours = seconds / SaveListRects::kSecondsPerHour;
+    const std::uint32_t minutes =
+            (seconds % SaveListRects::kSecondsPerHour) / SaveListRects::kSecondsPerMinute;
+    return QString("%1:%2").arg(hours).arg(minutes, SaveListRects::kMinutesWidth,
+                                           SaveListRects::kDecimalBase, QLatin1Char('0'));
 }
 
-
-QString SaveRowButton::formatPlayers() const {
-    return QString("%1/%2 jugadores").arg(connectedPlayers_).arg(maxPlayers_);
+QString SaveRowButton::formatPlayers(std::uint32_t connectedPlayers,
+                                     std::uint32_t maxPlayers) const {
+    return QString("%1/%2 jugadores").arg(connectedPlayers).arg(maxPlayers);
 }

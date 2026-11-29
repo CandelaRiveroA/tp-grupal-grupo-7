@@ -6,16 +6,16 @@
 
 #include "common/model/draft/WorldSummary.h"
 
+class LobbyAssets;
 class QEnterEvent;
 class QEvent;
 class QPaintEvent;
-class WorldSprites;
 
 class WorldButton: public QAbstractButton {
     Q_OBJECT
 
 public:
-    WorldButton(const WorldSummary& world, std::uint32_t iconId, const WorldSprites& sprites,
+    WorldButton(const WorldSummary& world, std::uint32_t iconId, const LobbyAssets& assets,
                 QWidget* parent = nullptr);
 
     const WorldSummary& world() const;
@@ -30,5 +30,5 @@ private:
 
     WorldSummary world_;
     std::uint32_t iconId_;
-    const WorldSprites& sprites_;
+    const LobbyAssets& assets_;
 };

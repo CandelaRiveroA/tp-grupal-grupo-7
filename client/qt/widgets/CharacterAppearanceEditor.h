@@ -10,8 +10,8 @@
 
 class CharacterLayerSource;
 class CharacterPreview;
-class CharacterSprites;
 class CycleRow;
+class LobbyAssets;
 class QWidget;
 class SliderRow;
 
@@ -21,7 +21,7 @@ class CharacterAppearanceEditor: public QObject {
     Q_OBJECT
 
 public:
-    CharacterAppearanceEditor(const CharacterLayerSource* source, const CharacterSprites& sprites,
+    CharacterAppearanceEditor(const CharacterLayerSource* source, const LobbyAssets& assets,
                               QObject* parent = nullptr);
 
     // Columnas de controles; la pantalla las coloca en su ventana.
@@ -29,7 +29,7 @@ public:
     QWidget* sliderColumn(QWidget* parent);
 
     const CharacterAppearance& appearance() const;
-    void setAppearance(const CharacterAppearance& appearance);
+    void setAppearance(const CharacterAppearance& newAppearance);
 
 signals:
     void appearanceChanged();
@@ -43,7 +43,7 @@ private:
     void applyAppearance();
 
     const CharacterLayerSource* source_;
-    const CharacterSprites& sprites_;
+    const LobbyAssets& assets_;
     CharacterLayers layers_;
     CharacterPreview* preview_ = nullptr;
     std::map<CharacterLayer, CycleRow*> cycleRows_;

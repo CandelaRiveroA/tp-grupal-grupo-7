@@ -1,16 +1,15 @@
 #include "MainMenuScreen.h"
 
 #include <QHBoxLayout>
-#include <QLabel>
 #include <QVBoxLayout>
 
-#include "core/MusicControl.h"
-#include "qt/theme/TitleSprites.h"
-#include "qt_theme/TitleButton.h"
+#include "qt/theme/LobbyAssets.h"
 #include "qt/widgets/UsernamePlate.h"
+#include "qt_theme/TitleButton.h"
+#include "qt_theme/TitleSpriteRects.h"
 
-MainMenuScreen::MainMenuScreen(QWidget* parent, core::MusicControl* music):
-        Screen(parent), music_(music) {
+MainMenuScreen::MainMenuScreen(const LobbyAssets& assets, QWidget* parent):
+        Screen(parent), assets_(assets), plate_(nullptr) {
     setObjectName("mainMenu");
 
     // La pantalla toma el foco al mostrarse (y no un boton)
@@ -20,13 +19,7 @@ MainMenuScreen::MainMenuScreen(QWidget* parent, core::MusicControl* music):
     layout->setContentsMargins(0, TITLE_LOGO_TOP_Y, 0, TITLE_BUTTON_ROW_BOTTOM_MARGIN);
     layout->setSpacing(0);
 
-    auto* logo = new QLabel(this);
-    logo->setObjectName("gameLogo");
-    logo->setPixmap(sprites_.logo());
-    logo->setFixedSize(TITLE_LOGO_W, TITLE_LOGO_H);
-    logo->setAlignment(Qt::AlignCenter);
-    layout->addWidget(logo, 0, Qt::AlignHCenter);
-
+    addTitleLogo(layout, assets_);
     layout->addStretch(1);
 
     // Botones sprite
@@ -36,8 +29,7 @@ MainMenuScreen::MainMenuScreen(QWidget* parent, core::MusicControl* music):
     row->setContentsMargins(0, 0, 0, 0);
     row->setSpacing(TITLE_BUTTON_SPACING);
     auto* newGame = makeButton(0, "Nueva partida", "newButton");
-    connect(newGame, &QAbstractButton::clicked, this,
-            &MainMenuScreen::newGameRequested);
+    connect(newGame, &QAbstractButton::clicked, this, &MainMenuScreen::newGameRequested);
     row->addWidget(newGame);
     row->addWidget(makeNavButton(1, "Reanudar partida", "loadButton", ScreenId::SaveList));
     row->addWidget(makeNavButton(2, "Unirse a partida", "coopButton", ScreenId::JoinCode));
@@ -48,14 +40,14 @@ MainMenuScreen::MainMenuScreen(QWidget* parent, core::MusicControl* music):
     layout->addWidget(buttons, 0, Qt::AlignHCenter);
 
     // placa del username arriba a la derecha fuera del layout.
-    plate_ = new UsernamePlate(sprites_.nameplate(), this);
+    plate_ = new UsernamePlate(assets_.title().nameplate, this);
     plate_->move(TITLE_SCREEN_W - TITLE_PLATE_W - TITLE_PLATE_MARGIN, TITLE_PLATE_TOP_Y);
 }
 
 TitleButton* MainMenuScreen::makeButton(int spriteIndex, const QString& accessibleText,
                                         const QString& name) {
-    auto* button = new TitleButton(sprites_.button(spriteIndex), sprites_.buttonHover(spriteIndex),
-                                   accessibleText, this);
+    auto* button = new TitleButton(assets_.titleButton(spriteIndex),
+                                   assets_.titleButtonHover(spriteIndex), accessibleText, this);
     button->setObjectName(name);
     return button;
 }
@@ -73,9 +65,4 @@ void MainMenuScreen::onEnter() {
     setFocus(Qt::OtherFocusReason);
     plate_->setUsername(username());
     Screen::onEnter();
-    if (music_ != nullptr) {
-        music_->play(core::MusicTrack::MenuTheme);
-    }
 }
-
-void MainMenuScreen::onExit() { Screen::onExit(); }

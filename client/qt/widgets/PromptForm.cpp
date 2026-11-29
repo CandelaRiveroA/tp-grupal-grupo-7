@@ -1,52 +1,70 @@
 #include "PromptForm.h"
 
+#include <QAbstractButton>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
 #include <QVBoxLayout>
 
 #include "qt/theme/JoinCodeRects.h"
+#include "qt/theme/LobbyAssets.h"
 #include "qt/widgets/InputBox.h"
-#include "qt/widgets/ParchmentBanner.h"
 #include "qt_theme/TitleButton.h"
 
-PromptForm::PromptForm(const QString& prompt, QWidget* parent)
-	: QWidget(parent)
-	, sprites_()
-	, prompt_(new QLabel(prompt, this))
-	, banner_(nullptr)
-	, box_(nullptr)
-	, ok_(nullptr) {
-	auto* layout = new QVBoxLayout(this);
-	layout->setContentsMargins(0, 0, 0, 0);
-	layout->setSpacing(0);
+PromptForm::PromptForm(const LobbyAssets& assets, const QString& prompt,
+                       const QString& promptObjectName, const QString& inputObjectName,
+                       QWidget* parent):
+        QWidget(parent), box_(nullptr), ok_(nullptr) {
+    auto* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(0);
 
-	banner_ = new ParchmentBanner(sprites_.scrollBanner(), prompt_, this);
-	layout->addWidget(banner_, 0, Qt::AlignHCenter);
-	layout->addSpacing(JOIN_SCROLL_ROW_GAP);
+    auto* banner = new QLabel(this);
+    banner->setObjectName("scrollBanner");
+    const QPixmap& scroll = assets.joinCode().scrollBanner;
+    banner->setPixmap(scroll);
+    banner->setFixedSize(scroll.size());
+    auto* bannerLayout = new QVBoxLayout(banner);
+    bannerLayout->setContentsMargins(8, 2, 8, 2);
+    auto* promptLabel = new QLabel(prompt, banner);
+    promptLabel->setObjectName(promptObjectName);
+    promptLabel->setAlignment(Qt::AlignCenter);
+    bannerLayout->addWidget(promptLabel);
+    layout->addWidget(banner, 0, Qt::AlignHCenter);
+    layout->addSpacing(JoinCodeRects::kScrollRowGap);
 
-	auto* row = new QHBoxLayout();
-	row->setSpacing(JOIN_INPUT_OK_GAP);
-	box_ = new InputBox(
-		sprites_.inputBox(),
-		QMargins(JOIN_INPUT_PAD_LEFT, JOIN_INPUT_PAD_TOP,
-			 JOIN_INPUT_PAD_RIGHT, JOIN_INPUT_PAD_BOTTOM),
-		this);
-	ok_ = new TitleButton(sprites_.okButton(), sprites_.okButtonHover(), "OK",
-			      this);
-	row->addStretch();
-	row->addWidget(box_);
-	row->addWidget(ok_, 0, Qt::AlignVCenter);
-	row->addStretch();
-	layout->addLayout(row);
+    auto* row = new QHBoxLayout();
+    row->setSpacing(JoinCodeRects::kInputOkGap);
+    box_ = new InputBox(assets.joinCode().inputBox,
+                        QMargins(JoinCodeRects::kInputPadLeft, JoinCodeRects::kInputPadTop,
+                                 JoinCodeRects::kInputPadRight, JoinCodeRects::kInputPadBottom),
+                        this);
+    box_->edit()->setObjectName(inputObjectName);
+
+    ok_ = new TitleButton(assets.joinCode().okButton, assets.joinCode().okButtonHover, "OK", this);
+    ok_->setObjectName("okButton");
+    ok_->setEnabled(false);
+
+    row->addStretch();
+    row->addWidget(box_);
+    row->addWidget(ok_, 0, Qt::AlignVCenter);
+    row->addStretch();
+    layout->addLayout(row);
+
+    connect(box_->edit(), &QLineEdit::textChanged, this, &PromptForm::updateSubmitState);
+    connect(box_->edit(), &QLineEdit::returnPressed, this, &PromptForm::submit);
+    connect(ok_, &QAbstractButton::clicked, this, &PromptForm::submit);
 }
 
-QLabel* PromptForm::prompt() const { return prompt_; }
+void PromptForm::focusInput() { box_->edit()->setFocus(); }
 
-QWidget* PromptForm::banner() const { return banner_; }
+bool PromptForm::canSubmit() const { return !box_->edit()->text().trimmed().isEmpty(); }
 
-QWidget* PromptForm::inputBox() const { return box_; }
+void PromptForm::updateSubmitState() { ok_->setEnabled(canSubmit()); }
 
-QLineEdit* PromptForm::edit() const { return box_->edit(); }
-
-TitleButton* PromptForm::okButton() const { return ok_; }
+void PromptForm::submit() {
+    if (!canSubmit()) {
+        return;
+    }
+    emit submitted(box_->edit()->text().trimmed().toStdString());
+}

@@ -40,7 +40,6 @@ struct VictoryTextSpec {
 	std::string daySingular;
 	std::string goldSuffix;
 	std::string continueButton;
-	std::string lobbyButton;
 	int titleSize = 0;
 	int subtitleSize = 0;
 	int titleHeight = 0;
@@ -90,7 +89,6 @@ struct VictoryButtonsSpec {
 	int bottomPad = 0;
 	std::string sheet;
 	PixelSize size{};
-	int gap = 0;
 	int border = 0;
 	int textSize = 0;
 };
@@ -134,12 +132,6 @@ struct VictoryConfig {
 // Geometría pura del modal de finalización para un tamaño de pantalla dado.
 class VictoryLayout {
 public:
-	enum class Action {
-		None,
-		Continue,
-		Lobby,
-	};
-
 	VictoryLayout(int screenW, int screenH, const VictoryConfig& config);
 
 	const ModalShellLayout& shell() const;
@@ -151,9 +143,8 @@ public:
 	const PixelBox& daysBox() const;
 	const PixelBox& goldBox() const;
 	const PixelBox& continueButtonBox() const;
-	const PixelBox& lobbyButtonBox() const;
 
-	Action actionAt(int x, int y) const;
+	bool hitsContinue(int x, int y) const;
 
 private:
 	ModalShellLayout shell_;
@@ -163,7 +154,6 @@ private:
 	PixelBox daysBox_{};
 	PixelBox goldBox_{};
 	PixelBox continueButtonBox_{};
-	PixelBox lobbyButtonBox_{};
 	PixelSize trophySize_{};
 	PixelSize playerSize_{};
 	int playerGap_ = 0;

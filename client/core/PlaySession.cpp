@@ -156,10 +156,6 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         victoryPopup_(),
         victoryPopupPainter_(sdlContext_, inventoryHud_, textRenderer_,
                              renderer_.appearancePainter(), victoryConfig_),
-        victoryActions_{
-                {world::VictoryLayout::Action::Continue, &PlaySession::continueFromVictory},
-                {world::VictoryLayout::Action::Lobby, &PlaySession::leaveFromVictory},
-        },
         resourceSounds_{
                 {game::ResourceAudioEvent::Hit, sdl::SoundId::MineralHit},
                 {game::ResourceAudioEvent::Broke, sdl::SoundId::MineralCrack},
@@ -194,7 +190,7 @@ bool PlaySession::run() {
         tick(iteration);
         // Abandonar vuelve al lobby; cerrar la ventana o perder la conexión
         // terminan el programa, como siempre.
-        leaving = settings_.takeLeaveRequest() || returnToLobby_;
+        leaving = settings_.takeLeaveRequest();
         if (leaving || !gameClient_.connected()) {
             loop.stop();
         }
@@ -961,8 +957,7 @@ void PlaySession::tick(int iteration) {
     if (victoryPopup_.isOpen()) {
         const world::VictoryLayout layout(sdlContext_.width(), sdlContext_.height(),
                                           victoryConfig_);
-        cursorKind = layout.actionAt(mousePoint.x, mousePoint.y) !=
-                             world::VictoryLayout::Action::None
+        cursorKind = layout.hitsContinue(mousePoint.x, mousePoint.y)
                 ? world::CursorKind::Interactive
                 : world::CursorKind::Normal;
     } else if (settings_.modal()) {
@@ -1532,7 +1527,7 @@ bool PlaySession::activeSlotOccupied(const game::LocalWorldView& view) const {
 
 bool PlaySession::closeOverlay(const int iteration) {
     if (victoryPopup_.isOpen()) {
-        continueFromVictory();
+        victoryPopup_.close();
         return true;
     }
     if (closeContainer(iteration)) {
@@ -1658,22 +1653,10 @@ std::vector<std::string> PlaySession::worldMapExteriors(const world::WorldMapCon
 
 void PlaySession::handleVictoryClick(const game::PointerClick& click) {
     const world::VictoryLayout layout(sdlContext_.width(), sdlContext_.height(), victoryConfig_);
-    const world::VictoryLayout::Action action = layout.actionAt(click.x, click.y);
-    if (action == world::VictoryLayout::Action::Continue) {
+    if (layout.hitsContinue(click.x, click.y)) {
         audio_.play(sdl::SoundId::Cancel);
+        victoryPopup_.close();
     }
-    if (const auto handler = victoryActions_.find(action); handler != victoryActions_.end()) {
-        (this->*(handler->second))();
-    }
-}
-
-void PlaySession::continueFromVictory() {
-    victoryPopup_.close();
-}
-
-void PlaySession::leaveFromVictory() {
-    victoryPopup_.close();
-    returnToLobby_ = true;
 }
 
 }  // namespace core

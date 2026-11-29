@@ -32,7 +32,6 @@ VictoryConfig::VictoryConfig(const std::string& path) {
 		text.daySingular = textTable.nonEmptyString("day_singular");
 		text.goldSuffix = textTable.nonEmptyString("gold_suffix");
 		text.continueButton = textTable.nonEmptyString("continue_button");
-		text.lobbyButton = textTable.nonEmptyString("lobby_button");
 		text.titleSize = textTable.positiveInt("title_size");
 		text.subtitleSize = textTable.positiveInt("subtitle_size");
 		text.titleHeight = textTable.positiveInt("title_height");
@@ -109,7 +108,6 @@ VictoryConfig::VictoryConfig(const std::string& path) {
 		buttons.bottomPad = btnTable.nonNegativeInt("bottom_pad");
 		buttons.sheet = btnTable.nonEmptyString("sheet");
 		buttons.size = btnTable.positiveSize("size");
-		buttons.gap = btnTable.nonNegativeInt("gap");
 		buttons.border = btnTable.nonNegativeInt("border");
 		buttons.textSize = btnTable.positiveInt("text_size");
 
@@ -213,21 +211,15 @@ VictoryLayout::VictoryLayout(const int screenW, const int screenH,
 			    config.stats.boxSize.height};
 	cursorY += config.stats.boxSize.height + config.buttons.topGap;
 
-	const int buttonsTotalW =
-		2 * config.buttons.size.width + config.buttons.gap;
-	const int buttonsStartX = bg.x + (bg.width - buttonsTotalW) / 2;
+	const int buttonX = bg.x + (bg.width - config.buttons.size.width) / 2;
 	const int minButtonY = daysBox_.y + daysBox_.height;
 	const int maxButtonY = bg.y + bg.height - config.buttons.bottomPad -
 			       config.buttons.size.height;
 	const int buttonY =
 		std::max(minButtonY, std::min(cursorY, maxButtonY));
-	continueButtonBox_ = PixelBox{buttonsStartX, buttonY,
+	continueButtonBox_ = PixelBox{buttonX, buttonY,
 				      config.buttons.size.width,
 				      config.buttons.size.height};
-	lobbyButtonBox_ = PixelBox{buttonsStartX + config.buttons.size.width +
-					   config.buttons.gap,
-				   buttonY, config.buttons.size.width,
-				   config.buttons.size.height};
 }
 
 const ModalShellLayout& VictoryLayout::shell() const { return shell_; }
@@ -296,19 +288,8 @@ const PixelBox& VictoryLayout::continueButtonBox() const {
 	return continueButtonBox_;
 }
 
-const PixelBox& VictoryLayout::lobbyButtonBox() const {
-	return lobbyButtonBox_;
-}
-
-VictoryLayout::Action VictoryLayout::actionAt(const int x,
-					      const int y) const {
-	if (continueButtonBox_.contains(x, y)) {
-		return Action::Continue;
-	}
-	if (lobbyButtonBox_.contains(x, y)) {
-		return Action::Lobby;
-	}
-	return Action::None;
+bool VictoryLayout::hitsContinue(const int x, const int y) const {
+	return continueButtonBox_.contains(x, y);
 }
 
 }  // namespace world

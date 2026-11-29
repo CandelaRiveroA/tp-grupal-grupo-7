@@ -49,7 +49,6 @@ void VictoryPopupPainter::draw(const game::VictoryPopupState& state,
 		    config_.formatGold(view.gold));
 
 	drawButton(layout.continueButtonBox(), config_.text.continueButton);
-	drawButton(layout.lobbyButtonBox(), config_.text.lobbyButton);
 
 	drawConfetti(state);
 }

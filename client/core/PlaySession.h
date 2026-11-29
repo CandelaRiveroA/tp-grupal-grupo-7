@@ -313,8 +313,6 @@ private:
     void closeWorldMap();
     std::vector<std::string> worldMapExteriors(const world::WorldMapConfig& config) const;
     void handleVictoryClick(const game::PointerClick& click);
-    void continueFromVictory();
-    void leaveFromVictory();
 
     // La escena actual: intercambiable al cambiar de escenario (la
     // ventana la sigue dando el Scenario). De dónde sale cada escena
@@ -490,8 +488,6 @@ private:
     const world::VictoryConfig& victoryConfig_;
     game::VictoryPopupState victoryPopup_;
     sdl::VictoryPopupPainter victoryPopupPainter_;
-    std::map<world::VictoryLayout::Action, void (PlaySession::*)()> victoryActions_;
-    bool returnToLobby_ = false;
 
     // Sonido por cada evento de recurso confirmado. Es dato: se arma una
     // vez en el constructor, no por frame.

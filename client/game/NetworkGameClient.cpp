@@ -165,8 +165,8 @@ void NetworkGameClient::startPickup() {
         InteractionTarget target;
         target.action = world::ActionKind::Pickup;
         target.cycles = kPickupCycles;
-        // La recompensa la entrega el servidor (ServerObtained + el slot), por
-        // eso esta sesión no llama mergeRewards: acá solo se anima.
+        // La recompensa la entrega el servidor (ServerObtained + el slot);
+        // acá solo se anima.
         target.reward = contentId;
         target.heldContent = contentId;
         target.targetId = targetId;

@@ -26,14 +26,6 @@ struct InputCommand {
         // y salas de scenes.toml). Lo consume PlaySession; NO viaja al
         // GameClient. Se borra cuando el server mande el mapa.
         CycleMap,
-        // DEMO (tecla B): abre/cierra el catálogo de Pierre en cualquier
-        // escena (provisorio). Lo consume PlaySession; NO viaja al
-        // GameClient. El catálogo real lo manda el server.
-        OpenCatalog,
-        // DEMO (tecla N): rota el estilo del catálogo del comerciante. Lo
-        // consume PlaySession; NO viaja al GameClient. Se borra cuando el
-        // servidor rote los estilos.
-        NextMarketSet,
         OpenChat,
         // Con el chat abierto: Enter manda y ESC descarta.
         ChatSubmit,

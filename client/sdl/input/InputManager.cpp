@@ -106,11 +106,6 @@ auto InputManager::defaultCommandBindings() const
     bindings.insert({SDLK_m, game::InputCommand{Kind::ToggleWorldMap, 0}});
     // DEMO: siguiente escena (lo reemplaza el mapa que mande el server).
     bindings.insert({SDLK_o, game::InputCommand{Kind::CycleMap, 0}});
-    // DEMO: catálogo del mercado (lo reemplaza el server).
-    bindings.insert({SDLK_b, game::InputCommand{Kind::OpenCatalog, 0}});
-    // DEMO: aviso "Inventario lleno" (lo reemplaza el server).
-    // DEMO: rota el estilo del catálogo (lo reemplaza el server).
-    bindings.insert({SDLK_n, game::InputCommand{Kind::NextMarketSet, 0}});
     bindings.insert({SDLK_c, game::InputCommand{Kind::OpenChat, 0}});
     bindings.insert({SDLK_r, game::InputCommand{Kind::RotateFurniture, 0}});
     bindings.insert({SDLK_LSHIFT, game::InputCommand{Kind::ToggleWalking, 0}});

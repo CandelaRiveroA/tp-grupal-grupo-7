@@ -307,7 +307,6 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/game/CommunityBoardResolver.cpp
         client/game/CommunityPopupState.cpp
         client/game/PagedModalState.cpp
-        client/game/MarketSetCycle.cpp
         client/game/PropAnimator.cpp
         client/game/FurnitureKey.cpp
         client/game/SlotStacker.cpp

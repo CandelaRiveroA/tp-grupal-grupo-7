@@ -82,7 +82,6 @@
 #include "world/InventoryLayout.h"
 #include "world/MarketCatalog.h"
 #include "game/MarketPopupState.h"
-#include "game/MarketSetCycle.h"
 #include "game/NpcPlacementResolver.h"
 #include "world/NameplateLayout.h"
 #include "world/NoticeLayout.h"
@@ -229,15 +228,10 @@ private:
     // del día): el cofre vuelve a estar cerrado.
     void dropContainer();
 
-    // Popup del catálogo del mercado. Quien lo pide (hoy la tecla demo,
-    // mañana el mensaje del server) solo llama a open/close; el dibujo
-    // y los datos no cambian.
+    // Popup del catálogo del mercado: lo abre la oferta que manda el
+    // server (openMarketFromView); el dibujo y los datos no cambian.
     bool canInteractWithMerchant(const std::string& id,
                                  const game::LocalWorldView& view) const;
-    void openMarketOfSpokenNpc();
-    // DEMO (tecla B): abre el catálogo del comerciante de prueba, o lo
-    // cierra si ya está abierto. No depende de la escena.
-    void toggleDemoCatalog();
     void openMarketFromView(const game::LocalWorldView& view);
     void drawMarketCatalog();
     world::MarketControl marketControlAt(const world::PixelPoint& point) const;
@@ -403,10 +397,6 @@ private:
     // Clave de estado del contenedor abierto en PropAnimator: el id del
     // NPC, o la del mueble colocado (game::FurnitureKey).
     std::string containerKey_;
-    // Id (npcs.toml) del último NPC con el que se habló: B abre el catálogo
-    // de ESE comerciante. Provisorio hasta que el chat lo pida (validado por
-    // el servidor). Vacío = ninguno.
-    std::string lastNpcId_;
     // Sueño: último aviso recibido y si el jugador ya votó Sí en esta noche.
     int lastSleeping_ = 0;
     int lastTotal_ = 0;
@@ -465,8 +455,6 @@ private:
     sdl::CommunityPopupPainter communityPopupPainter_;
     game::CommunityPopupState communityPopup_;
     std::map<CommunityControl, void (PlaySession::*)()> communityActions_;
-    // PROVISORIO: estilo de catálogo elegido con N (el servidor lo rotará).
-    game::MarketSetCycle marketCycle_;
     // Objetos animados clickeables (cofre): abierto/cerrado por id.
     game::PropAnimator props_;
     game::ContainerSession containerSession_;

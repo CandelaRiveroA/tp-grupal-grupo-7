@@ -199,7 +199,6 @@ target_sources(taller_client
     game/SettingsState.h
     game/WorldMapState.h
     game/VictoryPopupState.h
-    game/MarketSetCycle.h
     game/PropAnimator.h
     game/SlotStacker.h
     game/ContainerSession.h

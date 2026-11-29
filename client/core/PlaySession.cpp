@@ -232,7 +232,6 @@ void PlaySession::tick(int iteration) {
         }
         npcPopup_ = nullptr;
         dropContainer();
-        lastNpcId_.clear();
         marketPopup_.close();
         communityPopup_.close();
         worldMap_.close();
@@ -252,7 +251,6 @@ void PlaySession::tick(int iteration) {
         dayEnding_ = true;
         npcPopup_ = nullptr;
         dropContainer();
-        lastNpcId_.clear();
         marketPopup_.close();
         communityPopup_.close();
         worldMap_.close();
@@ -385,7 +383,6 @@ void PlaySession::tick(int iteration) {
         lastTotal_ = state.sleep.total;
         npcPopup_ = nullptr;
         dropContainer();
-        lastNpcId_.clear();
         marketPopup_.close();
         communityPopup_.close();
         worldMap_.close();
@@ -480,27 +477,6 @@ void PlaySession::tick(int iteration) {
             sdlContext_.startTextInput();
             continue;
         }
-        if (command.kind == game::InputCommand::Kind::NextMarketSet) {
-            // DEMO (tecla N): rota el estilo del último comerciante y, si
-            // su catálogo está abierto, lo reabre con el estilo nuevo.
-            if (!lastNpcId_.empty() && marketCatalog_.hasMerchant(lastNpcId_)) {
-                marketCycle_.next(marketCatalog_.defaultSetCount(lastNpcId_));
-                if (marketPopup_.isOpen()) {
-                    marketPopup_.close();
-                    openMarketOfSpokenNpc();
-                }
-            }
-            continue;
-        }
-        if (command.kind == game::InputCommand::Kind::OpenCatalog) {
-            if (worldMap_.isOpen() || settings_.modal() || communityPopup_.isOpen() ||
-                victoryPopup_.isOpen() || openContainer_ != nullptr) {
-                continue;
-            }
-            // DEMO (tecla B): catálogo de prueba, sin pasar por el NPC.
-            toggleDemoCatalog();
-            continue;
-        }
         if (command.kind == game::InputCommand::Kind::ToggleSettings) {
             if (closeOverlay(iteration)) {
                 continue;
@@ -521,10 +497,6 @@ void PlaySession::tick(int iteration) {
         if (popupState_.modal()) {
             // El popup manda: el resto de las intenciones se descartan
             // (no se encolan para cuando cierre).
-            continue;
-        }
-        if (command.kind == game::InputCommand::Kind::OpenCatalog) {
-            // El catálogo real se pide por /consultar_catalogo en el chat.
             continue;
         }
         if (const auto mapAction = worldMapActions_.find(command.kind);
@@ -860,8 +832,6 @@ void PlaySession::tick(int iteration) {
                 continue;
             }
             npcPopup_ = npc;
-            // Conserva el comerciante seleccionado para el flujo local del chat.
-            lastNpcId_ = npc->id;
             if (marketCatalog_.hasMerchant(npc->id)) {
                 player_.interact();
             }
@@ -1093,7 +1063,6 @@ void PlaySession::changeScene(const std::string& room) {
     npcPopup_ = nullptr;
     dropContainer();
     props_.clear();
-    lastNpcId_.clear();
     marketPopup_.close();
     communityPopup_.close();
     victoryPopup_.close();
@@ -1373,33 +1342,6 @@ bool PlaySession::canInteractWithMerchant(const std::string& id,
     const world::NpcDef* npc = npcCatalog_.find(id);
     return npc != nullptr && npc->room == sceneSwitcher_.id() &&
            npcPlacements_.canInteractWith(*npc, view, npcPlacements_.cellsFrom(view, scene()));
-}
-
-void PlaySession::openMarketOfSpokenNpc() {
-    // El catálogo es el del último comerciante con el que se habló; sin
-    // comerciante (o si el NPC no tiene catálogo) no abre nada.
-    if (lastNpcId_.empty() || !marketCatalog_.hasMerchant(lastNpcId_) ||
-        !canInteractWithMerchant(lastNpcId_, gameClient_.worldState())) {
-        return;
-    }
-    const int setCount = marketCatalog_.defaultSetCount(lastNpcId_);
-    marketPopup_.open(world::MarketOffer{
-            lastNpcId_,
-            marketCatalog_.defaultEntries(lastNpcId_, marketCycle_.current() % setCount)});
-}
-
-void PlaySession::toggleDemoCatalog() {
-    if (marketPopup_.isOpen()) {
-        marketPopup_.close();
-        return;
-    }
-    if (npcPopup_ != nullptr || popupState_.modal() ||
-        !canInteractWithMerchant(core::kDemoCatalogMerchant, gameClient_.worldState())) {
-        return;
-    }
-    marketPopup_.open(world::MarketOffer{
-            core::kDemoCatalogMerchant,
-            marketCatalog_.defaultEntries(core::kDemoCatalogMerchant, 0)});
 }
 
 void PlaySession::openMarketFromView(const game::LocalWorldView& view) {

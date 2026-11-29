@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <memory>
+#include <random>
 
 #include "../inventory/decoration_item.h"
 #include "../furniture/furniture_catalog.h"
@@ -13,6 +14,10 @@ Robin::Robin(uint16_t x, uint16_t y):
             return std::make_unique<DecorationItem>(def.item, def.model);
         }}});
     }
+
+    // mezclar una vez antes de empezar la rotación.
+    std::mt19937 generator(std::random_device{}());
+    std::shuffle(full_pool.begin(), full_pool.end(), generator);
 
     on_new_day();
 }

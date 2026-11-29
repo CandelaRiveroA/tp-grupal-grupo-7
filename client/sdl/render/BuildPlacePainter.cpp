@@ -30,10 +30,7 @@ void BuildPlacePainter::draw(const world::BuildPlaceCatalog& catalog,
 		return;
 	}
 
-	SpriteSheet& sheet = sheets_.sheet(
-		visual->sprite.sheetImage,
-		core::assetPath(visual->sprite.sheetImage),
-		visual->sprite.cellWidth, visual->sprite.cellHeight);
+	SpriteSheet& sheet = sheets_.sheetOf(visual->sprite.sheetImage, visual->sprite.cellWidth, visual->sprite.cellHeight);
 	sheet.drawBlock(visual->sprite.col, visual->sprite.row, visual->cols,
 			visual->rows,
 			SDL2pp::Rect(rect.x, rect.y, rect.width, rect.height));

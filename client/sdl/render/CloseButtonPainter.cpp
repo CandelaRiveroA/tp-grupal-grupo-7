@@ -14,8 +14,7 @@ void CloseButtonPainter::draw(const world::CloseButton& button,
 			      const world::PixelBox& panel) {
 	const world::PixelBox box = button.box(panel);
 	SpriteSheet& sheet =
-		sheets_.sheet(button.sheet, core::assetPath(button.sheet),
-			      button.cellWidth, button.cellHeight);
+		sheets_.sheetOf(button.sheet, button.cellWidth, button.cellHeight);
 	sheet.draw(button.cell.column, button.cell.row,
 		   SDL2pp::Rect(box.x, box.y, box.width, box.height));
 }

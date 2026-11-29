@@ -151,9 +151,7 @@ bool PlayerAppearancePainter::compose(
 		sides_[static_cast<std::size_t>(facing)];
 	const std::size_t sideIndex = static_cast<std::size_t>(side);
 
-	SpriteSheet& baseSheet = sheets_.sheet(
-		characters_.sheetFile(kind),
-		core::assetPath(characters_.sheetFile(kind)), cellWidth,
+	SpriteSheet& baseSheet = sheets_.sheetOf(characters_.sheetFile(kind), cellWidth,
 		cellHeight);
 
 	// Coronilla y pies del frame (bordes del contenido del cuerpo): anclas

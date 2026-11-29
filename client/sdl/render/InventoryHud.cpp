@@ -74,9 +74,7 @@ void InventoryHud::drawTrash(const bool hovered) {
 	const world::PixelBox inner = layout_.trashInnerBox(width, height);
 	drawSlotBackground(inner);
 	const world::PixelBox icon = layout_.trashIconBox(width, height);
-	SpriteSheet& sheet = itemSheets_.sheet(trash.sheetImage,
-					       core::assetPath(trash.sheetImage),
-					       trash.cellWidth, trash.cellHeight);
+	SpriteSheet& sheet = itemSheets_.sheetOf(trash.sheetImage, trash.cellWidth, trash.cellHeight);
 	sheet.draw(0, 0, SDL2pp::Rect(icon.x, icon.y, icon.width, icon.height));
 	if (hovered) {
 		const world::Color& tint = trash.hoverTint;
@@ -131,10 +129,7 @@ void InventoryHud::drawSlotContents(
 		if (visual == nullptr) {
 			continue;
 		}
-		SpriteSheet& itemSheet = itemSheets_.sheet(
-			visual->sheetImage,
-			core::assetPath(visual->sheetImage),
-			visual->cellWidth, visual->cellHeight);
+		SpriteSheet& itemSheet = itemSheets_.sheetOf(visual->sheetImage, visual->cellWidth, visual->cellHeight);
 		const world::PixelBox& slotBox =
 			boxes[static_cast<std::size_t>(entry.slotIndex)];
 		const world::PixelBox icon = layout_.iconBox(slotBox);

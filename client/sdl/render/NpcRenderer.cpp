@@ -50,9 +50,7 @@ void NpcRenderer::drawOne(const std::size_t index, const Viewport& viewport,
 	}
 	const auto animated = frames_.find(npc->id);
 	const int frame = animated != frames_.end() ? animated->second : 0;
-	SpriteSheet& sheet = sheets_.sheet(
-		npc->body.sheet, core::assetPath(npc->body.sheet),
-		npc->body.cellWidth, npc->body.cellHeight);
+	SpriteSheet& sheet = sheets_.sheetOf(npc->body.sheet, npc->body.cellWidth, npc->body.cellHeight);
 	for (const world::NpcBodyPiece& piece :
 	     npc->body.pieces(cellPixelSize, where, frame)) {
 		const world::PixelRect dest = viewport.toScreen(piece.dest);

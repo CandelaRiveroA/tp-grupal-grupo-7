@@ -96,9 +96,7 @@ void HudOverlayPainter::draw(const std::map<std::string, double>& fillValues,
 			overlay.anchor, overlay.marginX, overlay.marginY, width,
 			height, windowWidth, windowHeight);
 
-		SpriteSheet& sheet = sheets_.sheet(
-			overlay.sheetImage,
-			core::assetPath(overlay.sheetImage), overlay.cellWidth,
+		SpriteSheet& sheet = sheets_.sheetOf(overlay.sheetImage, overlay.cellWidth,
 			overlay.cellHeight);
 		sheet.drawBlock(overlay.region.at.col, overlay.region.at.row,
 				overlay.region.cols, overlay.region.rows,
@@ -126,9 +124,7 @@ void HudOverlayPainter::drawFill(
 		return;
 	}
 
-	SpriteSheet& sheet = sheets_.sheet(
-		fill.sheetImage, core::assetPath(fill.sheetImage),
-		fill.cellWidth, fill.cellHeight);
+	SpriteSheet& sheet = sheets_.sheetOf(fill.sheetImage, fill.cellWidth, fill.cellHeight);
 	sheet.drawContentStretched(fill.region.at.col, fill.region.at.row,
 				   SDL2pp::Rect(box.x, box.y, box.width,
 						box.height));

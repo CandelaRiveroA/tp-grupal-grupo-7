@@ -60,9 +60,7 @@ void GroundEffectPainter::draw(
 			continue;
 		}
 
-		SpriteSheet& sheet = sheets_.sheet(
-			visual->sheetImage, core::assetPath(visual->sheetImage),
-			visual->cellWidth, visual->cellHeight);
+		SpriteSheet& sheet = sheets_.sheetOf(visual->sheetImage, visual->cellWidth, visual->cellHeight);
 		// Tinte opcional del sprite (los blancos de la hoja de la
 		// sangre salen bordó); se limpia para no tiñar lo que siga.
 		if (visual->tint.has_value()) {

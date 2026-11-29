@@ -82,8 +82,7 @@ void EntityRenderer::draw(const game::ViewEntity& entity,
 		// jugador).
 		const world::CreatureSheetSpec spec =
 			characters_.sheetFor(entity.kind, *appearance.action);
-		SpriteSheet& sheet = sheets_.sheet(
-			spec.file, core::assetPath(spec.file), spec.cellWidth,
+		SpriteSheet& sheet = sheets_.sheetOf(spec.file, spec.cellWidth,
 			spec.cellHeight);
 		CharacterSprite sprite(sheet, spec.drawnWidth, spec.drawnHeight,
 				       spec.frameCols, spec.frameRows);

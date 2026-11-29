@@ -1,5 +1,7 @@
 #include "sdl/render/SheetCache.h"
 
+#include "core/Constants.h"
+
 #include "sdl/context/SdlContext.h"
 
 namespace sdl {
@@ -18,6 +20,11 @@ SpriteSheet& SheetCache::sheet(const std::string& key,
 	SpriteSheet& reference = *sheet;
 	sheets_.emplace(key, std::move(sheet));
 	return reference;
+}
+
+SpriteSheet& SheetCache::sheetOf(const std::string& image, int cellWidth,
+				 int cellHeight) {
+	return sheet(image, core::assetPath(image), cellWidth, cellHeight);
 }
 
 }

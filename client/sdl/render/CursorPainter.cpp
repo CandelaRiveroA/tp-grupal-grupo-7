@@ -33,9 +33,7 @@ void CursorPainter::draw(const world::CursorCatalog& catalog,
 		? catalog.hotspot.y * height / visual->cellHeight
 		: catalog.hotspot.y;
 
-	SpriteSheet& sheet = sheets_.sheet(
-		visual->sheetImage, core::assetPath(visual->sheetImage),
-		visual->cellWidth, visual->cellHeight);
+	SpriteSheet& sheet = sheets_.sheetOf(visual->sheetImage, visual->cellWidth, visual->cellHeight);
 	sheet.draw(visual->col, visual->row,
 		   SDL2pp::Rect(position.x - hotspotX, position.y - hotspotY,
 				width, height));

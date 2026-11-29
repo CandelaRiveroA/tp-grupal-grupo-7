@@ -246,8 +246,7 @@ void CommunityPopupPainter::drawCreature(const world::CreatureKind kind,
 	const SDL2pp::Rect drawBox(fit.x, fit.y, fit.width, fit.height);
 
 	SpriteSheet& sheet =
-		sheets_.sheet(spec.file, core::assetPath(spec.file),
-			      spec.cellWidth, spec.cellHeight);
+		sheets_.sheetOf(spec.file, spec.cellWidth, spec.cellHeight);
 	CharacterSprite sprite(sheet, fit.width, fit.height, spec.frameCols,
 			       spec.frameRows);
 	const Flip flip =

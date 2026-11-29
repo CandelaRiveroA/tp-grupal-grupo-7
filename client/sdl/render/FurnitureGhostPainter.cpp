@@ -43,9 +43,7 @@ void FurnitureGhostPainter::draw(const std::string& contentId,
 	if (visual == nullptr || !viewport.intersects(rect)) {
 		return;
 	}
-	SpriteSheet& sheet = sheets_.sheet(
-		visual->sheetImage, core::assetPath(visual->sheetImage),
-		visual->cellWidth, visual->cellHeight);
+	SpriteSheet& sheet = sheets_.sheetOf(visual->sheetImage, visual->cellWidth, visual->cellHeight);
 	sheet.setAlphaMod(static_cast<std::uint8_t>(alpha));
 	sheet.drawBlock(visual->col, visual->row, visual->cols, visual->rows,
 			SDL2pp::Rect(rect.x, rect.y, rect.width, rect.height),

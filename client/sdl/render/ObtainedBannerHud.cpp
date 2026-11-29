@@ -80,9 +80,7 @@ void ObtainedBannerHud::draw(const std::vector<game::ActiveBanner>& banners) {
 
         const world::BannerBox icon = layout.iconBox(panel);
         SpriteSheet& iconSheet =
-                iconSheets_.sheet(iconVisual->sheetImage,
-                                  core::assetPath(iconVisual->sheetImage),
-                                  iconVisual->cellWidth, iconVisual->cellHeight);
+                iconSheets_.sheetOf(iconVisual->sheetImage, iconVisual->cellWidth, iconVisual->cellHeight);
         // Si el icono declara `drawn` se dibuja a ese tamaño, centrado en
         // la caja; si no, llena la caja entera (los minerales, por
         // ejemplo, se estiran a ella).

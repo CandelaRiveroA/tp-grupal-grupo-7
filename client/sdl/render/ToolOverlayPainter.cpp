@@ -90,9 +90,7 @@ void ToolOverlayPainter::drawOverlayFrames(
 		return;
 	}
 
-	SpriteSheet& sheet = sheets_.sheet(
-		overlay.sheetImage, core::assetPath(overlay.sheetImage),
-		overlay.cellWidth, overlay.cellHeight);
+	SpriteSheet& sheet = sheets_.sheetOf(overlay.sheetImage, overlay.cellWidth, overlay.cellHeight);
 
 	for (const world::OverlayLayer& layer : frame->layers) {
 		const world::PixelRect rect = layout.layerRect(*frame, layer);
@@ -144,9 +142,7 @@ void ToolOverlayPainter::drawHeldContent(
 				  1, 1},
 		0, 0};
 	const world::PixelRect rect = layout.layerRect(*frame, layer);
-	SpriteSheet& sheet = sheets_.sheet(
-		visual->sheetImage, core::assetPath(visual->sheetImage),
-		visual->cellWidth, visual->cellHeight);
+	SpriteSheet& sheet = sheets_.sheetOf(visual->sheetImage, visual->cellWidth, visual->cellHeight);
 	const SDL2pp::Point pivot(
 		static_cast<int>(frame->pivotX * rect.width),
 		static_cast<int>(frame->pivotY * rect.height));

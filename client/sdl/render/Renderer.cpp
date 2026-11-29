@@ -278,10 +278,7 @@ void Renderer::drawResource(const game::ViewResource& resource,
 		return;
 	}
 
-	SpriteSheet& sheet = sheetCache_.sheet(
-		visual.sprite.sheetImage,
-		core::assetPath(visual.sprite.sheetImage),
-		visual.sprite.cellWidth, visual.sprite.cellHeight);
+	SpriteSheet& sheet = sheetCache_.sheetOf(visual.sprite.sheetImage, visual.sprite.cellWidth, visual.sprite.cellHeight);
 
 	sheet.drawBlock(visual.sprite.col, visual.sprite.row, visual.cols,
 			visual.rows,
@@ -321,9 +318,7 @@ void Renderer::drawFurniture(const game::ViewFurniture& furniture,
 	if (visual == nullptr || !viewport.intersects(onScreen)) {
 		return;
 	}
-	SpriteSheet& sheet = sheetCache_.sheet(
-		visual->sheetImage, core::assetPath(visual->sheetImage),
-		visual->cellWidth, visual->cellHeight);
+	SpriteSheet& sheet = sheetCache_.sheetOf(visual->sheetImage, visual->cellWidth, visual->cellHeight);
 	sheet.drawBlock(visual->col, visual->row, visual->cols, visual->rows,
 			SDL2pp::Rect(onScreen.x, onScreen.y, onScreen.width,
 				     onScreen.height),
@@ -356,9 +351,7 @@ void Renderer::drawDroppedItem(const game::ViewDroppedItem& item,
 		return;
 	}
 
-	SpriteSheet& sheet = sheetCache_.sheet(
-		visual.sheetImage, core::assetPath(visual.sheetImage),
-		visual.cellWidth, visual.cellHeight);
+	SpriteSheet& sheet = sheetCache_.sheetOf(visual.sheetImage, visual.cellWidth, visual.cellHeight);
 
 	sheet.draw(visual.col, visual.row,
 		   SDL2pp::Rect(drawRect.x, drawRect.y, drawRect.width,

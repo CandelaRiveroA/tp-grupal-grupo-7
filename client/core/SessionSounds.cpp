@@ -34,7 +34,7 @@ bool SessionSounds::receivedGift(const game::LocalWorldView& state) const {
 	if (state.entities.empty()) {
 		return false;
 	}
-	const int localId = state.entities[game::kLocalPlayerIndex].id;
+	const int localId = state.localPlayer()->id;
 	return std::any_of(state.giftAcceptedPlayers.begin(), state.giftAcceptedPlayers.end(),
 			   [localId](const std::uint8_t receiver) {
 				   return static_cast<int>(receiver) == localId;

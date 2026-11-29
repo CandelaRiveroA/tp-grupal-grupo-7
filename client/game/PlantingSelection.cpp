@@ -49,7 +49,7 @@ bool PlantingSelection::isReachable(const LocalWorldView& view,
 	if (view.entities.empty()) {
 		return false;
 	}
-	const ViewEntity& player = view.entities[kLocalPlayerIndex];
+	const ViewEntity& player = *view.localPlayer();
 	const int dx = hovered.column - player.cellX;
 	const int dy = hovered.row - player.cellY;
 	// Las 4 celdas vecinas en eje: ni diagonales ni la propia.

@@ -66,7 +66,7 @@ bool StructureSelection::near(const Entry& entry,
 	if (view.entities.empty()) {
 		return false;
 	}
-	const ViewEntity& local = view.entities[kLocalPlayerIndex];
+	const ViewEntity& local = *view.localPlayer();
 	return AreaProximity(kInteractRing)
 		.around(entry.structure.at, entry.structure.span, local.cellX,
 			local.cellY);

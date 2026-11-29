@@ -24,7 +24,7 @@ void PlacementSelection::observe(const LocalWorldView& view,
 	spot.contentId = *carry.held();
 	spot.base = hovered;
 	spot.source = furniture_.sourceOf(spot.contentId, hovered);
-	const ViewEntity& player = view.entities[kLocalPlayerIndex];
+	const ViewEntity& player = *view.localPlayer();
 	spot.toward = world::GridCell{hovered.column - player.cellX,
 				      hovered.row - player.cellY};
 	spot.facing = facing;
@@ -44,7 +44,7 @@ bool PlacementSelection::isReachable(const LocalWorldView& view,
 	if (view.entities.empty()) {
 		return false;
 	}
-	const ViewEntity& player = view.entities[kLocalPlayerIndex];
+	const ViewEntity& player = *view.localPlayer();
 	const int dx = hovered.column - player.cellX;
 	const int dy = hovered.row - player.cellY;
 	return (dx == 0 && (dy == 1 || dy == -1)) ||

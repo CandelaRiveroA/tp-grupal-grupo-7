@@ -39,4 +39,11 @@ bool LocalWorldView::inventorySlotFree(const int slotIndex) const {
 	return true;
 }
 
+const ViewEntity* LocalWorldView::localPlayer() const {
+	if (entities.empty()) {
+		return nullptr;
+	}
+	return &entities[kLocalPlayerIndex];
+}
+
 }  // namespace game

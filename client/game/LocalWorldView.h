@@ -403,6 +403,10 @@ struct LocalWorldView {
 
     // ¿Está libre el slot en esta vista?
     bool inventorySlotFree(int slotIndex) const;
+
+    // Jugador local: entities[kLocalPlayerIndex]. Nullptr si la lista está
+    // vacía (aún no llegó el primer estado del servidor).
+    const ViewEntity* localPlayer() const;
 };
 
 }  // namespace game

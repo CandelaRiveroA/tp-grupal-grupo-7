@@ -76,7 +76,7 @@ void PlayerController::useToward(const world::GridCell& target,
     if (state.entities.empty()) {
         return;
     }
-    const ViewEntity& local = state.entities[kLocalPlayerIndex];
+    const ViewEntity& local = *state.localPlayer();
     const int dx = target.column - local.cellX;
     const int dy = target.row - local.cellY;
     if (dx == 0 && dy == 0) {
@@ -125,7 +125,7 @@ std::optional<world::Direction> PlayerController::walkingDirection(
         walkTarget_.reset();
         return std::nullopt;
     }
-    const ViewEntity& local = state.entities[kLocalPlayerIndex];
+    const ViewEntity& local = *state.localPlayer();
     const int dx = walkTarget_->column - local.cellX;
     const int dy = walkTarget_->row - local.cellY;
     if (dx == 0 && dy == 0) {

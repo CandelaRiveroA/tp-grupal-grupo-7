@@ -29,7 +29,7 @@ bool NpcPlacementResolver::canInteractWith(const world::NpcDef& npc,
         return false;
     }
     const world::GridCell top = npc.cellIn(cells);
-    const ViewEntity& player = view.entities[kLocalPlayerIndex];
+    const ViewEntity& player = *view.localPlayer();
     return AreaProximity(kMerchantInteractionRadius).around(
             {top.column, top.row + kMerchantFeetOffset}, {1, 1},
             player.cellX, player.cellY);

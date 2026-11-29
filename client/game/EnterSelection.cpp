@@ -156,7 +156,7 @@ std::optional<std::size_t> EnterSelection::enteredIndex(const LocalWorldView& vi
     if (view.entities.empty()) {
         return std::nullopt;
     }
-    const ViewEntity& local = view.entities[kLocalPlayerIndex];
+    const ViewEntity& local = *view.localPlayer();
     return entrableFor(local.cellX, local.cellY);
 }
 
@@ -164,7 +164,7 @@ bool EnterSelection::near(const Entrable& entry, const LocalWorldView& view) con
     if (view.entities.empty()) {
         return false;
     }
-    const ViewEntity& local = view.entities[kLocalPlayerIndex];
+    const ViewEntity& local = *view.localPlayer();
     // Sobre el elemento o en el anillo de una celda alrededor.
     return AreaProximity(kInteractRing).around(entry.at, entry.span, local.cellX, local.cellY);
 }

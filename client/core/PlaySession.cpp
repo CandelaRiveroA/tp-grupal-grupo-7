@@ -540,7 +540,7 @@ void PlaySession::tick(int iteration) {
     const world::NpcCells npcCells = npcPlacements_.cellsFrom(state, scene());
 
     if (!state.entities.empty()) {
-        const game::ViewEntity& local = state.entities[game::kLocalPlayerIndex];
+        const game::ViewEntity& local = *state.localPlayer();
         const world::CreatureData& creature = characters_.dataFor(local.kind);
         const world::AppearanceResolver resolver(creature);
         const int walkFrame = resolver.frameIndexFor(
@@ -877,7 +877,7 @@ void PlaySession::tick(int iteration) {
                 if (furniture.contentId != "bed") {
                     continue;
                 }
-                const game::ViewEntity& local = state.entities[game::kLocalPlayerIndex];
+                const game::ViewEntity& local = *state.localPlayer();
                 if (local.cellX == furniture.cellX && local.cellY == furniture.cellY) {
                     player_.interact();
                 } else {
@@ -1472,7 +1472,7 @@ void PlaySession::updateCamera(const game::LocalWorldView& view, const game::Vie
     if (view.entities.empty()) {
         return;
     }
-    camera_.follow(motion.drawBoxFor(view.entities[game::kLocalPlayerIndex],
+    camera_.follow(motion.drawBoxFor(*view.localPlayer(),
                                      game::kLocalPlayerIndex, iteration, scene().cellPixelSize));
 }
 
@@ -1549,7 +1549,7 @@ bool PlaySession::isInteractive(const game::PickTarget& target,
         if (!shape.has_value()) {
             return false;
         }
-        const game::ViewEntity& local = view.entities[game::kLocalPlayerIndex];
+        const game::ViewEntity& local = *view.localPlayer();
         return game::AreaProximity(game::kInteractRing).around(shape->topLeft, shape->cells,
                                                                local.cellX, local.cellY);
     }
@@ -1580,7 +1580,7 @@ bool PlaySession::isGiftTarget(const game::PickTarget& target,
     // El regalo es cuerpo a cuerpo: el mismo anillo que usa el servidor
     // para armar el pedido. Sin esto el click lejano abre el popup y el
     // emisor se queda esperando una respuesta que nunca llega.
-    const game::ViewEntity& local = view.entities[game::kLocalPlayerIndex];
+    const game::ViewEntity& local = *view.localPlayer();
     const game::ViewEntity& other = view.entities[target.index];
     if (!game::AreaProximity(game::kInteractRing).around(
             {local.cellX, local.cellY}, {1, 1}, other.cellX, other.cellY)) {

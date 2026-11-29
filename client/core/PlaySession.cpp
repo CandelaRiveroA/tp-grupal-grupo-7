@@ -49,6 +49,7 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
                          const world::MapIdSet& unlitMaps,
                          const world::CharacterPalettes& palettes,
                          const world::AmbienceCatalog& ambience,
+                         const world::ObtainedSoundCatalog& obtainedSounds,
                          core::AmbienceMusic& music,
                          game::EnemyTestTrigger* enemyTestTrigger,
                          const std::string& worldPath,
@@ -96,6 +97,7 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         screens_(sdlContext_, renderer_, audio_, scenario, camera_.viewport()),
         motion_(characters),
         actionSounds_(characters),
+        sessionSounds_(obtainedSounds),
         farmSelection_(inventory_.traits),
         enterSelection_(scenario.scene(), scenario.scene().cellPixelSize),
         enteredFronts_{{game::EnterSource::Element, &PlaySession::drawElementFront},
@@ -211,8 +213,8 @@ void PlaySession::tick(int iteration) {
     dayPhase_.setClock(state.dayNumber, state.clockMinutes);
     dayPhase_.advance();
     ambience_.update(sceneSwitcher_.id(), dayPhase_.clockValues().at(game::kClockHourKey));
-    if (chatCue_.update(state.incomingChatVersion)) {
-        audio_.play(sdl::SoundId::NewMessage);
+    for (const sdl::SoundId sound: sessionSounds_.soundsFor(state)) {
+        audio_.play(sound);
     }
 
     // Se terminó el día: se cierra todo y la pantalla se funde a negro y SE
@@ -592,10 +594,9 @@ void PlaySession::tick(int iteration) {
     }
 
     // Obtención: evento que manda la fuente (no se deduce del
-    // cambio visual). Dispara el sonido y el cartel al mismo tiempo.
-    for (std::size_t i = 0; i < state.obtained.size(); ++i) {
-        audio_.play(sdl::SoundId::MineralObtained);
-        bannerQueue_.push(state.obtained[i].contentId);
+    // cambio visual).
+    for (const game::ViewObtained& obtained: state.obtained) {
+        bannerQueue_.push(obtained.contentId);
     }
 
     // Sonidos del mundo (los cues de los animales): los emite la fuente

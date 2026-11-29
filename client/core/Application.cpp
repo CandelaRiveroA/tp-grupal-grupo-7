@@ -44,6 +44,7 @@
 #include "world/OverlayLoader.h"
 #include "world/ObtainedBannerCatalog.h"
 #include "world/ObtainedBannerConfigLoader.h"
+#include "world/ObtainedSoundConfigLoader.h"
 #include "world/PromptLayout.h"
 #include "world/ResourceCatalog.h"
 #include "world/ResourceConfigLoader.h"
@@ -177,6 +178,9 @@ std::optional<int> Application::runGame(SessionConfig session) {
         const world::WorldMapConfig worldMap(core::assetPath(core::kWorldMapFile));
         const world::AmbienceCatalog ambience =
                 world::AmbienceConfigLoader().loadFromFile(core::assetPath(core::kAmbienceFile));
+        const world::ObtainedSoundCatalog obtainedSounds =
+                world::ObtainedSoundConfigLoader().loadFromFile(
+                        core::assetPath(core::kObtainedSoundsFile));
         const int toolUseDuration =
                 characters.dataFor(world::CreatureKind::Player).toolUseDurationTicks();
         std::unique_ptr<game::NetworkGameClient> gameClient =
@@ -224,7 +228,7 @@ std::optional<int> Application::runGame(SessionConfig session) {
                                 // puntero apagado deja los disparadores de
                                 // prueba (teclas de test) inertes.
                                 hudOverlays, lighting, unlitMaps, palettes, ambience,
-                                music, nullptr,
+                                obtainedSounds, music, nullptr,
                                 worldPath, initialMap, minimapDir);
         if (playSession.run()) {
             return std::nullopt;

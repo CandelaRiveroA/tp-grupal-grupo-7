@@ -9,11 +9,11 @@
 #include "core/ActionSounds.h"
 #include "core/ToolUseSounds.h"
 #include "core/AmbienceMusic.h"
+#include "core/SessionSounds.h"
 #include "core/WindowConfig.h"
 #include "game/ActionResolver.h"
 #include "game/AmbienceDirector.h"
 #include "game/ContainerSession.h"
-#include "game/ChatCue.h"
 #include "game/NightLight.h"
 #include "game/DayPhase.h"
 #include "game/DialogAnimator.h"
@@ -131,7 +131,7 @@ public:
                 const world::MapIdSet& unlitMaps,
                 const world::CharacterPalettes& palettes,
                 const world::AmbienceCatalog& ambience,
-                core::AmbienceMusic& music,
+                const world::ObtainedSoundCatalog& obtainedSounds, core::AmbienceMusic& music,
                 game::EnemyTestTrigger* enemyTestTrigger = nullptr,
                 const std::string& worldPath = "",
                 std::string initialSceneId = "farm",
@@ -357,8 +357,7 @@ private:
     ToolUseSounds toolUseSounds_;
     ActionSounds actionSounds_;
     game::ResourceAudioCue resourceAudioCue_;
-    // Avisa con un sonido cuando llega un mensaje de otro jugador.
-    game::ChatCue chatCue_;
+    SessionSounds sessionSounds_;
     game::FarmSelection farmSelection_;
     game::EnterSelection enterSelection_;
     // De dónde sale la capa frontal -> quién la pinta (tabla, no switch).

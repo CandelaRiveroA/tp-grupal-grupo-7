@@ -107,6 +107,8 @@ target_sources(taller_client
     core/PlaySession.h
     core/FarmConstants.h
     core/ToolUseSounds.h
+    core/ObtainedSounds.h
+    core/SessionSounds.h
     core/AmbienceMusic.h
     core/ActionSounds.h
     core/StartupSequence.h
@@ -161,7 +163,7 @@ target_sources(taller_client
     client_receiver.h
     game/FootstepCue.h
     game/ResourceAudioCue.h
-    game/ChatCue.h
+    game/ValueChangeCue.h
     game/ObtainedBannerQueue.h
     game/NoticeQueue.h
     world/NoticeLayout.h
@@ -320,6 +322,8 @@ target_sources(taller_client
     world/AudioKeys.h
     world/TomlKeys.h
     game/NightLight.h
+    world/ObtainedSoundCatalog.h
+    world/ObtainedSoundConfigLoader.h
     sdl/log/Logger.h
     )
 

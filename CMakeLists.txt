@@ -196,6 +196,8 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/world/MapIdSetReader.cpp
         client/world/MapIdSetLoader.cpp
         client/game/NightLight.cpp
+        client/world/ObtainedSoundCatalog.cpp
+        client/world/ObtainedSoundConfigLoader.cpp
         client/game/AmbienceDirector.cpp
         client/world/SceneConfigLoader.cpp
         client/world/SceneTomlReader.cpp
@@ -281,7 +283,7 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/game/ViewSpatialIndex.cpp
         client/game/FootstepCue.cpp
         client/game/ResourceAudioCue.cpp
-        client/game/ChatCue.cpp
+        client/game/ValueChangeCue.cpp
         client/game/ObtainedBannerQueue.cpp
         client/game/LocalWorldView.cpp
         client/game/FloorItems.cpp
@@ -344,6 +346,8 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/game/ToolUseCue.cpp
         client/game/ActionStartCue.cpp
         client/core/ToolUseSounds.cpp
+        client/core/ObtainedSounds.cpp
+        client/core/SessionSounds.cpp
         client/core/ActionSounds.cpp
         client/game/CarrySelection.cpp
         client/game/PlantingSelection.cpp

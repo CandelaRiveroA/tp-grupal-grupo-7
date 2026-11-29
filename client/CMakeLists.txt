@@ -99,6 +99,7 @@ target_sources(taller_client
     sdl/render/VictoryPopupPainter.cpp
     sdl/render/ChatPainter.cpp
     sdl/input/InputManager.cpp
+    sdl/audio/AudioCatalog.cpp
     sdl/audio/AudioPlayer.cpp
     sdl/audio/AudioMixer.cpp
     sdl/audio/MusicPlayer.cpp

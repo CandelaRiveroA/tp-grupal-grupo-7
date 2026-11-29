@@ -31,6 +31,8 @@ public:
 	void stopLoop(const std::string& file);
 
 private:
+	SoundCatalog sounds_;
+
 	std::array<Mix_Chunk*, kSoundCount> chunks_;
 
 	std::vector<std::pair<game::CueKind, SoundId>> cueSounds_;

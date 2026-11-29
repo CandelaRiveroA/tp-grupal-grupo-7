@@ -35,39 +35,24 @@ enum class SoundId {
 	VictoryWon,
 };
 
-inline constexpr int kSoundCount =
-	static_cast<int>(SoundId::VictoryWon) + 1;
+constexpr int kSoundCount = static_cast<int>(SoundId::VictoryWon) + 1;
 
 struct SoundSpec {
 	const char* file;
 	SoundCategory category;
 };
 
-inline constexpr std::array<SoundSpec, kSoundCount> kSounds = {{
-	 {"sfx/movement/step.ogg", SoundCategory::Sfx},
-	 {"sfx/farm/rooster.ogg", SoundCategory::Sfx},
-	 {"sfx/ui/change_tool.ogg", SoundCategory::Sfx},
-	 {"sfx/tools/hammer.ogg", SoundCategory::Sfx},
-	 {"sfx/mining/brick2.ogg", SoundCategory::Sfx},
-	 {"sfx/mining/discoverMineral.ogg", SoundCategory::Sfx},
-	 {"sfx/farm/chicken_cluck.ogg", SoundCategory::Sfx},
-	 {"sfx/farm/cow.ogg", SoundCategory::Sfx},
-	 {"sfx/tools/shovel.ogg", SoundCategory::Sfx},
-	 {"sfx/tools/watering_can.ogg", SoundCategory::Sfx},
-	 {"sfx/player/death.ogg", SoundCategory::Sfx},
-	 {"sfx/tools/sword.ogg", SoundCategory::Sfx},
-	 {"sfx/combat/characterHit.ogg", SoundCategory::Sfx},
-	 {"sfx/combat/hitEnemy.ogg", SoundCategory::Sfx},
-	 {"sfx/combat/monsterdead.ogg", SoundCategory::Sfx},
-	 {"sfx/combat/coldSpell.ogg", SoundCategory::Sfx},
-	 {"sfx/combat/fireball.ogg", SoundCategory::Sfx},
-	 {"sfx/ui/new_message.ogg", SoundCategory::Sfx},
-	 {"sfx/ui/cancel.ogg", SoundCategory::Sfx},
-	 {"sfx/tools/doorCreak.ogg", SoundCategory::Sfx},
-	 {"sfx/tools/doorCreakReverse.ogg", SoundCategory::Sfx},
-	 {"sfx/ui/money.ogg", SoundCategory::Sfx},
-	 {"sfx/ui/give_gift.ogg", SoundCategory::Sfx},
-	 {"sfx/ui/partidaGanada.ogg", SoundCategory::Sfx},
-}};
+// Archivo y categoría de cada SoundId, en el MISMO orden que el enum
+// (se indexa por posición). La tabla vive en AudioCatalog.cpp (§9: los
+// datos grandes van al .cpp, sin inline).
+class SoundCatalog {
+public:
+	SoundCatalog();
+
+	const SoundSpec& spec(SoundId id) const;
+
+private:
+	std::array<SoundSpec, kSoundCount> specs_;
+};
 
 }

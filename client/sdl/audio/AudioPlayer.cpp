@@ -18,7 +18,7 @@ AudioPlayer::AudioPlayer()
 	Mix_AllocateChannels(AUDIO_MIX_CHANNELS);
 
 	for (int i = 0; i < kSoundCount; ++i) {
-		const SoundSpec& spec = kSounds[static_cast<std::size_t>(i)];
+		const SoundSpec& spec = sounds_.spec(static_cast<SoundId>(i));
 		if (spec.category != SoundCategory::Sfx) {
 			continue;
 		}

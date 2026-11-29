@@ -9,8 +9,9 @@
 #include <algorithm>
 #include <utility>
 
-MatchesMonitor::MatchesMonitor(ServerOutputMonitor& output, const std::string& worldsDir):
-        output(output), worldsDir(worldsDir) {}
+MatchesMonitor::MatchesMonitor(ServerOutputMonitor& output, const std::string& worldsDir,
+                               const std::string& savesDir):
+        output(output), worldsDir(worldsDir), savesDir(savesDir) {}
 
 std::optional<LobbyStatus> MatchesMonitor::identityError(const std::string& username,
                                                          const std::string& characterName) const {
@@ -45,7 +46,8 @@ MatchSeat MatchesMonitor::joinLocked(MatchEntry& entry, const std::string& usern
     }
     const uint8_t player_id = entry.next_player_id;
     try {
-        entry.events.push(MatchEvent(PlayerJoined{player_id, statuses, appearance, characterName}));
+        entry.events.push(MatchEvent(
+                PlayerJoined{player_id, statuses, appearance, characterName, username}));
     } catch (const ClosedQueue&) {
         // El match ya terminó por un error: no admite jugadores.
         return MatchSeat{LobbyStatus::NotFound, 0, nullptr, entry.worldName};
@@ -86,12 +88,12 @@ MatchSeat MatchesMonitor::create(const std::string& codeMatch, const std::string
     }
 
     std::lock_guard<std::mutex> lock(mtx);
-    if (matches.count(codeMatch) > 0) {
+    if (matches.count(codeMatch) > 0 || MatchPersistence(savesDir).exists(codeMatch)) {
         return MatchSeat{LobbyStatus::NameTaken, 0, nullptr, {}};
     }
 
-    auto entry = std::make_unique<MatchEntry>(output, std::move(world));
-    MatchEntry& created = *entry;
+    auto entry = std::make_unique<MatchEntry>(
+            output, std::move(world), codeMatch, worldName, savesDir, false); MatchEntry& created = *entry;
     created.worldName = worldName;
     created.capacity = capacity;
     matches.emplace(codeMatch, std::move(entry));
@@ -110,9 +112,43 @@ MatchSeat MatchesMonitor::join(const std::string& codeMatch, const std::string& 
     if (codeMatch.empty()) {
         return MatchSeat{LobbyStatus::Invalid, 0, nullptr, {}};
     }
-    const auto it = matches.find(codeMatch);
+    auto it = matches.find(codeMatch);
     if (it == matches.end()) {
-        return MatchSeat{LobbyStatus::NotFound, 0, nullptr, {}};
+        const MatchPersistence persistence(savesDir);
+        if (!persistence.exists(codeMatch)) {
+            return MatchSeat{LobbyStatus::NotFound, 0, nullptr, {}};
+        }
+        std::string savedWorldName;
+        for (const auto& summary : persistence.list_saves()) {
+            if (summary.code_match == codeMatch) {
+                savedWorldName = summary.world_name;
+                break;
+            }
+        }
+        if (savedWorldName.empty()) {
+            return MatchSeat{LobbyStatus::Invalid, 0, nullptr, {}};
+        }
+        worldmodel::World world;
+        uint8_t capacity = 0;
+        try {
+            const worldmodel::WorldRepository repo(worldsDir);
+            world = repo.load(savedWorldName);
+            if (!worldmodel::WorldValidator().validate(world).empty()) {
+                return MatchSeat{LobbyStatus::Invalid, 0, nullptr, {}};
+            }
+            capacity = capacityFor(world);
+            if (capacity == 0) {
+                return MatchSeat{LobbyStatus::Invalid, 0, nullptr, {}};
+            }
+        } catch (const std::exception&) {
+            return MatchSeat{LobbyStatus::Invalid, 0, nullptr, {}};
+        }
+        auto entry = std::make_unique<MatchEntry>(
+                output, std::move(world), codeMatch, savedWorldName, savesDir, true);
+        entry->worldName = savedWorldName;
+        entry->capacity = capacity;
+        it = matches.emplace(codeMatch, std::move(entry)).first;
+        it->second->match.start();
     }
     MatchSeat seat = joinLocked(*it->second, username, characterName, statuses, appearance);
     seat.worldName = it->second->worldName;
@@ -188,4 +224,8 @@ void MatchesMonitor::closeAll() {
         entry->match.join();
     }
     matches.clear();
+}
+
+std::vector<SavedMatchSummary> MatchesMonitor::savedMatches() const {
+    return MatchPersistence(savesDir).list_saves();
 }

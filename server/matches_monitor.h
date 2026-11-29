@@ -20,6 +20,7 @@
 #include "match.h"
 #include "world_model/World.h"
 #include "server_output_monitor.h"
+#include "match_persistence.h"
 
 struct MatchSeat {
     LobbyStatus status;
@@ -41,12 +42,16 @@ private:
         std::map<uint8_t, std::string> usernames;
         std::map<uint8_t, std::string> characters;
 
-        explicit MatchEntry(ServerOutputMonitor& output, worldmodel::World&& world):
-                match(events, output, std::move(world)) {}
+        explicit MatchEntry(ServerOutputMonitor& output, worldmodel::World&& world,
+                   std::string codeMatch, std::string worldName,
+                   std::string savesDir, bool loadFromSave):
+                match(events, output, std::move(world), std::move(codeMatch),
+                      std::move(worldName), std::move(savesDir), loadFromSave) {}
     };
 
     ServerOutputMonitor& output;
     std::string worldsDir;
+    std::string savesDir;
     std::mutex mtx;
     std::map<std::string, std::unique_ptr<MatchEntry>> matches;
 
@@ -60,8 +65,9 @@ private:
 
 public:
     explicit MatchesMonitor(ServerOutputMonitor& output,
-                            const std::string& worldsDir = TALLER_WORLDS_DIR);
-
+                            const std::string& worldsDir = TALLER_WORLDS_DIR,
+                            const std::string& savesDir = "saves");
+    // TODO: CAmbiar por una define el saves
     MatchesMonitor(const MatchesMonitor&) = delete;
     MatchesMonitor& operator=(const MatchesMonitor&) = delete;
 
@@ -80,6 +86,7 @@ public:
     std::vector<WorldSummary> validWorldSummaries() const;
     void leave(const std::string& codeMatch, uint8_t player_id);
     void closeAll();
+    std::vector<SavedMatchSummary> savedMatches() const;
 };
 
 #endif

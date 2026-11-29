@@ -129,7 +129,7 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         promptLayout_(prompt),
         buttonPainter_(sdlContext_, promptLayout_),
         promptPainter_(textRenderer_, promptLayout_, buttonPainter_),
-        npcPopupPainter_(sdlContext_, textRenderer_),
+        npcPopupPainter_(sdlContext_, inventoryHud_, textRenderer_, renderer_.sheets()),
         closeButtonPainter_(sdlContext_),
         marketPopupPainter_(sdlContext_, inventoryHud_, textRenderer_, renderer_.sheets(),
                             inventory_.content, farm_.crops(), market.style()),
@@ -1263,16 +1263,10 @@ void PlaySession::eraseLastCodepoint(std::string& text) {
 }
 
 void PlaySession::drawNpcPopup() {
-    // Mismo panel que el popup del inventario, con la grilla y el
-    // contenido que declara el NPC.
     if (npcPopup_ == nullptr) {
         return;
     }
-    const world::GridSpan grid = npcPopup_->popup.grid;
-    const world::PixelBox panel = inventory_.centeredBox(
-            sdlContext_.width(), sdlContext_.height(), grid.columns, grid.rows);
-    inventoryHud_.drawPanel(panel, grid.columns, grid.rows);
-    npcPopupPainter_.draw(*npcPopup_, panel);
+    npcPopupPainter_.draw(*npcPopup_, sdlContext_.width(), sdlContext_.height());
 }
 
 void PlaySession::drawContainerPopup(const game::LocalWorldView& view, const int iteration) {

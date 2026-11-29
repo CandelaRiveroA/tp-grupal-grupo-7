@@ -234,6 +234,7 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/world/InventoryLayout.cpp
         client/world/NpcCatalog.cpp
         client/world/NpcVisuals.cpp
+        client/world/NpcPopupLayout.cpp
         client/world/MarketCatalog.cpp
         client/world/CommunityCatalog.cpp
         client/world/CommunityPopupStyle.cpp

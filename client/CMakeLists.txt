@@ -262,6 +262,7 @@ target_sources(taller_client
     world/WorldMapLayout.h
     world/VictoryLayout.h
     world/PagedModal.h
+    world/NpcPopupLayout.h
     world/QualitySlotRow.h
     world/MarketKeys.h
     world/MarketPaging.h

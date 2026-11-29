@@ -8,6 +8,7 @@
 #include "toml/TomlDocument.h"
 #include "world/ConfigError.h"
 #include "world/NpcKeys.h"
+#include "world/TomlConfigReader.h"
 #include "world/TomlKeys.h"
 
 namespace world {
@@ -55,17 +56,18 @@ NpcCatalog::NpcCatalog(const std::string& path)
 
 void NpcCatalog::readStyles(const tomlcfg::TomlDocument& doc) {
 	const std::vector<std::string> names =
-		doc.subtableKeys("popup_styles");
+		doc.subtableKeys(kNpcPopupStyles);
 	if (names.empty()) {
 		throw ConfigError(ConfigErrorKind::MissingStructure,
-				  "popup_styles");
+				  kNpcPopupStyles);
 	}
 	for (const std::string& name : names) {
 		styles_.emplace(name, readStyle(doc, name));
 	}
 	if (styles_.find(kNpcDefaultStyle) == styles_.end()) {
 		throw ConfigError(ConfigErrorKind::MissingStructure,
-				  "popup_styles.default");
+				  std::string(kNpcPopupStyles) + kPathSeparator +
+					  kNpcDefaultStyle);
 	}
 }
 
@@ -102,87 +104,17 @@ const CloseButton& NpcCatalog::closeButton() const {
 
 NpcPopupStyle NpcCatalog::readStyle(const tomlcfg::TomlDocument& doc,
 				    const std::string& name) const {
-	const std::string base = "popup_styles." + name;
-	const std::array<int, 2> grid =
-		doc.getIntArray<2>(base + ".grid");
-	const std::array<int, 4> portrait =
-		doc.getIntArray<4>(base + ".portrait");
-	const std::array<int, 4> text =
-		doc.getIntArray<4>(base + ".text");
-	const std::array<int, 4> color =
-		doc.getIntArray<4>(base + ".text_color");
-
+	const TomlConfigReader reader =
+		TomlConfigReader(doc).subtable(kNpcPopupStyles).subtable(name);
 	NpcPopupStyle style;
-	style.grid = GridSpan{grid[0], grid[1]};
-	style.portrait = NpcGridBox{GridCell{portrait[0], portrait[1]},
-				    GridSpan{portrait[2], portrait[3]}};
-	style.text = NpcGridBox{GridCell{text[0], text[1]},
-				GridSpan{text[2], text[3]}};
-	style.portraitInset = doc.getInt(base + ".portrait_inset");
-	if (doc.hasKey(base + ".portrait_offset")) {
-		const std::array<int, 2> offset =
-			doc.getIntArray<2>(base + ".portrait_offset");
-		style.portraitOffset = PixelPoint{offset[0], offset[1]};
-	}
-	if (doc.hasKey(base + ".portrait_scale")) {
-		style.portraitScale = doc.getDouble(base + ".portrait_scale");
-	}
-	style.textInset = doc.getInt(base + ".text_inset");
-	if (doc.hasKey(base + ".text_offset")) {
-		const std::array<int, 2> offset =
-			doc.getIntArray<2>(base + ".text_offset");
-		style.textOffset = PixelPoint{offset[0], offset[1]};
-	}
-	style.textSize = doc.getInt(base + ".text_size");
-	style.lineGap = doc.getInt(base + ".line_gap");
-	style.textColor = Color{color[0], color[1], color[2], color[3]};
-
-	const auto fitsGrid = [](const GridSpan& size, const NpcGridBox& box) {
-		return box.at.column >= 0 && box.at.row >= 0 &&
-		       box.span.columns > 0 && box.span.rows > 0 &&
-		       box.at.column + box.span.columns <= size.columns &&
-		       box.at.row + box.span.rows <= size.rows;
-	};
-	const auto validColor = [](const Color& value) {
-		return value.r >= 0 && value.r <= 255 && value.g >= 0 &&
-		       value.g <= 255 && value.b >= 0 && value.b <= 255 &&
-		       value.a >= 0 && value.a <= 255;
-	};
-
-	if (style.grid.columns <= 0 || style.grid.rows <= 0) {
-		throw ConfigError(ConfigErrorKind::InvalidValue, base + ".grid");
-	}
-	if (!fitsGrid(style.grid, style.portrait)) {
-		throw ConfigError(ConfigErrorKind::InvalidValue,
-				  base + ".portrait");
-	}
-	if (!fitsGrid(style.grid, style.text)) {
-		throw ConfigError(ConfigErrorKind::InvalidValue, base + ".text");
-	}
-	if (style.portraitInset < 0) {
-		throw ConfigError(ConfigErrorKind::InvalidValue,
-				  base + ".portrait_inset");
-	}
-	if (style.portraitScale <= 0.0) {
-		throw ConfigError(ConfigErrorKind::InvalidValue,
-				  base + ".portrait_scale");
-	}
-	if (style.textInset < 0) {
-		throw ConfigError(ConfigErrorKind::InvalidValue,
-				  base + ".text_inset");
-	}
-	if (style.textSize <= 0) {
-		throw ConfigError(ConfigErrorKind::InvalidValue,
-				  base + ".text_size");
-	}
-	if (style.lineGap < 0) {
-		throw ConfigError(ConfigErrorKind::InvalidValue,
-				  base + ".line_gap");
-	}
-	if (!validColor(style.textColor)) {
-		throw ConfigError(ConfigErrorKind::InvalidValue,
-				  base + ".text_color");
-	}
+	style.shell = ModalShellSpec(reader);
+	style.portraitSize = reader.positiveSize(kNpcPortraitSize);
+	style.padding = reader.nonNegativeInt(kNpcPadding);
+	style.gap = reader.nonNegativeInt(kNpcGap);
+	style.textWidth = reader.positiveInt(kNpcTextWidth);
+	style.textSize = reader.positiveInt(kNpcTextSize);
+	style.lineGap = reader.nonNegativeInt(kNpcLineGap);
+	style.textColor = reader.color(kNpcTextColor);
 	return style;
 }
 

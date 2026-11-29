@@ -6,6 +6,7 @@
 #include <string>
 #include <tuple>
 #include <utility>
+#include <vector>
 
 #include "world/Color.h"
 #include "world/FontCatalog.h"
@@ -38,7 +39,7 @@ public:
 	// Con tamaño propio y, opcionalmente, en negrita (el estilo bold de
 	// SDL_ttf sobre la misma fuente: no hay un archivo bold aparte).
 	// `face` elige la fuente por nombre (FontCatalog::faces); sin él, la
-	// "default". Lo mismo en drawLeft, drawLeftWrapped y textWidth.
+	// "default".
 	void draw(const std::string& text, const world::PixelBox& box,
 		  const world::Color& color, int size, bool bold,
 		  const std::string& face = world::kDefaultFontFace);
@@ -48,6 +49,9 @@ public:
 	void drawLeftWrapped(const std::string& text, const world::PixelBox& box,
 			     const world::Color& color, int size, int lineGap,
 			     const std::string& face = world::kDefaultFontFace);
+
+	int wrappedHeight(const std::string& text, int size, int width, int lineGap,
+			  const std::string& face = world::kDefaultFontFace);
 
 	// Una línea alineada a la izquierda y centrada en vertical.
 	void drawLeft(const std::string& text, const world::PixelBox& box,
@@ -65,6 +69,11 @@ public:
 
 private:
 	SDL2pp::Font& fontFor(const std::string& face, int size, bool bold);
+
+	std::vector<std::vector<std::string>> wrapParagraphs(const std::string& text,
+							     SDL2pp::Font& font, int width);
+	std::vector<std::string> wrapParagraph(const std::string& paragraph,
+					       SDL2pp::Font& font, int width);
 
 	void drawLine(const std::string& line, int x, int y, SDL2pp::Font& font,
 		      const SDL2pp::Color& ink);

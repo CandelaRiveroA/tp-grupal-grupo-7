@@ -10,9 +10,10 @@ namespace world {
 
 ModalShellSpec::ModalShellSpec() = default;
 
-ModalShellSpec::ModalShellSpec(const tomlcfg::TomlDocument& doc) {
-	const TomlConfigReader root(doc);
+ModalShellSpec::ModalShellSpec(const tomlcfg::TomlDocument& doc)
+	: ModalShellSpec(TomlConfigReader(doc)) {}
 
+ModalShellSpec::ModalShellSpec(const TomlConfigReader& root) {
 	const TomlConfigReader panel = root.subtable("panel");
 	widthFraction = panel.fraction("width_fraction");
 	heightFraction = panel.fraction("height_fraction");
@@ -73,6 +74,30 @@ ModalShellLayout::ModalShellLayout(const int screenW, const int screenH,
 	if (spec.maxHeight > 0) {
 		panelH = std::min(panelH, spec.maxHeight);
 	}
+	center(screenW, screenH, panelW, panelH);
+}
+
+ModalShellLayout::ModalShellLayout(const int screenW, const int screenH,
+				   const ModalShellSpec& spec,
+				   const PixelSize& content)
+	: bgInset_(spec.bgInset) {
+	int maxW = static_cast<int>(static_cast<double>(screenW) *
+				    spec.widthFraction);
+	int maxH = static_cast<int>(static_cast<double>(screenH) *
+				    spec.heightFraction);
+	if (spec.maxWidth > 0) {
+		maxW = std::min(maxW, spec.maxWidth);
+	}
+	if (spec.maxHeight > 0) {
+		maxH = std::min(maxH, spec.maxHeight);
+	}
+	center(screenW, screenH,
+	       std::max(spec.minWidth, std::min(content.width, maxW)),
+	       std::max(spec.minHeight, std::min(content.height, maxH)));
+}
+
+void ModalShellLayout::center(const int screenW, const int screenH,
+			      const int panelW, const int panelH) {
 	panel_ = PixelBox{
 		(screenW - panelW) / 2,
 		(screenH - panelH) / 2,

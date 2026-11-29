@@ -413,6 +413,9 @@ if(TALLER_CLIENT)
         COMMAND ${CMAKE_COMMAND} -E copy_directory
                 ${CMAKE_SOURCE_DIR}/common/qt_theme/resources/fonts
                 ${CMAKE_BINARY_DIR}/assets/fonts
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                ${CMAKE_SOURCE_DIR}/assets/taller_client_icon.png
+                ${CMAKE_BINARY_DIR}/assets/taller_client_icon.png
         COMMENT "Copiando assets del cliente al directorio del build")
 
     add_custom_target(client_sounds ALL

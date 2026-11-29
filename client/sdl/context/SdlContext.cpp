@@ -18,6 +18,14 @@ SdlContext::SdlContext(const core::WindowConfig& config)
 		  SDL_WINDOW_SHOWN)
 	, renderer_(window_, -1, SDL_RENDERER_ACCELERATED) {
 
+	if (!config.iconPath().empty()) {
+		try {
+			SDL2pp::Surface icon(config.iconPath());
+			SDL_SetWindowIcon(window_.Get(), icon.Get());
+		} catch (const std::exception&) {
+		}
+	}
+
 	SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, kNearestScaleQuality);
 
 	// Ventana de tamaño FIJO: no se puede agrandar ni achicar (ni

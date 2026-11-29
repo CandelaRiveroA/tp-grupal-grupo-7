@@ -256,8 +256,8 @@ cell  = [16, 16]
 at    = [2, 4]
 
 [items.cow]
-sheet = "Farm/Female_Cow_Brown.png"
-cell  = [32, 32]
+sheet = "Farm/cow_icon.png"
+cell  = [22, 19]
 at    = [0, 0]
 
 [items.bed]           # cama: icono del inventario y de "sostener", la

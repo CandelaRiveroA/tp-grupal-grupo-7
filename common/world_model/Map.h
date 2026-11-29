@@ -40,6 +40,8 @@ struct Map {
 	std::vector<Marker> markers;
 	std::vector<Portal> portals;
 
+	bool hasValidDimensions() const;
+	std::size_t cellCount() const;
 	bool contains(TilePos pos) const;
 	bool fits(TilePos origin, int rectWidth, int rectHeight) const;
 	std::size_t cellIndex(TilePos pos) const;
@@ -48,6 +50,10 @@ struct Map {
 			    int rectHeight) const;
 	std::vector<bool> composeCollision() const;   // no muta
 	void rebuildCollision();                      // collision = composeCollision()
+
+private:
+	void applyObjectCollision(const MapObject& object,
+				  std::vector<bool>& composed) const;
 };
 
 }

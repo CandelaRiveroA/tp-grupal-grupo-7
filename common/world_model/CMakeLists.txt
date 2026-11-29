@@ -4,6 +4,7 @@ target_sources(taller_world_model
     Geometry.cpp
     Tile.cpp
     TileCodec.cpp
+    MapObject.cpp
     Map.cpp
     FormatError.cpp
     MapRules.cpp

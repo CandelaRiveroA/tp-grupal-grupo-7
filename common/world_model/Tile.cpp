@@ -1,5 +1,7 @@
 #include "world_model/Tile.h"
 
+#include <string>
+
 namespace worldmodel {
 
 std::string TileRef::key() const {

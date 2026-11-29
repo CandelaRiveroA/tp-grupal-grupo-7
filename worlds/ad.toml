@@ -318,7 +318,7 @@ front = [
 ]
 
 [[maps.cabin_1.markers]]
-cell = [ 1, 4 ]
+cell = [ 2, 7 ]
 kind = 'bed'
 
 [[maps.cabin_1.portals]]

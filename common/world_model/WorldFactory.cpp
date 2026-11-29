@@ -191,10 +191,10 @@ void WorldFactory::placeMapPoints(World& world,
 	for (const MarkerRule& marker : rule->requiredMarkers) {
 		const TilePos preferredMarker =
 			map.kind == MapKind::Cabin
-				? TilePos{2, 2}
+				? TilePos{2, 7}
 				: TilePos{map.width / 2, map.height / 2};
 		addMarker(map, marker.kind,
-			  findWalkableNear(map, preferredMarker));
+			  findMarkerCellNear(map, marker.kind, preferredMarker));
 	}
 	if (std::find(rule->requiredPortals.begin(),
 		      rule->requiredPortals.end(),
@@ -231,6 +231,31 @@ TilePos WorldFactory::findWalkableNear(const Map& map,
 		return *best;
 	}
 	return map.contains(preferred) ? preferred : TilePos{0, 0};
+}
+
+TilePos WorldFactory::findMarkerCellNear(const Map& map, MarkerKind kind,
+					 TilePos preferred) const {
+	if (rules_.canPlaceMarker(map, kind, preferred)) {
+		return preferred;
+	}
+	int bestDist = std::numeric_limits<int>::max();
+	std::optional<TilePos> best;
+	for (int row = 0; row < map.height; ++row) {
+		for (int col = 0; col < map.width; ++col) {
+			const TilePos candidate{col, row};
+			if (!rules_.canPlaceMarker(map, kind, candidate)) {
+				continue;
+			}
+			const int dist =
+				std::abs(col - preferred.column) +
+				std::abs(row - preferred.row);
+			if (dist < bestDist) {
+				bestDist = dist;
+				best = candidate;
+			}
+		}
+	}
+	return best.has_value() ? *best : findWalkableNear(map, preferred);
 }
 
 void WorldFactory::addMarker(Map& map, MarkerKind kind,

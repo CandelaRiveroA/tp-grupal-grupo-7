@@ -13,6 +13,7 @@
 #include "common/world_model/Tile.h"
 
 class MarkerSprites;
+class QColor;
 class QPainter;
 class QStyleOptionGraphicsItem;
 class QWidget;
@@ -23,6 +24,7 @@ struct Map;
 struct MapObject;
 class PrefabCatalog;
 struct PrefabDef;
+struct World;
 }
 
 enum class EditorTool { Navigate, Place, Erase, Move, PlacePortal, PickTarget };
@@ -42,6 +44,7 @@ public:
 		     const MarkerSprites& markerSprites);
 
 	void setMap(const worldmodel::Map* map);
+	void setWorld(const worldmodel::World* world);
 	void setShowCollision(bool show);
 	void setTool(EditorTool tool);
 	void setActivePrefab(const worldmodel::PrefabDef* prefab);
@@ -63,11 +66,13 @@ private:
 	PortalPrefabs portalPrefabs_;
 	worldmodel::MapRules rules_;
 	QPixmap portalSprite_;
+	QPixmap arrivalSprite_;
 	std::map<EditorTool, bool (MapLayerItem::*)() const> previewChecks_;
 	std::map<EditorTool, void (MapLayerItem::*)(QPainter*, int) const>
 		previewDrawers_;
 	std::map<MoveKind, void (MapLayerItem::*)(QPainter*, int) const>
 		movePreviewDrawers_;
+	const worldmodel::World* world_ = nullptr;
 	const worldmodel::Map* map_ = nullptr;
 	bool showCollision_ = false;
 	EditorTool tool_ = EditorTool::Navigate;
@@ -99,6 +104,16 @@ private:
 	void drawPickTargetPreview(QPainter* painter, int ts) const;
 	void drawMarkersAndPortals(QPainter* painter, int ts, int minCol,
 				   int maxCol, int minRow, int maxRow) const;
+	void drawDoorPortals(QPainter* painter, int ts, int minCol, int maxCol,
+			     int minRow, int maxRow) const;
+	void drawPortalArrivals(QPainter* painter, int ts, int minCol,
+				int maxCol, int minRow, int maxRow) const;
+	void drawSpriteArea(QPainter* painter, int ts,
+			    worldmodel::TilePos origin, int width, int height,
+			    const QPixmap& sprite, const QColor& border,
+			    const QColor& fill) const;
+	bool areaVisible(worldmodel::TilePos origin, int width, int height,
+			 int minCol, int maxCol, int minRow, int maxRow) const;
 	void drawCellGrid(QPainter* painter, int ts, int minCol, int maxCol,
 			  int minRow, int maxRow) const;
 	void drawCollisionOverlay(QPainter* painter, int ts, int minCol,

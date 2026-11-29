@@ -2,6 +2,7 @@
 
 #include <QFile>
 #include <QFontDatabase>
+#include <QIcon>
 #include <QMessageBox>
 #include <QString>
 #include <QtGlobal>
@@ -63,7 +64,9 @@
 namespace core {
 
 Application::Application(int& argc, char** argv):
-        config_(kWindowWidth, kWindowHeight, kWindowTitle), app_(argc, argv) {
+        config_(kWindowWidth, kWindowHeight, kWindowTitle, core::assetPath(kWindowIconFile)),
+        app_(argc, argv) {
+    app_.setWindowIcon(QIcon(kWindowIconResource));
     loadFonts();
     loadStyleSheet();
 }

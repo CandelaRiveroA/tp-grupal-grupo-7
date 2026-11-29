@@ -26,6 +26,8 @@ private:
 
 	void readTrash(world::InventoryLayout& layout) const;
 
+	void readSlotLabel(world::InventoryLayout& layout) const;
+
 	const tomlcfg::TomlDocument& doc_;
 };
 

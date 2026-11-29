@@ -368,11 +368,11 @@ private:
     sdl::Camera camera_;
     sdl::Renderer renderer_;
     sdl::DigitPainter digitPainter_;
+    // La herramienta única de texto: la comparten el inventario, el popup y los
+    // HUD (etiquetas de hud.toml), por eso se declara antes que ellos.
+    sdl::TextRenderer textRenderer_;
     sdl::InventoryHud inventoryHud_;
     sdl::ObtainedBannerHud bannerHud_;
-    // La herramienta única de texto: la comparten el popup y los HUD
-    // (etiquetas de hud.toml), por eso se declara antes que ellos.
-    sdl::TextRenderer textRenderer_;
     sdl::HudOverlayPainter hudOverlayPainter_;
     // Luz nocturna: mismo painter que el HUD fijo, con otro catálogo
     // (ui/lighting.toml) y dibujado antes de los HUD, modulado por la

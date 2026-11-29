@@ -10,6 +10,7 @@
 
 namespace sdl {
 class SdlContext;
+class TextRenderer;
 }
 
 namespace sdl {
@@ -17,7 +18,7 @@ namespace sdl {
 class InventoryHud {
 public:
 	InventoryHud(SdlContext& context, const world::InventoryLayout& layout,
-		     DigitPainter& digits);
+		     DigitPainter& digits, TextRenderer& text);
 
 	void draw(const std::vector<game::ViewInventorySlot>& inventory,
 		  int activeSlot, bool trashHovered);
@@ -51,9 +52,13 @@ private:
 	// Dibuja el número 'count' arriba-derecha del slot (solo si count>1).
 	void drawCount(const world::PixelBox& slot, int count);
 
+	// Dibuja el número de atajo ("1".."9", "0" para la 10) arriba-izquierda en la barra.
+	void drawSlotLabels(const std::vector<world::PixelBox>& boxes);
+
 	SdlContext& context_;
 	world::InventoryLayout layout_;
 	DigitPainter& digits_;
+	TextRenderer& text_;
 	SpriteSheet sheet_;
 	SheetCache itemSheets_;
 };

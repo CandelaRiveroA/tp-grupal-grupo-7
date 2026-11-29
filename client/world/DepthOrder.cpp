@@ -27,6 +27,12 @@ void DepthOrder::addEntity(int row, std::uint32_t index) {
 	sortedNow_ = false;
 }
 
+void DepthOrder::addNpc(int baseRow, std::uint32_t index) {
+	items_.push_back(DepthItem{baseRow, DepthKind::Npc, index});
+	hasElements_ = true;
+	sortedNow_ = false;
+}
+
 bool DepthOrder::hasElements() const { return hasElements_; }
 
 const std::vector<DepthItem>& DepthOrder::sorted() {

@@ -1,19 +1,23 @@
 #include "sdl/render/InventoryHud.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <string>
 #include <vector>
 
 #include "core/Constants.h"
 #include "sdl/context/SdlContext.h"
+#include "sdl/render/TextRenderer.h"
 
 namespace sdl {
 
 InventoryHud::InventoryHud(SdlContext& context,
 			   const world::InventoryLayout& layout,
-			   DigitPainter& digits)
+			   DigitPainter& digits, TextRenderer& text)
 	: context_(context)
 	, layout_(layout)
 	, digits_(digits)
+	, text_(text)
 	, sheet_(context, core::assetPath(layout.sheetImage),
 		 layout.cellWidth, layout.cellHeight)
 	, itemSheets_(context) {}
@@ -51,6 +55,7 @@ void InventoryHud::draw(
 	}
 
 	drawSlotContents(boxes, inventory, activeSlot);
+	drawSlotLabels(boxes);
 	drawTrash(trashHovered);
 }
 
@@ -194,6 +199,23 @@ void InventoryHud::drawCount(const world::PixelBox& slot, int count) {
 	const std::vector<world::PixelBox> boxes =
 		layout_.countBoxes(slot, static_cast<int>(digits.size()));
 	digits_.draw(digits, boxes);
+}
+
+void InventoryHud::drawSlotLabels(const std::vector<world::PixelBox>& boxes) {
+	if (!layout_.slotLabel.enabled) {
+		return;
+	}
+	const int size = layout_.slotLabelFontSize();
+	for (std::size_t i = 0; i < boxes.size(); ++i) {
+		const std::string label =
+			layout_.slotLabelText(static_cast<int>(i));
+		if (label.empty()) {
+			continue;
+		}
+		text_.drawLeft(label, layout_.slotLabelBox(boxes[i]),
+			       layout_.slotLabel.color, size,
+			       layout_.slotLabel.bold, layout_.slotLabel.font);
+	}
 }
 
 }

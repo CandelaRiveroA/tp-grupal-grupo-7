@@ -6,11 +6,12 @@
 namespace world {
 
 // El orden del enum es el desempate a igual fila: lo fijo (elementos,
-// muebles) va antes que lo que se mueve (entidades).
+// muebles) va antes que las entidades, y los NPCs encima de ellas.
 enum class DepthKind {
 	Element,
 	Furniture,
 	Entity,
+	Npc,
 };
 
 // Qué dibujar y en qué posición del orden: el índice es el del
@@ -37,6 +38,9 @@ public:
 	void addFurniture(int baseRow, std::uint32_t index);
 
 	void addEntity(int row, std::uint32_t index);
+
+	// Un NPC estático (comerciante), por la fila de sus pies.
+	void addNpc(int baseRow, std::uint32_t index);
 
 	// ¿Hay elementos o muebles para intercalar? Sin ellos el orden de las
 	// entidades no se toca (el dibujo de siempre).

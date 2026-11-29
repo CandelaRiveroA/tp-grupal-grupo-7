@@ -336,13 +336,13 @@ mande. La fuente solo llena `LocalWorldView`; SDL decide cómo se ve y suena.
   en el protocolo. El servidor decide qué set está listo y aplica la
   recompensa una sola vez. Los eventos `ServerSetCompleted` y `ServerVictory`
   son del servidor; el chat de victoria se manda como mensaje de sistema.
-- **Modo de movimiento del jugador.** La tecla `Shift` envía
-  `ToggleWalkingMessage`; el servidor alterna el estado privado `walking`
-  de cada jugador. Normalmente una orden mueve 2 celdas, pero el modo
-  `walking` mueve 1. Estar por debajo del 20 % de vida impone 1 celda
-  aunque el jugador no haya activado el modo manual. Al volver a al menos
-  el 20 %, recupera el modo elegido. Esta preferencia de movimiento no
-  cambia el daño de la espada: normal 2 y menos del 20 % 1.
+- **Modo de movimiento del jugador.** El jugador inicia en modo `walking = true`
+  (1 celda por movimiento). La tecla `Shift` envía `ToggleWalkingMessage`; el
+  servidor alterna el estado privado `walking` entre caminar 1 celda y correr 2
+  celdas. Estar por debajo del 20 % de vida impone 1 celda aunque el jugador
+  haya activado el modo correr. Al volver a al menos el 20 %, recupera el modo
+  elegido. Esta preferencia de movimiento no cambia el daño de la espada: normal
+  2 y menos del 20 % 1.
 - **Presentación local del campo** (`game::FarmSelection`): lo que se
   sostiene sobre la cabeza (contenido `droppable` del slot activo) y el
   marcador de plantado bajo el puntero salen de la selección del HUD; el
@@ -411,8 +411,8 @@ adaptador lo traduce al mismo `SceneDescription` que `scenes.toml`.
   acompaña) y exige cercanía (`AreaProximity`, como la cama). La acción
   sale de una tabla por rol (`StructureAction`), no de un `switch`.
 - **Profundidad.** `world::DepthOrder` ordena por fila base los objetos del
-  editor, los muebles colocados y las entidades. Es lo único que mezcla
-  elementos con entidades; el fondo y los pisos van siempre debajo.
+  editor, los muebles colocados, los NPCs y las entidades. Es lo único que mezcla
+  elementos y NPCs con entidades; el fondo y los pisos van siempre debajo.
 - **Muebles de la partida guardada.** El server manda `ServerFurniture`
   (`content_id` + celda) y `NetworkGameClient` lo vuelca en
   `placedFurniture`. El cliente lo dibuja con el visual de ese `content_id`

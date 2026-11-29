@@ -1,6 +1,8 @@
 #include "world/InventoryLayout.h"
 
+#include <algorithm>
 #include <cstddef>
+#include <string>
 
 #include "world/AnchorLayout.h"
 #include "world/WorldConstants.h"
@@ -345,6 +347,27 @@ std::vector<PixelBox> InventoryLayout::countBoxes(const PixelBox& slot,
 		boxes.push_back(box);
 	}
 	return boxes;
+}
+
+int InventoryLayout::slotLabelFontSize() const {
+	return std::max(1, scaled(slotLabel.fontSize));
+}
+
+PixelBox InventoryLayout::slotLabelBox(const PixelBox& slot) const {
+	const int offsetX = scaled(slotLabel.offset.x);
+	const int offsetY = scaled(slotLabel.offset.y);
+	return PixelBox{slot.x + offsetX, slot.y + offsetY,
+			std::max(0, slot.width - offsetX), slotLabelFontSize()};
+}
+
+std::string InventoryLayout::slotLabelText(const int index) const {
+	if (index < 0 || index >= 10) {
+		return "";
+	}
+	if (index == 9) {
+		return "0";
+	}
+	return std::to_string(index + 1);
 }
 
 }

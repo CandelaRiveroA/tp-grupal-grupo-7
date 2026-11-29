@@ -38,11 +38,11 @@ TEST(WorldTest, JugadorSeMueveHaciaCeldaVacia) {
     Player* p = player.get();
     world.add_player(1, std::move(player));
 
-    // Movemos a la derecha
+    // Movemos a la derecha (inicia caminando normal: 1 celda)
     world.move_player(1, Direction::RIGHT);
 
-    // Debe haber avanzado dos celdas a (4, 2) y mirar a la derecha
-    EXPECT_EQ(p->get_x(), 4);
+    // Debe haber avanzado una celda a (3, 2) y mirar a la derecha
+    EXPECT_EQ(p->get_x(), 3);
     EXPECT_EQ(p->get_y(), 2);
     EXPECT_EQ(p->get_facing(), Direction::RIGHT);
 }
@@ -53,6 +53,7 @@ TEST(WorldTest, JugadorGravementeHeridoSeMueveUnaCelda) {
     auto player = std::make_unique<Player>(1, 2, 2);
     Player* p = player.get();
     p->set_health(19);
+    p->toggle_walking();
     world.add_player(1, std::move(player));
 
     world.move_player(1, Direction::RIGHT);
@@ -67,6 +68,7 @@ TEST(WorldTest, JugadorCon20PorCientoSeMueveDosCeldas) {
     auto player = std::make_unique<Player>(1, 2, 2);
     Player* p = player.get();
     p->set_health(20);
+    p->toggle_walking();
     world.add_player(1, std::move(player));
 
     world.move_player(1, Direction::RIGHT);
@@ -82,21 +84,27 @@ TEST(WorldTest, AlternarModoWalkingReduceElMovimientoSinCambiarElDanio) {
     Player* p = player.get();
     world.add_player(1, std::move(player));
 
-    p->toggle_walking();
-    world.move_player(1, Direction::RIGHT);
-
     EXPECT_TRUE(p->is_walking());
     EXPECT_EQ(p->get_movement_steps(), 1);
-    EXPECT_EQ(p->get_sword_damage(), 2);
+    world.move_player(1, Direction::RIGHT);
     EXPECT_EQ(p->get_x(), 3);
 
     p->toggle_walking();
+    p->set_position(2, 2);
     world.move_player(1, Direction::RIGHT);
 
     EXPECT_FALSE(p->is_walking());
     EXPECT_EQ(p->get_movement_steps(), 2);
     EXPECT_EQ(p->get_sword_damage(), 2);
     EXPECT_EQ(p->get_x(), 4);
+
+    p->toggle_walking();
+    world.move_player(1, Direction::LEFT);
+
+    EXPECT_TRUE(p->is_walking());
+    EXPECT_EQ(p->get_movement_steps(), 1);
+    EXPECT_EQ(p->get_sword_damage(), 2);
+    EXPECT_EQ(p->get_x(), 3);
 }
 
 TEST(WorldTest, CompletarSetCentroComunitarioAplicaRecompensa) {

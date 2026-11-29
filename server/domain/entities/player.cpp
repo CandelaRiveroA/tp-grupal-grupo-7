@@ -26,7 +26,7 @@ Player::Player(uint8_t id, uint16_t x, uint16_t y, SceneId initial_scene,
         : IEntity(x, y), player_id(id), current_scene(initial_scene), home_scene(home_scene),
           home_x(home_x), home_y(home_y), facing(Direction::DOWN), selected_slot(0), backpack(9),
           energy(10000), max_energy(10000), hp(kMaxHealth), max_hp(kMaxHealth),
-          walking(false), died_in_combat(false), fainted_by_timeout(false),
+          walking(true), died_in_combat(false), fainted_by_timeout(false),
           fainted_by_energy(false) {
     // Cargamos el inventario inicial del jugador con las herramientas básicas
     this->backpack.add_item(std::make_unique<Tool>(ItemID::PICKAXE));

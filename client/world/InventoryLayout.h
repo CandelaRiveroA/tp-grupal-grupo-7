@@ -210,8 +210,6 @@ private:
 
 	bool contains(const PixelBox& box, const PixelPoint& point) const;
 
-	PixelBox shrink(const PixelBox& box, int pad) const;
-
 	FrameLayout nineSliceInside(const PixelBox& box, int t, int cells,
 				    const FrameCells& f,
 				    bool tileEdges) const;

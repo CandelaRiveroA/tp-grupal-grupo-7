@@ -127,8 +127,7 @@ LocalWorldView EnterSelection::displayView(const LocalWorldView& view) const {
 }
 
 bool EnterSelection::contains(const world::PixelRect& box, const world::PixelPoint& point) const {
-    return point.x >= box.x && point.x < box.x + box.width && point.y >= box.y &&
-           point.y < box.y + box.height;
+    return box.contains(point.x, point.y);
 }
 
 std::optional<std::size_t> EnterSelection::entrableAt(const world::PixelPoint& worldPoint) const {

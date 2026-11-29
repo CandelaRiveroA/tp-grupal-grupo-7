@@ -9,6 +9,8 @@ struct PixelRect {
 	int y;
 	int width;
 	int height;
+
+	bool contains(int px, int py) const;
 };
 
 // Punto en píxeles (de mundo o de pantalla, según el contexto).

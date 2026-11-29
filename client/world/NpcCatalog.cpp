@@ -355,8 +355,7 @@ const NpcDef* NpcCatalog::npcAt(const std::string& room,
 		}
 		const PixelRect box =
 			npc.body.box(cellPixelSize, npc.cellIn(placed));
-		if (point.x >= box.x && point.x < box.x + box.width &&
-		    point.y >= box.y && point.y < box.y + box.height) {
+		if (box.contains(point.x, point.y)) {
 			return &npc;
 		}
 	}

@@ -13,8 +13,7 @@ PixelBox CloseButton::box(const PixelBox& panel) const {
 bool CloseButton::contains(const PixelBox& panel,
 			   const PixelPoint& point) const {
 	const PixelBox area = box(panel);
-	return point.x >= area.x && point.x < area.x + area.width &&
-	       point.y >= area.y && point.y < area.y + area.height;
+	return area.contains(point.x, point.y);
 }
 
 PixelRect NpcBody::box(const int cellPixelSize, const GridCell& where) const {

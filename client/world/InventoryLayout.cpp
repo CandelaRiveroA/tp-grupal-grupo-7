@@ -115,8 +115,7 @@ int InventoryLayout::indexAt(const std::vector<PixelBox>& boxes,
 
 bool InventoryLayout::contains(const PixelBox& box,
 			       const PixelPoint& point) const {
-	return point.x >= box.x && point.x < box.x + box.width &&
-	       point.y >= box.y && point.y < box.y + box.height;
+	return box.contains(point.x, point.y);
 }
 
 PixelBox InventoryLayout::trashBox(const int windowWidth,
@@ -129,20 +128,13 @@ PixelBox InventoryLayout::trashBox(const int windowWidth,
 
 PixelBox InventoryLayout::trashInnerBox(const int windowWidth,
 					const int windowHeight) const {
-	return shrink(trashBox(windowWidth, windowHeight), borderThickness());
+	return trashBox(windowWidth, windowHeight).inset(borderThickness());
 }
 
 PixelBox InventoryLayout::trashIconBox(const int windowWidth,
 				       const int windowHeight) const {
-	return shrink(trashInnerBox(windowWidth, windowHeight),
-		      scaled(trash.iconPad));
-}
-
-PixelBox InventoryLayout::shrink(const PixelBox& box, const int pad) const {
-	const int width = box.width - 2 * pad;
-	const int height = box.height - 2 * pad;
-	return PixelBox{box.x + pad, box.y + pad, width > 0 ? width : 0,
-			height > 0 ? height : 0};
+	return trashInnerBox(windowWidth, windowHeight)
+		.inset(scaled(trash.iconPad));
 }
 
 bool InventoryLayout::isOverTrash(const int windowWidth,

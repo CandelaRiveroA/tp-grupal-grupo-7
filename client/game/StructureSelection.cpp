@@ -54,8 +54,7 @@ const StructureSelection::Entry* StructureSelection::entryAt(
 	const world::PixelPoint& worldPoint) const {
 	for (std::size_t i = entries_.size(); i > 0; --i) {
 		const world::PixelRect& box = entries_[i - 1].bounds;
-		if (worldPoint.x >= box.x && worldPoint.x < box.x + box.width &&
-		    worldPoint.y >= box.y && worldPoint.y < box.y + box.height) {
+		if (box.contains(worldPoint.x, worldPoint.y)) {
 			return &entries_[i - 1];
 		}
 	}

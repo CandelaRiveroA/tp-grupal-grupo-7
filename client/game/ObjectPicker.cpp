@@ -73,8 +73,7 @@ PickTarget ObjectPicker::pick(const world::PixelPoint& worldPoint,
 
 bool ObjectPicker::contains(const world::PixelRect& box,
 			    const world::PixelPoint& point) const {
-	return point.x >= box.x && point.x < box.x + box.width &&
-	       point.y >= box.y && point.y < box.y + box.height;
+	return box.contains(point.x, point.y);
 }
 
 }  // namespace game

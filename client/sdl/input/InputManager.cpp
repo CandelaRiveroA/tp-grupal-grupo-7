@@ -161,6 +161,8 @@ void InputManager::setTextMode(bool open) {
     backspacePending_ = 0;
 }
 
+bool InputManager::chatOpen() const { return textMode_; }
+
 void InputManager::handleTextEvent(const SDL_Event& event) {
     if (event.type == SDL_TEXTINPUT) {
         textPending_ += event.text.text;

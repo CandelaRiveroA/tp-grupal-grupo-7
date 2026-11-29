@@ -41,7 +41,7 @@ struct ChatLayout {
 	int previewAlpha;
 	int previewRows;
 
-	int lineHeight() const { return fontSize + textPad; }
+	int lineHeight() const;
 };
 
 }

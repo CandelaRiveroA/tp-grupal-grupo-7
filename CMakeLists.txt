@@ -275,6 +275,7 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         # Chatbox: layout como datos y geometría de las cajas.
         client/world/ChatTomlReader.cpp
         client/world/ChatConfigLoader.cpp
+        client/world/ChatLayout.cpp
         client/world/ChatPanel.cpp
 
         client/world/HudFillLayout.cpp
@@ -291,6 +292,7 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/game/ValueChangeCue.cpp
         client/game/ObtainedBannerQueue.cpp
         client/game/LocalWorldView.cpp
+        client/game/GameClient.cpp
         client/game/FloorItems.cpp
         client/game/InteractionSession.cpp
         client/game/ObjectPicker.cpp

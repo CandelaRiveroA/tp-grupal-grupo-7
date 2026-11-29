@@ -55,10 +55,10 @@ ItemCommands::ItemCommands(): items_{
     {"semilla_calabaza", product(ItemID::PUMPKIN_SEED, 20)},
     {"leche", product(ItemID::MILK, Product::base_price_for(ItemID::MILK))},
     {"huevo", product(ItemID::EGG, Product::base_price_for(ItemID::EGG))},
-    {"carbon", product(ItemID::COAL_ORB, 10)},
-    {"lapislazuli", product(ItemID::LAPIS_ORB, 100)},
-    {"plata", product(ItemID::SILVER_ORB, 250)},
-    {"oro", product(ItemID::GOLD_ORB, 750)}
+    {"carbon", product(ItemID::COAL_ORB, Product::base_price_for(ItemID::COAL_ORB))},
+    {"lapislazuli", product(ItemID::LAPIS_ORB, Product::base_price_for(ItemID::LAPIS_ORB))},
+    {"plata", product(ItemID::SILVER_ORB, Product::base_price_for(ItemID::SILVER_ORB))},
+    {"oro", product(ItemID::GOLD_ORB, Product::base_price_for(ItemID::GOLD_ORB))}
 } {
     for (const auto& def: FurnitureCatalog::all()) {
         items_[def.content_id] = furniture(def.item, def.model);

@@ -144,6 +144,8 @@ void ProtocolSender::send_slot_payload(const ServerInventorySlot& slot) {
     send_uint8(slot.quality);
     send_uint8(slot.footprint_columns);
     send_uint8(slot.footprint_rows);
+    send_uint8(slot.side_footprint_columns);
+    send_uint8(slot.side_footprint_rows);
 }
 
 void ProtocolSender::send_message(const ServerObtained& obtained) {
@@ -224,6 +226,8 @@ void ProtocolSender::send_message(const ServerFurniture& furniture) {
     send_uint8(furniture.open ? 1 : 0);
     send_uint8(furniture.footprint_columns);
     send_uint8(furniture.footprint_rows);
+    send_uint8(furniture.side_footprint_columns);
+    send_uint8(furniture.side_footprint_rows);
 }
 
 void ProtocolSender::send_message(const ServerDayEnd& /*day*/) {

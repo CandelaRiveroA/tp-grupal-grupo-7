@@ -6,9 +6,19 @@ bool FurnitureDefinition::supports(uint8_t facing) const {
     return facing < 4 && (facings & (1u << facing)) != 0;
 }
 
-std::pair<uint8_t, uint8_t> FurnitureDefinition::footprint(uint8_t facing) const {
-    return facing == 1 || facing == 3 ? std::pair<uint8_t, uint8_t>{rows, columns} :
-                                       std::pair<uint8_t, uint8_t>{columns, rows};
+std::pair<uint8_t, uint8_t>
+FurnitureDefinition::footprint(uint8_t facing) const {
+    const bool lateral = facing == 1 || facing == 3;
+
+    if (!lateral) {
+        return {columns, rows};
+    }
+
+    if (side_columns > 0 && side_rows > 0) {
+        return {side_columns, side_rows};
+    }
+
+    return {rows, columns};
 }
 
 const std::vector<FurnitureDefinition>& FurnitureCatalog::all() {
@@ -31,9 +41,9 @@ const std::vector<FurnitureDefinition>& FurnitureCatalog::all() {
         {ItemID::DECORATION, 14, "comoda_2", 250, 2, 1, 1},
         {ItemID::DECORATION, 15, "comoda_3", 250, 2, 1, 1},
         {ItemID::DECORATION, 16, "comoda_4", 250, 1, 1, 1},
-        {ItemID::DECORATION, 17, "sillon_1", 400, 3, 1, 11},
-        {ItemID::DECORATION, 18, "sillon_2", 400, 3, 1, 11},
-        {ItemID::DECORATION, 19, "sillon_3", 400, 3, 1, 11},
+        {ItemID::DECORATION, 17, "sillon_1", 400, 3, 1, 11, 2, 2},
+        {ItemID::DECORATION, 18, "sillon_2", 400, 3, 1, 11, 2, 2},
+        {ItemID::DECORATION, 19, "sillon_3", 400, 3, 1, 11, 2, 2},
         {ItemID::DECORATION, 20, "biblioteca_1", 350, 2, 1, 1},
         {ItemID::DECORATION, 21, "biblioteca_2", 350, 2, 1, 1},
         {ItemID::DECORATION, 22, "biblioteca_3", 350, 2, 1, 1},

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -38,7 +39,8 @@ public:
 
 	// La huella de piso en esa orientación (de costado se intercambian
 	// columnas y filas).
-	GridSpan footprintOf(const GridSpan& span, FurnitureFacing facing) const;
+	GridSpan footprintOf(const GridSpan& span, FurnitureFacing facing,
+                             const std::optional<GridSpan>& side = std::nullopt) const;
 
 private:
 	struct Row {

@@ -1,6 +1,8 @@
 #pragma once
 
+#include <cstddef>
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -24,10 +26,15 @@ public:
 	// queda en su celda por defecto.
 	// Cuadro actual de cada objeto animado, por id (el que no está, en 0).
 	void setFrames(const std::map<std::string, int>& frames);
-	void draw(const Viewport& viewport, int cellPixelSize,
-		  const world::NpcCells& placed);
+	std::size_t count() const;
+	std::optional<int> baseRow(std::size_t index,
+				   const world::NpcCells& placed) const;
+	void drawOne(std::size_t index, const Viewport& viewport,
+		     int cellPixelSize, const world::NpcCells& placed);
 
 private:
+	const world::NpcDef* npcAt(std::size_t index) const;
+
 	SheetCache sheets_;
 	std::vector<const world::NpcDef*> npcs_;
 	std::map<std::string, int> frames_;

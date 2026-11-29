@@ -32,7 +32,13 @@ Renderer::Renderer(SdlContext& context,
 	, npcRenderer_(context)
 	, propPainter_(sheetCache_)
 	, groundPainter_(sheetCache_, ground)
-	, cropPainter_(sheetCache_, crops) {}
+	, cropPainter_(sheetCache_, crops)
+	, depthDrawers_{
+		  {world::DepthKind::Element, &Renderer::drawDepthElement},
+		  {world::DepthKind::Furniture, &Renderer::drawDepthFurniture},
+		  {world::DepthKind::Entity, &Renderer::drawDepthEntity},
+		  {world::DepthKind::Npc, &Renderer::drawDepthNpc},
+	  } {}
 
 void Renderer::prepareScene(const world::SceneDescription& scene) {
 	const world::ScenePixelMapper mapper(scene.cellPixelSize);
@@ -149,12 +155,15 @@ void Renderer::drawWorld(const world::SceneDescription& scene,
 		drawDroppedItem(view.droppedItems[index], mapper, viewport);
 	}
 
-	// NPCs estáticos: debajo de las entidades, como los recursos.
-	npcRenderer_.draw(viewport, scene.cellPixelSize,
-			  npcPlacements_.cellsFrom(view, scene));
-
-	// Entidades y elementos de pie, en orden de profundidad: quien está
-	// detrás de la base de un árbol queda tapado por él.
+	// Entidades, NPCs y elementos de pie, en orden de profundidad: quien
+	// está detrás de la base de un árbol o comerciante queda tapado.
+	const world::NpcCells npcCells = npcPlacements_.cellsFrom(view, scene);
+	for (std::size_t i = 0; i < npcRenderer_.count(); ++i) {
+		if (const std::optional<int> row =
+			    npcRenderer_.baseRow(i, npcCells)) {
+			depth_.addNpc(*row, static_cast<std::uint32_t>(i));
+		}
+	}
 	for (std::size_t i = 0; i < view.placedFurniture.size(); ++i) {
 		depth_.addFurniture(view.placedFurniture[i].cellY,
 				    static_cast<std::uint32_t>(i));
@@ -162,25 +171,42 @@ void Renderer::drawWorld(const world::SceneDescription& scene,
 	for (const std::uint32_t index : visibleEntities_) {
 		depth_.addEntity(view.entities[index].cellY, index);
 	}
+	const DepthDrawContext drawContext{scene,	   view,
+					   motion,	   actionResolver,
+					   animationTick,  viewport,
+					   mapper,	   npcCells};
 	for (const world::DepthItem& item : depth_.sorted()) {
-		if (item.kind == world::DepthKind::Element) {
-			drawElement(scene, scene.elements[item.index], mapper,
-				    viewport);
-			continue;
-		}
-		if (item.kind == world::DepthKind::Furniture) {
-			drawFurniture(view.placedFurniture[item.index], mapper,
-				      viewport);
-			continue;
-		}
-		entityRenderer_.draw(view.entities[item.index], item.index, scene,
-				    motion, actionResolver, animationTick,
-				    viewport);
+		(this->*depthDrawers_.at(item.kind))(item.index, drawContext);
 	}
 
 	// Capa frontal de los escenarios (mostradores, techos, copas): encima de entidades.
 	layerPainter_.draw(scene, mapper, viewport,
 			   world::LayerPass::Foreground);
+}
+
+void Renderer::drawDepthElement(const std::uint32_t index,
+				const DepthDrawContext& context) {
+	drawElement(context.scene, context.scene.elements[index],
+		    context.mapper, context.viewport);
+}
+
+void Renderer::drawDepthFurniture(const std::uint32_t index,
+				  const DepthDrawContext& context) {
+	drawFurniture(context.view.placedFurniture[index], context.mapper,
+		      context.viewport);
+}
+
+void Renderer::drawDepthEntity(const std::uint32_t index,
+			       const DepthDrawContext& context) {
+	entityRenderer_.draw(context.view.entities[index], index, context.scene,
+			     context.motion, context.actionResolver,
+			     context.animationTick, context.viewport);
+}
+
+void Renderer::drawDepthNpc(const std::uint32_t index,
+			    const DepthDrawContext& context) {
+	npcRenderer_.drawOne(index, context.viewport,
+			     context.scene.cellPixelSize, context.npcCells);
 }
 
 void Renderer::drawElement(const world::SceneDescription& scene,

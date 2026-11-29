@@ -3,6 +3,7 @@
 #include <vector>
 
 #include "gtest/gtest.h"
+#include "world/DepthOrder.h"
 #include "world/SceneElementIndex.h"
 
 namespace {
@@ -67,6 +68,25 @@ TEST(SceneElementIndexTest, RebuildReplacesThePreviousIndex) {
 
 	ASSERT_EQ(visible.size(), 1u);
 	EXPECT_EQ(visible[0], 0u);
+}
+
+TEST(DepthOrderTest, NpcsDrawAboveEntitiesBehindOrOnSameRowAndBelowThoseInFront) {
+	world::DepthOrder order;
+	order.addNpc(7, 0);
+	order.addEntity(6, 0);  // detrás (cabeza del NPC)
+	order.addEntity(7, 1);  // misma fila que los pies del NPC
+	order.addEntity(8, 2);  // delante del NPC
+
+	const std::vector<world::DepthItem>& items = order.sorted();
+	ASSERT_EQ(items.size(), 4u);
+	EXPECT_EQ(items[0].kind, world::DepthKind::Entity);
+	EXPECT_EQ(items[0].index, 0u);
+	EXPECT_EQ(items[1].kind, world::DepthKind::Entity);
+	EXPECT_EQ(items[1].index, 1u);
+	EXPECT_EQ(items[2].kind, world::DepthKind::Npc);
+	EXPECT_EQ(items[2].index, 0u);
+	EXPECT_EQ(items[3].kind, world::DepthKind::Entity);
+	EXPECT_EQ(items[3].index, 2u);
 }
 
 }  // namespace

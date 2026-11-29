@@ -9,8 +9,7 @@ namespace worldmodel {
 
 MapRules::MapRules()
 	: markerSpecs_{
-		  // En SDL la cama ocupa 3x6 celdas y su celda de dormir queda en [1, 3] desde la esquina sup-izq.
-		  {MarkerKind::Bed, MarkerSpec{6, true, false, 3, {-1, -3}}},
+		  {MarkerKind::Bed, MarkerSpec{4, true, false, 2, {0, -2}}},
 		  {MarkerKind::GeneralWindow, MarkerSpec{2, false, true}},
 		  {MarkerKind::CoopWindow, MarkerSpec{1, false, true}},
 		  {MarkerKind::SmallWindow, MarkerSpec{2, false, true}},

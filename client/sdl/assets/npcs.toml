@@ -219,18 +219,13 @@ room = "prop"
   cell  = [16, 16]
   at    = [0, 0]
   span  = [2, 4]
-  # 2x4 celdas de 16 px a escala 3 = 3x6 celdas lógicas de 32 px.
-  drawn = [96, 192]
-  zoom  = false
   cells = [ [4,10],[5,10],
             [4,11],[5,11],
             [6,12],[7,12],
             [0,10],[1,10] ]
 
-  # La celda que manda la fuente (la del server, donde se acuesta) es 1 a
-  # la derecha y 2 arriba de la base del sprite.
   [npcs.furniture]
-  anchor = [1, 2]
+  anchor = [0, 1]
 
   # Al dormir, las filas 2-3 (mitad + pie) tapan al jugador; la cabecera
   # queda detrás (la cabeza se ve sobre la almohada).

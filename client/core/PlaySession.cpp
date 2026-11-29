@@ -1596,23 +1596,22 @@ bool PlaySession::isInteractive(const game::PickTarget& target,
     // El estado dice qué es interactivo; esto solo lo lee.
     if (target.kind == game::PickTarget::Kind::Furniture) {
         const game::ViewFurniture& furniture = view.placedFurniture[target.index];
-        // La cama se toca solo de cerca (como los edificios): su caja es
-        // grande y el click lejos no debe caminar hasta ella. El resto de
-        // los muebles interactivos (el cofre) lo dice la vista.
-        if (furniture.contentId != "bed") {
+        const world::NpcDef* prop = furnitureGeometry_.prop(furniture.contentId);
+        if (prop == nullptr || !prop->furnitureEnter.has_value()) {
             return furniture.interactive;
         }
         if (view.entities.empty()) {
             return false;
         }
-        const world::SpriteVisual* visual = inventory_.content.find(furniture.contentId);
-        if (visual == nullptr) {
+        const std::optional<world::FurnitureShape> shape = furnitureGeometry_.shapeOf(
+                furniture.contentId, world::GridCell{furniture.cellX, furniture.cellY},
+                world::ScenePixelMapper(scene().cellPixelSize));
+        if (!shape.has_value()) {
             return false;
         }
         const game::ViewEntity& local = view.entities[game::kLocalPlayerIndex];
-        return game::AreaProximity(game::kInteractRing).around(
-                world::GridCell{furniture.cellX, furniture.cellY - visual->rows + 1},
-                world::GridSpan{visual->cols, visual->rows}, local.cellX, local.cellY);
+        return game::AreaProximity(game::kInteractRing).around(shape->topLeft, shape->cells,
+                                                               local.cellX, local.cellY);
     }
     if (target.kind == game::PickTarget::Kind::Entity) {
         return view.entities[target.index].interactive;

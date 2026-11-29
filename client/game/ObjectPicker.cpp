@@ -1,7 +1,6 @@
 #include "game/ObjectPicker.h"
 
 #include "world/DroppedItemLayout.h"
-#include "world/FurnitureLayout.h"
 #include "world/WorldConstants.h"
 
 namespace game {
@@ -43,17 +42,13 @@ PickTarget ObjectPicker::pick(const world::PixelPoint& worldPoint,
 		}
 	}
 
-	// Muebles enviados por el servidor: la misma caja que usa Renderer.
 	for (std::size_t i = view.placedFurniture.size(); i > 0; --i) {
 		const std::size_t index = i - 1;
-		const ViewFurniture& furniture = view.placedFurniture[index];
-		const world::SpriteVisual* visual = content_.find(furniture.contentId);
-		if (visual == nullptr) {
-			continue;
-		}
-		const world::PixelRect box = world::FurnitureLayout(mapper).box(
-			*visual, world::GridCell{furniture.cellX, furniture.cellY});
-		if (contains(box, worldPoint)) {
+		const ViewFurniture& piece = view.placedFurniture[index];
+		const std::optional<world::FurnitureShape> shape = furniture_.shapeOf(
+			piece.contentId, world::GridCell{piece.cellX, piece.cellY}, mapper,
+			piece.facing);
+		if (shape.has_value() && contains(shape->box, worldPoint)) {
 			return PickTarget{PickTarget::Kind::Furniture, index};
 		}
 	}
@@ -68,19 +63,6 @@ PickTarget ObjectPicker::pick(const world::PixelPoint& worldPoint,
 			world::kUnitCellSpan);
 		if (contains(box, worldPoint)) {
 			return PickTarget{PickTarget::Kind::Crop, index};
-		}
-	}
-
-	// Muebles colocados al fondo: la caja es la de su sprite entero
-	// (todas sus partes: tapa y base cuentan como UNA unidad).
-	for (std::size_t i = view.placedFurniture.size(); i > 0; --i) {
-		const std::size_t index = i - 1;
-		const ViewFurniture& piece = view.placedFurniture[index];
-		const std::optional<world::FurnitureShape> shape = furniture_.shapeOf(
-			piece.contentId, world::GridCell{piece.cellX, piece.cellY}, mapper,
-			piece.facing);
-		if (shape.has_value() && contains(shape->box, worldPoint)) {
-			return PickTarget{PickTarget::Kind::Furniture, index};
 		}
 	}
 

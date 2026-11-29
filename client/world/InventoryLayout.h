@@ -14,10 +14,6 @@
 
 namespace world {
 
-enum class InventoryAnchor {
-	BottomCenter,
-};
-
 struct FrameCells {
 	bool enabled = false;
 	int borderCells = 0;
@@ -78,7 +74,6 @@ struct InventoryLayout {
 	int scale = 1;
 	int gap = 0;
 	int margin = 0;
-	InventoryAnchor anchor = InventoryAnchor::BottomCenter;
 
 	double uiScale = 1.0;
 
@@ -137,12 +132,8 @@ struct InventoryLayout {
 
 	int slotsWidth() const;
 
-	int slotInset() const;
-
 	int totalWidth() const;
 	int totalHeight() const;
-
-	int barWidth() const;
 
 	PixelBox outerBox(int windowWidth, int windowHeight) const;
 
@@ -177,9 +168,6 @@ struct InventoryLayout {
 	// Cantidad mínima de filas (al menos 1) cuya caja gridBox alcanza a
 	// contener `heightPx` de contenido. Usa gridBox, no repite su fórmula.
 	int rowsFitting(int heightPx) const;
-
-	std::vector<PixelBox> slotBoxesNatural(int windowWidth,
-					       int windowHeight) const;
 
 	FrameLayout frameLayout(int windowWidth, int windowHeight) const;
 

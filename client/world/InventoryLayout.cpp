@@ -41,17 +41,13 @@ int InventoryLayout::slotsWidth() const {
 	return count * slotDrawWidth() + (count - 1) * gapPx();
 }
 
-int InventoryLayout::slotInset() const { return borderThickness(); }
-
 int InventoryLayout::totalWidth() const {
-	return slotsWidth() + 2 * slotInset();
+	return slotsWidth() + 2 * borderThickness();
 }
 
 int InventoryLayout::totalHeight() const {
-	return slotDrawHeight() + 2 * slotInset();
+	return slotDrawHeight() + 2 * borderThickness();
 }
-
-int InventoryLayout::barWidth() const { return slotsWidth(); }
 
 PixelBox InventoryLayout::outerBox(int windowWidth, int windowHeight) const {
 	// La barra se ancla abajo-centro (el loader del inventario solo
@@ -79,7 +75,7 @@ std::vector<PixelBox> InventoryLayout::slotBoxes(const PixelBox& outer,
 	if (columns <= 0 || rows <= 0) {
 		return boxes;
 	}
-	const int off = slotInset();
+	const int off = borderThickness();
 	const int w = slotDrawWidth();
 	const int h = slotDrawHeight();
 	const int g = gapPx();
@@ -156,11 +152,6 @@ bool InventoryLayout::isOverTrash(const int windowWidth,
 	       contains(trashBox(windowWidth, windowHeight), point);
 }
 
-std::vector<PixelBox> InventoryLayout::slotBoxesNatural(
-	int windowWidth, int windowHeight) const {
-	return slotBoxes(windowWidth, windowHeight);
-}
-
 FrameLayout InventoryLayout::frameLayout(int windowWidth,
 					 int windowHeight) const {
 	// El caso de la barra: el marco sobre la caja que ocupa el
@@ -186,9 +177,9 @@ PixelBox InventoryLayout::gridBox(const int columns, const int rows) const {
 	// separaciones y el inset del marco.
 	PixelBox box;
 	box.width = columns * slotDrawWidth() + (columns - 1) * gapPx() +
-		    2 * slotInset();
+		    2 * borderThickness();
 	box.height = rows * slotDrawHeight() + (rows - 1) * gapPx() +
-		     2 * slotInset();
+		     2 * borderThickness();
 	return box;
 }
 

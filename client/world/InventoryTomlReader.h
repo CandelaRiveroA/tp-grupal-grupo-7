@@ -12,7 +12,9 @@ public:
 	InventoryLayout read() const;
 
 private:
-	InventoryAnchor parseAnchor(const std::string& anchor) const;
+	// La barra solo admite "bottom_center": cualquier otro valor es un
+	// error de configuración (outerBox siempre ancla abajo-centro).
+	void requireBottomCenterAnchor(const std::string& anchor) const;
 
 	void readFrame(const std::string& section,
 		       world::FrameCells& frame) const;

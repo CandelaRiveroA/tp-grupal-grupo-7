@@ -116,7 +116,7 @@ InventoryLayout InventoryTomlReader::read() const {
 		throw ConfigError(Kind::InvalidValue, kBarMargin);
 	}
 
-	layout.anchor = parseAnchor(doc_.getString(kBarAnchor));
+	requireBottomCenterAnchor(doc_.getString(kBarAnchor));
 
 	layout.uiScale =
 		doc_.hasKey(kBarUiScale) ? doc_.getDouble(kBarUiScale) : 1.0;
@@ -333,12 +333,11 @@ SheetCell InventoryTomlReader::readCell(const std::string& key) const {
 	return SheetCell(doc_, key);
 }
 
-InventoryAnchor InventoryTomlReader::parseAnchor(
+void InventoryTomlReader::requireBottomCenterAnchor(
 	const std::string& anchor) const {
-	if (anchor == kAnchorBottomCenter) {
-		return InventoryAnchor::BottomCenter;
+	if (anchor != kAnchorBottomCenter) {
+		throw ConfigError(Kind::InvalidValue, kBarAnchor);
 	}
-	throw ConfigError(Kind::InvalidValue, kBarAnchor);
 }
 
 }

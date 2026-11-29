@@ -78,10 +78,7 @@ void SettingsPainter::drawVolumeRow(const game::SettingsState& state,
 	const world::Color& lineColor = layout_.slider.lineColor;
 	context_.fillRect(
 		SDL2pp::Rect(line.x, line.y, line.width, line.height),
-		SDL2pp::Color(static_cast<Uint8>(lineColor.r),
-			      static_cast<Uint8>(lineColor.g),
-			      static_cast<Uint8>(lineColor.b),
-			      static_cast<Uint8>(lineColor.a)));
+		context_.toSdlColor(lineColor));
 	const world::PixelBox knob = layout_.slider.knobBox(boxes.track, volume);
 	knobSheet_.draw(0, 0,
 			SDL2pp::Rect(knob.x, knob.y, knob.width, knob.height));

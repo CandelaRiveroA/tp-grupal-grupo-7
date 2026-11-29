@@ -56,6 +56,13 @@ void SdlContext::fillRect(const SDL2pp::Rect& rect, const SDL2pp::Color& color) 
 	renderer_.FillRect(rect);
 }
 
+SDL2pp::Color SdlContext::toSdlColor(const world::Color& color) const {
+	return SDL2pp::Color(static_cast<Uint8>(color.r),
+			     static_cast<Uint8>(color.g),
+			     static_cast<Uint8>(color.b),
+			     static_cast<Uint8>(color.a));
+}
+
 void SdlContext::fillRectMultiply(const SDL2pp::Rect& rect,
 				  const SDL2pp::Color& color) {
 	renderer_.SetDrawBlendMode(SDL_BLENDMODE_MOD);

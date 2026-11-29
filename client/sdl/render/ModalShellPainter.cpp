@@ -15,7 +15,7 @@ ModalShellPainter::ModalShellPainter(SdlContext& context,
 void ModalShellPainter::drawShell(const world::ModalShellLayout& layout,
 				  const int screenW, const int screenH) {
 	context_.fillRect(SDL2pp::Rect(0, 0, screenW, screenH),
-			  toSdlColor(spec_.backdropColor));
+			  context_.toSdlColor(spec_.backdropColor));
 	fillRect(layout.backgroundBox(), spec_.parchmentColor);
 	// drawPanel(0, 0) dibuja el marco de madera sin grilla de slots.
 	inventoryHud_.drawPanel(layout.panel(), 0, 0);
@@ -23,7 +23,7 @@ void ModalShellPainter::drawShell(const world::ModalShellLayout& layout,
 
 void ModalShellPainter::fillRect(const world::PixelBox& box,
 				 const world::Color& color) const {
-	context_.fillRect(toSdlRect(box), toSdlColor(color));
+	context_.fillRect(toSdlRect(box), context_.toSdlColor(color));
 }
 
 void ModalShellPainter::drawBorderedBox(const world::PixelBox& box,
@@ -49,13 +49,6 @@ void ModalShellPainter::drawTexture(SDL2pp::Texture& texture,
 
 SDL2pp::Rect ModalShellPainter::toSdlRect(const world::PixelBox& box) const {
 	return SDL2pp::Rect(box.x, box.y, box.width, box.height);
-}
-
-SDL2pp::Color ModalShellPainter::toSdlColor(const world::Color& color) const {
-	return SDL2pp::Color(static_cast<Uint8>(color.r),
-			     static_cast<Uint8>(color.g),
-			     static_cast<Uint8>(color.b),
-			     static_cast<Uint8>(color.a));
 }
 
 }  // namespace sdl

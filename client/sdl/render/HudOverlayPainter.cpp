@@ -31,14 +31,11 @@ void HudOverlayPainter::fillVeil(const world::HudOverlay& overlay,
 
 void HudOverlayPainter::fillAlpha(const world::HudOverlay& overlay,
 				  const double intensity) {
-	const world::Color& color = *overlay.color;
+	world::Color shown = *overlay.color;
+	shown.a = catalog_.alphaFor(overlay, intensity);
 	context_.fillRect(
 		SDL2pp::Rect(0, 0, context_.width(), context_.height()),
-		SDL2pp::Color(static_cast<Uint8>(color.r),
-			      static_cast<Uint8>(color.g),
-			      static_cast<Uint8>(color.b),
-			      static_cast<Uint8>(
-				      catalog_.alphaFor(overlay, intensity))));
+		context_.toSdlColor(shown));
 }
 
 void HudOverlayPainter::fillMultiply(const world::HudOverlay& overlay,
@@ -47,10 +44,7 @@ void HudOverlayPainter::fillMultiply(const world::HudOverlay& overlay,
 		catalog_.multiplyColorFor(overlay, intensity);
 	context_.fillRectMultiply(
 		SDL2pp::Rect(0, 0, context_.width(), context_.height()),
-		SDL2pp::Color(static_cast<Uint8>(color.r),
-			      static_cast<Uint8>(color.g),
-			      static_cast<Uint8>(color.b),
-			      static_cast<Uint8>(color.a)));
+		context_.toSdlColor(color));
 }
 
 void HudOverlayPainter::drawLabels(const std::map<std::string, int>& values) {

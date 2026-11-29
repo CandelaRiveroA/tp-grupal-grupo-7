@@ -88,8 +88,7 @@ void Renderer::drawWorld(const world::SceneDescription& scene,
 			 const Viewport& viewport,
 			 const world::TimeOfDay timeOfDay) {
 	const world::Color& background = scene.floorColor;
-	context_.clear(SDL2pp::Color(background.r, background.g,
-				     background.b, background.a));
+	context_.clear(context_.toSdlColor(background));
 
 	if (!sceneIndexReady_) {
 		prepareScene(scene);

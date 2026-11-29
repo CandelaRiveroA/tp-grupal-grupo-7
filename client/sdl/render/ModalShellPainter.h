@@ -31,7 +31,6 @@ public:
 
 private:
 	SDL2pp::Rect toSdlRect(const world::PixelBox& box) const;
-	SDL2pp::Color toSdlColor(const world::Color& color) const;
 
 	SdlContext& context_;
 	InventoryHud& inventoryHud_;

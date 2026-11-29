@@ -255,10 +255,9 @@ sheet = "Farm/Chicken.png"
 cell  = [16, 16]
 at    = [2, 4]
 
-[items.cow]           # vaca: cara de vaca (Ambience/Market/vaca.png,
-                      # sprite único de 32x16). Solo en el catálogo de Marnie.
-sheet = "Ambience/Market/vaca.png"
-cell  = [32, 16]
+[items.cow]
+sheet = "Farm/Female_Cow_Brown.png"
+cell  = [32, 32]
 at    = [0, 0]
 
 [items.bed]           # cama: icono del inventario y de "sostener", la

@@ -86,7 +86,6 @@ text  = """
 
 Usa estos comandos en el chat para comerciar:
         /consultar_catalogo
-        /comprar producto cantidad
         /vender producto cantidad"""
 
   [npcs.body]

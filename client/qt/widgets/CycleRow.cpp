@@ -7,11 +7,6 @@
 #include "qt/theme/CharacterRects.h"
 #include "qt_theme/TitleButton.h"
 
-namespace {
-constexpr int kLineSpacing = 8;
-constexpr int kBlockSpacing = 0;
-}  // namespace
-
 CycleRow::CycleRow(const QString& name, const QPixmap& left, const QPixmap& leftHover,
                    const QPixmap& right, const QPixmap& rightHover, QWidget* parent):
         QWidget(parent), value_(nullptr) {
@@ -20,7 +15,7 @@ CycleRow::CycleRow(const QString& name, const QPixmap& left, const QPixmap& left
     layout->setSpacing(0);
 
     auto* line = new QHBoxLayout();
-    line->setSpacing(kLineSpacing);
+    line->setSpacing(CharacterRects::kCycleLineSpacing);
 
     auto* previous = new TitleButton(left, leftHover, name + " anterior", this);
     connect(previous, &QAbstractButton::clicked, this, [this]() { emit stepRequested(-1); });
@@ -29,7 +24,7 @@ CycleRow::CycleRow(const QString& name, const QPixmap& left, const QPixmap& left
     auto* block = new QWidget(this);
     auto* blockLayout = new QVBoxLayout(block);
     blockLayout->setContentsMargins(0, 0, 0, 0);
-    blockLayout->setSpacing(kBlockSpacing);
+    blockLayout->setSpacing(CharacterRects::kCycleBlockSpacing);
 
     auto* label = new QLabel(name, block);
     label->setAlignment(Qt::AlignHCenter);

@@ -35,7 +35,7 @@ target_sources(taller_client
     qt/services/ServiceErrorMessages.cpp
     qt/services/fakes/FakeSaveService.cpp
     qt/theme/CharacterSheets.cpp
-    qt/theme/TitleSprites.cpp
+    qt/theme/LobbyAssets.cpp
     qt/util/CharacterLayers.cpp
     qt/util/IndexCycle.cpp
     qt/widgets/AsyncStateView.cpp
@@ -46,11 +46,7 @@ target_sources(taller_client
     qt/widgets/WorldButton.cpp
     qt/widgets/UsernamePlate.cpp
     qt/widgets/WorldSelectorWidget.cpp
-    qt/theme/CharacterSprites.cpp
-    qt/theme/JoinCodeSprites.cpp
     qt/theme/SkinRecolorer.cpp
-    qt/theme/SaveListSprites.cpp
-    qt/theme/WorldSprites.cpp
     qt/widgets/InputBox.cpp
     qt/widgets/SliderRow.cpp
     qt/widgets/ParchmentBanner.cpp
@@ -139,17 +135,13 @@ target_sources(taller_client
     qt/services/fakes/FakeSaveService.h
     qt/theme/CharacterRects.h
     qt/theme/JoinCodeRects.h
-    qt/theme/CharacterSprites.h
-    qt/theme/JoinCodeSprites.h
+    qt/theme/LobbyAssets.h
+    qt/theme/LobbyConstants.h
     qt/theme/SaveListRects.h
-    qt/theme/SaveListSprites.h
     qt/theme/WorldSpriteRects.h
-    qt/theme/WorldSprites.h
     qt/theme/CharacterSheetRects.h
     qt/theme/CharacterSheets.h
     qt/theme/SkinRecolorer.h
-    qt/theme/TitleSprites.h
-    qt/theme/UsernameRects.h
     qt/util/CharacterLayer.h
     qt/util/CharacterLayers.h
     qt/util/IndexCycle.h

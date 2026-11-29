@@ -32,8 +32,7 @@ constexpr int kIconOffsetY = (kWorldButtonHeight - kIconHeight) / 2;
 
 // Grilla de mundos: 6 filas x 3 columnas.
 constexpr int kMaxRowsPerColumn = 6;
-constexpr int kMaxColumns = 3;
-constexpr int kMaxWorlds = kMaxRowsPerColumn * kMaxColumns;
+constexpr int kMaxWorlds = kMaxRowsPerColumn * 3;
 constexpr int kRowGap = 6;
 constexpr int kColumnGap = 10;
 constexpr int kPanelGap = 20;
@@ -48,4 +47,4 @@ constexpr int kDefaultWorldId = kFirstWorldId;
 constexpr const char* kMenuTilesPath = ":/ui/menu_tiles.png";
 constexpr const char* kWorldIconsPath = ":/ui/world/icons.png";
 
-}
+}  // namespace WorldSpriteRects

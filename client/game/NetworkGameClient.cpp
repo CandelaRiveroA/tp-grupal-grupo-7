@@ -353,7 +353,7 @@ void NetworkGameClient::applyNow(const ServerMessage& message) {
                     ? std::optional<int>(entry.price)
                     : std::nullopt;
             if (entry.quality != 0) {
-                marketEntry.quality = static_cast<world::CropQuality>(entry.quality - 1);
+                marketEntry.quality = qualityFor(entry.quality);
             }
             marketOffer.entries.push_back(std::move(marketEntry));
         }
@@ -368,7 +368,7 @@ void NetworkGameClient::applyNow(const ServerMessage& message) {
         view.interactive = crop->interactive;
         // Calidad 1..5 (BASE..PERFECT) del decoder -> el orden de
         // world::CropQuality (0..4); es el mismo que qualities de crops.toml.
-        view.quality = static_cast<world::CropQuality>(crop->quality - 1);
+        view.quality = qualityFor(crop->quality);
         crops_.push_back(view);
         return;
     }

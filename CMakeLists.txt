@@ -356,6 +356,7 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/game/VictoryPopupState.cpp
         client/world/PagedModal.cpp
         client/world/PixelBox.cpp
+        client/world/WireDirections.cpp
         client/world/TomlConfigReader.cpp
         client/world/CreatureKindNames.cpp
         client/game/ToolUseCue.cpp

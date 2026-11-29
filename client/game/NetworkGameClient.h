@@ -18,6 +18,7 @@
 #include "game/LocalWorldView.h"
 #include "world/CharacterCatalog.h"
 #include "world/ContentIds.h"
+#include "world/WireDirections.h"
 
 #include "client_receiver.h"
 #include "client_sender.h"
@@ -159,6 +160,8 @@ private:
     std::map<ServerMarketSide, world::MarketSide> marketSides_;
     // Acción del enemigo (protocolo) -> acción que anima el cliente.
     std::map<EnemyAction, world::ActionKind> enemyActions_;
+    // Dirección del protocolo -> dirección de la vista.
+    world::WireDirections wireDirections_;
 
     std::map<uint8_t, RemotePlayer> players_;
     // IDs de los jugadores en la cama (último aviso de ServerSleepingPlayers).

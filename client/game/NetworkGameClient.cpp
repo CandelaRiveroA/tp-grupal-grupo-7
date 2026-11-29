@@ -389,7 +389,7 @@ void NetworkGameClient::applyNow(const ServerMessage& message) {
         const std::optional<world::CreatureKind> kind = creatureKindFor(animal->kind);
         if (kind.has_value()) {
             ViewEntity entity{kind.value(), animal->x,
-                              animal->y,    world::viewDirectionFrom(animal->direction),
+                              animal->y,    wireDirections_.fromWire(animal->direction),
                               false,        world::ActionKind::Idle,
                               std::nullopt};
             entity.id = animal->id;
@@ -410,7 +410,7 @@ void NetworkGameClient::applyNow(const ServerMessage& message) {
             entity.kind = kind.value();
             entity.cellX = enemy->x;
             entity.cellY = enemy->y;
-            entity.facing = world::viewDirectionFrom(enemy->direction);
+            entity.facing = wireDirections_.fromWire(enemy->direction);
             entity.interactive = false;
             // El paso lo deriva ViewMotion de la interpolación por id (como los animales).
             entity.moving = false;
@@ -444,7 +444,7 @@ void NetworkGameClient::applyNow(const ServerMessage& message) {
             // Sin IA ni ventana de acción: la celda y la dirección que fija el
             // server, como en EnemyBot::appendEntities.
             ViewEntity entity{kind.value(), projectile->x, projectile->y,
-                              world::viewDirectionFrom(projectile->direction), false,
+                              wireDirections_.fromWire(projectile->direction), false,
                               world::ActionKind::Idle, std::nullopt};
             entity.id = projectile->id;
             entity.interactive = false;
@@ -465,7 +465,7 @@ void NetworkGameClient::applyNow(const ServerMessage& message) {
         player.moving = player.cellX != status->x || player.cellY != status->y;
         player.cellX = status->x;
         player.cellY = status->y;
-        player.facing = world::viewDirectionFrom(status->direction);
+        player.facing = wireDirections_.fromWire(status->direction);
         player.appearance = status->appearance;
         // Flanco de vida: el golpe que bajó la vida titila (ventana de
         // la animación de daño); la vida en 0 es el desmayo y se queda

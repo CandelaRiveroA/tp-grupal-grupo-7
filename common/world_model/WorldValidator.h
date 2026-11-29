@@ -19,9 +19,8 @@ public:
 
 private:
 	template <typename Item, typename Field>
-	// cppcheck-suppress functionStatic
-	int countItems(const std::vector<Item>& items, Field Item::*field,
-		       Field value) const {
+	static int countItems(const std::vector<Item>& items,
+			      Field Item::*field, Field value) {
 		return static_cast<int>(std::count_if(
 			items.begin(), items.end(), [&](const Item& item) {
 				return item.*field == value;
@@ -29,9 +28,8 @@ private:
 	}
 
 	template <typename Enum>
-	// cppcheck-suppress functionStatic
-	std::string labelFor(Enum value,
-			     const std::map<Enum, std::string>& labels) const {
+	static std::string labelFor(Enum value,
+				    const std::map<Enum, std::string>& labels) {
 		const auto it = labels.find(value);
 		return it != labels.end() ? it->second : std::string();
 	}

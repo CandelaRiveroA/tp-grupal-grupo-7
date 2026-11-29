@@ -10,12 +10,12 @@
 namespace worldmodel {
 
 World WorldSerializer::loadFromFile(const std::string& path) const {
-	return SerializerIO().load<World, WorldTomlReader>(
+	return SerializerIO::load<World, WorldTomlReader>(
 		path, tomlcfg::TomlDocument::Source::File);
 }
 
 World WorldSerializer::loadFromString(const std::string& toml) const {
-	return SerializerIO().load<World, WorldTomlReader>(
+	return SerializerIO::load<World, WorldTomlReader>(
 		toml, tomlcfg::TomlDocument::Source::Text);
 }
 

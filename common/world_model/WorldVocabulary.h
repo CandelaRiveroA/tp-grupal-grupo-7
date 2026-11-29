@@ -27,18 +27,16 @@ public:
 
 private:
 	template <typename Enum>
-	// cppcheck-suppress functionStatic
-	std::string lookupText(Enum kind,
-			       const std::map<Enum, std::string>& table) const {
+	static std::string lookupText(
+		Enum kind, const std::map<Enum, std::string>& table) {
 		const auto it = table.find(kind);
 		return it != table.end() ? it->second : std::string();
 	}
 
 	template <typename Enum>
-	// cppcheck-suppress functionStatic
-	std::optional<Enum> lookupEnum(
+	static std::optional<Enum> lookupEnum(
 		const std::string& text,
-		const std::map<Enum, std::string>& table) const {
+		const std::map<Enum, std::string>& table) {
 		for (const auto& [kind, label] : table) {
 			if (label == text) {
 				return kind;

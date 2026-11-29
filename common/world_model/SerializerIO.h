@@ -13,9 +13,8 @@ namespace worldmodel {
 class SerializerIO {
 public:
 	template <typename Value, typename Reader>
-	// cppcheck-suppress functionStatic
-	Value load(const std::string& content,
-		   tomlcfg::TomlDocument::Source source) const {
+	static Value load(const std::string& content,
+			  tomlcfg::TomlDocument::Source source) {
 		try {
 			const tomlcfg::TomlDocument doc(content, source);
 			return Reader(doc).read();

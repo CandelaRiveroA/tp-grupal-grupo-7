@@ -10,12 +10,12 @@
 namespace worldmodel {
 
 Scenario ScenarioSerializer::loadFromFile(const std::string& path) const {
-	return SerializerIO().load<Scenario, ScenarioTomlReader>(
+	return SerializerIO::load<Scenario, ScenarioTomlReader>(
 		path, tomlcfg::TomlDocument::Source::File);
 }
 
 Scenario ScenarioSerializer::loadFromString(const std::string& toml) const {
-	return SerializerIO().load<Scenario, ScenarioTomlReader>(
+	return SerializerIO::load<Scenario, ScenarioTomlReader>(
 		toml, tomlcfg::TomlDocument::Source::Text);
 }
 

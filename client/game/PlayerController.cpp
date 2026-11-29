@@ -9,28 +9,17 @@
 
 namespace game {
 
-namespace {
-
-// Celda alrededor del jugador -> dirección que la enfrenta. Tabla, no
-// switch (convención §4): lo que no está acá está fuera de alcance.
-struct FacingOffset {
-    int dx;
-    int dy;
-    world::Direction direction;
-};
-
-constexpr std::array<FacingOffset, 4> kFacingOffsets = {{
-        {0, -1, world::Direction::Back},
-        {0, 1, world::Direction::Front},
-        {-1, 0, world::Direction::Left},
-        {1, 0, world::Direction::Right},
-}};
-
-}  // namespace
-
 PlayerController::PlayerController(game::GameClient& client, const world::MoveCadence& cadence,
                                    int slotCount):
-        client_(client), walkPacer_(cadence), slotCount_(slotCount) {
+        client_(client),
+        walkPacer_(cadence),
+        slotCount_(slotCount),
+        facingOffsets_{{
+                {0, -1, world::Direction::Back},
+                {0, 1, world::Direction::Front},
+                {-1, 0, world::Direction::Left},
+                {1, 0, world::Direction::Right},
+        }} {
     walkHandlers_ = {
             {game::WalkIntent::None, []() {}},
             {game::WalkIntent::Step, [this]() { stepWalk(); }},
@@ -103,7 +92,7 @@ void PlayerController::useToward(const world::GridCell& target,
         useTool(walkPacer_.lastDirection());
         return;
     }
-    for (const FacingOffset& offset: kFacingOffsets) {
+    for (const FacingOffset& offset: facingOffsets_) {
         if (offset.dx == dx && offset.dy == dy) {
             useTool(offset.direction);
             return;

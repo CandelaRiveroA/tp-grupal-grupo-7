@@ -5,6 +5,7 @@
 
 #include "core/Constants.h"
 #include "game/LocalWorldView.h"
+#include "sdl/render/RenderConstants.h"
 #include "sdl/render/SheetCache.h"
 #include "sdl/render/SpriteSheet.h"
 #include "world/CharacterCatalog.h"
@@ -14,32 +15,6 @@
 #include "world/PixelBox.h"
 
 namespace sdl {
-
-namespace {
-
-// Colores testigo que trae el arte base de Stardew. El recolor de piel
-// los cambia por la fila elegida de skinColors; las mangas se reemplazan
-// por tres tonos muestreados de la camisa; las pupilas por el color de
-// ojos. Son datos del arte, no reglas que el jugador pueda cambiar.
-constexpr int kSkinTones = 3;
-constexpr std::array<std::array<std::uint8_t, 3>, 3> kSleeveMarkers = {{
-	{{74, 12, 6}},
-	{{112, 23, 24}},
-	{{142, 31, 12}},
-}};
-constexpr int kSleeveSampleX = 0;
-// Tonos de la manga muestreados de la camisa, en el orden de los testigos:
-// oscuro, medio y claro.
-constexpr std::array<int, 3> kSleeveSampleY = {{0, 3, 1}};
-
-constexpr std::array<world::AppearanceSide, 4> kSides = {
-	world::AppearanceSide::Front,
-	world::AppearanceSide::Back,
-	world::AppearanceSide::Side,
-	world::AppearanceSide::Side,
-};
-
-}  // namespace
 
 PlayerAppearancePainter::PlayerAppearancePainter(
 	SdlContext& context, SheetCache& sheets,
@@ -55,6 +30,8 @@ PlayerAppearancePainter::PlayerAppearancePainter(
 	       [](int crown, int) { return crown; }},
 	      {world::AppearanceAnchor::Feet,
 	       [](int, int feet) { return feet; }}}
+	, sides_{{world::AppearanceSide::Front, world::AppearanceSide::Back,
+		   world::AppearanceSide::Side, world::AppearanceSide::Side}}
 	, composer_(context) {}
 
 void PlayerAppearancePainter::draw(const game::ViewEntity& entity,
@@ -171,7 +148,7 @@ bool PlayerAppearancePainter::compose(
 	composer_.reset(canvasWidth, canvasHeight);
 
 	const world::AppearanceSide side =
-		kSides[static_cast<std::size_t>(facing)];
+		sides_[static_cast<std::size_t>(facing)];
 	const std::size_t sideIndex = static_cast<std::size_t>(side);
 
 	SpriteSheet& baseSheet = sheets_.sheet(
@@ -384,7 +361,7 @@ void PlayerAppearancePainter::readSkinRules(
 		core::assetPath(skin.paletteSheet), skin.cellWidth,
 		skin.cellHeight);
 	const int row = std::clamp(index, 0, skin.count - 1);
-	for (int i = 0; i < kSkinTones; ++i) {
+	for (int i = 0; i < render::kSkinTones; ++i) {
 		rules.recolors.push_back(PixelComposer::Recolor{
 			composer_.sample(sheet, i, 0),
 			composer_.sample(sheet, i, row)});
@@ -396,12 +373,12 @@ void PlayerAppearancePainter::readSleeveRules(
 	PixelRules& rules) const {
 	const int originX = region.at.col * shirtSheet.frameWidth();
 	const int originY = region.at.row * shirtSheet.frameHeight();
-	for (std::size_t i = 0; i < kSleeveMarkers.size(); ++i) {
+	for (std::size_t i = 0; i < render::kSleeveMarkers.size(); ++i) {
 		rules.recolors.push_back(PixelComposer::Recolor{
-			Rgba{kSleeveMarkers[i][0], kSleeveMarkers[i][1],
-			     kSleeveMarkers[i][2], 255},
-			composer_.sample(shirtSheet, originX + kSleeveSampleX,
-					 originY + kSleeveSampleY[i])});
+			Rgba{render::kSleeveMarkers[i][0], render::kSleeveMarkers[i][1],
+			     render::kSleeveMarkers[i][2], 255},
+			composer_.sample(shirtSheet, originX + render::kSleeveSampleX,
+					 originY + render::kSleeveSampleY[i])});
 	}
 }
 

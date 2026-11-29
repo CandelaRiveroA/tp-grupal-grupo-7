@@ -100,6 +100,9 @@ private:
 	// offset. Mapa sobre switch, inicializado en el constructor.
 	std::map<world::AppearanceAnchor, std::function<int(int, int)>>
 		anchorBase_;
+	// Cara de la hoja de apariencia para cada dirección, en el orden de
+	// world::Direction (Front, Back, Left, Right).
+	std::array<world::AppearanceSide, 4> sides_;
 
 	// Lienzo y textura de la composición. Mutable porque el painter dibuja
 	// en un método const (el estado es sólo un buffer reutilizable).

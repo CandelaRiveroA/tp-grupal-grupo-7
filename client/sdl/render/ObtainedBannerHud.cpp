@@ -4,14 +4,10 @@
 
 #include "core/Constants.h"
 #include "sdl/context/SdlContext.h"
+#include "sdl/render/RenderConstants.h"
 #include "world/ObtainedBannerLayout.h"
 
 namespace sdl {
-
-namespace {
-// Separación del panel respecto del borde izquierdo de la ventana (px).
-constexpr int kMarginX = 12;
-}  // namespace
 
 ObtainedBannerHud::ObtainedBannerHud(SdlContext& context,
                                      const world::ObtainedBannerCatalog& catalog,
@@ -67,7 +63,7 @@ void ObtainedBannerHud::drawPanel(int x, int y, int side) {
 
 void ObtainedBannerHud::draw(const std::vector<game::ActiveBanner>& banners) {
     const int side = panelSide();
-    const world::ObtainedBannerLayout layout(context_.width(), context_.height(), side, kMarginX,
+    const world::ObtainedBannerLayout layout(context_.width(), context_.height(), side, render::kObtainedBannerMarginX,
                                              catalog_.stackGap, catalog_.iconMargin,
                                              catalog_.iconOffsetX, catalog_.iconOffsetY);
 

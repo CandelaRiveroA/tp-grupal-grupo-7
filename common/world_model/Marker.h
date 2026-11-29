@@ -12,6 +12,7 @@ enum class MarkerKind {
 	MerchantRobin,
 	GeneralWindow,
 	CoopWindow,
+	SmallWindow,
 };
 
 struct Marker {

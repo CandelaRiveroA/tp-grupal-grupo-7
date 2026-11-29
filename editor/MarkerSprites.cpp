@@ -11,6 +11,8 @@ MarkerSprites::MarkerSprites()
 			 windows.copy(editor::kGeneralWindowSpriteRect));
 	sprites_.emplace(worldmodel::MarkerKind::CoopWindow,
 			 windows.copy(editor::kCoopWindowSpriteRect));
+	sprites_.emplace(worldmodel::MarkerKind::SmallWindow,
+			 windows.copy(editor::kSmallWindowSpriteRect));
 }
 
 const QPixmap& MarkerSprites::sprite(worldmodel::MarkerKind kind) const {

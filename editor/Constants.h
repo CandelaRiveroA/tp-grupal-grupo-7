@@ -55,11 +55,13 @@ constexpr const char* kDefaultMarkerSpritePath =
 	":/editor/markers/spawn_marker.png";
 constexpr const char* kBedMarkerSpritePath = ":/editor/markers/bed_marker.png";
 constexpr const char* kWindowsMarkersSpritePath =
-	":/editor/markers/windows_markers.png";
+	":/editor/markers/windows_markers_3.png";
 const QRect kGeneralWindowSpriteRect{0, 0, kDefaultCellSize,
 				     2 * kDefaultCellSize};
 const QRect kCoopWindowSpriteRect{2 * kDefaultCellSize, 0, kDefaultCellSize,
 				  kDefaultCellSize};
+const QRect kSmallWindowSpriteRect{4 * kDefaultCellSize, 0, kDefaultCellSize,
+			       2 * kDefaultCellSize};
 
 // Ruta a los assets del cliente (tilesets de los escenarios).
 const std::string kAssetsDir = TALLER_ASSETS_DIR;

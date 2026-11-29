@@ -2,6 +2,8 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include <map>
+
 #include "core/StartupSequence.h"
 #include "world/SceneDescription.h"
 
@@ -39,11 +41,19 @@ public:
 		  world::TimeOfDay timeOfDay) const;
 
 private:
-	void drawIntro(int it) const;
-	void drawFadeIn(int it, const game::LocalWorldView& state,
-			const game::ViewMotion& motion,
-			const game::ActionResolver& actionResolver,
-			world::TimeOfDay timeOfDay) const;
+	// Lo que necesita cada pantalla de inicio para dibujarse.
+	struct StartupFrame {
+		int it;
+		const game::LocalWorldView& state;
+		const game::ViewMotion& motion;
+		const game::ActionResolver& actionResolver;
+		world::TimeOfDay timeOfDay;
+	};
+
+	using PhaseDrawer = void (StartupScreens::*)(const StartupFrame&) const;
+
+	void drawIntro(const StartupFrame& frame) const;
+	void drawFadeIn(const StartupFrame& frame) const;
 
 	sdl::SdlContext& context_;
 	sdl::Renderer& renderer_;
@@ -52,6 +62,10 @@ private:
 	const sdl::Viewport& viewport_;
 
 	const SDL2pp::Color introBackground_;
+
+	// Pantalla de cada fase de inicio (convención §4: tabla, no switch).
+	// Una fase sin fila (Playing) no dibuja acá.
+	std::map<GamePhase, PhaseDrawer> phaseDrawers_;
 };
 
 }

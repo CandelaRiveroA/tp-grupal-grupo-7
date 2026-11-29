@@ -194,6 +194,7 @@ info "Paso 4 - Resto de dependencias instaladas."
 info "Paso 5 - Compilando el juego (puede tardar varios minutos)..."
 cmake -S "$SRC_DIR" -B "$PREFIX" \
     -DCMAKE_BUILD_TYPE=Debug \
+    -DSDL_PIPEWIRE=OFF \
     -DTALLER_TESTS=ON \
     -DTALLER_TILE_INSPECTOR=OFF \
     -DTALLER_QT_HARNESS=OFF \

@@ -57,6 +57,15 @@ struct TrashButton {
 	Color hoverTint{255, 255, 255, 255};
 };
 
+struct SlotLabelStyle {
+	bool enabled = false;
+	std::string font;
+	int fontSize = 0;
+	bool bold = false;
+	Color color{0, 0, 0, 255};
+	PixelPoint offset{0, 0};
+};
+
 struct InventoryLayout {
 	std::string sheetImage;
 	int cellWidth = 0;
@@ -97,6 +106,8 @@ struct InventoryLayout {
 	FrameCells activeSlotFrame;
 
 	TrashButton trash;
+
+	SlotLabelStyle slotLabel;
 
 	ContentCatalog content;
 
@@ -195,6 +206,15 @@ struct InventoryLayout {
 	// número de 2+ dígitos no desborde. digitCount<=0 devuelve vacío.
 	std::vector<PixelBox> countBoxes(const PixelBox& slot,
 					 int digitCount) const;
+
+	int slotLabelFontSize() const;
+
+	// Caja arriba-izquierda para el número de atajo dentro del slot; su alto
+	// coincide con la fuente porque TextRenderer::drawLeft centra en Y.
+	PixelBox slotLabelBox(const PixelBox& slot) const;
+
+	// Etiqueta de atajo para la casilla 0-indexada ("1".."9", "0" para 9).
+	std::string slotLabelText(int index) const;
 
 private:
 	int indexAt(const std::vector<PixelBox>& boxes,

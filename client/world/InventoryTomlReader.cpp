@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "world/ConfigError.h"
+#include "world/WorldConstants.h"
 
 namespace world {
 
@@ -64,6 +65,13 @@ constexpr const char* kBarDigitScale = "bar.digit_scale";
 constexpr const char* kBarDigitMargin = "bar.digit_margin";
 constexpr const char* kBarDigitMarginX = "bar.digit_margin_x";
 constexpr const char* kBarDigitGap = "bar.digit_gap";
+
+constexpr const char* kSlotLabel = "slot_label";
+constexpr const char* kSlotLabelFont = "slot_label.font";
+constexpr const char* kSlotLabelSize = "slot_label.size";
+constexpr const char* kSlotLabelBold = "slot_label.bold";
+constexpr const char* kSlotLabelColor = "slot_label.color";
+constexpr const char* kSlotLabelOffset = "slot_label.offset";
 
 }
 
@@ -163,6 +171,10 @@ InventoryLayout InventoryTomlReader::read() const {
 		readTrash(layout);
 	}
 
+	if (doc_.hasKey(kSlotLabel)) {
+		readSlotLabel(layout);
+	}
+
 	return layout;
 }
 
@@ -242,6 +254,34 @@ void InventoryTomlReader::readTrash(world::InventoryLayout& layout) const {
 			}
 		}
 		trash.hoverTint = Color{tint[0], tint[1], tint[2], 255};
+	}
+}
+
+void InventoryTomlReader::readSlotLabel(world::InventoryLayout& layout) const {
+	SlotLabelStyle& label = layout.slotLabel;
+	label.enabled = true;
+	label.font = doc_.hasKey(kSlotLabelFont)
+			     ? doc_.getString(kSlotLabelFont)
+			     : world::kDefaultFontFace;
+	if (label.font.empty()) {
+		throw ConfigError(Kind::InvalidValue, kSlotLabelFont);
+	}
+	label.fontSize = doc_.getInt(kSlotLabelSize);
+	if (label.fontSize <= 0) {
+		throw ConfigError(Kind::InvalidValue, kSlotLabelSize);
+	}
+	label.bold = doc_.hasKey(kSlotLabelBold) && doc_.getBool(kSlotLabelBold);
+	const std::array<int, 4> rgba = doc_.getIntArray<4>(kSlotLabelColor);
+	for (const int channel : rgba) {
+		if (channel < 0 || channel > 255) {
+			throw ConfigError(Kind::InvalidValue, kSlotLabelColor);
+		}
+	}
+	label.color = Color{rgba[0], rgba[1], rgba[2], rgba[3]};
+	if (doc_.hasKey(kSlotLabelOffset)) {
+		const std::array<int, 2> offset =
+			doc_.getIntArray<2>(kSlotLabelOffset);
+		label.offset = PixelPoint{offset[0], offset[1]};
 	}
 }
 

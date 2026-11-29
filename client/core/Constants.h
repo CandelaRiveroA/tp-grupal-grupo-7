@@ -23,8 +23,6 @@ constexpr int kFirstIteration = 0;
 constexpr int kFadeDurationMs = 1000;
 constexpr int kFadeTicks = kFadeDurationMs * kTargetFps / 1000;
 
-constexpr int kFadeOpaqueAlpha = 255;
-
 // Lo que tarda la luz en ir de día pleno a noche plena (y a la inversa).
 constexpr int kLightTransitionMs = 3000;
 constexpr int kLightTransitionTicks = kLightTransitionMs * kTargetFps / 1000;

@@ -1,5 +1,7 @@
 #include "game/SceneTransition.h"
 
+#include "game/GameConstants.h"
+
 namespace game {
 
 SceneTransition::SceneTransition(const int fadeTicks)
@@ -41,7 +43,7 @@ void SceneTransition::upgradeToHold(const std::string& scene) {
 		// Vuelve a oscurecer desde el negro que ya tenía.
 		phase_ = Phase::FadingOut;
 		startIteration_ = -1;
-		resumeElapsed_ = alpha_ * fadeTicks_ / 255;
+		resumeElapsed_ = alpha_ * fadeTicks_ / kFadeOpaqueAlpha;
 		swapPending_ = false;
 	}
 }
@@ -53,7 +55,7 @@ void SceneTransition::tick(const int iteration) {
 	}
 	if (phase_ == Phase::Holding) {
 		// Negro sostenido hasta release().
-		alpha_ = 255;
+		alpha_ = kFadeOpaqueAlpha;
 		return;
 	}
 	if (startIteration_ < 0) {
@@ -64,10 +66,10 @@ void SceneTransition::tick(const int iteration) {
 
 	if (phase_ == Phase::FadingOut) {
 		if (elapsed < fadeTicks_) {
-			alpha_ = 255 * elapsed / fadeTicks_;
+			alpha_ = kFadeOpaqueAlpha * elapsed / fadeTicks_;
 			return;
 		}
-		alpha_ = 255;
+		alpha_ = kFadeOpaqueAlpha;
 		if (holdAtBlack_) {
 			// Se queda en negro; el cambio de datos espera al OK.
 			phase_ = Phase::Holding;
@@ -82,7 +84,7 @@ void SceneTransition::tick(const int iteration) {
 
 	// FadingIn: el negro baja hasta desaparecer.
 	if (elapsed < fadeTicks_) {
-		alpha_ = 255 * (fadeTicks_ - elapsed) / fadeTicks_;
+		alpha_ = kFadeOpaqueAlpha * (fadeTicks_ - elapsed) / fadeTicks_;
 		return;
 	}
 	alpha_ = 0;

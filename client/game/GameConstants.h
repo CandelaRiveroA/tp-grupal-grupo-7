@@ -10,6 +10,9 @@ constexpr std::size_t kLocalPlayerIndex = 0;
 // Slot del inventario activo al arrancar (InventorySelector).
 constexpr int kDefaultSlot = 0;
 
+// Alpha del negro completo en los fundidos (intro y cambio de escena).
+constexpr int kFadeOpaqueAlpha = 255;
+
 // Ids de aviso (ViewNotice::id); cada uno tiene su texto en ui/notice.toml.
 constexpr const char* kNoticeInventoryFull = "inventory_full";
 

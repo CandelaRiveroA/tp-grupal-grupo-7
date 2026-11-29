@@ -26,9 +26,12 @@ public:
 
 	int positiveInt(const std::string& key) const;
 	int nonNegativeInt(const std::string& key) const;
+	int signedInt(const std::string& key) const;
 	int intOr(const std::string& key, int fallback) const;
 	bool boolOr(const std::string& key, bool fallback) const;
 	double fraction(const std::string& key) const;
+	double positiveDouble(const std::string& key) const;
+	double nonNegativeDouble(const std::string& key) const;
 	PixelSize positiveSize(const std::string& key) const;
 	std::string nonEmptyString(const std::string& key) const;
 	Color color(const std::string& key) const;

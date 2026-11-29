@@ -36,6 +36,7 @@
 #include "game/SettingsState.h"
 #include "game/SceneTransition.h"
 #include "game/SceneSnapshot.h"
+#include "game/VictoryPopupState.h"
 #include "game/ViewMotion.h"
 #include "game/WorldMapState.h"
 #include "sdl/audio/AudioCatalog.h"
@@ -64,6 +65,7 @@
 #include "sdl/render/Renderer.h"
 #include "sdl/render/SettingsPainter.h"
 #include "sdl/render/TextRenderer.h"
+#include "sdl/render/VictoryPopupPainter.h"
 #include "world/CommunityCatalog.h"
 #include "sdl/render/WorldMapPainter.h"
 #include "world/CursorCatalog.h"
@@ -84,6 +86,7 @@
 #include "world/SceneSwitcher.h"
 #include "world/SettingsLayout.h"
 #include "world/SceneSources.h"
+#include "world/VictoryLayout.h"
 
 namespace game {
 class GameClient;
@@ -126,6 +129,7 @@ public:
                 const world::NameplateLayout& nameplate,
                 const world::SettingsLayout& settings,
                 const world::WorldMapConfig& worldMap,
+                const world::VictoryConfig& victory,
                 const world::HudOverlayCatalog& hudOverlays,
                 const world::HudOverlayCatalog& lighting,
                 const world::CharacterPalettes& palettes,
@@ -308,6 +312,7 @@ private:
     void toggleWorldMap();
     void closeWorldMap();
     std::vector<std::string> worldMapExteriors(const world::WorldMapConfig& config) const;
+    void handleVictoryClick(const game::PointerClick& click);
 
     // La escena actual: intercambiable al cambiar de escenario (la
     // ventana la sigue dando el Scenario). De dónde sale cada escena
@@ -480,6 +485,9 @@ private:
     world::SettingsLayout settingsLayout_;
     game::SettingsState settings_;
     sdl::SettingsPainter settingsPainter_;
+    const world::VictoryConfig& victoryConfig_;
+    game::VictoryPopupState victoryPopup_;
+    sdl::VictoryPopupPainter victoryPopupPainter_;
 
     // Sonido por cada evento de recurso confirmado. Es dato: se arma una
     // vez en el constructor, no por frame.

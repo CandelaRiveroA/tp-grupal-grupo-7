@@ -95,7 +95,7 @@ void CommunityPopupPainter::drawSetHeader(
 	const world::CommunityPopupLayout& layout,
 	const world::CommunitySection& section) {
 	const world::CommunityPopupStyle& style = catalog_.style();
-	text_.drawLeft(section.title, layout.headerBox(), style.modal.inkColor,
+	text_.drawLeft(section.title, layout.headerBox(), style.modal.shell.inkColor,
 		       style.header.titleSize, true);
 	const int titleWidth =
 		text_.textWidth(section.title, style.header.titleSize, true);
@@ -105,10 +105,10 @@ void CommunityPopupPainter::drawSetHeader(
 		modalPainter_.drawTexture(*helpButtonTex_, helpBtn);
 	} else {
 		modalPainter_.drawBorderedBox(helpBtn, style.colors.cardBg,
-					      style.modal.woodBorderColor,
+					      style.modal.shell.woodBorderColor,
 					      style.card.border);
 		text_.draw(style.help.buttonFallback, helpBtn,
-			   style.modal.inkColor, style.help.textSize, false);
+			   style.modal.shell.inkColor, style.help.textSize, false);
 	}
 
 	if (section.done) {
@@ -117,7 +117,7 @@ void CommunityPopupPainter::drawSetHeader(
 		return;
 	}
 	text_.drawLeft(catalog_.status(), layout.headerStatusBox(helpBtn),
-		       style.modal.inkColor, style.header.statusSize);
+		       style.modal.shell.inkColor, style.header.statusSize);
 }
 
 void CommunityPopupPainter::drawCard(const world::CommunityPopupLayout& layout,
@@ -127,18 +127,18 @@ void CommunityPopupPainter::drawCard(const world::CommunityPopupLayout& layout,
 	const world::CommunityPopupStyle& style = catalog_.style();
 	const world::Color& fill =
 		row.done ? style.colors.cardDoneBg : style.colors.cardBg;
-	modalPainter_.drawBorderedBox(card, fill, style.modal.woodBorderColor,
+	modalPainter_.drawBorderedBox(card, fill, style.modal.shell.woodBorderColor,
 				      style.card.border);
 	drawRowSprite(layout, row, card, iteration);
 
 	const std::size_t qualityCount = row.visual.cropQualities.size();
 	text_.drawLeft(row.label, layout.labelBox(card, qualityCount),
-		       style.modal.inkColor, style.card.labelSize, false);
+		       style.modal.shell.inkColor, style.card.labelSize, false);
 
 	const world::PixelBox track =
 		layout.progressTrackBox(card, qualityCount);
 	modalPainter_.drawBorderedBox(track, style.colors.barTrack,
-				      style.modal.woodBorderColor,
+				      style.modal.shell.woodBorderColor,
 				      style.card.barBorder);
 	const world::PixelBox fillBox = layout.progressFillBox(
 		track, row.current, row.total, row.done);
@@ -181,7 +181,7 @@ void CommunityPopupPainter::drawCropQualitiesVisual(
 	for (std::size_t i = 0; i < row.visual.cropQualities.size(); ++i) {
 		const world::PixelBox slot = layout.qualitySlotBox(card, i);
 		modalPainter_.drawBorderedBox(slot, style.colors.spriteSlotBg,
-					      style.modal.woodBorderColor,
+					      style.modal.shell.woodBorderColor,
 					      style.card.qualitySlotBorder);
 		const world::SpriteVisual* sprite = crop->spriteForStage(
 			harvestStage, row.visual.cropQualities[i]);
@@ -280,10 +280,10 @@ void CommunityPopupPainter::drawFooter(
 		const world::PixelBox dot =
 			layout.pageDotBox(pageCount, i, section.donatable);
 		const world::Color& fill =
-			(i == pageIndex) ? style.modal.inkColor
+			(i == pageIndex) ? style.modal.shell.inkColor
 					 : style.colors.barTrack;
 		modalPainter_.drawBorderedBox(dot, fill,
-					      style.modal.woodBorderColor,
+					      style.modal.shell.woodBorderColor,
 					      style.footer.dotBorder);
 	}
 	if (!section.donatable) {
@@ -294,7 +294,7 @@ void CommunityPopupPainter::drawFooter(
 		modalPainter_.drawTexture(*donateButtonTex_, btnBox);
 	} else {
 		modalPainter_.drawBorderedBox(btnBox, style.colors.cardBg,
-					      style.modal.woodBorderColor,
+					      style.modal.shell.woodBorderColor,
 					      style.card.border);
 	}
 	text_.draw(catalog_.donateLabel(), btnBox, style.colors.donateTextColor,
@@ -310,12 +310,12 @@ void CommunityPopupPainter::drawHelpPopup(
 			       style.help.backdrop);
 	modalPainter_.drawBorderedBox(layout.helpPopupBox(),
 				      style.colors.cardBg,
-				      style.modal.woodBorderColor,
+				      style.modal.shell.woodBorderColor,
 				      style.help.border);
-	text_.draw(section.title, layout.helpTitleBox(), style.modal.inkColor,
+	text_.draw(section.title, layout.helpTitleBox(), style.modal.shell.inkColor,
 		   style.help.titleSize, true);
 	text_.drawLeftWrapped(section.helpText, layout.helpBodyBox(),
-			      style.modal.inkColor, style.help.textSize,
+			      style.modal.shell.inkColor, style.help.textSize,
 			      style.help.lineGap);
 	text_.draw(catalog_.helpCloseHint(), layout.helpHintBox(),
 		   style.colors.inkMuted, style.help.hintSize, false);

@@ -91,8 +91,10 @@ target_sources(taller_client
     sdl/render/CloseButtonPainter.cpp
     sdl/render/MarketPopupPainter.cpp
     sdl/render/CommunityPopupPainter.cpp
+    sdl/render/ModalShellPainter.cpp
     sdl/render/PagedModalPainter.cpp
     sdl/render/WorldMapPainter.cpp
+    sdl/render/VictoryPopupPainter.cpp
     sdl/render/ChatPainter.cpp
     sdl/input/InputManager.cpp
     sdl/audio/AudioPlayer.cpp
@@ -190,6 +192,7 @@ target_sources(taller_client
     game/MarketPopupState.h
     game/SettingsState.h
     game/WorldMapState.h
+    game/VictoryPopupState.h
     game/MarketSetCycle.h
     game/PropAnimator.h
     game/SlotStacker.h
@@ -251,6 +254,7 @@ target_sources(taller_client
     world/CreatureKindNames.h
     world/WorldMapConfig.h
     world/WorldMapLayout.h
+    world/VictoryLayout.h
     world/PagedModal.h
     world/AnchorLayout.h
     world/HudOverlayCatalog.h
@@ -301,8 +305,10 @@ target_sources(taller_client
     sdl/render/ButtonPainter.h
     sdl/render/DigitPainter.h
     sdl/render/SettingsPainter.h
+    sdl/render/ModalShellPainter.h
     sdl/render/PagedModalPainter.h
     sdl/render/WorldMapPainter.h
+    sdl/render/VictoryPopupPainter.h
     sdl/render/ChatPainter.h
     sdl/input/InputManager.h
     sdl/audio/AudioCatalog.h

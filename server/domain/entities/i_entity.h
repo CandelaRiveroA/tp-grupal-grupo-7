@@ -85,6 +85,8 @@ public:
     virtual Inventory* container_inventory();
     virtual const Inventory* container_inventory() const;
     virtual uint8_t furniture_facing() const;
+    virtual uint16_t get_model_id() const;
+    virtual bool occupies(uint16_t x, uint16_t y) const;
 
     virtual void interact(Player& p, ToolType tool, World& w) = 0;
 

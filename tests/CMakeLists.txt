@@ -2,6 +2,9 @@ target_sources(taller_tests
     PRIVATE
     # .cpp files
     character_layers.cpp
+    community_protocol_test.cpp
+    give_invincibility_cheats_test.cpp
+    care_cheats_test.cpp
     chat_test.cpp
     index_cycle.cpp
     invite_code_format.cpp
@@ -29,6 +32,7 @@ target_sources(taller_tests
     animals_test.cpp
     marnie_animals_test.cpp
     enemy_test.cpp
+    furniture_session_test.cpp
     furniture_test.cpp
     test_helpers.cpp
     ../server/world_view.cpp
@@ -40,6 +44,7 @@ target_sources(taller_tests
     ../server/commands/take_command.cpp
     ../server/commands/sleep_command.cpp
     ../server/commands/chat_command.cpp
+    ../server/commands/cmd/item_commands.cpp
     ../server/commands/cmd/player_commands.cpp
     ../server/commands/cmd/community_commands.cpp
     ../server/commands/cmd/merchant_commands.cpp
@@ -66,6 +71,7 @@ target_sources(taller_tests
     ../server/domain/animals/animal_catalog.cpp
     ../server/domain/animals/chicken.cpp
     ../server/domain/animals/cow.cpp
+    ../server/domain/furniture/furniture_catalog.cpp
     ../server/domain/furniture/furniture.cpp
     ../server/domain/furniture/bed.cpp
     ../server/domain/furniture/chest_entity.cpp

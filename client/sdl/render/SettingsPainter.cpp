@@ -30,14 +30,14 @@ SettingsPainter::SettingsPainter(SdlContext& context, TextRenderer& text,
 
 void SettingsPainter::draw(const game::SettingsState& state,
 			   const world::PixelBox& panel) {
-	const world::SettingsBoxes boxes = layout_.boxes(panel);
+	const world::SettingsBoxes boxes = layout_.boxes(panel, state.isMultiplayer());
 	const world::Color& ink = layout_.textColor;
 
 	tabSheet_.draw(layout_.tab.at.col, layout_.tab.at.row,
 		       SDL2pp::Rect(boxes.tab.x, boxes.tab.y, boxes.tab.width,
 				    boxes.tab.height));
 	text_.draw(layout_.title, boxes.title, ink, layout_.titleSize);
-	drawMultiplayer(state, boxes);
+	if (state.isMultiplayer()) drawMultiplayer(state, boxes);
 	text_.drawLeft(layout_.audioTitle, boxes.audioTitle, ink,
 		       layout_.subtitleSize);
 	for (std::size_t i = 0; i < boxes.volume.size(); ++i) {

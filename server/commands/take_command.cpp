@@ -2,6 +2,10 @@
 
 namespace commands {
 
+void apply(World& world, uint8_t player_id, const protocol::DonateCommunityMessage& message) {
+    world.donate_to_community_center(player_id, static_cast<CommunitySet>(message.set_id));
+}
+
 void apply(World& world, uint8_t player_id, const protocol::SelectSlotMessage& message) {
     world.select_slot(player_id, message.slot);
 }
@@ -32,11 +36,11 @@ void apply(World& world, uint8_t player_id, const protocol::ContainerTransferMes
 }
 
 void apply(World& world, uint8_t player_id, const protocol::PlaceFurnitureMessage& m) {
-    world.place_chest(player_id, m.x, m.y, m.slot, m.facing);
+    world.place_furniture(player_id, m.x, m.y, m.slot, m.facing);
 }
 
 void apply(World& world, uint8_t player_id, const protocol::GrabFurnitureMessage& m) {
-    world.grab_chest(player_id, m.x, m.y);
+    world.grab_furniture(player_id, m.x, m.y);
 }
 
 }  // namespace commands

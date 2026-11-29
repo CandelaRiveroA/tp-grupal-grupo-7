@@ -53,6 +53,8 @@ void ClientHandler::serve() {
             return;
         }
         protocol_sender.send_welcome(ServerWelcome{seat.player_id, seat.worldName});
+        protocol_sender.send_server_message(ServerSessionInfo{
+                seat.capacity, seat.capacity > 1 ? codeMatch : std::string{}});
     } catch (const std::exception& error) {
         if (seat.status == LobbyStatus::Ok) {
             matches.leave(codeMatch, seat.player_id);

@@ -157,7 +157,7 @@ std::map<SoundCategory, int> SettingsLayout::defaultVolumes() const {
     return volumes;
 }
 
-SettingsBoxes SettingsLayout::boxes(const PixelBox& panel) const {
+SettingsBoxes SettingsLayout::boxes(const PixelBox& panel, bool multiplayer) const {
     const int left = panel.x + padding.width;
     const int innerWidth = panel.width - 2 * padding.width;
     const int right = left + innerWidth;
@@ -169,24 +169,26 @@ SettingsBoxes SettingsLayout::boxes(const PixelBox& panel) const {
         return band;
     };
 
-    SettingsBoxes result;
+    SettingsBoxes result{};
     result.tab = PixelBox{panel.x + tab.offset.width, panel.y - tab.size.height + tab.offset.height,
                           tab.size.width, tab.size.height};
     result.title = nextBand(titleHeight);
     y += titleGap;
-    result.multiplayerTitle = nextBand(subtitleHeight);
+    if (multiplayer) {
+        result.multiplayerTitle = nextBand(subtitleHeight);
 
-    const PixelBox qrBand = nextBand(rowHeight);
-    result.qrLabel = PixelBox{qrBand.x, qrBand.y, labelWidth, qrBand.height};
-    // Etiqueta, espacio reservado y botón, uno a continuación del otro.
-    const int areaX = qrBand.x + labelWidth + columnGap;
-    result.qrArea = PixelBox{areaX, qrBand.y, qrAreaWidth, qrBand.height};
-    result.qrButton = PixelBox{areaX + qrAreaWidth + columnGap + qrButtonOffset.width,
-                               qrBand.y + (qrBand.height - qrButtonSize.height) / 2 +
-                                       qrButtonOffset.height,
-                               qrButtonSize.width, qrButtonSize.height};
+        const PixelBox qrBand = nextBand(rowHeight);
+        result.qrLabel = PixelBox{qrBand.x, qrBand.y, labelWidth, qrBand.height};
+        // Etiqueta, espacio reservado y botón, uno a continuación del otro.
+        const int areaX = qrBand.x + labelWidth + columnGap;
+        result.qrArea = PixelBox{areaX, qrBand.y, qrAreaWidth, qrBand.height};
+        result.qrButton = PixelBox{areaX + qrAreaWidth + columnGap + qrButtonOffset.width,
+                                   qrBand.y + (qrBand.height - qrButtonSize.height) / 2 +
+                                           qrButtonOffset.height,
+                                   qrButtonSize.width, qrButtonSize.height};
 
-    y += sectionGap;
+        y += sectionGap;
+    }
     result.audioTitle = nextBand(subtitleHeight);
     for (const VolumeRow& row: volumeRows) {
         result.volume.push_back(volumeRowBoxes(row, nextBand(rowHeight), right));

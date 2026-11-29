@@ -11,12 +11,6 @@
 
 Town::Town(uint16_t width, uint16_t height): Scene(width, height) {}
 
-void Town::on_new_day(World& /*world*/) {
-    for (Merchant* merchant: merchants) {
-        merchant->on_new_day();
-    }
-}
-
 static CatalogEntry make_seed_entry(ItemID id, uint16_t price) {
     return {id, price, [id, price]() {
         return std::make_unique<Product>(id, price, Quality::BASE);

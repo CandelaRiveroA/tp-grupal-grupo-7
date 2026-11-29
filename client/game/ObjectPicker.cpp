@@ -42,17 +42,6 @@ PickTarget ObjectPicker::pick(const world::PixelPoint& worldPoint,
 		}
 	}
 
-	for (std::size_t i = view.placedFurniture.size(); i > 0; --i) {
-		const std::size_t index = i - 1;
-		const ViewFurniture& piece = view.placedFurniture[index];
-		const std::optional<world::FurnitureShape> shape = furniture_.shapeOf(
-			piece.contentId, world::GridCell{piece.cellX, piece.cellY}, mapper,
-			piece.facing);
-		if (shape.has_value() && contains(shape->box, worldPoint)) {
-			return PickTarget{PickTarget::Kind::Furniture, index};
-		}
-	}
-
 	// Cultivos plantados al fondo (orden de dibujo): su caja es la
 	// celda de tierra donde se dibuja la planta.
 	for (std::size_t i = view.plantedCrops.size(); i > 0; --i) {
@@ -63,6 +52,19 @@ PickTarget ObjectPicker::pick(const world::PixelPoint& worldPoint,
 			world::kUnitCellSpan);
 		if (contains(box, worldPoint)) {
 			return PickTarget{PickTarget::Kind::Crop, index};
+		}
+	}
+
+	// Muebles colocados al fondo: la caja es la de su sprite entero
+	// (todas sus partes: tapa y base cuentan como UNA unidad).
+	for (std::size_t i = view.placedFurniture.size(); i > 0; --i) {
+		const std::size_t index = i - 1;
+		const ViewFurniture& piece = view.placedFurniture[index];
+		const std::optional<world::FurnitureShape> shape = furniture_.shapeOf(
+			piece.contentId, world::GridCell{piece.cellX, piece.cellY}, mapper,
+			piece.facing);
+		if (shape.has_value() && contains(shape->box, worldPoint)) {
+			return PickTarget{PickTarget::Kind::Furniture, index};
 		}
 	}
 

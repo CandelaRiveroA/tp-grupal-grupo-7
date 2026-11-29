@@ -10,6 +10,7 @@
 struct PlayerPickup {
     uint8_t player_id;
     ItemID item;
+    uint16_t model_id = 0;
 };
 
 #endif  // PLAYER_PICKUP_H

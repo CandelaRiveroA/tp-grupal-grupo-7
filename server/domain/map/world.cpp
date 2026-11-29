@@ -9,6 +9,7 @@
 #include "../animals/animal_catalog.h"
 #include "../furniture/bed.h"
 #include "../furniture/chest_entity.h"
+#include "../furniture/furniture_catalog.h"
 #include "../inventory/decoration_item.h"
 #include "../inventory/product.h"
 #include "portal.h"
@@ -18,6 +19,7 @@
 #include "../npc/merchant.h"
 #include "../npc/robin.h"
 
+#include "world_model/Geometry.h"
 #include "world_model/Map.h"
 #include "world_model/MapObject.h"
 #include "world_model/MapRules.h"
@@ -192,6 +194,12 @@ World::World(const worldmodel::World& wm):
         }
         if (map.kind == worldmodel::MapKind::Town) {
             this->town = static_cast<Town*>(raw);
+        }
+
+        for (const auto& object: map.objects) {
+            if (object.role == worldmodel::ObjectRole::CommunityCenter) {
+                community_buildings[id].push_back(object);
+            }
         }
 
         // Colisiones desde el TOML.
@@ -798,6 +806,7 @@ bool World::damage_players_at(SceneId scene_id, uint16_t x, uint16_t y, uint8_t 
 
 bool World::damage_player(uint8_t player_id, uint8_t damage) {
     Player& player = *this->players.at(player_id);
+    if (player.is_invincible()) return false;
     const uint16_t hp_before = player.get_health();
     this->skull_survived_without_damage = false;
     const bool killed = player.take_damage(damage);
@@ -815,16 +824,18 @@ bool World::damage_player(uint8_t player_id, uint8_t damage) {
 }
 
 void World::kill_player(uint8_t player_id) {
-    close_container(player_id);
     Player& player = *this->players.at(player_id);
+    if (player.is_invincible()) return;
+    close_container(player_id);
     player.set_health(0);
     player.setDiedInCombat(true);
     this->death_to_bed.emplace(player_id, kDeathToBedSteps);
 }
 
 void World::faint_player(uint8_t player_id) {
-    close_container(player_id);
     Player& player = *this->players.at(player_id);
+    if (player.is_invincible()) return;
+    close_container(player_id);
     player.setFaintedByEnergy(true);
     this->death_to_bed.emplace(player_id, kDeathToBedSteps);
 }
@@ -980,9 +991,8 @@ void World::take_item(uint8_t player_id) {
         if (id == player_id || other->get_scene() != this->active_scene) {
             continue;
         }
-        const int dx = static_cast<int>(other->get_x()) - static_cast<int>(p.get_x());
-        const int dy = static_cast<int>(other->get_y()) - static_cast<int>(p.get_y());
-        if (std::abs(dx) <= 1 && std::abs(dy) <= 1) {
+        if (worldmodel::withinInteractionRange({p.get_x(), p.get_y()}, 1, 1,
+                                               {other->get_x(), other->get_y()}, 1)) {
             other->interact(p, ToolType::HAND, *this);
             return;
         }
@@ -1032,8 +1042,8 @@ std::set<uint8_t> World::take_inventory_full() {
     return result;
 }
 
-void World::record_pickup(uint8_t player_id, ItemID item) {
-    this->pickups.push_back(PlayerPickup{player_id, item});
+void World::record_pickup(uint8_t player_id, ItemID item, uint16_t model_id) {
+    this->pickups.push_back(PlayerPickup{player_id, item, model_id});
 }
 
 std::vector<PlayerPickup> World::take_pickups() {
@@ -1251,6 +1261,44 @@ bool World::is_community_center_completed() const {
     return this->community_center.is_community_center_completed();
 }
 
+bool World::donate_to_community_center(uint8_t player_id, CommunitySet set) {
+    Player& player = get_player(player_id);
+    const auto buildings = community_buildings.find(player.get_scene());
+    if (buildings == community_buildings.end() || player.get_health() == 0 ||
+        player.faintedByEnergy() || player.faintedByTimeout()) {
+        return false;
+    }
+    const bool near = std::any_of(buildings->second.begin(), buildings->second.end(),
+            [&](const worldmodel::MapObject& building) {
+                return worldmodel::withinInteractionRange(building.cell, building.width,
+                        building.height, {player.get_x(), player.get_y()}, 1);
+            });
+    if (!near || community_center.is_set_completed(set) || set == CommunitySet::COMBAT) {
+        return false;
+    }
+    const auto goals = community_center.goals_for(set);
+    if (goals.empty()) return false;
+    const std::string& name = community_set_catalog.name_for_id(static_cast<uint8_t>(set));
+    if (set == CommunitySet::MONEY) {
+        const uint16_t amount = static_cast<uint16_t>(std::min<uint32_t>(
+                {1000u, player.get_gold(), static_cast<uint32_t>(goals[0].total - goals[0].current)}));
+        return amount != 0 && donate_to_community_center(player_id, name, ItemID::GOLD_ORB, amount);
+    }
+    bool donated = false;
+    for (const auto& goal: goals) {
+        uint16_t quantity = goal.total - goal.current;
+        while (quantity > 0 && !(set == CommunitySet::CROPS ?
+                player.can_extract_items_with_min_quality(goal.item, Quality::INCREDIBLE, quantity) :
+                player.can_extract_items(goal.item, quantity))) {
+            --quantity;
+        }
+        if (quantity > 0) {
+            donated = donate_to_community_center(player_id, name, goal.item, quantity) || donated;
+        }
+    }
+    return donated;
+}
+
 bool World::donate_to_community_center(uint8_t player_id, const std::string& set_name,
                                        ItemID item, uint16_t quantity) {
     Player& p = get_player(player_id);
@@ -1260,6 +1308,9 @@ bool World::donate_to_community_center(uint8_t player_id, const std::string& set
     }
 
     if (set == CommunitySet::MONEY) {
+        if (this->community_center.get_gold_donated() >= 10000) {
+            return false;
+        }
         const uint32_t missing =
                 10000u - static_cast<uint32_t>(this->community_center.get_gold_donated());
         if (missing == 0) {
@@ -1279,6 +1330,13 @@ bool World::donate_to_community_center(uint8_t player_id, const std::string& set
         return false;
     }
 
+    for (const auto& goal: community_center.goals_for(set)) {
+        if (goal.item == item) {
+            quantity = std::min<uint16_t>(quantity, goal.total - goal.current);
+            break;
+        }
+    }
+    if (quantity == 0) return false;
     std::vector<std::unique_ptr<Item>> donated;
     if (set == CommunitySet::CROPS) {
         if (!p.can_extract_items_with_min_quality(item, Quality::INCREDIBLE, quantity)) {
@@ -1357,6 +1415,18 @@ bool World::take_victory() {
 // REGALOS
 // ---------------------------------------------------------
 void World::notify_gift_request(uint8_t sender, uint8_t receiver, ItemID item) {
+    const auto sender_it = this->players.find(sender);
+    const auto receiver_it = this->players.find(receiver);
+    if (sender_it == this->players.end() || receiver_it == this->players.end()) {
+        return;
+    }
+    const Player& from = *sender_it->second;
+    const Player& to = *receiver_it->second;
+    if (sender == receiver || from.get_scene() != to.get_scene() ||
+        !worldmodel::withinInteractionRange({from.get_x(), from.get_y()}, 1, 1,
+                                            {to.get_x(), to.get_y()}, 1)) {
+        return;
+    }
     this->offered_gifts.insert_or_assign({sender, receiver}, item);
     this->pending_gifts.push_back({sender, receiver, item});
 }
@@ -1389,8 +1459,8 @@ void World::process_gift_acceptance(uint8_t sender_id, uint8_t receiver_id) {
     const Player& receiver = *receiver_it->second;
     const Item* held = sender.peek_equipped_item();
     if (!held || held->get_id() != offered_item || sender.get_scene() != receiver.get_scene() ||
-        std::abs(static_cast<int>(sender.get_x()) - receiver.get_x()) > 1 ||
-        std::abs(static_cast<int>(sender.get_y()) - receiver.get_y()) > 1) {
+        !worldmodel::withinInteractionRange({sender.get_x(), sender.get_y()}, 1, 1,
+                                            {receiver.get_x(), receiver.get_y()}, 1)) {
         return;
     }
     if (sender_id == receiver_id || !held->can_be_traded()) {
@@ -1427,8 +1497,8 @@ bool World::can_use_container(uint8_t player_id, uint16_t x, uint16_t y) const {
     if (found == players.end() || waking || is_sleeping(player_id)) return false;
     const Player& p = *found->second;
     return p.get_health() > 0 && !p.faintedByEnergy() && !p.faintedByTimeout() &&
-           std::abs(static_cast<int>(p.get_x()) - x) <= kContainerInteractionRadius &&
-           std::abs(static_cast<int>(p.get_y()) - y) <= kContainerInteractionRadius;
+           worldmodel::withinInteractionRange({p.get_x(), p.get_y()}, 1, 1,
+                                              {x, y}, kContainerInteractionRadius);
 }
 
 bool World::container_in_use(const SceneId& scene, uint16_t x, uint16_t y) const {
@@ -1501,35 +1571,103 @@ void World::discard_item(uint8_t player_id, uint8_t slot, uint8_t amount) {
     for (unsigned i = 0; i < amount; ++i) inventory.consume_item(slot);
 }
 
-void World::place_chest(uint8_t player_id, uint16_t x, uint16_t y, uint8_t slot, uint8_t facing) {
+void World::place_furniture(uint8_t player_id, uint16_t x, uint16_t y, uint8_t slot, uint8_t facing) {
     if (!can_use_container(player_id, x, y) || facing > 3) return;
-    Player& p = get_player(player_id);
-    if (slot >= p.get_inventory().get_max_slots()) return;
-    Scene& scene = get_scene(p.get_scene());
-    const Item* item = p.get_inventory().peek_item(slot);
-    if (!item || item->get_id() != ItemID::CHEST || !scene.in_bounds(x, y) ||
-        !scene.can_walk_to(x, y) || !scene.get_entity_at(x, y).empty()) return;
-    for (const uint8_t id: get_player_ids_in_scene(p.get_scene())) {
-        if (get_player(id).get_x() == x && get_player(id).get_y() == y) return;
+    Player& player = get_player(player_id);
+    const Item* item = player.get_inventory().peek_item(slot);
+    if (!item) return;
+    const auto* def = FurnitureCatalog::find(item->get_id(), item->get_model_id());
+    if (!def || !def->supports(facing)) return;
+    const auto span = def->footprint(facing);
+    Scene& scene = get_scene(player.get_scene());
+    if (static_cast<unsigned>(y) + 1 < span.second) return;
+    for (unsigned dy = 0; dy < span.second; ++dy) {
+        for (unsigned dx = 0; dx < span.first; ++dx) {
+            const unsigned cx = static_cast<unsigned>(x) + dx;
+            const unsigned cy = static_cast<unsigned>(y) - dy;
+            if (cx >= scene.get_width() || cy >= scene.get_height() ||
+                !scene.can_walk_to(cx, cy) || !scene.get_entity_at(cx, cy).empty()) return;
+            for (const uint8_t id: get_player_ids_in_scene(player.get_scene())) {
+                if (get_player(id).get_x() == cx && get_player(id).get_y() == cy) return;
+            }
+        }
     }
-    scene.set_entity_at(x, y, std::make_unique<ChestEntity>(x, y, ItemID::CHEST, 1, facing));
-    p.get_inventory().consume_item(slot);
+    std::unique_ptr<IEntity> piece;
+    if (item->get_id() == ItemID::CHEST) {
+        piece = std::make_unique<ChestEntity>(x, y, def->item, def->model, facing);
+    } else {
+        piece = std::make_unique<Furniture>(x, y, def->item, def->model, facing);
+    }
+    scene.set_entity_at(x, y, std::move(piece));
+    player.get_inventory().consume_item(slot);
 }
 
-void World::grab_chest(uint8_t player_id, uint16_t x, uint16_t y) {
+void World::grab_furniture(uint8_t player_id, uint16_t x, uint16_t y) {
+    const auto found = players.find(player_id);
+    if (found == players.end() || waking || is_sleeping(player_id)) return;
+    const Player& player_ref = *found->second;
+    if (player_ref.get_health() <= 0 || player_ref.faintedByEnergy() || player_ref.faintedByTimeout()) return;
+
     validate_containers();
-    if (!container_available(player_id, x, y)) return;
-    Player& p = get_player(player_id);
-    IEntity* entity = find_container(p.get_scene(), x, y);
-    const Inventory& storage = *entity->container_inventory();
-    for (uint8_t slot = 0; slot < storage.get_max_slots(); ++slot) {
-        if (!storage.is_slot_empty(slot)) return; // El contenido debe retirarse primero.
+    Player& player = get_player(player_id);
+    Scene& scene = get_scene(player.get_scene());
+    if (!scene.in_bounds(x, y)) return;
+
+    // El mueble puede ocupar varias celdas: se busca en toda la huella
+    // (get_entity_at incluye muebles cuya occupies() cubre (x, y)).
+    IEntity* target = nullptr;
+    for (IEntity* entity: scene.get_entity_at(x, y)) {
+        const auto snapshot = entity->snapshot();
+        if (snapshot && snapshot->kind == CellSnapshot::Kind::Furniture) {
+            target = entity;
+            break;
+        }
     }
-    if (!try_pick_up_item(p, std::make_unique<DecorationItem>(ItemID::CHEST, 1))) return;
-    get_scene(p.get_scene()).remove_entity(entity);
-    record_pickup(player_id, ItemID::CHEST);
+    if (!target) return;
+
+    const auto target_snapshot = target->snapshot();
+    const auto* def = FurnitureCatalog::find(target_snapshot->item, target->get_model_id());
+    if (!def) return; // Las camas del mapa conservan su interacción habitual.
+
+    // El alcance se valida contra toda la huella, no solo contra el ancla:
+    // un jugador al lado de la parte derecha/superior del mueble también
+    // puede agarrarlo.
+    const auto span = def->footprint(target->furniture_facing());
+    const worldmodel::TilePos origin{static_cast<int>(target->get_x()),
+                                    static_cast<int>(target->get_y()) - span.second + 1};
+    if (!worldmodel::withinInteractionRange(origin, span.first, span.second,
+                                            {player.get_x(), player.get_y()},
+                                            kContainerInteractionRadius)) return;
+
+    if (const Inventory* storage = target->container_inventory()) {
+        if (!container_available(player_id, target->get_x(), target->get_y())) return;
+        for (uint8_t i = 0; i < storage->get_max_slots(); ++i) {
+            if (!storage->is_slot_empty(i)) return;
+        }
+    }
+    if (!try_pick_up_item(player, std::make_unique<DecorationItem>(def->item, def->model))) return;
+    scene.remove_entity(target);
+    record_pickup(player_id, def->item, def->model);
 }
 
 bool World::try_remove_animals(ItemID type, uint16_t quantity) {
     return barn != nullptr && barn->try_remove_animals(type, quantity);
+}
+
+std::size_t World::care_animals() {
+    if (!this->barn) return 0;
+    const SceneId previous = this->active_scene;
+    this->active_scene = this->barn_scene_id_;
+    try {
+        const std::size_t count = this->barn->prepare_production(*this);
+        this->active_scene = previous;
+        return count;
+    } catch (...) {
+        this->active_scene = previous;
+        throw;
+    }
+}
+
+std::size_t World::care_crops() {
+    return this->farm ? this->farm->mature_crops() : 0;
 }

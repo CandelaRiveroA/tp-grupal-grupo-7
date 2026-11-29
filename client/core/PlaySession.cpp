@@ -218,6 +218,7 @@ bool PlaySession::run() {
 void PlaySession::tick(int iteration) {
     gameClient_.update(iteration);
     const game::LocalWorldView& state = gameClient_.worldState();
+    settings_.setMultiplayer(state.matchCapacity > 1);
     const world::DialogData* thanks = dialogCatalog_.find(world::Indication::GiftThanks);
     giftThanks_.update(state.giftAcceptedPlayers,
                        thanks ? thanks->animation.durationTicks() : 0);
@@ -865,6 +866,16 @@ void PlaySession::tick(int iteration) {
             }
             continue;
         }
+        // Con un mueble en la mano el click lo coloca donde muestra la
+        // vista previa; si ese lugar no es válido no pasa nada (y no
+        // se usa la herramienta).
+        if (const std::optional<game::PlacementSpot>& spot = placement_.spot()) {
+            if (spot->valid) {
+                player_.place(spot->source, spot->facing);
+                orientation_.reset();
+            }
+            continue;
+        }
         // Un NPC: abre su popup y consume el click.
         if (const world::NpcDef* npc = npcCatalog_.npcAt(sceneSwitcher_.id(), worldClick,
                                                          scene().cellPixelSize, npcCells);
@@ -926,6 +937,12 @@ void PlaySession::tick(int iteration) {
         if (clicked.kind == game::PickTarget::Kind::Furniture) {
             if (isInteractive(clicked, state)) {
                 const game::ViewFurniture& furniture = state.placedFurniture[clicked.index];
+                // Solo la cama es transitable: caminar hacia un mueble sólido
+                // nunca llega (el servidor rechaza el paso) y deja el
+                // auto-movimiento trabado. Levantar muebles es con Take.
+                if (furniture.contentId != "bed") {
+                    continue;
+                }
                 const game::ViewEntity& local = state.entities[game::kLocalPlayerIndex];
                 if (local.cellX == furniture.cellX && local.cellY == furniture.cellY) {
                     player_.interact();
@@ -943,16 +960,6 @@ void PlaySession::tick(int iteration) {
         }
         if (clicked.kind != game::PickTarget::Kind::None && isInteractive(clicked, state)) {
             player_.interact();
-            continue;
-        }
-        // Con un mueble en la mano el click lo coloca donde muestra la
-        // vista previa; si ese lugar no es válido no pasa nada (y no
-        // se usa la herramienta).
-        if (const std::optional<game::PlacementSpot>& spot = placement_.spot()) {
-            if (spot->valid) {
-                player_.place(spot->source, spot->facing);
-                orientation_.reset();
-            }
             continue;
         }
         player_.useToward(cells.toCell(worldClick), pressed);
@@ -1194,17 +1201,20 @@ void PlaySession::drawSettings() {
 }
 
 bool PlaySession::overSettingsControl(const world::PixelPoint& point) const {
-    const world::SettingsBoxes boxes = settingsLayout_.boxes(settingsPanel());
+    const world::SettingsBoxes boxes = settingsLayout_.boxes(settingsPanel(), settings_.isMultiplayer());
     return settingsLayout_.onQrButton(boxes, point) ||
            settingsLayout_.onLeaveButton(boxes, point) ||
            settingsLayout_.sliderAt(boxes, point).has_value();
 }
 
 void PlaySession::handleSettingsClick(const game::PointerClick& click) {
-    const world::SettingsBoxes boxes = settingsLayout_.boxes(settingsPanel());
+    const world::SettingsBoxes boxes = settingsLayout_.boxes(settingsPanel(), settings_.isMultiplayer());
     const world::PixelPoint point{click.x, click.y};
     if (settingsLayout_.onQrButton(boxes, point)) {
         settings_.requestQr();
+        if (settings_.takeQrRequest()) {
+            settings_.setQrCode(gameClient_.worldState().joinCode);
+        }
         return;
     }
     if (settingsLayout_.onLeaveButton(boxes, point)) {
@@ -1235,7 +1245,7 @@ void PlaySession::dragSettingsSlider() {
 }
 
 void PlaySession::setVolumeFromPointer(const world::SoundCategory category, const int x) {
-    const world::SettingsBoxes boxes = settingsLayout_.boxes(settingsPanel());
+    const world::SettingsBoxes boxes = settingsLayout_.boxes(settingsPanel(), settings_.isMultiplayer());
     for (const world::VolumeRowBoxes& row: boxes.volume) {
         if (row.category == category) {
             settings_.setVolume(category, settingsLayout_.slider.percentAt(row.track, x));
@@ -1516,7 +1526,14 @@ void PlaySession::nextCommunityPage() {
     communityPopup_.nextPage(communityCatalog_.sets().size());
 }
 
-void PlaySession::donateToCommunity() { gameClient_.donateToCommunityCenter(); }
+void PlaySession::donateToCommunity() {
+    const auto& sets = communityCatalog_.sets();
+    if (sets.empty()) return;
+    const auto& active = sets[communityPopup_.pageIndex(sets.size())];
+    if (active.donatable) {
+        gameClient_.donateToCommunityCenter(static_cast<uint8_t>(active.id));
+    }
+}
 
 void PlaySession::drawMarketCatalog() {
     if (!marketPopup_.isOpen()) {
@@ -1652,6 +1669,15 @@ bool PlaySession::isGiftTarget(const game::PickTarget& target,
         return false;
     }
     if (view.entities[target.index].kind != world::CreatureKind::Player) {
+        return false;
+    }
+    // El regalo es cuerpo a cuerpo: el mismo anillo que usa el servidor
+    // para armar el pedido. Sin esto el click lejano abre el popup y el
+    // emisor se queda esperando una respuesta que nunca llega.
+    const game::ViewEntity& local = view.entities[game::kLocalPlayerIndex];
+    const game::ViewEntity& other = view.entities[target.index];
+    if (!game::AreaProximity(game::kInteractRing).around(
+            {local.cellX, local.cellY}, {1, 1}, other.cellX, other.cellY)) {
         return false;
     }
     // Solo se ofrece con algo transferible en el casillero activo: lo dice

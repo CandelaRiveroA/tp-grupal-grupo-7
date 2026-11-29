@@ -152,6 +152,16 @@ gap      = 12
 icon_pad = 2
 hover_tint = [215, 185, 150]
 
+# --- Número de referencia de cada casilla (1..9, 0 para la 10) ---------
+# Se dibuja en la esquina superior izquierda de cada casilla de la barra
+# usando TextRenderer (distinto de los sprites de cantidad de digits.png).
+[slot_label]
+font   = "pixel_operator"
+size   = 26
+bold   = false
+color  = [62, 39, 17, 235]
+offset = [6, 2]
+
 # --- Catálogo visual de ítems ------------------------------------------
 # Mapea cada ítem LÓGICO (lo que el servidor pone en el inventario) a su
 # APARIENCIA: de qué hoja sale y qué celda lo dibuja. El servidor manda

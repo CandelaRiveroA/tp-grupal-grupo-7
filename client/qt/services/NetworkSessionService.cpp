@@ -2,6 +2,7 @@
 
 #include <QTimer>
 #include <exception>
+#include <string>
 #include <unordered_map>
 #include <utility>
 
@@ -47,7 +48,8 @@ void NetworkSessionService::createGame(const GameSelection& selection) {
 void NetworkSessionService::joinGame(const std::string& code, const std::string& username,
                                      const std::string& characterName,
                                      const CharacterAppearance& appearance) {
-    sendRequest(MatchRequest{MatchRequestType::Join, code, "", "", username, characterName, appearance});
+    sendRequest(MatchRequest{MatchRequestType::Join, code, "", "", username, characterName,
+                             appearance});
 }
 
 void NetworkSessionService::loadGame(std::uint32_t) {

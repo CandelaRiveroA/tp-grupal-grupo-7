@@ -13,15 +13,15 @@ class QWidget;
 // (el mismo status sirve para carga, vacío y error).
 class AsyncStateView {
 public:
-	AsyncStateView();
+    AsyncStateView();
 
-	// Registra un widget visible en ese estado. Un estado puede tener
-	// varios widgets y también puede quedarse sin ninguno.
-	void bind(ScreenState state, QWidget* widget);
-	void setState(ScreenState state) const;
+    // Registra un widget visible en ese estado. Un estado puede tener
+    // varios widgets y también puede quedarse sin ninguno.
+    void bind(ScreenState state, QWidget* widget);
+    void setState(ScreenState state) const;
 
 private:
-	// Clave por widget y no por estado: los mismos widgets atienden a
-	// varios estados y el registro no se pisa a sí mismo.
-	std::map<QWidget*, std::vector<ScreenState>> bindings_;
+    // Clave por widget y no por estado: los mismos widgets atienden a
+    // varios estados y el registro no se pisa a sí mismo.
+    std::map<QWidget*, std::vector<ScreenState>> bindings_;
 };

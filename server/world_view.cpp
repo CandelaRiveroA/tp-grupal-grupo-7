@@ -167,7 +167,6 @@ std::vector<ServerMessage> WorldView::sync(const World& world, uint8_t player_id
         }
     }
     out.push_back(ServerGold{world.get_player(player_id).get_gold()});
-    out.push_back(ServerGold{world.get_player(player_id).get_gold()});
     // Cierra el lote: el cliente aplica todo recién al ver este mensaje.
     out.push_back(ServerSyncEnd{});
     return out;

@@ -10,7 +10,7 @@ namespace core {
 
 constexpr int kWindowWidth = 960;
 constexpr int kWindowHeight = 700;
-constexpr const char* kWindowTitle = "Stardew Valley - Grupo 7";
+constexpr const char* kWindowTitle = "Stardew Valley - Pandamitos";
 constexpr const char* kWindowIconFile = "taller_client_icon.png";
 constexpr const char* kWindowIconResource = ":/ui/window_icon.png";
 

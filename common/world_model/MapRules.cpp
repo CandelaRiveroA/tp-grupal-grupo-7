@@ -1,18 +1,46 @@
 #include "world_model/MapRules.h"
 
 #include <algorithm>
-#include <map>
+#include <charconv>
 #include <string>
+#include <system_error>
 #include <vector>
 
 namespace worldmodel {
 
 MapRules::MapRules()
 	: markerSpecs_{
-		  {MarkerKind::Bed, MarkerSpec{4, true, false, 2, {0, -2}}},
-		  {MarkerKind::GeneralWindow, MarkerSpec{2, false, true}},
-		  {MarkerKind::CoopWindow, MarkerSpec{1, false, true}},
-		  {MarkerKind::SmallWindow, MarkerSpec{2, false, true}},
+		  {MarkerKind::Bed, MarkerSpec{2, 4, {0, -2}, true, false}},
+		  {MarkerKind::GeneralWindow,
+		   MarkerSpec{1, 2, {0, 0}, false, true}},
+		  {MarkerKind::CoopWindow,
+		   MarkerSpec{1, 1, {0, 0}, false, true}},
+		  {MarkerKind::SmallWindow,
+		   MarkerSpec{1, 2, {0, 0}, false, true}},
+	  },
+	  doorRoles_{
+		  ObjectRole::Cabin,       ObjectRole::Barn,
+		  ObjectRole::Carpentry,   ObjectRole::Blacksmith,
+		  ObjectRole::GeneralStore, ObjectRole::Ranch,
+	  },
+	  fixedPortalTargets_{
+		  {PortalKind::TownEntrance, "town"},
+		  {PortalKind::FarmEntrance, "farm"},
+		  {PortalKind::DungeonEntrance, "dungeon_1"},
+		  {PortalKind::DungeonExit, "farm"},
+	  },
+	  portalTargetResolvers_{
+		  {PortalKind::TownEntrance,
+		   &MapRules::resolveFixedPortalTarget},
+		  {PortalKind::FarmEntrance,
+		   &MapRules::resolveFixedPortalTarget},
+		  {PortalKind::DungeonEntrance,
+		   &MapRules::resolveFixedPortalTarget},
+		  {PortalKind::DungeonExit,
+		   &MapRules::resolveFixedPortalTarget},
+		  {PortalKind::InteriorExit,
+		   &MapRules::resolveInteriorExitTarget},
+		  {PortalKind::StairsDown, &MapRules::resolveStairsDownTarget},
 	  } {
 	const auto add = [this](const std::string& id, MapKind kind) -> MapRule& {
 		rules_.push_back(MapRule{});
@@ -46,10 +74,10 @@ MapRules::MapRules()
 	}
 
 	struct ShopRuleSpec {
-		const char* id;
-		MapKind mapKind;
-		ObjectRole role;
-		MarkerKind merchant;
+		const char* id = nullptr;
+		MapKind mapKind = MapKind::Carpentry;
+		ObjectRole role = ObjectRole::Carpentry;
+		MarkerKind merchant = MarkerKind::MerchantRobin;
 	};
 	const ShopRuleSpec shops[] = {
 		{"carpentry", MapKind::Carpentry, ObjectRole::Carpentry,
@@ -92,12 +120,11 @@ MapRules::MapRules()
 const std::vector<MapRule>& MapRules::all() const { return rules_; }
 
 const MapRule* MapRules::find(const std::string& id) const {
-	for (const MapRule& rule : rules_) {
-		if (rule.id == id) {
-			return &rule;
-		}
-	}
-	return nullptr;
+	const auto it = std::find_if(rules_.begin(), rules_.end(),
+				     [&](const MapRule& rule) {
+					     return rule.id == id;
+				     });
+	return it != rules_.end() ? &(*it) : nullptr;
 }
 
 std::vector<std::string> MapRules::requiredMapIds(int cabinCount) const {
@@ -152,15 +179,11 @@ bool MapRules::isValidMapId(const std::string& id) const {
 	if (id.empty()) {
 		return false;
 	}
-	for (const char character : id) {
-		const bool valid = (character >= 'a' && character <= 'z') ||
-				   (character >= '0' && character <= '9') ||
-				   character == '-' || character == '_';
-		if (!valid) {
-			return false;
-		}
-	}
-	return true;
+	return std::all_of(id.begin(), id.end(), [](char character) {
+		return (character >= 'a' && character <= 'z') ||
+		       (character >= '0' && character <= '9') ||
+		       character == '-' || character == '_';
+	});
 }
 
 // El nombre es tambien el nombre de archivo (<nombre>.toml), asi que se
@@ -176,12 +199,7 @@ std::string MapRules::cabinId(int k) const {
 }
 
 std::optional<int> MapRules::cabinIndex(const std::string& id) const {
-	for (int k = kMinPlayers; k <= kMaxPlayers; ++k) {
-		if (id == cabinId(k)) {
-			return k;
-		}
-	}
-	return std::nullopt;
+	return parsePrefixedIndex(id, "cabin_", kMinPlayers, kMaxPlayers);
 }
 
 std::string MapRules::dungeonId(int level) const {
@@ -189,36 +207,57 @@ std::string MapRules::dungeonId(int level) const {
 }
 
 std::optional<int> MapRules::dungeonLevel(const std::string& id) const {
-	for (int level = 1; level <= kDungeonLevels; ++level) {
-		if (id == dungeonId(level)) {
-			return level;
-		}
+	return parsePrefixedIndex(id, "dungeon_", 1, kDungeonLevels);
+}
+
+std::optional<int> MapRules::parsePrefixedIndex(const std::string& id,
+						const std::string& prefix,
+						int minValue,
+						int maxValue) const {
+	if (id.rfind(prefix, 0) != 0) {
+		return std::nullopt;
 	}
-	return std::nullopt;
+	const char* begin = id.data() + prefix.size();
+	const char* end = id.data() + id.size();
+	if (begin == end) {
+		return std::nullopt;
+	}
+	int value = 0;
+	const std::from_chars_result result = std::from_chars(begin, end, value);
+	if (result.ec != std::errc() || result.ptr != end || value < minValue ||
+	    value > maxValue) {
+		return std::nullopt;
+	}
+	return value;
 }
 
 std::optional<std::string> MapRules::expectedPortalTarget(
 	const std::string& mapId, PortalKind kind) const {
-	static const std::map<PortalKind, std::string> FixedTargets = {
-		{PortalKind::TownEntrance, "town"},
-		{PortalKind::FarmEntrance, "farm"},
-		{PortalKind::DungeonEntrance, "dungeon_1"},
-		{PortalKind::DungeonExit, "farm"},
-	};
-	if (const auto it = FixedTargets.find(kind);
-	    it != FixedTargets.end()) {
-		return it->second;
+	const auto it = portalTargetResolvers_.find(kind);
+	if (it == portalTargetResolvers_.end()) {
+		return std::nullopt;
 	}
-	if (kind == PortalKind::InteriorExit) {
-		const MapRule* rule = find(mapId);
-		return rule != nullptr ? rule->interiorExitTarget
-				       : std::nullopt;
-	}
-	if (kind == PortalKind::StairsDown) {
-		const std::optional<int> level = dungeonLevel(mapId);
-		if (level.has_value() && *level < kDungeonLevels) {
-			return dungeonId(*level + 1);
-		}
+	return (this->*(it->second))(mapId, kind);
+}
+
+std::optional<std::string> MapRules::resolveFixedPortalTarget(
+	const std::string& /*mapId*/, PortalKind kind) const {
+	const auto it = fixedPortalTargets_.find(kind);
+	return it != fixedPortalTargets_.end() ? std::optional<std::string>(it->second)
+					       : std::nullopt;
+}
+
+std::optional<std::string> MapRules::resolveInteriorExitTarget(
+	const std::string& mapId, PortalKind /*kind*/) const {
+	const MapRule* rule = find(mapId);
+	return rule != nullptr ? rule->interiorExitTarget : std::nullopt;
+}
+
+std::optional<std::string> MapRules::resolveStairsDownTarget(
+	const std::string& mapId, PortalKind /*kind*/) const {
+	const std::optional<int> level = dungeonLevel(mapId);
+	if (level.has_value() && *level < kDungeonLevels) {
+		return dungeonId(*level + 1);
 	}
 	return std::nullopt;
 }
@@ -270,4 +309,40 @@ bool MapRules::isMarkerUnique(const std::string& mapId, MarkerKind kind) const {
 			   });
 }
 
+bool MapRules::roleRequiresDoor(ObjectRole role) const {
+	return doorRoles_.find(role) != doorRoles_.end();
 }
+
+const MapObject* MapRules::findInteriorBuilding(
+	const Map& hostMap, const MapRule& interiorRule) const {
+	if (!interiorRule.interiorObject.has_value()) {
+		return nullptr;
+	}
+	const ObjectRole role = *interiorRule.interiorObject;
+	if (role == ObjectRole::Cabin) {
+		const std::optional<int> targetIndex = cabinIndex(interiorRule.id);
+		if (!targetIndex.has_value()) {
+			return nullptr;
+		}
+		int currentCabin = 0;
+		const auto it = std::find_if(
+			hostMap.objects.begin(), hostMap.objects.end(),
+			[&](const MapObject& object) {
+				return object.role == ObjectRole::Cabin &&
+				       ++currentCabin == *targetIndex;
+			});
+		return it != hostMap.objects.end() ? &(*it) : nullptr;
+	}
+
+	const MapObject* match = nullptr;
+	int count = 0;
+	for (const MapObject& object : hostMap.objects) {
+		if (object.role == role) {
+			match = &object;
+			++count;
+		}
+	}
+	return count == 1 ? match : nullptr;
+}
+
+}  // namespace worldmodel

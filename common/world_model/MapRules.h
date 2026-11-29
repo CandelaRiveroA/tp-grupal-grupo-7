@@ -2,6 +2,7 @@
 
 #include <map>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -14,16 +15,16 @@
 namespace worldmodel {
 
 struct MarkerRule {
-	MarkerKind kind;
-	bool unique;
+	MarkerKind kind = MarkerKind::Bed;
+	bool unique = false;
 };
 
 struct MarkerSpec {
+	int width = 1;
 	int height = 1;
+	TilePos offset{0, 0};  // esquina sup-izq respecto de la celda guardada
 	bool requiresWalkable = true;
 	bool erasable = false;
-	int width = 1;
-	TilePos offset{0, 0};  // esquina sup-izq respecto de la celda guardada
 };
 
 struct MapRule {
@@ -63,10 +64,30 @@ public:
 	bool canPlaceMarker(const Map& map, MarkerKind kind,
 			    TilePos cell) const;
 	bool isMarkerUnique(const std::string& mapId, MarkerKind kind) const;
+	bool roleRequiresDoor(ObjectRole role) const;
+	const MapObject* findInteriorBuilding(
+		const Map& hostMap, const MapRule& interiorRule) const;
 
 private:
+	using PortalTargetResolver = std::optional<std::string> (MapRules::*)(
+		const std::string& mapId, PortalKind kind) const;
+
+	std::optional<int> parsePrefixedIndex(const std::string& id,
+					      const std::string& prefix,
+					      int minValue,
+					      int maxValue) const;
+	std::optional<std::string> resolveFixedPortalTarget(
+		const std::string& mapId, PortalKind kind) const;
+	std::optional<std::string> resolveInteriorExitTarget(
+		const std::string& mapId, PortalKind kind) const;
+	std::optional<std::string> resolveStairsDownTarget(
+		const std::string& mapId, PortalKind kind) const;
+
 	std::vector<MapRule> rules_;
 	std::map<MarkerKind, MarkerSpec> markerSpecs_;
+	std::set<ObjectRole> doorRoles_;
+	std::map<PortalKind, std::string> fixedPortalTargets_;
+	std::map<PortalKind, PortalTargetResolver> portalTargetResolvers_;
 };
 
-}
+}  // namespace worldmodel

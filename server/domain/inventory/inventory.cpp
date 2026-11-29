@@ -216,3 +216,18 @@ bool Inventory::transfer_one_to(Inventory& destination, uint8_t slot) {
     }
     return destination.add_item(remove_item(slot));
 }
+
+void Inventory::clear() {
+    for (auto& slot : this->slots) {
+        slot.item.reset();
+        slot.amount = 0;
+    }
+}
+
+void Inventory::set_slot(uint8_t index, std::unique_ptr<Item> item, uint8_t amount) {
+    if (index >= this->max_slots || !item || amount == 0) {
+        return;
+    }
+    this->slots[index].item = std::move(item);
+    this->slots[index].amount = amount;
+}

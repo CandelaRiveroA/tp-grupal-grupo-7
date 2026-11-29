@@ -17,6 +17,9 @@ std::optional<CellSnapshot> Furniture::snapshot() const {
     return CellSnapshot{CellSnapshot::Kind::Furniture, this->drop_id, 0, 1};
 }
 
+ItemID Furniture::get_drop_id() const { return drop_id; }
+uint16_t Furniture::get_model_id() const { return model_id; };
+
 void Furniture::on_use(Player& /*p*/, World& /*w*/) {}
 
 void Furniture::interact(Player& p, ToolType tool, World& w) {

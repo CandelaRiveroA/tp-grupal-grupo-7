@@ -32,6 +32,10 @@ public:
     bool occupies(uint16_t x, uint16_t y) const override;
     void interact(Player& p, ToolType tool, World& w) override;
     std::optional<CellSnapshot> snapshot() const override;
+
+    //Para persistencia
+    ItemID get_drop_id() const;
+    uint16_t get_model_id() const;
 };
 
 #endif  // FURNITURE_H

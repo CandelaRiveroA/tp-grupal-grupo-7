@@ -7,7 +7,6 @@
 
 #include "common/model/draft/CharacterAppearance.h"
 #include "game/GameConstants.h"
-#include "game/SoundCue.h"
 #include "world/FurnitureFacing.h"
 #include "world/CreatureCatalog.h"
 #include "world/CropCatalog.h"
@@ -338,9 +337,6 @@ struct LocalWorldView {
     // Posición global de cada jugador conectado para el mapa del mundo (tecla M).
     // La llena la fuente de estado (servidor o mock) en cada tick.
     std::vector<ViewMapPlayer> worldMapPlayers;
-    // Cues que emitieron entidades este tick (p. ej. la gallina cacarea).
-    // Se limpian cada tick; la presentación los reproduce y los apaga.
-    std::vector<ViewSoundEvent> soundEvents;
     ViewSleep sleep;
     // Día de juego (1 a 28) y hora: minutos desde las 6:00 (0 a 1200).
     // La hora cambia de a 10 min.

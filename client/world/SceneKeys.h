@@ -17,7 +17,6 @@ constexpr const char* kKeyFloorColor = "floor_color";
 constexpr const char* kKeyGrid = "grid";
 constexpr const char* kKeyScale = "scale";
 constexpr const char* kKeyElements = "elements";
-constexpr const char* kKeySounds = "sounds";
 
 // Poblaciones de la sala (OPCIONAL): qué puebla la fuente de estado.
 constexpr const char* kKeySpawns = "spawns";

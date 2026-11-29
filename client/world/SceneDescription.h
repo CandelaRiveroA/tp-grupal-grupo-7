@@ -176,7 +176,6 @@ struct SceneDescription {
 	// elementos. Vacío = la escena no usa piso en grilla (scenes.toml).
 	std::vector<TileLayer> layers;
 	std::vector<ElementPlacement> elements;
-	std::vector<std::string> soundCues;
 	SceneSpawns spawns;
 	std::vector<SceneMarker> markers;
 	std::vector<ScenePortal> portals;

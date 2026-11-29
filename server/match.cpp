@@ -102,26 +102,40 @@ void Match::place_enemies() {
 }
 
 Match::Match(Queue<MatchEvent>& events, ServerOutputMonitor& output,
-            worldmodel::World&& world_model):
+             worldmodel::World&& world_model,
+             std::string code_match,
+             std::string world_name,
+             std::string saves_dir,
+             bool load_from_save):
         events(events),
         output(output),
         world(std::move(world_model)),
         clock(events),
         sleeping_sent(0),
         total_sent(0),
-        clock_minutes_sent(0) {
-    // Cabañas libres para asignar a los jugadores que entren.
+        clock_minutes_sent(0),
+        code_match_(std::move(code_match)),
+        world_name_(std::move(world_name)),
+        persistence_(std::move(saves_dir)) {
     for (uint8_t k = 1; k <= world.cabin_count(); ++k) {
         free_cabins_.insert(k);
     }
     if (free_cabins_.empty()) {
         free_cabins_.insert(1);
     }
-    // Inicio: las camas y los portales ya vienen del mundo (TOML).
-    // Pueblo
-    // Comerciantes nacen solos cuando se crea Town
-    // TODO: Dejo nota para persistencia
-    // Mazmorra
+
+    if (load_from_save && !code_match_.empty() && persistence_.exists(code_match_)) {
+        SavedMatchData loaded = persistence_.load(code_match_, world);
+        if (world_name_.empty()) {
+            world_name_ = loaded.world_name;
+        }
+        saved_players_ = std::move(loaded.players);
+        for (const auto& [uname, pdata] : saved_players_) {
+            (void)uname;
+            free_cabins_.erase(pdata.cabin_k);
+        }
+    }
+
     place_minerals();
     place_enemies();
 }
@@ -183,6 +197,30 @@ void Match::handle(const ClockStep& step) {
     }
 }
 
+void Match::save_match() {
+    if (code_match_.empty()) {
+        return;
+    }
+    for (const uint8_t id : world.get_player_ids()) {
+        const auto u_it = usernames_.find(id);
+        if (u_it == usernames_.end() || u_it->second.empty()) {
+            continue;
+        }
+        const std::string& uname = u_it->second;
+        const auto c_it = character_names.find(id);
+        const std::string cname = c_it != character_names.end() ? c_it->second : "";
+        const auto cab_it = player_cabin_.find(id);
+        const uint8_t cabin_k = cab_it != player_cabin_.end() ? cab_it->second : 1;
+        saved_players_[uname] = MatchPersistence::snapshot_player(
+                uname, cname, cabin_k, world.get_player(id));
+    }
+    try {
+        persistence_.save(code_match_, world_name_, world, saved_players_);
+    } catch (const std::exception& error) {
+        output.printError("Error guardando la partida: ", error.what());
+    }
+}
+
 // Transiciones del día: al terminar, la pantalla se apaga; al arrancar, todos
 // van a la cama y el reloj vuelve a las 6:00.
 void Match::sync_day() {
@@ -197,6 +235,7 @@ void Match::sync_day() {
             world.transfer_player(id, p.get_home_scene(), p.get_home_x(), p.get_home_y());
             world.reset_player_for_day(id);
         }
+        save_match();
         clock.restart();
         broadcast(ServerDay{});
         broadcast_clock(0);
@@ -210,33 +249,58 @@ void Match::broadcast_clock(uint16_t minutes) {
 
 void Match::handle(const PlayerJoined& joined) {
     outputs[joined.player_id] = joined.statuses;
-    character_names[joined.player_id] = joined.characterName;
-    // El nuevo recibe los existentes y todos reciben al nuevo, en cualquier mapa.
+    usernames_[joined.player_id] = joined.username;
+
+    const auto saved_it = !joined.username.empty() ? saved_players_.find(joined.username)
+                                                   : saved_players_.end();
+    const bool returning = saved_it != saved_players_.end();
+    const std::string effective_name =
+            (returning && !saved_it->second.character_name.empty())
+                    ? saved_it->second.character_name
+                    : joined.characterName;
+    character_names[joined.player_id] = effective_name;
+
     for (const auto& [id, name]: character_names) {
         if (id != joined.player_id) {
             send_to(joined.player_id, ServerPlayerName{id, name});
         }
     }
-    broadcast(ServerPlayerName{joined.player_id, joined.characterName});
-    uint8_t cabin_k = 1;
-    if (!free_cabins_.empty()) {
-        cabin_k = *free_cabins_.begin();
-        free_cabins_.erase(free_cabins_.begin());
+    broadcast(ServerPlayerName{joined.player_id, effective_name});
+
+    if (returning) {
+        const SavedPlayerData& saved = saved_it->second;
+        const uint8_t cabin_k = saved.cabin_k;
+        free_cabins_.erase(cabin_k);
+        player_cabin_[joined.player_id] = cabin_k;
+
+        auto bed = world.cabin_bed(cabin_k);
+        const SceneId home_scene = saved.home_scene.empty() ? bed.first : saved.home_scene;
+        const uint16_t home_x = saved.home_scene.empty() ? bed.second.first : saved.home_x;
+        const uint16_t home_y = saved.home_scene.empty() ? bed.second.second : saved.home_y;
+
+        auto player = std::make_unique<Player>(joined.player_id, home_x, home_y, home_scene,
+                                               home_scene, home_x, home_y);
+        MatchPersistence::restore_player(saved, *player);
+        world.add_player(joined.player_id, std::move(player));
+    } else {
+        uint8_t cabin_k = 1;
+        if (!free_cabins_.empty()) {
+            cabin_k = *free_cabins_.begin();
+            free_cabins_.erase(free_cabins_.begin());
+        }
+        player_cabin_[joined.player_id] = cabin_k;
+        auto bed = world.cabin_bed(cabin_k);
+        world.add_player(joined.player_id,
+                         std::make_unique<Player>(joined.player_id, bed.second.first,
+                                                  bed.second.second, bed.first,
+                                                  bed.first, bed.second.first,
+                                                  bed.second.second));
+        world.set_player_appearance(joined.player_id, joined.appearance);
     }
-    player_cabin_[joined.player_id] = cabin_k;
-    auto bed = world.cabin_bed(cabin_k);
-    world.add_player(joined.player_id,
-                     std::make_unique<Player>(joined.player_id, bed.second.first,
-                                              bed.second.second, bed.first,
-                                              bed.first, bed.second.first,
-                                              bed.second.second));
-    world.set_player_appearance(joined.player_id, joined.appearance);
-    // Si el día ya terminó, el que entra también tiene que despertar.
+
     if (world.is_waking()) {
         send_to(joined.player_id, ServerDayEnd{});
     }
-    // Sube el total de la votación: mientras no vaya a la cama, el sueño
-    // no puede completarse.
     push_sleep_state();
     send_to(joined.player_id, ServerClock{world.get_day(), clock_minutes_sent});
     sync_all();

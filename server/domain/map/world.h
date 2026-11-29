@@ -14,7 +14,7 @@
 
 #include "../animals/animal_purchase.h"
 #include "../community/community_center.h"
-#include "world_model/World.h"
+#include "../common/world_model/World.h"
 #include "../community/community_set_catalog.h"
 #include "../community/community_set_rewards.h"
 #include "../entities/player.h"

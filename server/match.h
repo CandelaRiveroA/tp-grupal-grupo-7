@@ -22,6 +22,7 @@
 #include "common/model/draft/CharacterAppearance.h"
 #include "server_output_monitor.h"
 #include "world_view.h"
+#include "match_persistence.h"
 
 struct PlayerMessage {
     uint8_t player_id;
@@ -36,6 +37,7 @@ struct PlayerJoined {
     // Nombre del personaje (único por partida): el que se muestra en el chat
     // y contra el que se resuelve el '@' de los mensajes privados.
     std::string characterName;
+    std::string username = {};
 };
 
 struct PlayerLeft {
@@ -118,10 +120,22 @@ private:
     void closeOutputs();
     void flush_community_events();
 
+    //Para persistencia
+    std::string code_match_;
+    std::string world_name_;
+    MatchPersistence persistence_;
+    std::map<uint8_t, std::string> usernames_;
+    std::map<std::string, SavedPlayerData> saved_players_;
+
+    void save_match();
+
 public:
     Match(Queue<MatchEvent>& events, ServerOutputMonitor& output,
-          worldmodel::World&& world_model);
-
+          worldmodel::World&& world_model,
+          std::string code_match = {},
+          std::string world_name = {},
+          std::string saves_dir = "saves",
+          bool load_from_save = false);
 protected:
     void execute() override;
 };

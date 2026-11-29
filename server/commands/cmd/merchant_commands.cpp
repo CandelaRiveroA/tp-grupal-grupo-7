@@ -25,6 +25,10 @@ MerchantCommands::MerchantCommands(): offer_names_{
         {"oro", "gold"},
         {"vacas", "cow"},
         {"gallinas", "chicken"},
+        {"pico", "pickaxe"},
+        {"pala", "shovel"},
+        {"regadera", "watering_can"},
+        {"espada", "sword"},
         {"cofre", "cofre"},
         {"decoracion_1", "mesa_1"},
         {"decoracion_2", "mesa_2"}} {}

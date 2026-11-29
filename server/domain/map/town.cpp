@@ -6,6 +6,7 @@
 #include <utility>
 
 #include "../inventory/product.h"
+#include "../inventory/tool.h"
 #include "../npc/marnie.h"
 #include "../npc/robin.h"
 
@@ -43,7 +44,18 @@ static std::unique_ptr<Merchant> make_pierre(uint16_t x, uint16_t y) {
                                       std::move(buy_prices));
 }
 
+// Herramientas de Clint: se entregan gratis (precio 0), por si el jugador perdió una.
+static CatalogEntry make_tool_entry(ItemID id) {
+    return {id, 0, [id]() { return std::make_unique<Tool>(id); }};
+}
+
 static std::unique_ptr<Merchant> make_clint(uint16_t x, uint16_t y) {
+    std::map<std::string, CatalogEntry> sell = {
+        {"pico",     make_tool_entry(ItemID::PICKAXE)},
+        {"pala",     make_tool_entry(ItemID::SHOVEL)},
+        {"regadera", make_tool_entry(ItemID::WATERING_CAN)},
+        {"espada",   make_tool_entry(ItemID::SWORD)},
+    };
     std::map<std::string, ItemID> buy = {
         {"carbon",      ItemID::COAL_ORB},
         {"lapislazuli", ItemID::LAPIS_ORB},
@@ -58,7 +70,7 @@ static std::unique_ptr<Merchant> make_clint(uint16_t x, uint16_t y) {
 
     return std::make_unique<Merchant>(
             x, y, "Clint", "clint",
-            std::map<std::string, CatalogEntry>{},
+            std::move(sell),
             std::move(buy),
             std::move(buy_prices));
 }

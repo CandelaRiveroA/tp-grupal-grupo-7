@@ -1,6 +1,8 @@
 #pragma once
 
 #include <array>
+#include <map>
+#include <optional>
 #include <string>
 
 #include "world_model/Constants.h"
@@ -56,8 +58,14 @@ private:
 			     const Scenario& scenario) const;
 	Map copyScenario(const Scenario& scenario, const std::string& id,
 			 MapKind kind, int level) const;
+	void checkGridTilesets(const TileGrid& grid,
+			       const std::map<std::string, TilesetDef>& tilesets)
+		const;
 	void mergeTilesets(World& world, const Scenario& scenario) const;
 	void placeMapPoints(World& world, const std::string& mapId) const;
+	std::optional<TilePos> findNearestCell(
+		const Map& map, TilePos preferred,
+		std::optional<MarkerKind> markerKind) const;
 	TilePos findWalkableNear(const Map& map, TilePos preferred) const;
 	TilePos findMarkerCellNear(const Map& map, MarkerKind kind,
 				   TilePos preferred) const;
@@ -67,4 +75,4 @@ private:
 	MapRules rules_;
 };
 
-}
+}  // namespace worldmodel

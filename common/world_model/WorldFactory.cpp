@@ -4,11 +4,13 @@
 #include <cstdlib>
 #include <cstddef>
 #include <limits>
+#include <map>
 #include <optional>
 #include <string>
 #include <utility>
 #include <vector>
 
+#include "world_model/Constants.h"
 #include "world_model/FormatError.h"
 
 namespace worldmodel {
@@ -19,22 +21,33 @@ World WorldFactory::makeDefault(const std::string& name,
 	const auto require = [&](const std::string& id) -> const Scenario& {
 		const Scenario* scenario = library.find(id);
 		if (!scenario) {
-			throw FormatError(FormatErrorKind::InvalidValue, "scenario");
+			throw FormatError(FormatErrorKind::InvalidValue,
+					  "scenario");
 		}
 		return *scenario;
 	};
 
 	World world;
-	world.formatVersion = 1;
+	world.formatVersion = kFormatVersion;
 	world.name = name;
 
-	addMandatoryMap(world, "farm", require(choice.farm));
-	addMandatoryMap(world, "town", require(choice.town));
-	addMandatoryMap(world, "carpentry", require(choice.carpentry));
-	addMandatoryMap(world, "blacksmith", require(choice.blacksmith));
-	addMandatoryMap(world, "general_store", require(choice.generalStore));
-	addMandatoryMap(world, "ranch", require(choice.ranch));
-	addMandatoryMap(world, "barn", require(choice.barn));
+	struct MandatorySlot {
+		const char* mapId;
+		const std::string ScenarioChoice::*choiceField;
+	};
+	const MandatorySlot fixedSlots[] = {
+		{"farm", &ScenarioChoice::farm},
+		{"town", &ScenarioChoice::town},
+		{"carpentry", &ScenarioChoice::carpentry},
+		{"blacksmith", &ScenarioChoice::blacksmith},
+		{"general_store", &ScenarioChoice::generalStore},
+		{"ranch", &ScenarioChoice::ranch},
+		{"barn", &ScenarioChoice::barn},
+	};
+	for (const MandatorySlot& slot : fixedSlots) {
+		addMandatoryMap(world, slot.mapId,
+				require(choice.*(slot.choiceField)));
+	}
 	for (int level = 1; level <= kDungeonLevels; ++level) {
 		addMandatoryMap(world, rules_.dungeonId(level),
 				require(choice.dungeons[level - 1]));
@@ -91,7 +104,8 @@ void WorldFactory::replaceMapScenario(World& world, const std::string& mapId,
 	world = std::move(staged);
 }
 
-void WorldFactory::removeExtraMap(World& world, const std::string& mapId) const {
+void WorldFactory::removeExtraMap(World& world,
+				  const std::string& mapId) const {
 	if (rules_.find(mapId) != nullptr || !world.maps.contains(mapId)) {
 		throw FormatError(FormatErrorKind::InvalidValue, "maps");
 	}
@@ -111,44 +125,33 @@ void WorldFactory::addCabinMap(World& world, int index,
 
 void WorldFactory::addMandatoryMap(World& world, const std::string& mapId,
 				   const Scenario& scenario) const {
-	const MapRule& rule = *rules_.find(mapId);
-	if (scenario.kind != rule.kind) {
+	const MapRule* rule = rules_.find(mapId);
+	if (rule == nullptr || scenario.kind != rule->kind) {
 		throw FormatError(FormatErrorKind::InvalidValue, "scenario");
 	}
 	mergeTilesets(world, scenario);
 	world.maps.emplace(mapId,
-			   copyScenario(scenario, mapId, rule.kind,
+			   copyScenario(scenario, mapId, rule->kind,
 					rules_.dungeonLevel(mapId).value_or(0)));
 	world.maps.at(mapId).rebuildCollision();
 	placeMapPoints(world, mapId);
 }
 
+void WorldFactory::checkGridTilesets(
+	const TileGrid& grid,
+	const std::map<std::string, TilesetDef>& tilesets) const {
+	for (const std::optional<TileRef>& tile : grid) {
+		if (tile.has_value() &&
+		    tilesets.find(tile->tileset) == tilesets.end()) {
+			throw FormatError(FormatErrorKind::InvalidValue,
+					  "tilesets");
+		}
+	}
+}
+
 Map WorldFactory::copyScenario(const Scenario& scenario,
 			       const std::string& id, MapKind kind,
 			       int level) const {
-	if (scenario.width <= 0 || scenario.height <= 0) {
-		throw FormatError(FormatErrorKind::InvalidValue, "scenario");
-	}
-	const std::size_t cells = static_cast<std::size_t>(scenario.width) *
-				  static_cast<std::size_t>(scenario.height);
-	if (scenario.collision.size() != cells ||
-	    scenario.ground.size() != cells ||
-	    (!scenario.front.empty() && scenario.front.size() != cells)) {
-		throw FormatError(FormatErrorKind::InvalidValue, "scenario");
-	}
-	const auto checkTiles = [&](const TileGrid& grid) {
-		for (const std::optional<TileRef>& tile : grid) {
-			if (tile.has_value() &&
-			    scenario.tilesets.find(tile->tileset) ==
-				    scenario.tilesets.end()) {
-				throw FormatError(FormatErrorKind::InvalidValue,
-						  "tilesets");
-			}
-		}
-	};
-	checkTiles(scenario.ground);
-	checkTiles(scenario.front);
-
 	Map map;
 	map.id = id;
 	map.kind = kind;
@@ -156,6 +159,18 @@ Map WorldFactory::copyScenario(const Scenario& scenario,
 	map.width = scenario.width;
 	map.height = scenario.height;
 	map.tileSize = scenario.tileSize;
+	if (!map.hasValidDimensions()) {
+		throw FormatError(FormatErrorKind::InvalidValue, "scenario");
+	}
+	const std::size_t cells = map.cellCount();
+	if (scenario.collision.size() != cells ||
+	    scenario.ground.size() != cells ||
+	    (!scenario.front.empty() && scenario.front.size() != cells)) {
+		throw FormatError(FormatErrorKind::InvalidValue, "scenario");
+	}
+	checkGridTilesets(scenario.ground, scenario.tilesets);
+	checkGridTilesets(scenario.front, scenario.tilesets);
+
 	map.baseCollision = scenario.collision;
 	map.collision = scenario.collision;
 	map.ground = scenario.ground;
@@ -191,7 +206,7 @@ void WorldFactory::placeMapPoints(World& world,
 	for (const MarkerRule& marker : rule->requiredMarkers) {
 		const TilePos preferredMarker =
 			map.kind == MapKind::Cabin
-				? TilePos{2, 7}
+				? kDefaultCabinBedCell
 				: TilePos{map.width / 2, map.height / 2};
 		addMarker(map, marker.kind,
 			  findMarkerCellNear(map, marker.kind, preferredMarker));
@@ -205,9 +220,15 @@ void WorldFactory::placeMapPoints(World& world,
 	}
 }
 
-TilePos WorldFactory::findWalkableNear(const Map& map,
-				       TilePos preferred) const {
-	if (map.contains(preferred) && map.isWalkable(preferred)) {
+std::optional<TilePos> WorldFactory::findNearestCell(
+	const Map& map, TilePos preferred,
+	std::optional<MarkerKind> markerKind) const {
+	const auto isAcceptable = [&](TilePos pos) {
+		return markerKind.has_value()
+			       ? rules_.canPlaceMarker(map, *markerKind, pos)
+			       : (map.contains(pos) && map.isWalkable(pos));
+	};
+	if (isAcceptable(preferred)) {
 		return preferred;
 	}
 	int bestDist = std::numeric_limits<int>::max();
@@ -215,7 +236,7 @@ TilePos WorldFactory::findWalkableNear(const Map& map,
 	for (int row = 0; row < map.height; ++row) {
 		for (int col = 0; col < map.width; ++col) {
 			const TilePos candidate{col, row};
-			if (!map.isWalkable(candidate)) {
+			if (!isAcceptable(candidate)) {
 				continue;
 			}
 			const int dist =
@@ -227,35 +248,24 @@ TilePos WorldFactory::findWalkableNear(const Map& map,
 			}
 		}
 	}
-	if (best.has_value()) {
-		return *best;
+	return best;
+}
+
+TilePos WorldFactory::findWalkableNear(const Map& map,
+				       TilePos preferred) const {
+	const std::optional<TilePos> found =
+		findNearestCell(map, preferred, std::nullopt);
+	if (found.has_value()) {
+		return *found;
 	}
 	return map.contains(preferred) ? preferred : TilePos{0, 0};
 }
 
 TilePos WorldFactory::findMarkerCellNear(const Map& map, MarkerKind kind,
 					 TilePos preferred) const {
-	if (rules_.canPlaceMarker(map, kind, preferred)) {
-		return preferred;
-	}
-	int bestDist = std::numeric_limits<int>::max();
-	std::optional<TilePos> best;
-	for (int row = 0; row < map.height; ++row) {
-		for (int col = 0; col < map.width; ++col) {
-			const TilePos candidate{col, row};
-			if (!rules_.canPlaceMarker(map, kind, candidate)) {
-				continue;
-			}
-			const int dist =
-				std::abs(col - preferred.column) +
-				std::abs(row - preferred.row);
-			if (dist < bestDist) {
-				bestDist = dist;
-				best = candidate;
-			}
-		}
-	}
-	return best.has_value() ? *best : findWalkableNear(map, preferred);
+	const std::optional<TilePos> found =
+		findNearestCell(map, preferred, kind);
+	return found.has_value() ? *found : findWalkableNear(map, preferred);
 }
 
 void WorldFactory::addMarker(Map& map, MarkerKind kind,
@@ -269,37 +279,6 @@ void WorldFactory::addPortal(Map& map, PortalKind kind,
 }
 
 void WorldFactory::wirePortals(World& world) const {
-	const auto uniqueDoorCell = [&](const std::string& mapId,
-					ObjectRole role) -> std::optional<TilePos> {
-		const auto mapIt = world.maps.find(mapId);
-		if (mapIt == world.maps.end()) {
-			return std::nullopt;
-		}
-		std::optional<TilePos> door;
-		int count = 0;
-		for (const MapObject& object : mapIt->second.objects) {
-			if (object.role == role) {
-				door = object.door;
-				++count;
-			}
-		}
-		return count == 1 ? door : std::nullopt;
-	};
-	const auto cabinDoorCell =
-		[&](int cabinIndex) -> std::optional<TilePos> {
-		const auto farmIt = world.maps.find("farm");
-		if (farmIt == world.maps.end()) {
-			return std::nullopt;
-		}
-		int current = 0;
-		for (const MapObject& object : farmIt->second.objects) {
-			if (object.role == ObjectRole::Cabin &&
-			    ++current == cabinIndex) {
-				return object.door;
-			}
-		}
-		return std::nullopt;
-	};
 	const auto setTarget = [&](const std::string& mapId, PortalKind kind,
 				   const std::string& targetId,
 				   std::optional<TilePos> targetCell) {
@@ -307,17 +286,21 @@ void WorldFactory::wirePortals(World& world) const {
 		if (mapIt == world.maps.end()) {
 			return;
 		}
-		for (Portal& portal : mapIt->second.portals) {
-			if (portal.kind == kind) {
-				if (targetCell.has_value()) {
-					portal.targetMap = targetId;
-					portal.targetCell = *targetCell;
-				} else {
-					portal.targetMap.clear();
-					portal.targetCell = TilePos{};
-				}
-				return;
-			}
+		const auto portalIt = std::find_if(
+			mapIt->second.portals.begin(),
+			mapIt->second.portals.end(),
+			[kind](const Portal& portal) {
+				return portal.kind == kind;
+			});
+		if (portalIt == mapIt->second.portals.end()) {
+			return;
+		}
+		if (targetCell.has_value()) {
+			portalIt->targetMap = targetId;
+			portalIt->targetCell = *targetCell;
+		} else {
+			portalIt->targetMap.clear();
+			portalIt->targetCell = TilePos{};
 		}
 	};
 
@@ -327,15 +310,17 @@ void WorldFactory::wirePortals(World& world) const {
 		    !world.maps.contains(rule.id)) {
 			continue;
 		}
-		const std::optional<int> cabinIdx = rules_.cabinIndex(rule.id);
+		const auto hostIt = world.maps.find(*rule.interiorExitTarget);
+		const MapObject* building =
+			hostIt != world.maps.end()
+				? rules_.findInteriorBuilding(hostIt->second,
+							      rule)
+				: nullptr;
 		const std::optional<TilePos> target =
-			cabinIdx.has_value()
-				? cabinDoorCell(*cabinIdx)
-				: uniqueDoorCell(*rule.interiorExitTarget,
-						 *rule.interiorObject);
+			building != nullptr ? building->door : std::nullopt;
 		setTarget(rule.id, PortalKind::InteriorExit,
 			  *rule.interiorExitTarget, target);
 	}
 }
 
-}
+}  // namespace worldmodel

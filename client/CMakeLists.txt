@@ -251,6 +251,8 @@ target_sources(taller_client
     world/HudOverlayCatalog.h
     world/HudOverlayTomlReader.h
     world/HudFillLayout.h
+    world/HudSlotLayout.h
+    world/HudKeys.h
     world/HudOverlayConfigLoader.h
     world/SceneDescription.h
     world/SceneKeys.h

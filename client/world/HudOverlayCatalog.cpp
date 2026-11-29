@@ -4,16 +4,9 @@
 #include <cmath>
 #include <cstddef>
 
+#include "world/HudKeys.h"
+
 namespace world {
-
-namespace {
-
-constexpr int kChannelMax = 255;
-constexpr char kTokenOpen = '{';
-constexpr char kTokenClose = '}';
-constexpr char kPadChar = '0';
-
-}  // namespace
 
 const std::vector<HudOverlay>& HudOverlayCatalog::overlays() const {
 	return overlays_;
@@ -33,14 +26,14 @@ Color HudOverlayCatalog::multiplyColorFor(const HudOverlay& overlay,
 					  const double intensity) const {
 	// Fuerza del efecto (0..1): alpha del overlay por la intensidad.
 	const double strength =
-		static_cast<double>(alphaFor(overlay, intensity)) / kChannelMax;
+		static_cast<double>(alphaFor(overlay, intensity)) / kHudChannelMax;
 	const Color target = overlay.color.value_or(
-		Color{kChannelMax, kChannelMax, kChannelMax, kChannelMax});
+		Color{kHudChannelMax, kHudChannelMax, kHudChannelMax, kHudChannelMax});
 	const auto mix = [strength](const int channel) {
 		return static_cast<int>(std::lround(
-			kChannelMax + (channel - kChannelMax) * strength));
+			kHudChannelMax + (channel - kHudChannelMax) * strength));
 	};
-	return Color{mix(target.r), mix(target.g), mix(target.b), kChannelMax};
+	return Color{mix(target.r), mix(target.g), mix(target.b), kHudChannelMax};
 }
 
 const std::vector<HudLabel>& HudOverlayCatalog::labels() const {
@@ -58,11 +51,11 @@ std::string HudOverlayCatalog::textFor(
 	std::string result;
 	std::size_t at = 0;
 	while (at < label.text.size()) {
-		const std::size_t open = label.text.find(kTokenOpen, at);
+		const std::size_t open = label.text.find(kHudTokenOpen, at);
 		const std::size_t close =
 			open == std::string::npos
 				? std::string::npos
-				: label.text.find(kTokenClose, open);
+				: label.text.find(kHudTokenClose, open);
 		if (close == std::string::npos) {
 			result += label.text.substr(at);
 			break;
@@ -109,7 +102,7 @@ std::optional<std::string> HudOverlayCatalog::tokenText(
 	if (static_cast<int>(digits.size()) < rule.pad) {
 		digits.insert(0, static_cast<std::size_t>(rule.pad) -
 					 digits.size(),
-			      kPadChar);
+			      kHudPadChar);
 	}
 	return digits;
 }

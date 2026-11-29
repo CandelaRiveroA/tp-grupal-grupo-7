@@ -263,6 +263,7 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/world/ChatPanel.cpp
 
         client/world/HudFillLayout.cpp
+        client/world/HudSlotLayout.cpp
         client/world/HudOverlayConfigLoader.cpp
         client/world/ScenePixelMapper.cpp
         client/world/ElementLayout.cpp

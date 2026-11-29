@@ -5,7 +5,7 @@
 namespace game {
 
 AmbienceDirector::AmbienceDirector(const world::AmbienceCatalog& catalog, AmbienceOutput& output):
-        catalog_(catalog), output_(output), applied_(), track_(), overlays_() {}
+        catalog_(catalog), output_(output), applied_(), track_(), musicSilenced_(false), overlays_() {}
 
 void AmbienceDirector::update(const std::string& mapId, const int hour) {
     const std::pair<std::string, int> current{mapId, hour};
@@ -18,6 +18,9 @@ void AmbienceDirector::update(const std::string& mapId, const int hour) {
 }
 
 void AmbienceDirector::applyTrack(const std::string& mapId, const int hour) {
+    if (musicSilenced_) {
+        return;
+    }
     const std::string track = catalog_.trackFor(mapId, hour);
     if (track == track_) {
         return;
@@ -49,6 +52,21 @@ void AmbienceDirector::applyOverlays(const int hour) {
             overlays_[entry.first] = entry.second;
         }
     }
+}
+
+void AmbienceDirector::silenceMusic(const bool silenced) {
+    if (silenced == musicSilenced_) {
+        return;
+    }
+    musicSilenced_ = silenced;
+    if (silenced) {
+        if (!track_.empty()) {
+            output_.stopMusic();
+            track_.clear();
+        }
+        return;
+    }
+    applied_.reset();
 }
 
 void AmbienceDirector::stop() {

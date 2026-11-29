@@ -18,6 +18,10 @@ public:
 
     void stop();
 
+    // Silencia solo la música de fondo (los overlays siguen). Al des-silenciar
+    // vuelve la pista que corresponde al mapa y la hora actuales.
+    void silenceMusic(bool silenced);
+
 private:
     void applyTrack(const std::string& mapId, int hour);
     void applyOverlays(int hour);
@@ -26,6 +30,7 @@ private:
     AmbienceOutput& output_;
     std::optional<std::pair<std::string, int>> applied_;
     std::string track_;
+    bool musicSilenced_;
     std::map<std::string, std::string> overlays_;
 };
 

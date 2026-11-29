@@ -32,10 +32,11 @@ enum class SoundId {
 	ChestClose,
 	Money,
 	GiveGift,
+	VictoryWon,
 };
 
 inline constexpr int kSoundCount =
-	static_cast<int>(SoundId::GiveGift) + 1;
+	static_cast<int>(SoundId::VictoryWon) + 1;
 
 struct SoundSpec {
 	const char* file;
@@ -66,6 +67,7 @@ inline constexpr std::array<SoundSpec, kSoundCount> kSounds = {{
 	 {"sfx/tools/doorCreakReverse.ogg", SoundCategory::Sfx},
 	 {"sfx/ui/money.ogg", SoundCategory::Sfx},
 	 {"sfx/ui/give_gift.ogg", SoundCategory::Sfx},
+	 {"sfx/ui/partidaGanada.ogg", SoundCategory::Sfx},
 }};
 
 }

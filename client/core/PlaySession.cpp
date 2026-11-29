@@ -253,8 +253,9 @@ void PlaySession::tick(int iteration) {
         communityPopup_.close();
         worldMap_.close();
         settings_.close();
-        audio_.play(sdl::SoundId::MineralObtained);
+        audio_.play(sdl::SoundId::VictoryWon);
     }
+    ambience_.silenceMusic(victoryPopup_.isOpen());
 
     // Se terminó el día: se cierra todo y la pantalla se funde a negro y SE
     // QUEDA ahí con el popup del nuevo día hasta que despierten todos. Ahí

@@ -33,9 +33,8 @@ public:
     void interact(Player& p, ToolType tool, World& w) override;
     std::optional<CellSnapshot> snapshot() const override;
 
-    //Para persistencia
+    // Para persistencia se reutiliza get_model_id(), declarado arriba.
     ItemID get_drop_id() const;
-    uint16_t get_model_id() const;
 };
 
 #endif  // FURNITURE_H

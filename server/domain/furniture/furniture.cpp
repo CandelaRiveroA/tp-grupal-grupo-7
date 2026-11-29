@@ -18,7 +18,6 @@ std::optional<CellSnapshot> Furniture::snapshot() const {
 }
 
 ItemID Furniture::get_drop_id() const { return drop_id; }
-uint16_t Furniture::get_model_id() const { return model_id; };
 
 void Furniture::on_use(Player& /*p*/, World& /*w*/) {}
 

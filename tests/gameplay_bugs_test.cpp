@@ -16,6 +16,7 @@
 
 TEST(GameplayBugsTest, EnergiaAlDiezPorCientoReduceElPasoALaMitadYSeRecupera) {
     Player player(1, 1, 1);
+    player.toggle_walking();
     const auto normal = player.get_movement_steps();
     player.set_energy(1001);
     EXPECT_EQ(player.get_movement_steps(), normal);

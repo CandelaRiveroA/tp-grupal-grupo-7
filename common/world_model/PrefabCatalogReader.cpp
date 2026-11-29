@@ -1,7 +1,9 @@
 #include "world_model/PrefabCatalogReader.h"
 
-#include <array>
+#include <map>
 #include <optional>
+#include <string>
+#include <unordered_set>
 
 #include "world_model/FormatError.h"
 
@@ -56,13 +58,10 @@ PrefabDef PrefabCatalogReader::readPrefab(
 
 	prefab.tile = fields_.readTileRef(fields_.join(path, "tile"), tilesets);
 
-	const std::string sizePath = fields_.join(path, "size");
-	const std::array<int, 2> size = doc_.getIntArray<2>(sizePath);
-	if (size[0] <= 0 || size[1] <= 0) {
-		throw FormatError(FormatErrorKind::InvalidValue, sizePath);
-	}
-	prefab.width = size[0];
-	prefab.height = size[1];
+	const auto [width, height] =
+		fields_.readPositiveSize(fields_.join(path, "size"));
+	prefab.width = width;
+	prefab.height = height;
 
 	const std::string rolePath = fields_.join(path, "role");
 	if (doc_.hasKey(rolePath)) {
@@ -87,25 +86,20 @@ PrefabDef PrefabCatalogReader::readPrefab(
 		const std::string doorWidthPath =
 			fields_.join(path, "door_width");
 		if (doc_.hasKey(doorWidthPath)) {
-			const int width = doc_.getInt(doorWidthPath);
-			if (width <= 0 ||
-			    door.column + width > prefab.width) {
+			const int doorWidth =
+				fields_.readPositiveInt(doorWidthPath);
+			if (door.column + doorWidth > prefab.width) {
 				throw FormatError(FormatErrorKind::InvalidValue,
 						  doorWidthPath);
 			}
-			prefab.doorWidth = width;
+			prefab.doorWidth = doorWidth;
 		}
 	}
 
-	const std::string gridPath = fields_.join(path, "collision_grid");
-	prefab.collisionGrid = doc_.getBoolArray(gridPath);
-	const std::size_t expected =
-		static_cast<std::size_t>(prefab.width) *
-		static_cast<std::size_t>(prefab.height);
-	if (prefab.collisionGrid.size() != expected) {
-		throw FormatError(FormatErrorKind::InvalidValue, gridPath);
-	}
+	prefab.collisionGrid = fields_.readBoolGrid(
+		fields_.join(path, "collision_grid"), prefab.width,
+		prefab.height);
 	return prefab;
 }
 
-}
+}  // namespace worldmodel

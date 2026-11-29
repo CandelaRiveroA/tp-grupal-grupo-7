@@ -1,21 +1,23 @@
 #include "world_model/ScenarioTomlWriter.h"
 
 #include <sstream>
+#include <string>
 
 #include <toml++/toml.hpp>
+
+#include "world_model/Constants.h"
 
 namespace worldmodel {
 
 std::string ScenarioTomlWriter::write(const Scenario& scenario) const {
 	std::ostringstream stream;
-	stream << "format_version = 1\n\n[scenario]\n";
+	stream << "format_version = " << kFormatVersion << "\n\n[scenario]\n";
 
 	toml::table scalars;
 	scalars.insert("id", scenario.id);
-	scalars.insert("kind", vocabulary_.toText(scenario.kind));
-	scalars.insert("width", scenario.width);
-	scalars.insert("height", scenario.height);
-	scalars.insert("tile_size", scenario.tileSize);
+	fields_.insertLayerScalars(scalars, vocabulary_.toText(scenario.kind),
+				   scenario.width, scenario.height,
+				   scenario.tileSize);
 	stream << scalars << '\n';
 
 	fields_.appendBoolGrid(stream, "collision", scenario.collision,
@@ -32,4 +34,4 @@ std::string ScenarioTomlWriter::write(const Scenario& scenario) const {
 	return stream.str();
 }
 
-}
+}  // namespace worldmodel

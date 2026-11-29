@@ -33,6 +33,8 @@ public:
 	std::vector<ValidationIssue> saveIfValid(const World& world) const;
 
 private:
+	std::string loadWorldName(const std::string& path) const;
+
 	std::string directoryPath_;
 	MapRules rules_;
 };

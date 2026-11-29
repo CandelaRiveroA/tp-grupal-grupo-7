@@ -1,7 +1,11 @@
 #include "world_model/PrefabCatalog.h"
 
+#include <algorithm>
+#include <map>
+#include <string>
 #include <unordered_set>
 #include <utility>
+#include <vector>
 
 namespace worldmodel {
 
@@ -46,21 +50,19 @@ std::vector<const PrefabDef*> PrefabCatalog::byCategory(
 }
 
 const PrefabDef* PrefabCatalog::find(const std::string& id) const {
-	for (const PrefabDef& prefab : prefabs_) {
-		if (prefab.id == id) {
-			return &prefab;
-		}
-	}
-	return nullptr;
+	const auto it = std::find_if(prefabs_.begin(), prefabs_.end(),
+				     [&](const PrefabDef& prefab) {
+					     return prefab.id == id;
+				     });
+	return it != prefabs_.end() ? &(*it) : nullptr;
 }
 
 const PrefabDef* PrefabCatalog::findByRole(ObjectRole role) const {
-	for (const PrefabDef& prefab : prefabs_) {
-		if (prefab.role == role) {
-			return &prefab;
-		}
-	}
-	return nullptr;
+	const auto it = std::find_if(prefabs_.begin(), prefabs_.end(),
+				     [role](const PrefabDef& prefab) {
+					     return prefab.role == role;
+				     });
+	return it != prefabs_.end() ? &(*it) : nullptr;
 }
 
 }

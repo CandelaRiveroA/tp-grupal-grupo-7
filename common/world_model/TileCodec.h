@@ -10,13 +10,13 @@ namespace worldmodel {
 class TileCodec {
 public:
 	// "" -> nullopt; texto invalido -> FormatError(InvalidValue, path).
-	static std::optional<TileRef> decode(const std::string& text,
-					     const std::string& path);
+	std::optional<TileRef> decode(const std::string& text,
+				      const std::string& path) const;
 	// nullopt -> ""; tile -> "tileset:column,row".
-	static std::string encode(const std::optional<TileRef>& tile);
+	std::string encode(const std::optional<TileRef>& tile) const;
 
 private:
-	static bool parseInt(const std::string& text, int& value);
+	bool parseInt(const std::string& text, int& value) const;
 };
 
-}
+}  // namespace worldmodel

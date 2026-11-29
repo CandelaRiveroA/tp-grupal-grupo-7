@@ -1,8 +1,10 @@
 #include "world_model/WorldRepository.h"
 
 #include <filesystem>
+#include <string>
 #include <system_error>
 #include <utility>
+#include <vector>
 
 #include "world_model/FormatError.h"
 #include "world_model/SerializerIO.h"
@@ -14,23 +16,24 @@ namespace worldmodel {
 WorldRepository::WorldRepository(std::string directoryPath)
 	: directoryPath_(std::move(directoryPath)) {}
 
+std::string WorldRepository::loadWorldName(const std::string& path) const {
+	try {
+		return WorldSerializer().loadFromFile(path).name;
+	} catch (const FormatError&) {
+		// Muestra el nombre del archivo para que el usuario
+		// identifique cual no se puede abrir.
+		return std::filesystem::path(path).stem().string();
+	}
+}
+
 std::vector<WorldName> WorldRepository::listWorlds() const {
 	if (!std::filesystem::is_directory(directoryPath_)) {
 		return {};
 	}
-	const WorldSerializer serializer;
 	std::vector<WorldName> worlds;
 	for (const std::string& path :
-	     SerializerIO::tomlFilesIn(directoryPath_)) {
-		try {
-			const World world = serializer.loadFromFile(path);
-			worlds.push_back(world.name);
-		} catch (const FormatError&) {
-			// Muestra el nombre del archivo para que el usuario
-			// identifique cual no se puede abrir.
-			worlds.push_back(
-				std::filesystem::path(path).stem().string());
-		}
+	     SerializerIO().tomlFilesIn(directoryPath_)) {
+		worlds.push_back(loadWorldName(path));
 	}
 	return worlds;
 }
@@ -69,7 +72,8 @@ bool WorldRepository::prepareMinimapsDir(const World& world) const {
 	if (error) {
 		return false;
 	}
-	for (const auto& entry : std::filesystem::directory_iterator(dir, error)) {
+	for (const auto& entry :
+	     std::filesystem::directory_iterator(dir, error)) {
 		if (error) {
 			return false;
 		}
@@ -95,7 +99,12 @@ std::vector<ValidationIssue> WorldRepository::saveIfValid(
 	if (!issues.empty()) {
 		return issues;
 	}
-	std::filesystem::create_directories(directoryPath_);
+	std::error_code error;
+	std::filesystem::create_directories(directoryPath_, error);
+	if (error) {
+		throw FormatError(FormatErrorKind::UnwritableOutput,
+				  directoryPath_);
+	}
 	WorldSerializer().saveToFile(world, filePathFor(world.name));
 	return {};
 }

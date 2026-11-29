@@ -1,6 +1,9 @@
 #include "world_model/ScenarioLibrary.h"
 
+#include <algorithm>
+#include <string>
 #include <utility>
+#include <vector>
 
 #include "world_model/FormatError.h"
 
@@ -14,12 +17,11 @@ void ScenarioLibrary::add(Scenario scenario) {
 }
 
 const Scenario* ScenarioLibrary::find(const std::string& id) const {
-	for (const Scenario& scenario : scenarios_) {
-		if (scenario.id == id) {
-			return &scenario;
-		}
-	}
-	return nullptr;
+	const auto it = std::find_if(scenarios_.begin(), scenarios_.end(),
+				     [&](const Scenario& scenario) {
+					     return scenario.id == id;
+				     });
+	return it != scenarios_.end() ? &(*it) : nullptr;
 }
 
 const std::vector<Scenario>& ScenarioLibrary::all() const {

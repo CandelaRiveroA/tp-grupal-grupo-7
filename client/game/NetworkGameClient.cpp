@@ -21,20 +21,6 @@
 
 namespace game {
 
-namespace {
-
-// Acción del enemigo (protocolo) -> acción que anima el cliente.
-world::ActionKind actionKindFor(const EnemyAction action) {
-    static const std::map<EnemyAction, world::ActionKind> actions = {
-            {EnemyAction::Idle, world::ActionKind::Idle},
-            {EnemyAction::Attack, world::ActionKind::Attack},
-            {EnemyAction::Damage, world::ActionKind::Damage},
-    };
-    return actions.at(action);
-}
-
-}  // namespace
-
 NetworkGameClient::NetworkGameClient(Socket&& socket, int toolUseDurationTicks,
                                      const world::CharacterCatalog& characters,
                                      const std::string& localCharacterName):
@@ -60,7 +46,10 @@ NetworkGameClient::NetworkGameClient(Socket&& socket, int toolUseDurationTicks,
                        {"skull_fire", world::CreatureKind::SkullFire},
                        {"skull_fire_green", world::CreatureKind::SkullFireGreen}},
         marketSides_{{ServerMarketSide::Sells, world::MarketSide::Sells},
-                     {ServerMarketSide::Buys, world::MarketSide::Buys}} {
+                     {ServerMarketSide::Buys, world::MarketSide::Buys}},
+        enemyActions_{{EnemyAction::Idle, world::ActionKind::Idle},
+                      {EnemyAction::Attack, world::ActionKind::Attack},
+                      {EnemyAction::Damage, world::ActionKind::Damage}} {
     const auto welcome = receiver_.receive_welcome();
     localPlayerId_ = welcome.player_id;
     worldName_ = welcome.worldName;
@@ -436,7 +425,7 @@ void NetworkGameClient::applyNow(const ServerMessage& message) {
                 if (entity.action == world::ActionKind::Death) {
                     entity.action = world::ActionKind::Idle;  // revivió
                 }
-                const world::ActionKind action = actionKindFor(enemy->action);
+                const world::ActionKind action = enemyActions_.at(enemy->action);
                 const int ticks = characters_->dataFor(kind.value()).actionCycleTicks(action);
                 // Reabre la ventana si hubo flanco O si la anterior ya cerró
                 // (evita que un lastReceived stale bloquee el re-golpe).

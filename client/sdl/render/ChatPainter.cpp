@@ -22,7 +22,7 @@ int ChatPainter::textInset() const {
 	return layout_.sheetBorder + layout_.textPad;
 }
 
-std::string ChatPainter::withSender(const game::ViewChatLine& line) {
+std::string ChatPainter::withSender(const game::ViewChatLine& line) const {
 	const std::string sender = line.characterName.empty()
 					   ? "P" + std::to_string(line.playerId)
 					   : line.characterName;

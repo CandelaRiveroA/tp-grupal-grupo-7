@@ -157,6 +157,8 @@ private:
     // diccionario miembro, inicializado en el constructor).
     std::map<std::string, world::CreatureKind> creatureKinds_;
     std::map<ServerMarketSide, world::MarketSide> marketSides_;
+    // Acción del enemigo (protocolo) -> acción que anima el cliente.
+    std::map<EnemyAction, world::ActionKind> enemyActions_;
 
     std::map<uint8_t, RemotePlayer> players_;
     // IDs de los jugadores en la cama (último aviso de ServerSleepingPlayers).

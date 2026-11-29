@@ -7,6 +7,9 @@ namespace game {
 // Constantes de la capa de estado/vista del juego.
 constexpr std::size_t kLocalPlayerIndex = 0;
 
+// Slot del inventario activo al arrancar (InventorySelector).
+constexpr int kDefaultSlot = 0;
+
 // Ids de aviso (ViewNotice::id); cada uno tiene su texto en ui/notice.toml.
 constexpr const char* kNoticeInventoryFull = "inventory_full";
 

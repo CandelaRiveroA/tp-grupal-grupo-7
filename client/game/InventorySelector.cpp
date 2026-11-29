@@ -1,5 +1,7 @@
 #include "game/InventorySelector.h"
 
+#include "game/GameConstants.h"
+
 namespace game {
 
 InventorySelector::InventorySelector() : activeSlot_(kDefaultSlot) {}

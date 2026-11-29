@@ -45,7 +45,7 @@ private:
 	void drawBox(const world::PixelBox& box);
 
 	// Firma del historial: el nombre del personaje o, si no llegó, el id.
-	static std::string withSender(const game::ViewChatLine& line);
+	std::string withSender(const game::ViewChatLine& line) const;
 
 	// Margen del texto desde el borde de la caja (incluye el marco).
 	int textInset() const;

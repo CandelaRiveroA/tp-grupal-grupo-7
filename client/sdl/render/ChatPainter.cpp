@@ -14,6 +14,7 @@ ChatPainter::ChatPainter(SdlContext& context, TextRenderer& text,
 	: context_(context)
 	, text_(text)
 	, layout_(layout)
+	, panelLayout_(layout)
 	, sheet_(context, core::assetPath(layout.sheetImage),
 		 layout.sheetCellWidth, layout.sheetCellHeight) {}
 
@@ -30,7 +31,7 @@ std::string ChatPainter::withSender(const game::ViewChatLine& line) const {
 }
 
 int ChatPainter::contentWidth() const {
-	return std::max(1, world::chatBoxWidth(context_.width(), layout_) -
+	return std::max(1, panelLayout_.boxWidth(context_.width()) -
 				  2 * textInset());
 }
 
@@ -126,9 +127,9 @@ void ChatPainter::drawOpen(const std::string& inputText,
 	for (const auto& tex: history) {
 		heights.push_back(tex->GetSize().y);
 	}
-	const world::ChatPanel panels = world::chatPanels(
+	const world::ChatPanel panels = panelLayout_.panels(
 		context_.width(), context_.height(), input.GetSize().y,
-		heights, layout_);
+		heights);
 
 	if (panels.history.height > 0) {
 		drawBox(panels.history);
@@ -157,9 +158,9 @@ void ChatPainter::drawPreview(const std::vector<game::ViewChatLine>& log) {
 	historyTextures(log);
 	const SDL2pp::Point size = history_.back()->GetSize();
 	const int budget = layout_.previewRows * layout_.lineHeight();
-	const world::ChatPanel panels = world::chatPanels(
+	const world::ChatPanel panels = panelLayout_.panels(
 		context_.width(), context_.height(), 0,
-		{std::min(size.y, budget)}, layout_);
+		{std::min(size.y, budget)});
 	if (panels.history.height > 0) {
 		drawBox(panels.history);
 		drawHistory(panels.history,

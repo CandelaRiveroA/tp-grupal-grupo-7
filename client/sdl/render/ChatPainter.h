@@ -7,6 +7,7 @@
 #include "game/LocalWorldView.h"
 #include "sdl/render/SpriteSheet.h"
 #include "world/ChatLayout.h"
+#include "world/ChatPanel.h"
 #include "world/PixelBox.h"
 
 namespace sdl {
@@ -55,6 +56,7 @@ private:
 	SdlContext& context_;
 	TextRenderer& text_;
 	world::ChatLayout layout_;
+	world::ChatPanelLayout panelLayout_;
 	SpriteSheet sheet_;
 
 	std::vector<std::unique_ptr<SDL2pp::Texture>> history_;

@@ -15,13 +15,25 @@ struct ChatPanel {
 	PixelBox input;
 };
 
-// Ancho de las cajas, topeado para no comerse los márgenes laterales.
-int chatBoxWidth(int windowWidth, const ChatLayout& layout);
+// Calcula las cajas del chatbox a partir de sus datos (ChatLayout).
+// Geometría pura, sin SDL (convención §9).
+class ChatPanelLayout {
+public:
+	explicit ChatPanelLayout(const ChatLayout& layout);
 
-// El input arranca en input_fraction y el historial se apila arriba suyo
-ChatPanel chatPanels(int windowWidth, int windowHeight,
-		     int inputSurfaceHeight,
-		     const std::vector<int>& historySurfaceHeights,
-		     const ChatLayout& layout);
+	// Ancho de las cajas, topeado para no comerse los márgenes laterales.
+	int boxWidth(int windowWidth) const;
+
+	// El input arranca en input_fraction y el historial se apila arriba suyo
+	ChatPanel panels(int windowWidth, int windowHeight,
+			 int inputSurfaceHeight,
+			 const std::vector<int>& historySurfaceHeights) const;
+
+private:
+	// Fila (px) donde arranca la caja de tipeo.
+	int inputTop(int windowHeight) const;
+
+	ChatLayout layout_;
+};
 
 }

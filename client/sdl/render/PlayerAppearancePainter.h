@@ -50,9 +50,19 @@ public:
 	void drawHead(const CharacterAppearance& appearance,
 		      const SDL2pp::Rect& dest) const;
 
+	// Compone al jugador en pose Front (Idle) y dibuja el cuerpo entero
+	// centrado y apoyado abajo dentro de `dest`.
+	void drawBody(const CharacterAppearance& appearance,
+		      const SDL2pp::Rect& dest) const;
+
 private:
 	using Rgba = PixelComposer::Rgba;
 	using PixelRules = PixelComposer::PixelRules;
+
+	const world::Pose* composeFrontIdle(
+		const CharacterAppearance& appearance) const;
+	void presentPose(world::CreatureKind kind, const world::Pose& pose,
+			 const SDL2pp::Rect& dest, Flip flip) const;
 
 	bool compose(world::CreatureKind kind, world::Direction facing,
 		     const CharacterAppearance& characterAppearance,

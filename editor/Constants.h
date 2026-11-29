@@ -51,6 +51,8 @@ constexpr int kFallbackSquareSize = 8;
 
 // MarkerSprites.cpp / MapLayerItem.cpp / PortalsView.cpp
 constexpr const char* kPortalSpritePath = ":/editor/markers/portal_rune.png";
+constexpr const char* kPortalArrivalSpritePath =
+	":/editor/markers/portal_arrival.png";
 constexpr const char* kDefaultMarkerSpritePath =
 	":/editor/markers/spawn_marker.png";
 constexpr const char* kBedMarkerSpritePath = ":/editor/markers/bed_marker.png";

@@ -346,7 +346,7 @@ front = [
 ]
 
 [[maps.cabin_1.markers]]
-cell = [ 2, 4 ]
+cell = [ 2, 7 ]
 kind = 'bed'
 
 [[maps.cabin_1.markers]]

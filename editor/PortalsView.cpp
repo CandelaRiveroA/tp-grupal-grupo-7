@@ -37,8 +37,6 @@ PortalsView::PortalsView(const worldmodel::PrefabCatalog& catalog,
 		   "Escaleras abajo (dungeon_n -> n+1)"},
 		  {worldmodel::PortalKind::DungeonExit,
 		   "Salida de mazmorra (dungeon -> farm)"},
-		  {worldmodel::PortalKind::InteriorExit,
-		   "Salida de interior (interior -> puerta)"},
 	  } {
 	sizeCombo_ = new QComboBox(this);
 	sizeCombo_->setObjectName("editorCombo");

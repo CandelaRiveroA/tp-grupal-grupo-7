@@ -235,6 +235,8 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/world/NpcCatalog.cpp
         client/world/NpcVisuals.cpp
         client/world/MarketCatalog.cpp
+        client/world/CommunityCatalog.cpp
+        client/world/CommunityPopupStyle.cpp
         client/world/MarketPopupStyle.cpp
         client/world/MarketSideNames.cpp
         client/world/CropQualityNames.cpp
@@ -299,6 +301,8 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/game/ActionResolver.cpp
         client/game/NpcPlacementResolver.cpp
         client/game/MarketPopupState.cpp
+        client/game/CommunityBoardResolver.cpp
+        client/game/CommunityPopupState.cpp
         client/game/MarketSetCycle.cpp
         client/game/PropAnimator.cpp
         client/game/FurnitureKey.cpp
@@ -343,6 +347,12 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/game/SettingsState.cpp
         client/world/WorldMapConfig.cpp
         client/world/WorldMapLayout.cpp
+        client/world/VictoryLayout.cpp
+        client/game/VictoryPopupState.cpp
+        client/world/PagedModal.cpp
+        client/world/PixelBox.cpp
+        client/world/TomlConfigReader.cpp
+        client/world/CreatureKindNames.cpp
         client/game/ToolUseCue.cpp
         client/game/ActionStartCue.cpp
         client/core/ToolUseSounds.cpp
@@ -357,6 +367,7 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/sdl/log/Logger.cpp
         client/sdl/loop/FrameClock.cpp
         client/sdl/render/Camera.cpp
+        client/sdl/render/CameraZoom.cpp
         client/sdl/render/Viewport.cpp
         client/sdl/render/TileLayout.cpp)
     target_include_directories(taller_client_world PUBLIC client)

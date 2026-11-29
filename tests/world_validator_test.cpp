@@ -344,7 +344,7 @@ TEST(WorldValidatorTest, MarkerNotWalkable) {
 	Map& cabin = mapOf(world, "cabin_1");
 	cabin.baseCollision[0] = true;
 	cabin.rebuildCollision();
-	markerOf(cabin, MarkerKind::Bed).cell = {0, 0};
+	markerOf(cabin, MarkerKind::Bed).cell = {1, 3};
 	expectIssue(world, IssueCode::MarkerNotWalkable);
 }
 
@@ -379,14 +379,22 @@ TEST(WorldValidatorTest, WindowMarkersRejectedInExteriors) {
 TEST(WorldValidatorTest, TallMarkerChecksSecondRowBoundsAndCollision) {
 	World outWorld = defaultWorld();
 	Map& outCabin = mapOf(outWorld, "cabin_1");
-	markerOf(outCabin, MarkerKind::Bed).cell = {1, outCabin.height - 1};
+	markerOf(outCabin, MarkerKind::Bed).cell = {2, outCabin.height - 1};
 	expectIssue(outWorld, IssueCode::MarkerOutOfBounds);
+
+	World overhangLeft = defaultWorld();
+	markerOf(mapOf(overhangLeft, "cabin_1"), MarkerKind::Bed).cell = {0, 4};
+	expectIssue(overhangLeft, IssueCode::MarkerOutOfBounds);
+
+	World overhangTop = defaultWorld();
+	markerOf(mapOf(overhangTop, "cabin_1"), MarkerKind::Bed).cell = {2, 2};
+	expectIssue(overhangTop, IssueCode::MarkerOutOfBounds);
 
 	World blockedWorld = defaultWorld();
 	Map& blockedCabin = mapOf(blockedWorld, "cabin_1");
 	blockedCabin.baseCollision[blockedCabin.cellIndex({2, 2})] = true;
 	blockedCabin.rebuildCollision();
-	markerOf(blockedCabin, MarkerKind::Bed).cell = {2, 1};
+	markerOf(blockedCabin, MarkerKind::Bed).cell = {1, 4};
 	expectIssue(blockedWorld, IssueCode::MarkerNotWalkable);
 
 	World windowOutWorld = defaultWorld();
@@ -404,10 +412,11 @@ TEST(WorldValidatorTest, MapRulesCanPlaceAndUniqueChecks) {
 	cabin.baseCollision[cabin.cellIndex({2, 2})] = true;
 	cabin.rebuildCollision();
 
-	EXPECT_TRUE(rules.canPlaceMarker(cabin, MarkerKind::Bed, {1, 1}));
-	EXPECT_FALSE(rules.canPlaceMarker(cabin, MarkerKind::Bed, {2, 1}));
+	EXPECT_TRUE(rules.canPlaceMarker(cabin, MarkerKind::Bed, {4, 4}));
+	EXPECT_FALSE(rules.canPlaceMarker(cabin, MarkerKind::Bed, {1, 4}));
+	EXPECT_FALSE(rules.canPlaceMarker(cabin, MarkerKind::Bed, {0, 3}));
 	EXPECT_FALSE(rules.canPlaceMarker(
-		cabin, MarkerKind::Bed, {1, cabin.height - 1}));
+		cabin, MarkerKind::Bed, {2, cabin.height - 1}));
 	EXPECT_TRUE(
 		rules.canPlaceMarker(cabin, MarkerKind::GeneralWindow, {0, 0}));
 	EXPECT_FALSE(rules.canPlaceMarker(

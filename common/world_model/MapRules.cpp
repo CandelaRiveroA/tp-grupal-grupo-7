@@ -9,7 +9,8 @@ namespace worldmodel {
 
 MapRules::MapRules()
 	: markerSpecs_{
-		  {MarkerKind::Bed, MarkerSpec{2, true, false}},
+		  // En SDL la cama ocupa 3x6 celdas y su celda de dormir queda en [1, 3] desde la esquina sup-izq.
+		  {MarkerKind::Bed, MarkerSpec{6, true, false, 3, {-1, -3}}},
 		  {MarkerKind::GeneralWindow, MarkerSpec{2, false, true}},
 		  {MarkerKind::CoopWindow, MarkerSpec{1, false, true}},
 		  {MarkerKind::SmallWindow, MarkerSpec{2, false, true}},
@@ -231,6 +232,12 @@ MarkerSpec MapRules::markerSpec(MarkerKind kind) const {
 	return MarkerSpec{};
 }
 
+TilePos MapRules::markerOrigin(MarkerKind kind, TilePos cell) const {
+	const MarkerSpec spec = markerSpec(kind);
+	return TilePos{cell.column + spec.offset.column,
+		       cell.row + spec.offset.row};
+}
+
 bool MapRules::markerAllowedIn(const std::string& mapId,
 			       MarkerKind kind) const {
 	const MapRule* rule = find(mapId);
@@ -245,10 +252,11 @@ bool MapRules::markerAllowedIn(const std::string& mapId,
 bool MapRules::canPlaceMarker(const Map& map, MarkerKind kind,
 			      TilePos cell) const {
 	const MarkerSpec spec = markerSpec(kind);
+	const TilePos origin = markerOrigin(kind, cell);
 	return markerAllowedIn(map.id, kind) &&
-	       map.fits(cell, 1, spec.height) &&
+	       map.fits(origin, spec.width, spec.height) &&
 	       (!spec.requiresWalkable ||
-		map.isAreaWalkable(cell, 1, spec.height));
+		map.isAreaWalkable(origin, spec.width, spec.height));
 }
 
 bool MapRules::isMarkerUnique(const std::string& mapId, MarkerKind kind) const {

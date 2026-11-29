@@ -16,10 +16,10 @@ constexpr int kFrameNormalSourceY = 256;
 constexpr int kFrameSelectedSourceX = 0;
 constexpr int kFrameSelectedSourceY = 896;
 
-// Sheet de iconos: 6 celdas de 22x20 en una fila, escaladas a x2.
+// Sheet de iconos: 17 celdas de 22x20 en una fila, escaladas a x2.
 constexpr int kIconNativeWidth = 22;
 constexpr int kIconNativeHeight = 20;
-constexpr int kIconCount = 6;
+constexpr int kIconCount = 17;
 constexpr int kIconScale = 2;
 constexpr int kIconWidth = kIconNativeWidth * kIconScale;
 constexpr int kIconHeight = kIconNativeHeight * kIconScale;
@@ -30,9 +30,9 @@ constexpr int kWorldButtonHeight = kIconHeight + 2 * kFrameSlice;
 constexpr int kIconOffsetX = (kWorldButtonWidth - kIconWidth) / 2;
 constexpr int kIconOffsetY = (kWorldButtonHeight - kIconHeight) / 2;
 
-// Grilla de mundos: 6 filas x 2 columnas.
+// Grilla de mundos: 6 filas x 3 columnas.
 constexpr int kMaxRowsPerColumn = 6;
-constexpr int kMaxColumns = 2;
+constexpr int kMaxColumns = 3;
 constexpr int kMaxWorlds = kMaxRowsPerColumn * kMaxColumns;
 constexpr int kRowGap = 6;
 constexpr int kColumnGap = 10;

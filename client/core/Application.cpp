@@ -26,6 +26,7 @@
 #include "world/CharacterPaletteLoader.h"
 #include "world/CharacterPalettes.h"
 #include "world/ChatConfigLoader.h"
+#include "world/CommunityCatalog.h"
 #include "world/ConfigError.h"
 #include "world/CreatureCatalog.h"
 #include "world/CursorConfigLoader.h"
@@ -53,6 +54,7 @@
 #include "world/SettingsLayout.h"
 #include "world/ToolOverlay.h"
 #include "world/ToolOverlayLoader.h"
+#include "world/VictoryLayout.h"
 #include "world/WorldMapConfig.h"
 #include "world/WorldMapLoader.h"
 #include "world_model/MapRules.h"
@@ -137,6 +139,7 @@ std::optional<int> Application::runGame(SessionConfig session) {
                 core::assetPath(core::kCharactersFile));
         const world::NpcCatalog npcs(core::assetPath(core::kNpcsFile));
         const world::MarketCatalog market(core::assetPath(core::kMarketFile));
+        const world::CommunityCatalog community(core::assetPath(core::kCommunityFile));
         const world::CharacterPalettes palettes = loadPalettes();
         // Los enemigos viven en su propio archivo (se fusionan sobre el
         // mismo catálogo): mantiene characters.toml chico (contrato §9).
@@ -176,6 +179,7 @@ std::optional<int> Application::runGame(SessionConfig session) {
         const world::NameplateLayout nameplate(core::assetPath(core::kTextFile));
         const world::SettingsLayout settings(core::assetPath(core::kSettingsFile));
         const world::WorldMapConfig worldMap(core::assetPath(core::kWorldMapFile));
+        const world::VictoryConfig victory(core::assetPath(core::kVictoryFile));
         const world::AmbienceCatalog ambience =
                 world::AmbienceConfigLoader().loadFromFile(core::assetPath(core::kAmbienceFile));
         const world::ObtainedSoundCatalog obtainedSounds =
@@ -220,9 +224,10 @@ std::optional<int> Application::runGame(SessionConfig session) {
         world::SceneDescription scene = world::MapSceneAdapter(overlay).adapt(world, initialMap);
         world::Scenario scenario(config_, std::move(scene));
         sdl::MusicPlayer music;
-        PlaySession playSession(config_, scenario, *gameClient, characters, npcs, market, inventory,
+        PlaySession playSession(config_, scenario, *gameClient, characters, npcs, market,
+                                community, inventory,
                                 toolOverlay, resources, banner, digits, cursors, dialogs, font,
-                                prompt, chat, notice, nameplate, settings, worldMap,
+                                prompt, chat, notice, nameplate, settings, worldMap, victory,
                                 // Sin envoltura MockWorldClient: los enemigos
                                 // ahora los manda el server por red, y este
                                 // puntero apagado deja los disparadores de

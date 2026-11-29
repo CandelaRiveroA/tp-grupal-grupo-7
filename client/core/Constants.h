@@ -52,6 +52,8 @@ constexpr const char* kMarketRoom = "market";
 constexpr const char* kDemoCatalogMerchant = "pierre";
 constexpr const char* kNpcsFile = "npcs.toml";
 constexpr const char* kMarketFile = "market.toml";
+constexpr const char* kNpcIdCommunityCenter = "community_center";
+constexpr const char* kCommunityFile = "community.toml";
 
 constexpr const char* kCharactersFile = "characters.toml";
 constexpr const char* kEnemiesFile = "enemies.toml";
@@ -84,6 +86,8 @@ constexpr const char* kHudOverlaysFile = "ui/hud.toml";
 constexpr const char* kLightingFile = "ui/lighting.toml";
 
 constexpr const char* kWorldMapFile = "ui/world_map.toml";
+
+constexpr const char* kVictoryFile = "ui/victory.toml";
 
 constexpr const char* kAmbienceFile = "audio/ambience.toml";
 

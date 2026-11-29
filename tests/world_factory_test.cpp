@@ -536,4 +536,26 @@ TEST(WorldFactoryTest, MapRulesQueriesExposeCanonicalTopology) {
 		  required.end());
 }
 
+TEST(WorldFactoryTest, CabinBedAvoidsTopWallsAndValidates) {
+	World world = defaultWorld();
+	Map& farm = world.maps.at("farm");
+	worldmodel::MapObject second = farm.objects[0];
+	second.cell = {15, 2};
+	second.door = worldmodel::TilePos{20, 9};
+	farm.objects.push_back(second);
+	farm.rebuildCollision();
+
+	Scenario cabin = scenarioOf("cabin_walls", MapKind::Cabin, 12, 12);
+	for (int r = 0; r < 4; ++r) {
+		for (int c = 0; c < 12; ++c) {
+			cabin.collision[static_cast<std::size_t>(r * 12 + c)] =
+				true;
+		}
+	}
+	WorldFactory().addCabinMap(world, 2, cabin);
+	EXPECT_TRUE(worldmodel::WorldValidator().validate(world).empty());
+	EXPECT_EQ(world.maps.at("cabin_2").markers[0].cell,
+		  (worldmodel::TilePos{2, 7}));
+}
+
 }

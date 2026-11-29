@@ -324,13 +324,14 @@ void WorldValidator::checkObjects(const World& world, const Map& map,
 void WorldValidator::checkMarkers(const Map& map, std::vector<ValidationIssue>& issues) const {
     for (const Marker& marker: map.markers) {
         const MarkerSpec spec = rules_.markerSpec(marker.kind);
+        const TilePos origin = rules_.markerOrigin(marker.kind, marker.cell);
         if (!rules_.markerAllowedIn(map.id, marker.kind)) {
             addIssue(issues, IssueCode::UnexpectedMarker, map.id, marker.cell);
         }
-        if (!map.fits(marker.cell, 1, spec.height)) {
+        if (!map.fits(origin, spec.width, spec.height)) {
             addIssue(issues, IssueCode::MarkerOutOfBounds, map.id, marker.cell);
         } else if (spec.requiresWalkable &&
-                   !map.isAreaWalkable(marker.cell, 1, spec.height)) {
+                   !map.isAreaWalkable(origin, spec.width, spec.height)) {
             addIssue(issues, IssueCode::MarkerNotWalkable, map.id, marker.cell);
         }
     }

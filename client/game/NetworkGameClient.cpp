@@ -213,6 +213,15 @@ bool NetworkGameClient::isIncomingChat(const ServerChat& chat) const {
     return !chat.system && chat.player_id != localPlayerId_;
 }
 
+world::CropQuality NetworkGameClient::qualityFor(const uint8_t q) const {
+    // El protocolo manda 1..5 (BASE..PERFECT), alineado con CropQuality
+    // (enum 0..4). Guard: 0 o fuera de rango -> Base.
+    if (q >= 1 && q <= 5) {
+        return static_cast<world::CropQuality>(q - 1);
+    }
+    return world::CropQuality::Base;
+}
+
 void NetworkGameClient::apply(const ServerMessage& message) {
     // El chat es un evento, no estado: se aplica ya (fuera del lote).
     if (const auto* chat = std::get_if<ServerChat>(&message)) {
@@ -260,11 +269,7 @@ void NetworkGameClient::apply(const ServerMessage& message) {
 
 void NetworkGameClient::applyNow(const ServerMessage& message) {
     if (const auto* players = std::get_if<ServerWorldPlayers>(&message)) {
-        view_.worldMapPlayers.clear();
-        for (const auto& p: players->players) {
-            view_.worldMapPlayers.push_back({p.player_id, p.map_id, p.x, p.y,
-                                             p.appearance, p.player_id == localPlayerId_});
-        }
+        worldMapPlayers_ = players->players;
         return;
     }
     if (const auto* container = std::get_if<ServerContainerState>(&message)) {
@@ -303,7 +308,7 @@ void NetworkGameClient::applyNow(const ServerMessage& message) {
         furniture_.clear();
         groundEffects_.clear();
         inventory_.clear();
-        view_.worldMapPlayers.clear();
+        worldMapPlayers_.clear();
         view_.containerSlots.clear();
         view_.openContainer.reset();
         animals_.clear();
@@ -649,9 +654,7 @@ void NetworkGameClient::update(int) {
         entity.id = id;
         entity.appearance = player.appearance;
         entity.carriedContent = player.carriedContent;
-        if (const auto name = names_.find(id); name != names_.end()) {
-            entity.displayName = name->second;
-        }
+        entity.displayName = nameFor(id);
         if (usingTool) {
             entity.action = world::ActionKind::UseTool;
             entity.activeTool = player.activeTool;
@@ -714,6 +717,19 @@ void NetworkGameClient::update(int) {
     view_.obtained = std::move(obtained_);
     obtained_.clear();
     view_.giftRequest = std::exchange(giftRequest_, std::nullopt);
+    view_.worldMapPlayers.clear();
+    view_.worldMapPlayers.reserve(worldMapPlayers_.size());
+    for (const ServerMapPlayer& player: worldMapPlayers_) {
+        view_.worldMapPlayers.push_back(ViewMapPlayer{
+                player.player_id, player.map_id, player.x, player.y,
+                player.appearance, player.player_id == localPlayerId_,
+                nameFor(player.player_id)});
+    }
+}
+
+std::string NetworkGameClient::nameFor(const uint8_t playerId) const {
+    const auto name = names_.find(playerId);
+    return name != names_.end() ? name->second : std::string{};
 }
 
 const LocalWorldView& NetworkGameClient::worldState() const { return view_; }
@@ -760,6 +776,10 @@ void NetworkGameClient::requestTransfer(const ContainerTransfer& transfer) {
 
 ViewInventorySlot NetworkGameClient::inventorySlotFor(const ServerInventorySlot& slot) const {
     ViewInventorySlot view{slot.slot, slot.content_id, slot.count, slot.tradable};
+    // La calidad viaja en ServerInventorySlot.quality (1..5 BASE..PERFECT,
+    // como ServerCrop): qualityFor la traduce al enum del cliente y el HUD
+    // dibuja el sprite de esa calidad.
+    view.quality = qualityFor(slot.quality);
     if (slot.footprint_columns > 0 && slot.footprint_rows > 0) {
         view.footprint = world::GridSpan{slot.footprint_columns, slot.footprint_rows};
     }

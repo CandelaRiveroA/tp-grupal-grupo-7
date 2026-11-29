@@ -7,6 +7,7 @@
 #include "sdl/render/SpriteSheet.h"
 #include "sdl/render/TextRenderer.h"
 #include "world/HudFillLayout.h"
+#include "world/HudSlotLayout.h"
 
 namespace sdl {
 
@@ -61,8 +62,17 @@ void HudOverlayPainter::drawLabels(const std::map<std::string, int>& values) {
 			label.anchor, label.marginX, label.marginY,
 			label.boxWidth, label.boxHeight, windowWidth,
 			windowHeight);
-		text_.draw(catalog_.textFor(label, values), box, label.color,
-			   label.fontSize, label.bold);
+		const std::string text = catalog_.textFor(label, values);
+		if (!label.slotRow.has_value()) {
+			text_.draw(text, box, label.color, label.fontSize,
+				   label.bold);
+			continue;
+		}
+		for (const world::HudSlotGlyph& glyph :
+		     world::HudSlotLayout(*label.slotRow).place(text, box)) {
+			text_.draw(std::string(1, glyph.glyph), glyph.box,
+				   label.color, label.fontSize, label.bold);
+		}
 	}
 }
 

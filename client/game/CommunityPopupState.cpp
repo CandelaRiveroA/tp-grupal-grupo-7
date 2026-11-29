@@ -2,14 +2,14 @@
 
 namespace game {
 
-void CommunityPopupState::open() { open_ = true; }
+void CommunityPopupState::open() { pages_.open(); }
 
 void CommunityPopupState::close() {
-	open_ = false;
+	pages_.close();
 	helpOpen_ = false;
 }
 
-bool CommunityPopupState::isOpen() const { return open_; }
+bool CommunityPopupState::isOpen() const { return pages_.isOpen(); }
 
 void CommunityPopupState::openHelp() { helpOpen_ = true; }
 
@@ -18,10 +18,7 @@ void CommunityPopupState::closeHelp() { helpOpen_ = false; }
 bool CommunityPopupState::isHelpOpen() const { return helpOpen_; }
 
 std::size_t CommunityPopupState::pageIndex(const std::size_t pageCount) const {
-	if (pageCount == 0) {
-		return 0;
-	}
-	return pageIndex_ % pageCount;
+	return pages_.pageIndex(pageCount);
 }
 
 void CommunityPopupState::nextPage(const std::size_t pageCount) {
@@ -29,7 +26,7 @@ void CommunityPopupState::nextPage(const std::size_t pageCount) {
 		return;
 	}
 	helpOpen_ = false;
-	pageIndex_ = (pageIndex_ + 1) % pageCount;
+	pages_.nextPage(pageCount);
 }
 
 void CommunityPopupState::prevPage(const std::size_t pageCount) {
@@ -37,7 +34,7 @@ void CommunityPopupState::prevPage(const std::size_t pageCount) {
 		return;
 	}
 	helpOpen_ = false;
-	pageIndex_ = (pageIndex_ % pageCount + pageCount - 1) % pageCount;
+	pages_.prevPage(pageCount);
 }
 
 }  // namespace game

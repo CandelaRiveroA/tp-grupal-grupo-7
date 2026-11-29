@@ -13,85 +13,112 @@
 # opcional (enteros >= 0): estilos rotativos en los que aparece la
 # entrada; sin `sets` aparece en todos.
 
+[panel]
+width_fraction  = 0.66
+height_fraction = 0.8
+min_size        = [640, 560]
+max_size        = [780, 620]
+frame_pad       = 22
+bg_inset        = 10
+
+[arrows]
+size           = [36, 33]
+margin         = 14
+gap            = 12
+left_sheet     = "ui/map_arrow_left.png"
+right_sheet    = "ui/map_arrow_right.png"
+left_fallback  = "<"
+right_fallback = ">"
+font_size      = 24
+
+[colors]
+backdrop    = [0, 0, 0, 140]
+parchment   = [246, 212, 158, 255]
+wood_border = [91, 43, 22, 255]
+ink         = [62, 39, 17, 255]
+
 [popup]
-# Columnas de slots del popup; el alto sale del contenido de cada oferta
-# y el espacio que sobre se reparte arriba y abajo.
-panel_columns = 7
-inset        = 22
-columns      = 2
-title_height = 30
-section_gap  = 6
-row_height   = 58
-price_height = 18
-icon_size    = 32
-icon_gap     = 6
-label_offset_y = 4
-coin_gap     = 3
-title_size   = 20
-text_size    = 15
-title_color  = [62, 39, 17, 255]
-text_color   = [62, 39, 17, 255]
-price_color  = [120, 70, 10, 255]
+title_top           = 16
+title_height        = 24
+title_size          = 18
+counter_width       = 80
+counter_size        = 17
+header_gap          = 6
+header_height       = 38
+header_size         = 26
+content_gap         = 12
+cards_per_page      = 4
+card_height         = 64
+tiered_card_height  = 100
+card_gap            = 10
+card_pad_x          = 12
+card_pad_y          = 4
+card_border         = 2
+icon_column_width   = 76
+icon_size           = 38
+icon_gap            = 12
+label_height        = 26
+label_size          = 19
+price_width         = 96
+price_size          = 18
+coin_gap            = 4
+quality_slot_size   = 36
+quality_slot_gap    = 24
+quality_slot_pad    = 2
+quality_slot_border = 1
+quality_top_gap     = 2
+quality_price_gap   = 2
+quality_price_size  = 15
+quality_price_height = 18
 
-# Ítems con calidades (los cultivos que compra Pierre): arriba el ícono y
-# el nombre del producto (`header_height`) y debajo una línea por calidad
-# (`tier_height` de alto): estrella + nombre y, a la misma altura, la
-# moneda y el monto desde `tier_price_left` px del borde izquierdo.
-header_height   = 40
-tier_height     = 20
-tier_price_left = 100
-star_gap        = 4
+ink_muted   = [122, 82, 48, 255]
+card_bg     = [253, 232, 196, 255]
+slot_bg     = [196, 154, 102, 255]
+price_color = [120, 70, 10, 255]
 
-# Hoja de estrellas de las calidades (cada celda de 16x16; la celda de
-# cada calidad se declara en [qualities.*]).
-[popup.star]
-sheet = "ui/estrellas.png"
-cell  = [16, 16]
-drawn = [16, 16]
-
-# Moneda dibujada junto al precio (hoja de una sola celda de 9x9).
 [popup.coin]
 sheet = "Ambience/Market/save_coin.png"
 cell  = [9, 9]
 at    = [0, 0]
-drawn = [12, 12]
+drawn = [14, 14]
 
 # Título de cada lado (las claves son el vocabulario world::MarketSide).
 [sides]
 sells = "Productos en venta"
 buys  = "Productos que compro"
 
-# Calidades del producto (las claves son el vocabulario
-# world::CropQuality). `label` = nombre mostrado; `star` = celda [col, row]
-# en la hoja de estrellas (sin `star` = sin estrella, la base);
-# `multiplier` = cuánto multiplica el monto base en la oferta por defecto
-# (mock; los mismos valores que el servidor). Una oferta con
-# `qualities = true` se expande a una línea por calidad.
 [qualities.base]
-label      = "Base"
 multiplier = 1.0
 
 [qualities.good]
-label      = "Bueno"
 multiplier = 1.25
-star       = [0, 0]
 
 [qualities.excellent]
-label      = "Excelente"
 multiplier = 2.0
-star       = [1, 0]
 
 [qualities.incredible]
-label      = "Increíble"
 multiplier = 4.0
-star       = [2, 0]
 
 [qualities.perfect]
-label      = "Perfecta"
 multiplier = 8.0
-star       = [3, 0]
 
 # Cómo se llama cada producto (content_id = el del inventario).
+[[products]]
+content_id = "sword"
+label      = "Espada"
+
+[[products]]
+content_id = "watering_can"
+label      = "Regadera"
+
+[[products]]
+content_id = "pickaxe"
+label      = "Pico"
+
+[[products]]
+content_id = "shovel"
+label      = "Pala"
+
 [[products]]
 content_id = "strawberry_seeds"
 label      = "Semillas de Frutilla"
@@ -279,6 +306,7 @@ label      = "Planta 6"
 # Pierre: semillas y cultivos.
 [[merchants]]
 npc = "pierre"
+title = "Tienda de Pierre"
 
   [[merchants.offer]]
   side = "sells"
@@ -327,6 +355,7 @@ npc = "pierre"
 # Marnie: animales y sus productos. Precios MOCK.
 [[merchants]]
 npc = "marnie"
+title = "Rancho de Marnie"
 
   [[merchants.offer]]
   side = "sells"
@@ -348,10 +377,31 @@ npc = "marnie"
   content_id = "egg"
   price = 25
 
-# Clint: solo compra minerales (el producto ya extraído, el mismo que se
-# guarda en el inventario). Precios MOCK.
+# Clint: compra minerales (el producto ya extraído, el mismo que se guarda
+# en el inventario) y entrega herramientas gratis (precio 0). Precios MOCK.
 [[merchants]]
 npc = "clint"
+title = "Herrería de Clint"
+
+  [[merchants.offer]]
+  side = "sells"
+  content_id = "sword"
+  price = 0
+
+  [[merchants.offer]]
+  side = "sells"
+  content_id = "watering_can"
+  price = 0
+
+  [[merchants.offer]]
+  side = "sells"
+  content_id = "pickaxe"
+  price = 0
+
+  [[merchants.offer]]
+  side = "sells"
+  content_id = "shovel"
+  price = 0
 
   [[merchants.offer]]
   side = "buys"
@@ -378,6 +428,7 @@ npc = "clint"
 # cofre) aparece en todos. Cada set muestra 7 productos.
 [[merchants]]
 npc = "robin"
+title = "Carpintería de Robin"
 
   [[merchants.offer]]
   side = "sells"

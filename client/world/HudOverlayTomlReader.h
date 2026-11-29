@@ -29,6 +29,8 @@ private:
 	HudLabel readLabel(const tomlcfg::TomlDocument& labelDoc) const;
 	HudTokenFormat readToken(const tomlcfg::TomlDocument& tokenDoc) const;
 
+	HudSlots readSlots(const tomlcfg::TomlDocument& slotsDoc, int boxWidth) const;
+
 	SheetRegion readRegion(const tomlcfg::TomlDocument& overlayDoc) const;
 
 	// Relleno dinámico [overlay.fill]: valor 0..1, sprite del relleno y

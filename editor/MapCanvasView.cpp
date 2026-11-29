@@ -67,6 +67,10 @@ void MapCanvasView::setMap(worldmodel::Map* map) {
 	scene_->setSceneRect(layerItem_->boundingRect());
 }
 
+void MapCanvasView::setWorld(const worldmodel::World* world) {
+	layerItem_->setWorld(world);
+}
+
 void MapCanvasView::setShowCollision(bool show) {
 	layerItem_->setShowCollision(show);
 }
@@ -295,9 +299,10 @@ bool MapCanvasView::validateMarkerPlacement(worldmodel::MarkerKind kind,
 		return false;
 	}
 	const worldmodel::MarkerSpec spec = rules_.markerSpec(kind);
-	if (!map_->fits(cell, 1, spec.height) ||
+	const worldmodel::TilePos origin = rules_.markerOrigin(kind, cell);
+	if (!map_->fits(origin, spec.width, spec.height) ||
 	    (spec.requiresWalkable &&
-	     !map_->isAreaWalkable(cell, 1, spec.height))) {
+	     !map_->isAreaWalkable(origin, spec.width, spec.height))) {
 		emit placementRejected(
 			"Ubicacion no valida",
 			spec.requiresWalkable
@@ -412,8 +417,10 @@ void MapCanvasView::eraseAt(worldmodel::TilePos cell) {
 	for (auto it = map_->markers.rbegin(); it != map_->markers.rend();
 	     ++it) {
 		const worldmodel::MarkerSpec spec = rules_.markerSpec(it->kind);
+		const worldmodel::TilePos origin =
+			rules_.markerOrigin(it->kind, it->cell);
 		if (spec.erasable &&
-		    containsCell(it->cell, 1, spec.height, cell)) {
+		    containsCell(origin, spec.width, spec.height, cell)) {
 			map_->markers.erase(std::next(it).base());
 			notifyMapEdited();
 			return;
@@ -484,9 +491,12 @@ void MapCanvasView::moveAt(worldmodel::TilePos cell) {
 std::optional<MoveTarget> MapCanvasView::pickMoveTarget(
 	worldmodel::TilePos cell) const {
 	for (std::size_t i = map_->markers.size(); i-- > 0;) {
-		const int height =
-			rules_.markerSpec(map_->markers[i].kind).height;
-		if (containsCell(map_->markers[i].cell, 1, height, cell)) {
+		const auto& marker = map_->markers[i];
+		const worldmodel::MarkerSpec spec =
+			rules_.markerSpec(marker.kind);
+		const worldmodel::TilePos origin =
+			rules_.markerOrigin(marker.kind, marker.cell);
+		if (containsCell(origin, spec.width, spec.height, cell)) {
 			return MoveTarget{MoveKind::Marker, i};
 		}
 	}

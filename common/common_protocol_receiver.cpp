@@ -9,6 +9,7 @@
 ProtocolReceiver::ProtocolReceiver(SocketIO& socket):
         socket(socket),
         handlers{
+                {protocol::ClientMessageType::DonateCommunity, &ProtocolReceiver::receive_donate_community_message},
                 {protocol::ClientMessageType::GrabFurniture, &ProtocolReceiver::receive_grab_furniture_message},
                 {protocol::ClientMessageType::PlaceFurniture, &ProtocolReceiver::receive_place_furniture_message},
                 {protocol::ClientMessageType::ContainerTransfer, &ProtocolReceiver::receive_container_transfer_message},
@@ -29,6 +30,8 @@ ProtocolReceiver::ProtocolReceiver(SocketIO& socket):
                  &ProtocolReceiver::receive_toggle_walking_message},
         },
         server_handlers{
+                {ServerMessageType::SessionInfo, &ProtocolReceiver::receive_session_info_message},
+                {ServerMessageType::CommunityProgress, &ProtocolReceiver::receive_community_progress_message},
                 {ServerMessageType::ContainerState, &ProtocolReceiver::receive_container_state_message},
                 {ServerMessageType::WorldPlayers, &ProtocolReceiver::receive_world_players_message},
                 {ServerMessageType::PlayerName, &ProtocolReceiver::receive_player_name_message},
@@ -238,8 +241,12 @@ ServerInventorySlot ProtocolReceiver::receive_slot_payload() {
     if ((columns == 0) != (rows == 0)) {
         throw std::invalid_argument("Huella de inventario invalida.");
     }
+    const uint8_t side_columns = receive_uint8(), side_rows = receive_uint8();
+    if ((side_columns == 0) != (side_rows == 0) || (columns == 0 && side_columns > 0)) {
+        throw std::invalid_argument("Huella lateral de inventario invalida.");
+    }
     return ServerInventorySlot{slot, count, std::move(content_id), tradable == 1,
-                               quality, columns, rows};
+                               quality, columns, rows, side_columns, side_rows};
 }
 
 ServerMessage ProtocolReceiver::receive_obtained_message() {
@@ -315,7 +322,14 @@ ServerMessage ProtocolReceiver::receive_furniture_message() {
     if (facing > 3 || interactive > 1 || open > 1) {
         throw std::invalid_argument("Estado de mueble invalido.");
     }
-    return ServerFurniture{x, y, content, facing, interactive != 0, open != 0};
+    const uint8_t columns = receive_uint8(), rows = receive_uint8();
+    if (columns == 0 || rows == 0) throw std::invalid_argument("Huella de mueble invalida.");
+    const uint8_t side_columns = receive_uint8(), side_rows = receive_uint8();
+    if ((side_columns == 0) != (side_rows == 0)) {
+        throw std::invalid_argument("Huella lateral de mueble invalida.");
+    }
+    return ServerFurniture{x, y, content, facing, interactive != 0, open != 0,
+                           columns, rows, side_columns, side_rows};
 }
 
 ServerMessage ProtocolReceiver::receive_day_end_message() { return ServerDayEnd{}; }
@@ -576,4 +590,29 @@ ServerMessage ProtocolReceiver::receive_container_state_message() {
         result.inventory_slots.push_back(receive_slot_payload());
     }
     return result;
+}
+
+protocol::ClientMessage ProtocolReceiver::receive_donate_community_message() {
+    return protocol::DonateCommunityMessage{receive_uint8()};
+}
+
+ServerMessage ProtocolReceiver::receive_community_progress_message() {
+    ServerCommunityProgress progress;
+    progress.set_id = receive_uint8();
+    progress.completed = receive_uint8() != 0;
+    const uint8_t count = receive_uint8();
+    for (uint8_t i = 0; i < count; ++i) {
+        ServerCommunityGoal goal;
+        goal.goal_id = receive_string();
+        goal.current = receive_uint16();
+        goal.total = receive_uint16();
+        goal.completed = receive_uint8() != 0;
+        progress.goals.push_back(std::move(goal));
+    }
+    return progress;
+}
+
+ServerMessage ProtocolReceiver::receive_session_info_message() {
+    const uint8_t capacity = receive_uint8();
+    return ServerSessionInfo{capacity, receive_string()};
 }

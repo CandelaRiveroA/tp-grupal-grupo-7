@@ -5,6 +5,14 @@
 #define AUDIO_FREQUENCY 44100
 #define AUDIO_CHANNELS 2
 #define AUDIO_CHUNK_SIZE 2048
+#define AUDIO_MIX_CHANNELS 16
+
+#define AUDIO_LOOP_LOAD_FAILED "AudioPlayer: un efecto en bucle no carga y se omite"
+#define AUDIO_LOOP_NO_CHANNEL "AudioPlayer: no hay canal libre para un efecto en bucle"
+#define MUSIC_OPEN_FAILED "MusicPlayer: no se pudo abrir el audio, el lobby queda en silencio"
+#define MUSIC_TRACK_LOAD_FAILED "MusicPlayer: una pista no carga y se omite"
+#define MUSIC_AMBIENCE_LOAD_FAILED "MusicPlayer: una pista ambiente no carga y se omite"
+#define MUSIC_PLAY_FAILED "MusicPlayer: no se pudo reproducir la pista"
 
 // Músicas de fondo (relativas a core::soundPath).
 #define MUSIC_MENU_THEME_FILE "music/menu_theme.ogg"

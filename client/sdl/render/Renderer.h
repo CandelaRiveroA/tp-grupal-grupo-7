@@ -60,7 +60,7 @@ public:
 	// entra a una escena o cuando cambia su contenido, no por frame.
 	void prepareScene(const world::SceneDescription& scene);
 
-	// NPCs de la sala actual: se dibujan antes de las entidades.
+	// NPCs de la sala actual: se ordenan por profundidad junto a las entidades.
 	void setNpcs(const std::vector<const world::NpcDef*>& npcs);
 	// Cuadro actual de los NPCs animados (cofres), por id.
 	// También lo usan los muebles animados colocados (clave
@@ -102,6 +102,28 @@ public:
 	const PlayerAppearancePainter& appearancePainter() const;
 
 private:
+	struct DepthDrawContext {
+		const world::SceneDescription& scene;
+		const game::LocalWorldView& view;
+		const game::ViewMotion& motion;
+		const game::ActionResolver& actionResolver;
+		int animationTick;
+		const Viewport& viewport;
+		const world::ScenePixelMapper& mapper;
+		const world::NpcCells& npcCells;
+	};
+
+	using DepthDrawer = void (Renderer::*)(std::uint32_t,
+						const DepthDrawContext&);
+
+	void drawDepthElement(std::uint32_t index,
+			      const DepthDrawContext& context);
+	void drawDepthFurniture(std::uint32_t index,
+				const DepthDrawContext& context);
+	void drawDepthEntity(std::uint32_t index,
+			     const DepthDrawContext& context);
+	void drawDepthNpc(std::uint32_t index, const DepthDrawContext& context);
+
 	void drawResource(const game::ViewResource& resource,
 			  const world::ScenePixelMapper& mapper,
 			  const Viewport& viewport);
@@ -151,6 +173,7 @@ private:
 	// Orden de dibujo en profundidad del frame (elementos de pie y
 	// entidades); se reutiliza para no reservar memoria por frame.
 	world::DepthOrder depth_;
+	std::map<world::DepthKind, DepthDrawer> depthDrawers_;
 	game::ViewSpatialIndex viewIndex_;
 	bool sceneIndexReady_ = false;
 

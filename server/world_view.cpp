@@ -1,4 +1,5 @@
 #include "world_view.h"
+#include "domain/furniture/furniture_catalog.h"
 
 #include <map>
 #include <optional>
@@ -38,6 +39,15 @@ std::string content_id_for(ItemID id) {
 
     const auto it = content_ids.find(id);
     return it != content_ids.end() ? it->second : "";
+}
+
+std::string content_id_for(ItemID id, uint16_t model) {
+    const auto* def = FurnitureCatalog::find(id, model);
+    return def ? def->content_id : content_id_for(id);
+}
+
+std::string content_id_for(const Item& item) {
+    return content_id_for(item.get_id(), item.get_model_id());
 }
 
 static ResourceDamage damage_for(uint8_t hits_taken, uint8_t hits_to_destroy) {
@@ -81,7 +91,7 @@ std::vector<ServerMessage> WorldView::sync(const World& world, uint8_t player_id
         const Player& player = world.get_player(id);
         const Item* held = player.peek_equipped_item();
         out.push_back(ServerPlayerHeld{
-                id, held && held->can_be_traded() ? content_id_for(held->get_id()) : ""});
+                id, held && held->can_be_traded() ? content_id_for(*held) : ""});
         out.push_back(ServerStatus(id, player.get_x(), player.get_y(), player.get_facing(),
                                    player.get_appearance(),
                                    player.get_health(), player.get_max_health(),
@@ -103,7 +113,8 @@ std::vector<ServerMessage> WorldView::sync(const World& world, uint8_t player_id
             if (soil == SoilState::WATERED) {
                 out.push_back(ServerGroundEffect{x, y, GroundEffect::Watered});
             }
-            for (const IEntity* entity: scene.get_entity_at(x, y)) {
+            for (const auto& held: scene.get_cell(x, y).entities) {
+                const IEntity* entity = held.get();
                 if (const auto animal = entity->animal_snapshot()) {
                     out.push_back(ServerAnimal{animal->id, animal->kind, x, y, animal->facing,
                                                animal->ready_to_milk});
@@ -131,12 +142,18 @@ std::vector<ServerMessage> WorldView::sync(const World& world, uint8_t player_id
                 } else if (snap->kind == CellSnapshot::Kind::Furniture) {
                     // El mueble va como ServerFurniture: el cliente no debe
                     // tratarlo como un ítem del piso recogible.
-                    out.push_back(ServerFurniture{x, y, content_id_for(snap->item),
-                            entity->furniture_facing(), world.container_available(player_id, x, y),
-                            world.container_in_use(scene_id, x, y)});
+                    const auto* def = FurnitureCatalog::find(snap->item, entity->get_model_id());
+                    const std::string content = def ? def->content_id : content_id_for(snap->item);
+                    const bool container = entity->container_inventory() != nullptr;
+                    const bool interactive = container ? world.container_available(player_id, x, y) : def != nullptr;
+                    out.push_back(ServerFurniture{x, y, content, entity->furniture_facing(),
+                            interactive, world.container_in_use(scene_id, x, y),
+                            def ? def->columns : uint8_t{1}, def ? def->rows : uint8_t{1},
+                            def ? def->side_columns : uint8_t{0}, def ? def->side_rows : uint8_t{0}});
                 } else {
                     const bool interactive = entity->pickup_on_take();
-                    out.push_back(ServerDropped{x, y, content_id_for(snap->item), interactive});
+                    const auto* def = FurnitureCatalog::find(snap->item, entity->get_model_id());
+                    out.push_back(ServerDropped{x, y, def ? def->content_id : content_id_for(snap->item), interactive});
                 }
             }
         }
@@ -169,8 +186,17 @@ std::vector<ServerMessage> WorldView::sync(const World& world, uint8_t player_id
         }
     }
     out.push_back(ServerGold{world.get_player(player_id).get_gold()});
-    out.push_back(ServerGold{world.get_player(player_id).get_gold()});
     // Cierra el lote: el cliente aplica todo recién al ver este mensaje.
+    for (uint8_t id = 1; id <= 5; ++id) {
+        const auto set = static_cast<CommunitySet>(id);
+        const auto& center = world.get_community_center();
+        ServerCommunityProgress progress{id, center.is_set_completed(set), {}};
+        for (const auto& goal: center.goals_for(set)) {
+            const uint16_t current = progress.completed ? goal.total : goal.current;
+            progress.goals.push_back({goal.id, current, goal.total, current >= goal.total});
+        }
+        out.push_back(std::move(progress));
+    }
     out.push_back(ServerSyncEnd{});
     return out;
 }
@@ -178,10 +204,11 @@ std::vector<ServerMessage> WorldView::sync(const World& world, uint8_t player_id
 ServerInventorySlot WorldView::inventory_slot(const Inventory& inventory, uint8_t slot) const {
     const Item* item = inventory.peek_item(slot);
     if (item == nullptr) return {slot, 0, "", false};
-    const uint8_t footprint = item->get_id() == ItemID::CHEST ? 1 : 0;
+    const auto* def = FurnitureCatalog::find(item->get_id(), item->get_model_id());
     // get_quality() es virtual: Product devuelve la calidad real;
     // Item base devuelve Quality::BASE = 1 (herramientas, minerales).
-    return {slot, inventory.get_amount(slot), content_id_for(item->get_id()),
+    return {slot, inventory.get_amount(slot), content_id_for(*item),
             item->can_be_traded(), static_cast<uint8_t>(item->get_quality()),
-            footprint, footprint};
+            def ? def->columns : uint8_t{0}, def ? def->rows : uint8_t{0},
+            def ? def->side_columns : uint8_t{0}, def ? def->side_rows : uint8_t{0}};
 }

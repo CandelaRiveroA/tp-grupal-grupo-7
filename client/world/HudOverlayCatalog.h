@@ -7,6 +7,7 @@
 
 #include "world/AnchorLayout.h"
 #include "world/Color.h"
+#include "world/PixelBox.h"
 #include "world/SpriteVisual.h"
 
 namespace world {
@@ -79,6 +80,17 @@ struct HudTokenFormat {
 	std::vector<std::string> names;
 };
 
+struct HudSlots {
+	int count = 0;
+	int x = 0;
+	int width = 0;
+};
+
+struct HudSlotGlyph {
+	PixelBox box;
+	char glyph = '0';
+};
+
 // Una etiqueta de texto del HUD: una plantilla con {tokens} dibujada en
 // una caja anclada a la ventana (sin cámara). Qué dice cada token lo
 // manda la fuente de estado; cómo se muestra lo dice `tokens`.
@@ -94,6 +106,7 @@ struct HudLabel {
 	bool bold = false;
 	Color color = Color{0, 0, 0, 255};
 	std::map<std::string, HudTokenFormat> tokens;
+	std::optional<HudSlots> slotRow = std::nullopt;
 };
 
 // Catálogo de overlays de HUD, en el orden en que se dibujan. Datos puros

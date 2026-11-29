@@ -25,6 +25,7 @@ public:
     //Para persistencia
     const Item* get_item() const;
     uint8_t get_amount() const;
+    uint16_t get_model_id() const override;
 };
 
 #endif  // DROPPED_ITEM_H

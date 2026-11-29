@@ -60,17 +60,17 @@ void WorldMapPainter::draw(const std::string& activeExterior,
 	const auto it = exteriors_.find(activeExterior);
 	const std::string title =
 		(it != exteriors_.end()) ? it->second.title : activeExterior;
-	text_.draw(title, layout.titleBox(), config_.modal.inkColor,
+	text_.draw(title, layout.titleBox(), config_.modal.shell.inkColor,
 		   config_.titleFontSize, true);
 
 	if (it != exteriors_.end() && it->second.texture.has_value()) {
 		SDL2pp::Texture& tex = *it->second.texture;
 		modalPainter_.fillRect(layout.mapBorderBox(),
-				       config_.modal.woodBorderColor);
+				       config_.modal.shell.woodBorderColor);
 		modalPainter_.drawTexture(tex, layout.mapRect());
 	} else {
 		text_.draw(config_.unavailableText, layout.mapRect(),
-			   config_.modal.inkColor, config_.unavailableFontSize);
+			   config_.modal.shell.inkColor, config_.unavailableFontSize);
 	}
 
 	modalPainter_.drawArrows(layout.modal());
@@ -105,9 +105,9 @@ void WorldMapPainter::drawPinHead(const game::WorldMapPin& pin,
 
 	const world::Color& ringColor =
 		pin.isLocal ? config_.localRingColor
-			    : config_.modal.woodBorderColor;
+			    : config_.modal.shell.woodBorderColor;
 	modalPainter_.fillRect(outerBox, ringColor);
-	modalPainter_.fillRect(innerBox, config_.modal.parchmentColor);
+	modalPainter_.fillRect(innerBox, config_.modal.shell.parchmentColor);
 	appearancePainter_.drawHead(pin.appearance,
 				    SDL2pp::Rect(innerBox.x, innerBox.y,
 						 innerBox.width,
@@ -125,8 +125,8 @@ void WorldMapPainter::drawPinLabel(const game::WorldMapPin& pin,
 		pin.displayName, config_.pinLabel.fontSize,
 		config_.pinLabel.bold, config_.pinLabel.font);
 	const world::PixelBox box = layout.pinLabelBox(outerBox, textWidth);
-	modalPainter_.fillRect(box, config_.modal.parchmentColor);
-	text_.draw(pin.displayName, box, config_.modal.inkColor,
+	modalPainter_.fillRect(box, config_.modal.shell.parchmentColor);
+	text_.draw(pin.displayName, box, config_.modal.shell.inkColor,
 		   config_.pinLabel.fontSize, config_.pinLabel.bold,
 		   config_.pinLabel.font);
 }

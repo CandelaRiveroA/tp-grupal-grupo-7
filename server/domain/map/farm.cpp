@@ -91,3 +91,10 @@ void Farm::add_crop(std::unique_ptr<Crop> crop) {
     set_entity_at(x, y, std::move(crop));
     crops.push_back(raw_ptr);
 }
+
+std::size_t Farm::mature_crops() {
+    for (Crop* crop: crops) {
+        crop->mature();
+    }
+    return crops.size();
+}

@@ -63,6 +63,10 @@ int TomlConfigReader::nonNegativeInt(const std::string& key) const {
 	return value;
 }
 
+int TomlConfigReader::signedInt(const std::string& key) const {
+	return doc_.getInt(key);
+}
+
 int TomlConfigReader::intOr(const std::string& key, const int fallback) const {
 	return doc_.hasKey(key) ? doc_.getInt(key) : fallback;
 }
@@ -75,6 +79,22 @@ bool TomlConfigReader::boolOr(const std::string& key,
 double TomlConfigReader::fraction(const std::string& key) const {
 	const double value = doc_.getDouble(key);
 	if (value <= 0.0 || value > 1.0) {
+		throw ConfigError(ConfigErrorKind::InvalidValue, pathFor(key));
+	}
+	return value;
+}
+
+double TomlConfigReader::positiveDouble(const std::string& key) const {
+	const double value = doc_.getDouble(key);
+	if (value <= 0.0) {
+		throw ConfigError(ConfigErrorKind::InvalidValue, pathFor(key));
+	}
+	return value;
+}
+
+double TomlConfigReader::nonNegativeDouble(const std::string& key) const {
+	const double value = doc_.getDouble(key);
+	if (value < 0.0) {
 		throw ConfigError(ConfigErrorKind::InvalidValue, pathFor(key));
 	}
 	return value;

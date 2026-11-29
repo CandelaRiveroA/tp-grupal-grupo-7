@@ -16,12 +16,12 @@ class TomlDocument;
 
 namespace world {
 
+class TomlConfigReader;
+
 // Cómo se presenta una calidad ([qualities.*] en market.toml): su
 // nombre, su estrella (sin estrella = ninguna) y el multiplicador con el
 // que la oferta por defecto (mock) deriva su monto del monto base.
 struct MarketQualityStyle {
-	std::string label;
-	std::optional<SheetCell> star;
 	double multiplier = 1.0;
 };
 
@@ -46,6 +46,8 @@ public:
 	// ¿El NPC tiene una oferta por defecto declarada en market.toml?
 	bool hasMerchant(const std::string& npcId) const;
 
+	const std::string& titleOf(const std::string& npcId) const;
+
 	// Presentación de una calidad; nullptr si market.toml no la declara.
 	const MarketQualityStyle* qualityOf(CropQuality quality) const;
 
@@ -68,6 +70,7 @@ private:
 	};
 
 	void readStyle(const tomlcfg::TomlDocument& doc);
+	void requireCardsFit(const TomlConfigReader& popup) const;
 	void readSides(const tomlcfg::TomlDocument& doc);
 	void readQualities(const tomlcfg::TomlDocument& doc);
 	void readProducts(const tomlcfg::TomlDocument& doc);
@@ -85,6 +88,8 @@ private:
 	std::map<MarketSide, std::string> sideTitles_;
 	std::map<CropQuality, MarketQualityStyle> qualities_;
 	std::map<std::string, std::string> labels_;
+	std::map<std::string, std::string> titles_;
+	std::string emptyTitle_;
 	std::map<std::string, std::vector<DefaultEntry>> defaults_;
 };
 

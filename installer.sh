@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Instalador / desinstalador del TP Final - Grupo 7.
 # Uso:
-#   sudo ./installer.sh             -> descarga main de GitHub e instala
+#   sudo ./installer.sh             -> descarga develop de GitHub e instala
 #   sudo ./installer.sh --local     -> instala el proyecto junto al script
 #   sudo ./installer.sh --uninstall -> desinstala
 
@@ -162,8 +162,8 @@ ok "Paso 0 - Completado"
 if [[ $LOCAL -eq 0 ]]; then
     TMP_SRC="$(mktemp -d /tmp/taller-clone-XXXXXX)"
     trap 'rm -rf "$TMP_SRC"' EXIT
-    info "Clonando repositorio desde GitHub (rama main)..."
-    git clone --depth 1 --branch main "$REPO_URL" "$TMP_SRC"
+    info "Clonando repositorio desde GitHub (rama develop)..."
+    git clone --depth 1 --branch develop "$REPO_URL" "$TMP_SRC"
     SRC_DIR="$TMP_SRC"
     ok "Repositorio clonado"
 else

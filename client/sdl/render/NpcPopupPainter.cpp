@@ -1,31 +1,48 @@
 #include "sdl/render/NpcPopupPainter.h"
 
-#include <SDL2pp/SDL2pp.hh>
-
-#include "core/Constants.h"
-#include "sdl/render/SpriteSheet.h"
+#include "sdl/render/ModalShellPainter.h"
 #include "sdl/render/TextRenderer.h"
+#include "world/NpcPopupLayout.h"
 
 namespace sdl {
 
-NpcPopupPainter::NpcPopupPainter(SdlContext& context, TextRenderer& text)
-	: text_(text), sheets_(context) {}
+NpcPopupPainter::NpcPopupPainter(SdlContext& context,
+				 InventoryHud& inventoryHud,
+				 TextRenderer& text, SheetCache& sheets)
+	: context_(context),
+	  inventoryHud_(inventoryHud),
+	  text_(text),
+	  sprites_(sheets) {}
 
-void NpcPopupPainter::draw(const world::NpcDef& npc,
-			   const world::PixelBox& panel) {
+void NpcPopupPainter::draw(const world::NpcDef& npc, const int screenW,
+			   const int screenH) {
 	const world::NpcPopupStyle& style = npc.popup;
-	const world::PixelBox portrait =
-		style.placePortrait(npc.portrait.fit(style.portraitBox(panel)));
-	SpriteSheet& sheet = sheets_.sheet(
-		npc.portrait.sheet, core::assetPath(npc.portrait.sheet),
-		npc.portrait.cellWidth, npc.portrait.cellHeight);
-	sheet.drawBlock(npc.portrait.at.column, npc.portrait.at.row,
-			npc.portrait.span.columns, npc.portrait.span.rows,
-			SDL2pp::Rect(portrait.x, portrait.y, portrait.width,
-				     portrait.height));
-
-	text_.drawLeftWrapped(npc.text, style.textBox(panel), style.textColor,
+	const int textHeight = text_.wrappedHeight(
+		npc.text, style.textSize, style.textWidth, style.lineGap);
+	const world::NpcPopupLayout layout(screenW, screenH, style, textHeight);
+	ModalShellPainter(context_, inventoryHud_, style.shell)
+		.drawShell(layout.shell(), screenW, screenH);
+	drawPortrait(npc.portrait, layout.portraitBox());
+	text_.drawLeftWrapped(npc.text, layout.textBox(), style.textColor,
 			      style.textSize, style.lineGap);
+}
+
+void NpcPopupPainter::drawPortrait(const world::NpcPortrait& portrait,
+				   const world::PixelBox& box) {
+	const world::FramedPortrait boxes =
+		portrait.framedBoxes(portrait.fit(box));
+	if (boxes.frame.has_value()) {
+		const world::PortraitFrame& frame = *portrait.frame;
+		sprites_.drawRegion(frame.sheet,
+				    world::PixelSize{frame.cellWidth, frame.cellHeight},
+				    world::SheetRegion(world::SheetCell(0, 0), 1, 1),
+				    *boxes.frame);
+	}
+	sprites_.drawRegion(
+		portrait.sheet, world::PixelSize{portrait.cellWidth, portrait.cellHeight},
+		world::SheetRegion(world::SheetCell(portrait.at.column, portrait.at.row),
+				   portrait.span.columns, portrait.span.rows),
+		boxes.portrait);
 }
 
 }

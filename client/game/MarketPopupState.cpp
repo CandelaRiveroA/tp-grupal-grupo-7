@@ -4,47 +4,36 @@
 
 namespace game {
 
-MarketPopupState::MarketPopupState(const world::MarketCatalog& catalog,
-				   const world::InventoryLayout& inventory)
-	: catalog_(catalog), inventory_(inventory), resolver_(catalog) {}
+MarketPopupState::MarketPopupState(const world::MarketCatalog& catalog)
+	: resolver_(catalog), paging_(catalog.style().card.perPage) {}
 
 void MarketPopupState::open(const world::MarketOffer& offer) {
-	std::vector<world::MarketSection> sections =
-		resolver_.sectionsFrom(offer);
-	if (sections.empty()) {
+	std::vector<world::MarketPage> pages = paging_.pagesFrom(resolver_.sectionsFrom(offer));
+	if (pages.empty()) {
 		return;
 	}
-	const world::MarketPopupStyle& style = catalog_.style();
-	panelGrid_ = world::GridSpan{
-		style.panelColumns,
-		inventory_.rowsFitting(style.contentHeight(sections))};
-	sections_ = std::move(sections);
+	pages_ = std::move(pages);
 	merchantId_ = offer.merchantId;
-	open_ = true;
+	state_.resetPage();
+	state_.open();
 }
 
 void MarketPopupState::close() {
-	open_ = false;
+	state_.close();
 	merchantId_.clear();
-	sections_.clear();
+	pages_.clear();
 }
 
-bool MarketPopupState::isOpen() const { return open_; }
+bool MarketPopupState::isOpen() const { return state_.isOpen(); }
 
-const std::string& MarketPopupState::merchantId() const {
-	return merchantId_;
-}
+const std::string& MarketPopupState::merchantId() const { return merchantId_; }
 
-const std::vector<world::MarketSection>& MarketPopupState::sections() const {
-	return sections_;
-}
+const std::vector<world::MarketPage>& MarketPopupState::pages() const { return pages_; }
 
-world::GridSpan MarketPopupState::panelGrid() const { return panelGrid_; }
+std::size_t MarketPopupState::pageIndex() const { return state_.pageIndex(pages_.size()); }
 
-world::PixelBox MarketPopupState::panel(const int windowWidth,
-					const int windowHeight) const {
-	return inventory_.centeredBox(windowWidth, windowHeight,
-				      panelGrid_.columns, panelGrid_.rows);
-}
+void MarketPopupState::nextPage() { state_.nextPage(pages_.size()); }
+
+void MarketPopupState::prevPage() { state_.prevPage(pages_.size()); }
 
 }

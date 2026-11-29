@@ -10,7 +10,9 @@ namespace core {
 
 constexpr int kWindowWidth = 960;
 constexpr int kWindowHeight = 700;
-constexpr const char* kWindowTitle = "TP Final — Grupo 7";
+constexpr const char* kWindowTitle = "Stardew Valley - Pandamitos";
+constexpr const char* kWindowIconFile = "taller_client_icon.png";
+constexpr const char* kWindowIconResource = ":/ui/window_icon.png";
 
 constexpr int kTargetFps = 60;
 
@@ -86,6 +88,12 @@ constexpr const char* kHudOverlaysFile = "ui/hud.toml";
 constexpr const char* kLightingFile = "ui/lighting.toml";
 
 constexpr const char* kWorldMapFile = "ui/world_map.toml";
+
+constexpr const char* kVictoryFile = "ui/victory.toml";
+
+constexpr const char* kAmbienceFile = "audio/ambience.toml";
+
+constexpr const char* kObtainedSoundsFile = "audio/obtained.toml";
 
 // ==== Chat ====
 

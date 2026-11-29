@@ -29,6 +29,11 @@ inline constexpr const char* kKeyOverlayTarget = "target";
 inline constexpr const char* kActionPopup = "popup";
 inline constexpr const char* kActionEnterMap = "enter_map";
 
+inline constexpr const char* kKeyOverlayWindows = "windows";
+inline constexpr const char* kKeyOverlayWindowDay = "day";
+inline constexpr const char* kKeyOverlayWindowNight = "night";
+inline constexpr const char* kKeyOverlayWindowTileset = "tileset";
+
 // [[maps.<id>.elements]]: decoraciones iniciales de un mapa.
 inline constexpr const char* kKeyOverlayMaps = "maps";
 

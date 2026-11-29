@@ -1,6 +1,7 @@
 <RCC>
     <qresource prefix="/">
         <file>ui.qss</file>
+        <file alias="ui/window_icon.png">../../../assets/taller_client_icon.png</file>
         <file alias="ui/title/atlas.png">ui/TitleButtons.es-ES..png</file>
         <file alias="ui/title/username_plate.png">ui/username_plate.png</file>
         <file alias="ui/join/ok.png">ui/join_ok.png</file>

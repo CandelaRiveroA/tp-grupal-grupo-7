@@ -45,9 +45,14 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
                          const world::NameplateLayout& nameplate,
                          const world::SettingsLayout& settings,
                          const world::WorldMapConfig& worldMap,
+                         const world::VictoryConfig& victory,
                          const world::HudOverlayCatalog& hudOverlays,
                          const world::HudOverlayCatalog& lighting,
+                         const world::MapIdSet& unlitMaps,
                          const world::CharacterPalettes& palettes,
+                         const world::AmbienceCatalog& ambience,
+                         const world::ObtainedSoundCatalog& obtainedSounds,
+                         core::AmbienceMusic& music,
                          game::EnemyTestTrigger* enemyTestTrigger,
                          const std::string& worldPath,
                          std::string initialSceneId,
@@ -84,16 +89,18 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         renderer_(sdlContext_, characters, toolOverlay, resources, inventory_.content,
                   farm_.ground(), farm_.crops(), palettes),
         digitPainter_(sdlContext_, digits),
-        inventoryHud_(sdlContext_, inventory_, digitPainter_),
-        bannerHud_(sdlContext_, banner, inventory_.slotDrawWidth()),
         textRenderer_(sdlContext_, font),
+        inventoryHud_(sdlContext_, inventory_, digitPainter_, textRenderer_),
+        bannerHud_(sdlContext_, banner, inventory_.slotDrawWidth()),
         hudOverlayPainter_(sdlContext_, textRenderer_, hudOverlays),
         lightingPainter_(sdlContext_, textRenderer_, lighting),
+        nightLight_(unlitMaps),
         bannerQueue_(banner.durationTicks, banner.maxVisible),
         input_(inventory_.count),
         screens_(sdlContext_, renderer_, audio_, scenario, camera_.viewport()),
         motion_(characters),
         actionSounds_(characters),
+        sessionSounds_(obtainedSounds),
         farmSelection_(inventory_.traits),
         enterSelection_(scenario.scene(), scenario.scene().cellPixelSize),
         enteredFronts_{{game::EnterSource::Element, &PlaySession::drawElementFront},
@@ -122,10 +129,15 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         promptLayout_(prompt),
         buttonPainter_(sdlContext_, promptLayout_),
         promptPainter_(textRenderer_, promptLayout_, buttonPainter_),
-        npcPopupPainter_(sdlContext_, textRenderer_),
+        npcPopupPainter_(sdlContext_, inventoryHud_, textRenderer_, renderer_.sheets()),
         closeButtonPainter_(sdlContext_),
-        marketPopupPainter_(sdlContext_, textRenderer_),
-        marketPopup_(market, inventory_),
+        marketPopupPainter_(sdlContext_, inventoryHud_, textRenderer_, renderer_.sheets(),
+                            inventory_.content, farm_.crops(), market.style()),
+        marketPopup_(market),
+        marketActions_{
+                {world::MarketControl::PrevPage, &PlaySession::prevMarketPage},
+                {world::MarketControl::NextPage, &PlaySession::nextMarketPage},
+        },
         communityResolver_(community),
         communityPopupPainter_(sdlContext_, inventoryHud_, textRenderer_, renderer_.sheets(),
                                inventory_.content, farm_.crops(), characters_, communityCatalog_),
@@ -151,6 +163,10 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         settings_(settingsLayout_.defaultVolumes()),
         settingsPainter_(sdlContext_, textRenderer_, buttonPainter_, digitPainter_,
                          settingsLayout_),
+        victoryConfig_(victory),
+        victoryPopup_(),
+        victoryPopupPainter_(sdlContext_, inventoryHud_, textRenderer_,
+                             renderer_.appearancePainter(), victoryConfig_),
         resourceSounds_{
                 {game::ResourceAudioEvent::Hit, sdl::SoundId::MineralHit},
                 {game::ResourceAudioEvent::Broke, sdl::SoundId::MineralCrack},
@@ -162,7 +178,11 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         commandSounds_{
                 {game::InputCommand::Kind::ToggleSettings, sdl::SoundId::Cancel},
                 {game::InputCommand::Kind::ChatCancel, sdl::SoundId::Cancel},
-        } {
+        },
+        ambienceCatalog_(ambience),
+        music_(music),
+        ambienceAudio_(music_, audio_),
+        ambience_(ambienceCatalog_, ambienceAudio_) {
     worldMap_.configureFromSources(sources_.byPriority(), worldMapExteriors(worldMap));
     // El volumen elegido de cada categoría rige desde el primer sonido.
     audioMixer_.apply(settings_.volumes());
@@ -191,12 +211,14 @@ bool PlaySession::run() {
         }
     });
     loop.run();
+    ambience_.stop();
     return leaving;
 }
 
 void PlaySession::tick(int iteration) {
     gameClient_.update(iteration);
     const game::LocalWorldView& state = gameClient_.worldState();
+    settings_.setMultiplayer(state.matchCapacity > 1);
     const world::DialogData* thanks = dialogCatalog_.find(world::Indication::GiftThanks);
     giftThanks_.update(state.giftAcceptedPlayers,
                        thanks ? thanks->animation.durationTicks() : 0);
@@ -214,9 +236,26 @@ void PlaySession::tick(int iteration) {
     // El reloj del server decide la etapa del día y lo que muestra el HUD.
     dayPhase_.setClock(state.dayNumber, state.clockMinutes);
     dayPhase_.advance();
-    if (chatCue_.update(state.incomingChatVersion)) {
-        audio_.play(sdl::SoundId::NewMessage);
+    ambience_.update(sceneSwitcher_.id(), dayPhase_.clockValues().at(game::kClockHourKey));
+    for (const sdl::SoundId sound: sessionSounds_.soundsFor(state)) {
+        audio_.play(sound);
     }
+
+    if (victoryPopup_.observe(state, sdlContext_.width(), sdlContext_.height(),
+                              victoryConfig_.confetti)) {
+        if (input_.chatOpen()) {
+            closeChat();
+        }
+        npcPopup_ = nullptr;
+        dropContainer();
+        lastNpcId_.clear();
+        marketPopup_.close();
+        communityPopup_.close();
+        worldMap_.close();
+        settings_.close();
+        audio_.play(sdl::SoundId::VictoryWon);
+    }
+    ambience_.silenceMusic(victoryPopup_.isOpen());
 
     // Se terminó el día: se cierra todo y la pantalla se funde a negro y SE
     // QUEDA ahí con el popup del nuevo día hasta que despierten todos. Ahí
@@ -234,6 +273,7 @@ void PlaySession::tick(int iteration) {
         communityPopup_.close();
         worldMap_.close();
         settings_.close();
+        victoryPopup_.close();
         popupState_.hide();
         sceneTransition_.changeTo(sceneSwitcher_.id(), true);
         // El cambio de escena lo decide el server (ServerMapChange) al
@@ -293,6 +333,7 @@ void PlaySession::tick(int iteration) {
         // Sin popups locales durante la transición.
         communityPopup_.close();
         settings_.close();
+        victoryPopup_.close();
         // El amanecer manda: con el chat abierto el OK queda intocable
         // (los comandos se drenan y el modo texto come los clicks).
         if (input_.chatOpen()) {
@@ -322,7 +363,7 @@ void PlaySession::tick(int iteration) {
         } else {
             renderer_.drawWorld(scene(), presentation, motion_, actionResolver_, iteration,
                                 camera_.viewport(), dayPhase_.phase());
-            lightingPainter_.draw({}, dayPhase_.nightFactor());
+            drawNightLight();
             drawNameplates(presentation, iteration);
         }
         sdlContext_.fillRect(SDL2pp::Rect(0, 0, sdlContext_.width(), sdlContext_.height()),
@@ -365,6 +406,7 @@ void PlaySession::tick(int iteration) {
         communityPopup_.close();
         worldMap_.close();
         settings_.close();
+        victoryPopup_.close();
         if (lastSleeping_ == 0) {
             voted_ = false;
         }
@@ -385,6 +427,7 @@ void PlaySession::tick(int iteration) {
         worldMap_.close();
         pendingGiftSenderId_ = state.giftRequest->senderId;
         settings_.close();
+        victoryPopup_.close();
         popupState_.showGiftReceived(state.giftRequest->senderName);
     }
 
@@ -488,7 +531,7 @@ void PlaySession::tick(int iteration) {
         }
         if (command.kind == game::InputCommand::Kind::OpenCatalog) {
             if (worldMap_.isOpen() || settings_.modal() || communityPopup_.isOpen() ||
-                openContainer_ != nullptr) {
+                victoryPopup_.isOpen() || openContainer_ != nullptr) {
                 continue;
             }
             // DEMO (tecla B): catálogo de prueba, sin pasar por el NPC.
@@ -506,10 +549,10 @@ void PlaySession::tick(int iteration) {
             }
             continue;
         }
-        // Con un popup abierto (NPC, catálogo, metas, configuración o cofre) el
+        // Con un popup abierto (NPC, catálogo, metas, configuración, victoria o cofre) el
         // mundo está bloqueado: el resto de las intenciones se descartan.
         if (npcPopup_ != nullptr || marketPopup_.isOpen() || communityPopup_.isOpen() ||
-            settings_.modal() || openContainer_ != nullptr) {
+            settings_.modal() || victoryPopup_.isOpen() || openContainer_ != nullptr) {
             continue;
         }
         if (popupState_.modal()) {
@@ -595,10 +638,9 @@ void PlaySession::tick(int iteration) {
     }
 
     // Obtención: evento que manda la fuente (no se deduce del
-    // cambio visual). Dispara el sonido y el cartel al mismo tiempo.
-    for (std::size_t i = 0; i < state.obtained.size(); ++i) {
-        audio_.play(sdl::SoundId::MineralObtained);
-        bannerQueue_.push(state.obtained[i].contentId);
+    // cambio visual).
+    for (const game::ViewObtained& obtained: state.obtained) {
+        bannerQueue_.push(obtained.contentId);
     }
 
     // Sonidos del mundo (los cues de los animales): los emite la fuente
@@ -648,7 +690,7 @@ void PlaySession::tick(int iteration) {
 
     // Luz nocturna: es el corte mundo/HUD. Todo lo anterior es mundo
     // (queda tintado); todo lo posterior es interfaz fija (no).
-    lightingPainter_.draw({}, dayPhase_.nightFactor());
+    drawNightLight();
     // Nombres bajo los pies: siguen a la cámara pero van después de la luz
     // nocturna, así no se oscurecen.
     drawNameplates(presentation, iteration);
@@ -705,6 +747,9 @@ void PlaySession::tick(int iteration) {
                               worldMap_.pinsForActive(state.worldMapPlayers),
                               sdlContext_.width(), sdlContext_.height());
     }
+    if (victoryPopup_.isOpen()) {
+        victoryPopupPainter_.draw(victoryPopup_, state, sdlContext_.width(), sdlContext_.height());
+    }
 
     // El puntero: la variante la decide el estado de juego (si hay algo
     // interactivo bajo el cursor); el painter solo dibuja.
@@ -717,6 +762,10 @@ void PlaySession::tick(int iteration) {
     // el click sobre un elemento entrable lo mete/saca (presentación
     // local) y se consume ahí.
     for (const game::PointerClick& click: input_.takeClicks()) {
+        if (victoryPopup_.isOpen()) {
+            handleVictoryClick(click);
+            continue;
+        }
         // Con la configuración o el mapa abiertos solo cuentan sus controles.
         if (settings_.modal()) {
             handleSettingsClick(click);
@@ -742,8 +791,11 @@ void PlaySession::tick(int iteration) {
             handleContainerClick(world::PixelPoint{click.x, click.y}, state, iteration);
             continue;
         }
-        // El popup de un NPC o el del catálogo se cierra con ESC.
-        if (npcPopup_ != nullptr || marketPopup_.isOpen()) {
+        if (marketPopup_.isOpen()) {
+            handleMarketClick(click);
+            continue;
+        }
+        if (npcPopup_ != nullptr) {
             continue;
         }
         const world::PixelPoint screenClick{click.x, click.y};
@@ -805,16 +857,23 @@ void PlaySession::tick(int iteration) {
             }
         }
 
-        // Modal: con el popup abierto el mundo está bloqueado; el resto
-        // de los clicks no hace nada (se drenan para que no se disparen
-        // en cascada al cerrar).
-        if (popupState_.modal()) {
+        if (popupState_.modal() || input_.chatOpen()) {
             continue;
         }
         if (inventory_.isOverTrash(sdlContext_.width(), sdlContext_.height(), screenClick)) {
             if (activeSlotOccupied(state)) {
                 gameClient_.requestDiscard(
                         game::InventoryDiscard{player_.activeSlot(), game::kDiscardAmount});
+            }
+            continue;
+        }
+        // Con un mueble en la mano el click lo coloca donde muestra la
+        // vista previa; si ese lugar no es válido no pasa nada (y no
+        // se usa la herramienta).
+        if (const std::optional<game::PlacementSpot>& spot = placement_.spot()) {
+            if (spot->valid) {
+                player_.place(spot->source, spot->facing);
+                orientation_.reset();
             }
             continue;
         }
@@ -840,8 +899,7 @@ void PlaySession::tick(int iteration) {
             npcPopup_ = npc;
             // Conserva el comerciante seleccionado para el flujo local del chat.
             lastNpcId_ = npc->id;
-            if (npc->id == "pierre" || npc->id == "marnie" ||
-                npc->id == "clint" || npc->id == "robin") {
+            if (marketCatalog_.hasMerchant(npc->id)) {
                 player_.interact();
             }
             continue;
@@ -880,6 +938,12 @@ void PlaySession::tick(int iteration) {
         if (clicked.kind == game::PickTarget::Kind::Furniture) {
             if (isInteractive(clicked, state)) {
                 const game::ViewFurniture& furniture = state.placedFurniture[clicked.index];
+                // Solo la cama es transitable: caminar hacia un mueble sólido
+                // nunca llega (el servidor rechaza el paso) y deja el
+                // auto-movimiento trabado. Levantar muebles es con Take.
+                if (furniture.contentId != "bed") {
+                    continue;
+                }
                 const game::ViewEntity& local = state.entities[game::kLocalPlayerIndex];
                 if (local.cellX == furniture.cellX && local.cellY == furniture.cellY) {
                     player_.interact();
@@ -899,16 +963,6 @@ void PlaySession::tick(int iteration) {
             player_.interact();
             continue;
         }
-        // Con un mueble en la mano el click lo coloca donde muestra la
-        // vista previa; si ese lugar no es válido no pasa nada (y no
-        // se usa la herramienta).
-        if (const std::optional<game::PlacementSpot>& spot = placement_.spot()) {
-            if (spot->valid) {
-                player_.place(spot->source, spot->facing);
-                orientation_.reset();
-            }
-            continue;
-        }
         player_.useToward(cells.toCell(worldClick), pressed);
     }
 
@@ -923,7 +977,13 @@ void PlaySession::tick(int iteration) {
     const bool worldBlocked = isWorldBlocked();
     const world::NpcDef* hoveredNpc = npcCatalog_.npcAt(
             sceneSwitcher_.id(), worldCursor, scene().cellPixelSize, npcCells);
-    if (settings_.modal()) {
+    if (victoryPopup_.isOpen()) {
+        const world::VictoryLayout layout(sdlContext_.width(), sdlContext_.height(),
+                                          victoryConfig_);
+        cursorKind = layout.hitsContinue(mousePoint.x, mousePoint.y)
+                ? world::CursorKind::Interactive
+                : world::CursorKind::Normal;
+    } else if (settings_.modal()) {
         cursorKind = overSettingsControl(mousePoint) ? world::CursorKind::Interactive :
                                                        world::CursorKind::Normal;
     } else if (worldMap_.isOpen()) {
@@ -933,6 +993,10 @@ void PlaySession::tick(int iteration) {
                 : world::CursorKind::Normal;
     } else if (communityPopup_.isOpen()) {
         cursorKind = overCommunityControl(mousePoint)
+                ? world::CursorKind::Interactive
+                : world::CursorKind::Normal;
+    } else if (marketPopup_.isOpen()) {
+        cursorKind = marketControlAt(mousePoint) != world::MarketControl::None
                 ? world::CursorKind::Interactive
                 : world::CursorKind::Normal;
     } else if (popupState_.modal()) {
@@ -1069,6 +1133,7 @@ void PlaySession::changeScene(const std::string& room) {
     lastNpcId_.clear();
     marketPopup_.close();
     communityPopup_.close();
+    victoryPopup_.close();
     renderer_.prepareScene(current);
     renderer_.setNpcs(npcCatalog_.forRoom(room));
     enterSelection_.reindex(current, current.cellPixelSize);
@@ -1114,7 +1179,8 @@ void PlaySession::toggleSettings() {
     // Cerrar siempre se puede; abrir no si otro popup ya bloquea el mundo.
     const bool otherPopup = npcPopup_ != nullptr || marketPopup_.isOpen() ||
                             popupState_.modal() || worldMap_.isOpen() ||
-                            communityPopup_.isOpen() || openContainer_ != nullptr;
+                            communityPopup_.isOpen() || victoryPopup_.isOpen() ||
+                            openContainer_ != nullptr;
     if (!settings_.isOpen() && otherPopup) {
         return;
     }
@@ -1136,17 +1202,20 @@ void PlaySession::drawSettings() {
 }
 
 bool PlaySession::overSettingsControl(const world::PixelPoint& point) const {
-    const world::SettingsBoxes boxes = settingsLayout_.boxes(settingsPanel());
+    const world::SettingsBoxes boxes = settingsLayout_.boxes(settingsPanel(), settings_.isMultiplayer());
     return settingsLayout_.onQrButton(boxes, point) ||
            settingsLayout_.onLeaveButton(boxes, point) ||
            settingsLayout_.sliderAt(boxes, point).has_value();
 }
 
 void PlaySession::handleSettingsClick(const game::PointerClick& click) {
-    const world::SettingsBoxes boxes = settingsLayout_.boxes(settingsPanel());
+    const world::SettingsBoxes boxes = settingsLayout_.boxes(settingsPanel(), settings_.isMultiplayer());
     const world::PixelPoint point{click.x, click.y};
     if (settingsLayout_.onQrButton(boxes, point)) {
         settings_.requestQr();
+        if (settings_.takeQrRequest()) {
+            settings_.setQrCode(gameClient_.worldState().joinCode);
+        }
         return;
     }
     if (settingsLayout_.onLeaveButton(boxes, point)) {
@@ -1158,6 +1227,10 @@ void PlaySession::handleSettingsClick(const game::PointerClick& click) {
         settings_.beginDrag(*category);
         setVolumeFromPointer(*category, click.x);
     }
+}
+
+void PlaySession::drawNightLight() {
+    lightingPainter_.draw({}, nightLight_.intensityAt(sceneSwitcher_.id(), dayPhase_.nightFactor()));
 }
 
 void PlaySession::dragSettingsSlider() {
@@ -1173,7 +1246,7 @@ void PlaySession::dragSettingsSlider() {
 }
 
 void PlaySession::setVolumeFromPointer(const world::SoundCategory category, const int x) {
-    const world::SettingsBoxes boxes = settingsLayout_.boxes(settingsPanel());
+    const world::SettingsBoxes boxes = settingsLayout_.boxes(settingsPanel(), settings_.isMultiplayer());
     for (const world::VolumeRowBoxes& row: boxes.volume) {
         if (row.category == category) {
             settings_.setVolume(category, settingsLayout_.slider.percentAt(row.track, x));
@@ -1198,16 +1271,10 @@ void PlaySession::eraseLastCodepoint(std::string& text) {
 }
 
 void PlaySession::drawNpcPopup() {
-    // Mismo panel que el popup del inventario, con la grilla y el
-    // contenido que declara el NPC.
     if (npcPopup_ == nullptr) {
         return;
     }
-    const world::GridSpan grid = npcPopup_->popup.grid;
-    const world::PixelBox panel = inventory_.centeredBox(
-            sdlContext_.width(), sdlContext_.height(), grid.columns, grid.rows);
-    inventoryHud_.drawPanel(panel, grid.columns, grid.rows);
-    npcPopupPainter_.draw(*npcPopup_, panel);
+    npcPopupPainter_.draw(*npcPopup_, sdlContext_.width(), sdlContext_.height());
 }
 
 void PlaySession::drawContainerPopup(const game::LocalWorldView& view, const int iteration) {
@@ -1377,7 +1444,7 @@ void PlaySession::openMarketFromView(const game::LocalWorldView& view) {
     // un NPC si lo hubiera) y reemplaza la oferta abierta si es de otro
     // comerciante. Se ignora con un popup modal, el mapa abierto o si no se puede interactuar con el mercader.
     if (!view.marketOffer.has_value() || popupState_.modal() || worldMap_.isOpen() ||
-        communityPopup_.isOpen() || settings_.modal() ||
+        communityPopup_.isOpen() || settings_.modal() || victoryPopup_.isOpen() ||
         !canInteractWithMerchant(view.marketOffer->merchantId, view)) {
         return;
     }
@@ -1393,7 +1460,8 @@ void PlaySession::openMarketFromView(const game::LocalWorldView& view) {
 
 bool PlaySession::isWorldBlocked() const {
     return npcPopup_ != nullptr || marketPopup_.isOpen() || communityPopup_.isOpen() ||
-           settings_.modal() || worldMap_.isOpen() || openContainer_ != nullptr;
+           settings_.modal() || worldMap_.isOpen() || victoryPopup_.isOpen() ||
+           openContainer_ != nullptr;
 }
 
 void PlaySession::drawCommunityPopup(const game::LocalWorldView& view, const int iteration) {
@@ -1459,18 +1527,40 @@ void PlaySession::nextCommunityPage() {
     communityPopup_.nextPage(communityCatalog_.sets().size());
 }
 
-void PlaySession::donateToCommunity() { gameClient_.donateToCommunityCenter(); }
+void PlaySession::donateToCommunity() {
+    const auto& sets = communityCatalog_.sets();
+    if (sets.empty()) return;
+    const auto& active = sets[communityPopup_.pageIndex(sets.size())];
+    if (active.donatable) {
+        gameClient_.donateToCommunityCenter(static_cast<uint8_t>(active.id));
+    }
+}
 
 void PlaySession::drawMarketCatalog() {
     if (!marketPopup_.isOpen()) {
         return;
     }
-    const world::GridSpan grid = marketPopup_.panelGrid();
-    const world::PixelBox panel = marketPopup_.panel(sdlContext_.width(), sdlContext_.height());
-    inventoryHud_.drawPanel(panel, grid.columns, grid.rows);
-    marketPopupPainter_.draw(marketCatalog_.style(), marketPopup_.sections(), panel,
-                             inventory_.content);
+    marketPopupPainter_.draw(marketPopup_.pages(), marketPopup_.pageIndex(),
+                             marketCatalog_.titleOf(marketPopup_.merchantId()),
+                             sdlContext_.width(), sdlContext_.height());
 }
+
+world::MarketControl PlaySession::marketControlAt(const world::PixelPoint& point) const {
+    const world::MarketPopupLayout layout(sdlContext_.width(), sdlContext_.height(),
+                                          marketCatalog_.style());
+    return layout.controlAt(point.x, point.y, marketPopup_.pages().size());
+}
+
+void PlaySession::handleMarketClick(const game::PointerClick& click) {
+    const auto action = marketActions_.find(marketControlAt(world::PixelPoint{click.x, click.y}));
+    if (action != marketActions_.end()) {
+        (this->*(action->second))();
+    }
+}
+
+void PlaySession::prevMarketPage() { marketPopup_.prevPage(); }
+
+void PlaySession::nextMarketPage() { marketPopup_.nextPage(); }
 
 void PlaySession::updateCamera(const game::LocalWorldView& view, const game::ViewMotion& motion,
                                int iteration) {
@@ -1486,6 +1576,10 @@ bool PlaySession::activeSlotOccupied(const game::LocalWorldView& view) const {
 }
 
 bool PlaySession::closeOverlay(const int iteration) {
+    if (victoryPopup_.isOpen()) {
+        victoryPopup_.close();
+        return true;
+    }
     if (closeContainer(iteration)) {
         return true;
     }
@@ -1537,23 +1631,22 @@ bool PlaySession::isInteractive(const game::PickTarget& target,
     // El estado dice qué es interactivo; esto solo lo lee.
     if (target.kind == game::PickTarget::Kind::Furniture) {
         const game::ViewFurniture& furniture = view.placedFurniture[target.index];
-        // La cama se toca solo de cerca (como los edificios): su caja es
-        // grande y el click lejos no debe caminar hasta ella. El resto de
-        // los muebles interactivos (el cofre) lo dice la vista.
-        if (furniture.contentId != "bed") {
+        const world::NpcDef* prop = furnitureGeometry_.prop(furniture.contentId);
+        if (prop == nullptr || !prop->furnitureEnter.has_value()) {
             return furniture.interactive;
         }
         if (view.entities.empty()) {
             return false;
         }
-        const world::SpriteVisual* visual = inventory_.content.find(furniture.contentId);
-        if (visual == nullptr) {
+        const std::optional<world::FurnitureShape> shape = furnitureGeometry_.shapeOf(
+                furniture.contentId, world::GridCell{furniture.cellX, furniture.cellY},
+                world::ScenePixelMapper(scene().cellPixelSize));
+        if (!shape.has_value()) {
             return false;
         }
         const game::ViewEntity& local = view.entities[game::kLocalPlayerIndex];
-        return game::AreaProximity(game::kInteractRing).around(
-                world::GridCell{furniture.cellX, furniture.cellY - visual->rows + 1},
-                world::GridSpan{visual->cols, visual->rows}, local.cellX, local.cellY);
+        return game::AreaProximity(game::kInteractRing).around(shape->topLeft, shape->cells,
+                                                               local.cellX, local.cellY);
     }
     if (target.kind == game::PickTarget::Kind::Entity) {
         return view.entities[target.index].interactive;
@@ -1577,6 +1670,15 @@ bool PlaySession::isGiftTarget(const game::PickTarget& target,
         return false;
     }
     if (view.entities[target.index].kind != world::CreatureKind::Player) {
+        return false;
+    }
+    // El regalo es cuerpo a cuerpo: el mismo anillo que usa el servidor
+    // para armar el pedido. Sin esto el click lejano abre el popup y el
+    // emisor se queda esperando una respuesta que nunca llega.
+    const game::ViewEntity& local = view.entities[game::kLocalPlayerIndex];
+    const game::ViewEntity& other = view.entities[target.index];
+    if (!game::AreaProximity(game::kInteractRing).around(
+            {local.cellX, local.cellY}, {1, 1}, other.cellX, other.cellY)) {
         return false;
     }
     // Solo se ofrece con algo transferible en el casillero activo: lo dice
@@ -1605,6 +1707,14 @@ std::vector<std::string> PlaySession::worldMapExteriors(const world::WorldMapCon
         ids.push_back(exterior.id);
     }
     return ids;
+}
+
+void PlaySession::handleVictoryClick(const game::PointerClick& click) {
+    const world::VictoryLayout layout(sdlContext_.width(), sdlContext_.height(), victoryConfig_);
+    if (layout.hitsContinue(click.x, click.y)) {
+        audio_.play(sdl::SoundId::Cancel);
+        victoryPopup_.close();
+    }
 }
 
 }  // namespace core

@@ -420,3 +420,25 @@ TEST(MarnieAnimalsTest, PierrePagaLaCalidadDelCultivoAlVender) {
     EXPECT_EQ(p.get_gold(), 5400);
     EXPECT_FALSE(p.can_extract_items(ItemID::STRAWBERRY, 1));
 }
+
+TEST(MarnieAnimalsTest, ClintEntregaHerramientasGratis) {
+    World world(16, 16);
+    world.add_player(1, std::make_unique<Player>(1, 12, 5, "town"));
+    commands::MerchantCommands commands;
+    const auto offer = commands.offer_for(world, 1);
+    ASSERT_TRUE(offer.has_value());
+    EXPECT_EQ(offer->merchant_id, "clint");
+    std::set<std::string> tools;
+    for (const auto& entry: offer->entries) {
+        if (entry.side != ServerMarketSide::Sells) continue;
+        EXPECT_TRUE(entry.has_price);
+        EXPECT_EQ(entry.price, 0);
+        tools.insert(entry.content_id);
+    }
+    EXPECT_EQ(tools, (std::set<std::string>{"pickaxe", "shovel", "watering_can", "sword"}));
+
+    const auto gold = world.get_player(1).get_gold();
+    const std::string reply = commands.comprar(world, 1, {"pico", "1"});
+    EXPECT_NE(reply.find("Compra exitosa"), std::string::npos) << reply;
+    EXPECT_EQ(world.get_player(1).get_gold(), gold);
+}

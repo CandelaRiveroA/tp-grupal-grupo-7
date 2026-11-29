@@ -56,7 +56,7 @@ MatchSeat MatchesMonitor::joinLocked(MatchEntry& entry, const std::string& usern
     entry.characters[player_id] = characterName;
     ++entry.players;
     ++entry.next_player_id;
-    return MatchSeat{LobbyStatus::Ok, player_id, &entry.events, entry.worldName};
+    return MatchSeat{LobbyStatus::Ok, player_id, &entry.events, entry.worldName, entry.capacity};
 }
 
 MatchSeat MatchesMonitor::create(const std::string& codeMatch, const std::string& worldName,

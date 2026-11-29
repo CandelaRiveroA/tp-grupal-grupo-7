@@ -16,6 +16,9 @@ public:
 	void add(const worldmodel::Map& map, SceneDescription& scene) const;
 
 private:
+	void addWindow(const std::string& kind, const GridCell& cell,
+		       SceneDescription& scene) const;
+
 	const WorldOverlay& overlay_;
 };
 

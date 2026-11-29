@@ -41,6 +41,17 @@ struct RoleBehavior {
 	std::string target;
 };
 
+struct WindowArt {
+	std::string tileset;
+	GridCell sheetCell;
+};
+
+struct WindowOverlay {
+	GridSpan span;
+	WindowArt day;
+	WindowArt night;
+};
+
 // Datos del cliente que completan el mundo del editor (overlay.toml):
 // DATOS puros, sin SDL. El editor decide DÓNDE está cada cosa; esto
 // dice cómo se escala, cómo cambia de noche y qué decoraciones iniciales
@@ -58,6 +69,7 @@ struct WorldOverlay {
 	// Comportamiento del click por rol del editor ("market",
 	// "community_center", ...).
 	std::map<std::string, RoleBehavior> roles;
+	std::map<std::string, WindowOverlay> windows;
 	// Decoraciones iniciales por id de mapa, en orden de dibujo.
 	std::map<std::string, std::vector<ElementPlacement>> mapElements;
 };

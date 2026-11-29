@@ -310,4 +310,126 @@ TEST(BroadcastNetworkTest, IntencionesSDLSeEncolanComoMensajesDelProtocolo) {
     EXPECT_TRUE(peer.afterMatched());
 }
 
+TEST(BroadcastNetworkTest, CentroSincronizaProgresoYEnviaLaDonacionDelLote) {
+    MockSocket wire;
+    ProtocolSender sender(wire);
+    sender.send_welcome(ServerWelcome{1, "ad"});
+    sender.send_server_message(ServerReset{});
+    sender.send_server_message(ServerMapChange{"town"});
+    sender.send_server_message(ServerCommunityProgress{3, false,
+            {{"milk", 2, 5, false}, {"egg", 10, 10, true}}});
+    sender.send_server_message(ServerCommunityProgress{5, true, {{"money", 10000, 10000, true}}});
+    sender.send_server_message(ServerSyncEnd{});
+    sender.send_server_message(ServerWorldPlayers{{{1, "town", 11, 13, {}}}});
+    BroadcastPeer peer(wire.sent_bytes(), {}, {16, 3});
+    const world::CharacterCatalog characters;
+    game::NetworkGameClient client(Socket("127.0.0.1", peer.port()), 1, characters, "Ana");
+    client.update(0);
+    const auto& sets = client.worldState().communitySets;
+    ASSERT_EQ(sets.size(), 2u);
+    EXPECT_EQ(sets[0].setId, 3);
+    EXPECT_FALSE(sets[0].completed);
+    ASSERT_EQ(sets[0].goals.size(), 2u);
+    EXPECT_EQ(sets[0].goals[0].goalId, "milk");
+    EXPECT_EQ(sets[0].goals[0].current, 2);
+    EXPECT_EQ(sets[0].goals[0].total, 5);
+    EXPECT_TRUE(sets[0].goals[1].completed);
+    EXPECT_TRUE(sets[1].completed);
+    client.donateToCommunityCenter(3);
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+    while (!peer.afterMatched() && std::chrono::steady_clock::now() < deadline) {
+        std::this_thread::yield();
+    }
+    EXPECT_TRUE(peer.afterMatched());
+    while (client.worldState().worldMapPlayers.empty() && std::chrono::steady_clock::now() < deadline) {
+        client.update(1);
+        std::this_thread::yield();
+    }
+    ASSERT_EQ(client.worldState().worldMapPlayers.size(), 1u);
+    EXPECT_EQ(client.worldState().communitySets.size(), 2u);
+}
+
+TEST(BroadcastNetworkTest, CodigoCooperativoUsaCapacidadAunqueSoloHayaUnJugador) {
+    MockSocket wire;
+    ProtocolSender sender(wire);
+    sender.send_welcome(ServerWelcome{1, "ad2"});
+    sender.send_server_message(ServerSessionInfo{2, "granja_ana"});
+    sender.send_server_message(ServerReset{});
+    sender.send_server_message(ServerMapChange{"farm"});
+    sender.send_server_message(ServerStatus{1, 1, 1, Direction::DOWN, {}, 100, 100, 10000, 10000, 0});
+    sender.send_server_message(ServerWorldPlayers{{{1, "farm", 1, 1, {}}}});
+    sender.send_server_message(ServerFurniture{2, 3, "sillon_1", 1, true, false, 3, 1});
+    sender.send_server_message(ServerSyncEnd{});
+    BroadcastPeer peer(wire.sent_bytes(), {}, {15, 0, 2, 0, 3});
+    const world::CharacterCatalog characters;
+    game::NetworkGameClient client(Socket("127.0.0.1", peer.port()), 1, characters, "Ana");
+    client.update(0);
+    const auto& view = client.worldState();
+    EXPECT_EQ(view.matchCapacity, 2);
+    EXPECT_EQ(view.joinCode, "granja_ana");
+    EXPECT_EQ(view.entities.size(), 1u);
+    ASSERT_EQ(view.placedFurniture.size(), 1u);
+    EXPECT_EQ(view.placedFurniture[0].footprint.columns, 3);
+    EXPECT_EQ(view.placedFurniture[0].footprint.rows, 1);
+    client.requestGrab({"sillon_1", {2, 3}});
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+    while (!peer.afterMatched() && std::chrono::steady_clock::now() < deadline) std::this_thread::yield();
+    EXPECT_TRUE(peer.afterMatched());
+}
+
+TEST(BroadcastNetworkTest, MundoIndividualNoExponeCodigoEnLaVista) {
+    MockSocket wire;
+    ProtocolSender sender(wire);
+    sender.send_welcome(ServerWelcome{1, "ad"});
+    sender.send_server_message(ServerSessionInfo{1, "no debe mostrarse"});
+    sender.send_server_message(ServerReset{});
+    sender.send_server_message(ServerMapChange{"farm"});
+    sender.send_server_message(ServerSyncEnd{});
+    BroadcastPeer peer(wire.sent_bytes());
+    const world::CharacterCatalog characters;
+    game::NetworkGameClient client(Socket("127.0.0.1", peer.port()), 1, characters, "Ana");
+    client.update(0);
+    EXPECT_EQ(client.worldState().matchCapacity, 1);
+    EXPECT_TRUE(client.worldState().joinCode.empty());
+}
+
+TEST(BroadcastNetworkTest, HuellaLateralLlegaAlInventarioContenedorYMuebleColocado) {
+    MockSocket wire;
+    ProtocolSender sender(wire);
+    sender.send_welcome(ServerWelcome{1, "ad"});
+    sender.send_server_message(ServerReset{});
+    sender.send_server_message(ServerMapChange{"farm"});
+    const ServerInventorySlot slot{0, 1, "sillon_1", true, 1, 3, 1, 2, 2};
+    sender.send_server_message(slot);
+    ServerContainerState storage;
+    storage.open = true;
+    storage.x = 4;
+    storage.y = 4;
+    storage.inventory_slots.push_back(slot);
+    sender.send_server_message(storage);
+    sender.send_server_message(ServerFurniture{4, 5, "sillon_1", 1, true, false, 3, 1, 2, 2});
+    sender.send_server_message(ServerSyncEnd{});
+    BroadcastPeer peer(wire.sent_bytes());
+    const world::CharacterCatalog characters;
+    game::NetworkGameClient client(Socket("127.0.0.1", peer.port()), 1, characters, "Ana");
+    client.update(0);
+    const auto& view = client.worldState();
+    ASSERT_EQ(view.inventory.size(), 1u);
+    ASSERT_TRUE(view.inventory[0].sideFootprint.has_value());
+    EXPECT_EQ(view.inventory[0].sideFootprint->columns, 2);
+    EXPECT_EQ(view.inventory[0].sideFootprint->rows, 2);
+    ASSERT_EQ(view.containerSlots.size(), 1u);
+    ASSERT_TRUE(view.containerSlots[0].sideFootprint.has_value());
+    EXPECT_EQ(view.containerSlots[0].sideFootprint->rows, 2);
+    ASSERT_EQ(view.placedFurniture.size(), 1u);
+    ASSERT_TRUE(view.placedFurniture[0].sideFootprint.has_value());
+    EXPECT_EQ(view.placedFurniture[0].sideFootprint->columns, 2);
+    EXPECT_EQ(view.placedFurniture[0].sideFootprint->rows, 2);
+    const world::ContentTraits traits;
+    game::CarrySelection carry(traits);
+    carry.observe(view, 0);
+    ASSERT_TRUE(carry.heldSideFootprint().has_value());
+    EXPECT_EQ(carry.heldSideFootprint()->columns, 2);
+}
+
 }  // namespace

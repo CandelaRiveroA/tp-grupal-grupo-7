@@ -212,7 +212,30 @@ drawn = [15, 16]
 
 ---
 
-## 7. Cómo cambiar la barra
+## 7. Números de casilla (`[slot_label]`)
+
+Opcional. Muestra el número de acceso rápido (`1`..`9`, `"0"` para la casilla 10) en la esquina superior izquierda de cada casilla de la barra inferior (nunca en cofres ni grillas de popup).
+
+```toml
+[slot_label]
+font   = "pixel_operator"
+size   = 26
+bold   = false
+color  = [62, 39, 17, 235]
+offset = [6, 2]
+```
+
+| Campo    | Tipo               | Obligatorio | Descripción                                             |
+|----------|--------------------|-------------|---------------------------------------------------------|
+| `font`   | string             | no          | Nombre de cara en `ui/text.toml` (por defecto `"default"`) |
+| `size`   | int (`> 0`)        | sí          | Tamaño base de la fuente (se multiplica por `ui_scale`) |
+| `bold`   | bool               | no          | Negrita (por defecto `false`)                           |
+| `color`  | `[r, g, b, a]`     | sí          | Color RGBA (`0..255` por canal)                         |
+| `offset` | `[dx, dy]`         | no          | Margen base desde la esquina superior izquierda del slot |
+
+---
+
+## 8. Cómo cambiar la barra
 
 - **Mover o reescalar:** editá `scale`, `margin` o `anchor` en `[bar]`.
 - **Achicar/agrandar todo junto:** cambiá `ui_scale` en `[bar]`.

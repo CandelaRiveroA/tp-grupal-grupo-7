@@ -116,6 +116,7 @@ struct ViewInventorySlot {
     // ítems del jugador son muebles no es dato fijo del cliente. Sin
     // valor = no se coloca.
     std::optional<world::GridSpan> footprint = std::nullopt;
+    std::optional<world::GridSpan> sideFootprint = std::nullopt;
 };
 
 // Evento puntual del tick: la fuente informa que el jugador OBTUVO un
@@ -251,6 +252,7 @@ struct ViewFurniture {
     // huella de arriba es la de frente: de costado se gira.
     world::FurnitureFacing facing = world::FurnitureFacing::Front;
     bool open = false;
+    std::optional<world::GridSpan> sideFootprint = std::nullopt;
 };
 
 // Progreso de una meta (ítem) de un set del Centro Comunitario. `goalId`
@@ -292,6 +294,8 @@ struct ViewNotice {
 };
 
 struct LocalWorldView {
+    uint8_t matchCapacity = 1;
+    std::string joinCode;
     std::vector<ViewEntity> entities;
     std::vector<ViewResource> resources;
     std::vector<ViewObtained> obtained;
@@ -383,7 +387,7 @@ struct LocalWorldView {
 
     // Sube solo con los mensajes que llegan de OTRO jugador: no cuenta lo
     // que mandó el local (el servidor se lo devuelve) ni los avisos de
-    // sistema. Lo lee ChatCue para avisar con un sonido.
+    // sistema.
     int incomingChatVersion = 0;
 
     // Suma un contenido al inventario (la regla genérica: apila por

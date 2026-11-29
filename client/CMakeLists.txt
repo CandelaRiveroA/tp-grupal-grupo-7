@@ -91,13 +91,18 @@ target_sources(taller_client
     sdl/render/CloseButtonPainter.cpp
     sdl/render/MarketPopupPainter.cpp
     sdl/render/CommunityPopupPainter.cpp
+    sdl/render/ModalShellPainter.cpp
     sdl/render/PagedModalPainter.cpp
+    sdl/render/SpriteDrawer.cpp
+    sdl/render/QualitySlotsPainter.cpp
     sdl/render/WorldMapPainter.cpp
+    sdl/render/VictoryPopupPainter.cpp
     sdl/render/ChatPainter.cpp
     sdl/input/InputManager.cpp
     sdl/audio/AudioPlayer.cpp
     sdl/audio/AudioMixer.cpp
     sdl/audio/MusicPlayer.cpp
+    sdl/audio/AmbienceAudio.cpp
     PUBLIC
     # .h files (los headers con Q_OBJECT van acá: AUTOMOC los necesita)
     core/Application.h
@@ -108,6 +113,9 @@ target_sources(taller_client
     core/PlaySession.h
     core/FarmConstants.h
     core/ToolUseSounds.h
+    core/ObtainedSounds.h
+    core/SessionSounds.h
+    core/AmbienceMusic.h
     core/ActionSounds.h
     core/StartupSequence.h
     core/StartupScreens.h
@@ -161,7 +169,7 @@ target_sources(taller_client
     client_receiver.h
     game/FootstepCue.h
     game/ResourceAudioCue.h
-    game/ChatCue.h
+    game/ValueChangeCue.h
     game/ObtainedBannerQueue.h
     game/NoticeQueue.h
     world/NoticeLayout.h
@@ -190,6 +198,7 @@ target_sources(taller_client
     game/MarketPopupState.h
     game/SettingsState.h
     game/WorldMapState.h
+    game/VictoryPopupState.h
     game/MarketSetCycle.h
     game/PropAnimator.h
     game/SlotStacker.h
@@ -251,11 +260,22 @@ target_sources(taller_client
     world/CreatureKindNames.h
     world/WorldMapConfig.h
     world/WorldMapLayout.h
+    world/VictoryLayout.h
     world/PagedModal.h
+    world/NpcPopupLayout.h
+    world/QualitySlotRow.h
+    world/MarketKeys.h
+    world/MarketPaging.h
+    world/MarketPopupLayout.h
+    game/PagedModalState.h
+    sdl/render/SpriteDrawer.h
+    sdl/render/QualitySlotsPainter.h
     world/AnchorLayout.h
     world/HudOverlayCatalog.h
     world/HudOverlayTomlReader.h
     world/HudFillLayout.h
+    world/HudSlotLayout.h
+    world/HudKeys.h
     world/HudOverlayConfigLoader.h
     world/SceneDescription.h
     world/SceneKeys.h
@@ -301,8 +321,10 @@ target_sources(taller_client
     sdl/render/ButtonPainter.h
     sdl/render/DigitPainter.h
     sdl/render/SettingsPainter.h
+    sdl/render/ModalShellPainter.h
     sdl/render/PagedModalPainter.h
     sdl/render/WorldMapPainter.h
+    sdl/render/VictoryPopupPainter.h
     sdl/render/ChatPainter.h
     sdl/input/InputManager.h
     sdl/audio/AudioCatalog.h
@@ -310,6 +332,20 @@ target_sources(taller_client
     sdl/audio/AudioPlayer.h
     sdl/audio/AudioMixer.h
     sdl/audio/MusicPlayer.h
+    sdl/audio/AmbienceAudio.h
+    game/AmbienceOutput.h
+    game/AmbienceDirector.h
+    world/AmbienceCatalog.h
+    world/MapIdSet.h
+    world/MapIdSetReader.h
+    world/MapIdSetLoader.h
+    world/AmbienceConfigLoader.h
+    world/HourWindow.h
+    world/AudioKeys.h
+    world/TomlKeys.h
+    game/NightLight.h
+    world/ObtainedSoundCatalog.h
+    world/ObtainedSoundConfigLoader.h
     sdl/log/Logger.h
     )
 

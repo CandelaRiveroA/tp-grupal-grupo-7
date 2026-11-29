@@ -34,11 +34,13 @@ public:
 	// La huella del mueble sostenido (nullopt si lo sostenido no es un
 	// mueble): la manda la fuente en el slot, no un TOML.
 	const std::optional<world::GridSpan>& heldFootprint() const;
+	const std::optional<world::GridSpan>& heldSideFootprint() const;
 
 private:
 	const world::ContentTraits& traits_;
 	std::optional<std::string> held_;
 	std::optional<world::GridSpan> heldFootprint_;
+	std::optional<world::GridSpan> heldSideFootprint_;
 };
 
 }

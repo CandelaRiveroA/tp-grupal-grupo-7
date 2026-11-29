@@ -1,5 +1,6 @@
 #include "world/MapObjectAdapter.h"
 
+#include <algorithm>
 #include <string>
 #include <utility>
 
@@ -96,8 +97,12 @@ ElementPlacement MapObjectAdapter::placementFor(
 	placement.draw = {DrawMode::Single, drawScale, drawScale};
 	placement.at = {object.cell.column, object.cell.row};
 	placement.span = {object.width, object.height};
-	// Lo que el editor coloca "de pie" tapa a quien pasa detrás.
-	placement.depthSorted = true;
+	// Solo se ordenan en profundidad los objetos "de pie" (estructuras o
+	// decoraciones con alguna celda bloqueada); las decoraciones planas
+	// caminables (césped, flores, caminos) van siempre debajo del jugador.
+	placement.depthSorted =
+		object.role != worldmodel::ObjectRole::Decoration ||
+		hasBlockedCell(object);
 	return placement;
 }
 
@@ -179,6 +184,14 @@ void MapObjectAdapter::addStructure(const worldmodel::MapObject& object,
 		structure.target = behavior->second.target;
 	}
 	scene.structures.push_back(std::move(structure));
+}
+
+bool MapObjectAdapter::hasBlockedCell(
+	const worldmodel::MapObject& object) const {
+	return object.blocked ||
+	       std::any_of(object.collisionGrid.begin(),
+			   object.collisionGrid.end(),
+			   [](bool cell) { return cell; });
 }
 
 }

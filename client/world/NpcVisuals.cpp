@@ -76,38 +76,18 @@ PixelBox NpcPortrait::fit(const PixelBox& box) const {
 			box.y + (box.height - height) / 2, width, height};
 }
 
-PixelBox NpcPopupStyle::areaBox(const PixelBox& panel,
-				const NpcGridBox& area, const int inset) const {
-	const int slotWidth = panel.width / grid.columns;
-	const int slotHeight = panel.height / grid.rows;
-	return PixelBox{
-		panel.x + area.at.column * slotWidth + inset,
-		panel.y + area.at.row * slotHeight + inset,
-		std::max(1, area.span.columns * slotWidth - 2 * inset),
-		std::max(1, area.span.rows * slotHeight - 2 * inset)};
-}
-
-PixelBox NpcPopupStyle::portraitBox(const PixelBox& panel) const {
-	return areaBox(panel, portrait, portraitInset);
-}
-
-PixelBox NpcPopupStyle::placePortrait(const PixelBox& fitted) const {
-	const int width = std::max(
-		1, static_cast<int>(fitted.width * portraitScale + 0.5));
-	const int height = std::max(
-		1, static_cast<int>(fitted.height * portraitScale + 0.5));
-	return PixelBox{fitted.x + portraitOffset.x,
-			fitted.y - (height - fitted.height) / 2 + portraitOffset.y,
-			width, height};
-}
-
-PixelBox NpcPopupStyle::textBox(const PixelBox& panel) const {
-	PixelBox box = areaBox(panel, text, textInset);
-	box.y += textOffset.y;
-	box.height = std::max(1, box.height - textOffset.y);
-	box.x += textOffset.x;
-	box.width = std::max(1, box.width - textOffset.x);
-	return box;
+FramedPortrait NpcPortrait::framedBoxes(const PixelBox& portraitBox) const {
+	if (!frame.has_value()) {
+		return FramedPortrait{std::nullopt, portraitBox};
+	}
+	const PixelBox outer{portraitBox.x + frame->offsetX, portraitBox.y + frame->offsetY,
+			     portraitBox.width, portraitBox.height};
+	const int borderX = frame->inset * outer.width / frame->cellWidth;
+	const int borderY = frame->inset * outer.height / frame->cellHeight;
+	const PixelBox inner{outer.x + borderX, outer.y + borderY,
+			     std::max(1, outer.width - 2 * borderX),
+			     std::max(1, outer.height - 2 * borderY)};
+	return FramedPortrait{outer, fit(inner)};
 }
 
 }

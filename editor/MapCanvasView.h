@@ -24,6 +24,7 @@ namespace worldmodel {
 struct Map;
 class PrefabCatalog;
 struct PrefabDef;
+struct World;
 }
 
 // Vista 2D del mapa activo con zoom, paneo, grilla, colision y edicion de prefabs.
@@ -37,6 +38,7 @@ public:
 		      QWidget* parent = nullptr);
 
 	void setMap(worldmodel::Map* map);
+	void setWorld(const worldmodel::World* world);
 	void setShowCollision(bool show);
 	void setTool(EditorTool tool);
 	void setActivePrefab(const worldmodel::PrefabDef* prefab);

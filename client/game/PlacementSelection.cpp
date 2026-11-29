@@ -29,7 +29,7 @@ void PlacementSelection::observe(const LocalWorldView& view,
 				      hovered.row - player.cellY};
 	spot.facing = facing;
 	spot.cells = world::FurnitureFootprint(
-			     furniture_.views().footprintOf(*carry.heldFootprint(), facing))
+			     furniture_.views().footprintOf(*carry.heldFootprint(), facing, carry.heldSideFootprint()))
 			     .cellsAt(hovered);
 	spot.valid = isFree(spot.cells, occupiedCells(view), sceneGrid);
 	spot_ = spot;
@@ -68,7 +68,7 @@ std::set<PlacementSelection::CellKey> PlacementSelection::occupiedCells(
 	}
 	for (const ViewFurniture& furniture : view.placedFurniture) {
 		const world::FurnitureFootprint footprint(
-			furniture_.views().footprintOf(furniture.footprint, furniture.facing));
+			furniture_.views().footprintOf(furniture.footprint, furniture.facing, furniture.sideFootprint));
 		for (const world::GridCell& cell : footprint.cellsAt(furniture_.baseOf(
 			     furniture.contentId,
 			     world::GridCell{furniture.cellX, furniture.cellY}))) {

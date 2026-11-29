@@ -1,8 +1,10 @@
 #include "commands/cmd/merchant_commands.h"
 
+#include <algorithm>
 #include <stdexcept>
 
 #include "domain/npc/merchant.h"
+#include "domain/furniture/furniture_catalog.h"
 
 namespace commands {
 
@@ -23,6 +25,10 @@ MerchantCommands::MerchantCommands(): offer_names_{
         {"oro", "gold"},
         {"vacas", "cow"},
         {"gallinas", "chicken"},
+        {"pico", "pickaxe"},
+        {"pala", "shovel"},
+        {"regadera", "watering_can"},
+        {"espada", "sword"},
         {"cofre", "cofre"},
         {"decoracion_1", "mesa_1"},
         {"decoracion_2", "mesa_2"}} {}
@@ -87,10 +93,12 @@ std::optional<ServerMarketOffer> MerchantCommands::offer_for(
     std::vector<ServerMarketEntry> entries;
     for (const auto& [server_name, catalog_entry]: merchant->get_sell_catalog()) {
         const auto name = offer_names_.find(server_name);
-        if (name == offer_names_.end()) {
-            continue;
-        }
-        entries.push_back(ServerMarketEntry{name->second,
+        const auto& furniture = FurnitureCatalog::all();
+        const auto piece = std::find_if(furniture.begin(), furniture.end(),
+                [&](const FurnitureDefinition& def) { return def.content_id == server_name; });
+        if (name == offer_names_.end() && piece == furniture.end()) continue;
+        const std::string content = piece != furniture.end() ? piece->content_id : name->second;
+        entries.push_back(ServerMarketEntry{content,
                                             server_name,
                                             ServerMarketSide::Sells,
                                             true,

@@ -78,10 +78,13 @@ TEST(MapSceneAdapterTest, PieceIsTheContiguousBlockFromTheOriginTile) {
 	EXPECT_EQ(market.pieceCells[3].row, 1);
 }
 
-TEST(MapSceneAdapterTest, EditorObjectsAreSortedInDepthWithEntities) {
+TEST(MapSceneAdapterTest, StandingObjectsAreSortedInDepthAndFlatDecorationsAreNot) {
 	const world::SceneDescription scene = adaptTown();
+	ASSERT_FALSE(scene.elements.empty());
 	for (const world::ElementPlacement& element : scene.elements) {
-		EXPECT_TRUE(element.depthSorted);
+		const bool flatDecoration = element.at.column == 4 && element.at.row == 0;
+		EXPECT_EQ(element.depthSorted, !flatDecoration)
+			<< element.at.column << "," << element.at.row;
 	}
 }
 

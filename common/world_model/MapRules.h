@@ -22,6 +22,8 @@ struct MarkerSpec {
 	int height = 1;
 	bool requiresWalkable = true;
 	bool erasable = false;
+	int width = 1;
+	TilePos offset{0, 0};  // esquina sup-izq respecto de la celda guardada
 };
 
 struct MapRule {
@@ -56,6 +58,7 @@ public:
 	std::optional<std::string> expectedPortalTarget(
 		const std::string& mapId, PortalKind kind) const;
 	MarkerSpec markerSpec(MarkerKind kind) const;
+	TilePos markerOrigin(MarkerKind kind, TilePos cell) const;
 	bool markerAllowedIn(const std::string& mapId, MarkerKind kind) const;
 	bool canPlaceMarker(const Map& map, MarkerKind kind,
 			    TilePos cell) const;

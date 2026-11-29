@@ -27,6 +27,8 @@ PaletteView::PaletteView(const worldmodel::PrefabCatalog& catalog,
 		   worldmodel::MarkerKind::Bed},
 		  {"estructuras_granja", "Ventana general (marcador)",
 		   worldmodel::MarkerKind::GeneralWindow},
+		  {"estructuras_granja", "Ventana chica (marcador)",
+		   worldmodel::MarkerKind::SmallWindow},
 		  {"granero", "Ventana granero (marcador)",
 		   worldmodel::MarkerKind::CoopWindow},
 	  } {

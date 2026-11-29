@@ -16,6 +16,7 @@
 
 TEST(GameplayBugsTest, EnergiaAlDiezPorCientoReduceElPasoALaMitadYSeRecupera) {
     Player player(1, 1, 1);
+    player.toggle_walking();
     const auto normal = player.get_movement_steps();
     player.set_energy(1001);
     EXPECT_EQ(player.get_movement_steps(), normal);
@@ -306,6 +307,21 @@ void llenarInventario(Player& player) {
     EXPECT_FALSE(player.can_pick_up_item(
             *std::make_unique<Product>(ItemID::STRAWBERRY_SEED, 20, Quality::BASE)));
 }
+}
+
+TEST(GameplayBugsTest, RegaloFueraDelRadioNoSeOfrece) {
+    World world(10, 10);
+    world.add_player(1, std::make_unique<Player>(1, 2, 2));
+    world.add_player(2, std::make_unique<Player>(2, 5, 5));
+
+    world.notify_gift_request(1, 2, ItemID::STRAWBERRY_SEED);
+    EXPECT_TRUE(world.take_gift_requests().empty());
+    world.process_gift_acceptance(1, 2);
+    EXPECT_TRUE(world.take_accepted_gifts().empty());
+
+    world.transfer_player(2, "town", 2, 3);
+    world.notify_gift_request(1, 2, ItemID::STRAWBERRY_SEED);
+    EXPECT_TRUE(world.take_gift_requests().empty());
 }
 
 TEST(GameplayBugsTest, RegaloConInventarioLlenoAvisaSinQuitarElItem) {

@@ -9,9 +9,10 @@ namespace worldmodel {
 
 MapRules::MapRules()
 	: markerSpecs_{
-		  {MarkerKind::Bed, MarkerSpec{2, true, false}},
+		  {MarkerKind::Bed, MarkerSpec{4, true, false, 2, {0, -2}}},
 		  {MarkerKind::GeneralWindow, MarkerSpec{2, false, true}},
 		  {MarkerKind::CoopWindow, MarkerSpec{1, false, true}},
+		  {MarkerKind::SmallWindow, MarkerSpec{2, false, true}},
 	  } {
 	const auto add = [this](const std::string& id, MapKind kind) -> MapRule& {
 		rules_.push_back(MapRule{});
@@ -36,7 +37,8 @@ MapRules::MapRules()
 		MapRule& cabin = add(cabinId(k), MapKind::Cabin);
 		cabin.allowedMarkers = {MarkerKind::Bed,
 					MarkerKind::GeneralWindow,
-					MarkerKind::CoopWindow};
+					MarkerKind::CoopWindow,
+					MarkerKind::SmallWindow};
 		cabin.requiredMarkers = {{MarkerKind::Bed, true}};
 		cabin.requiredPortals = {PortalKind::InteriorExit};
 		cabin.interiorObject = ObjectRole::Cabin;
@@ -62,7 +64,8 @@ MapRules::MapRules()
 	for (const ShopRuleSpec& spec : shops) {
 		MapRule& shop = add(spec.id, spec.mapKind);
 		shop.allowedMarkers = {spec.merchant, MarkerKind::GeneralWindow,
-				       MarkerKind::CoopWindow};
+				       MarkerKind::CoopWindow,
+				       MarkerKind::SmallWindow};
 		shop.requiredMarkers = {{spec.merchant, true}};
 		shop.requiredPortals = {PortalKind::InteriorExit};
 		shop.interiorObject = spec.role;
@@ -228,6 +231,12 @@ MarkerSpec MapRules::markerSpec(MarkerKind kind) const {
 	return MarkerSpec{};
 }
 
+TilePos MapRules::markerOrigin(MarkerKind kind, TilePos cell) const {
+	const MarkerSpec spec = markerSpec(kind);
+	return TilePos{cell.column + spec.offset.column,
+		       cell.row + spec.offset.row};
+}
+
 bool MapRules::markerAllowedIn(const std::string& mapId,
 			       MarkerKind kind) const {
 	const MapRule* rule = find(mapId);
@@ -242,10 +251,11 @@ bool MapRules::markerAllowedIn(const std::string& mapId,
 bool MapRules::canPlaceMarker(const Map& map, MarkerKind kind,
 			      TilePos cell) const {
 	const MarkerSpec spec = markerSpec(kind);
+	const TilePos origin = markerOrigin(kind, cell);
 	return markerAllowedIn(map.id, kind) &&
-	       map.fits(cell, 1, spec.height) &&
+	       map.fits(origin, spec.width, spec.height) &&
 	       (!spec.requiresWalkable ||
-		map.isAreaWalkable(cell, 1, spec.height));
+		map.isAreaWalkable(origin, spec.width, spec.height));
 }
 
 bool MapRules::isMarkerUnique(const std::string& mapId, MarkerKind kind) const {

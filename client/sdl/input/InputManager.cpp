@@ -48,14 +48,11 @@ void InputManager::handleEvent(const SDL_Event& event) {
         return;
     }
 
-    // Clicks: solo con el chat cerrado (sin input de juego no significan
-    // nada).
     if (event.type == SDL_MOUSEBUTTONUP && event.button.button == SDL_BUTTON_LEFT) {
         pointerHeld_ = false;
         return;
     }
-    if (!textMode_ && event.type == SDL_MOUSEBUTTONDOWN &&
-        event.button.button == SDL_BUTTON_LEFT) {
+    if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
         pointerHeld_ = true;
         clicks_.push_back(game::PointerClick{event.button.x, event.button.y});
         return;
@@ -119,8 +116,7 @@ auto InputManager::defaultCommandBindings() const
     // envoltura MockWorldClient (el disparador de esas pruebas) ya no se
     // superpone; los comandos Test* siguen en InputCommand para cuando
     // vuelva un disparador.
-    // Abrir el chatbox: one-shot que consume PlaySession (T).
-    bindings.insert({SDLK_t, game::InputCommand{Kind::OpenChat, 0}});
+    bindings.insert({SDLK_c, game::InputCommand{Kind::OpenChat, 0}});
     bindings.insert({SDLK_r, game::InputCommand{Kind::RotateFurniture, 0}});
     bindings.insert({SDLK_LSHIFT, game::InputCommand{Kind::ToggleWalking, 0}});
     bindings.insert({SDLK_RSHIFT, game::InputCommand{Kind::ToggleWalking, 0}});

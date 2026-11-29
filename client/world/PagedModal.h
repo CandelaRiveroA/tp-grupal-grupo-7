@@ -11,12 +11,14 @@ class TomlDocument;
 
 namespace world {
 
-// Especificación visual común a cualquier modal paginado con pergamino,
-// marco de madera y flechas laterales (Mapa del Mundo, Centro Comunitario).
-// Datos puros sin SDL; se construye desde el TOML ([panel], [arrows], [colors]).
-struct PagedModalSpec {
-	PagedModalSpec();
-	explicit PagedModalSpec(const tomlcfg::TomlDocument& doc);
+class TomlConfigReader;
+
+// Especificación visual base de cualquier modal centrado con pergamino cálido,
+// marco de madera y paleta base ([panel], [colors]).
+struct ModalShellSpec {
+	ModalShellSpec();
+	explicit ModalShellSpec(const tomlcfg::TomlDocument& doc);
+	explicit ModalShellSpec(const TomlConfigReader& root);
 
 	double widthFraction = 0.0;
 	double heightFraction = 0.0;
@@ -27,6 +29,19 @@ struct PagedModalSpec {
 	int framePad = 0;
 	int bgInset = 0;
 
+	Color backdropColor{};
+	Color parchmentColor{};
+	Color woodBorderColor{};
+	Color inkColor{};
+};
+
+// Especificación visual de un modal paginado: compone ModalShellSpec con las
+// flechas laterales ([arrows]) para Mapa del Mundo y Centro Comunitario.
+struct PagedModalSpec {
+	PagedModalSpec();
+	explicit PagedModalSpec(const tomlcfg::TomlDocument& doc);
+
+	ModalShellSpec shell;
 	int arrowWidth = 0;
 	int arrowHeight = 0;
 	int arrowMargin = 0;
@@ -36,22 +51,32 @@ struct PagedModalSpec {
 	std::string arrowLeftFallback;
 	std::string arrowRightFallback;
 	int arrowFontSize = 0;
+};
 
-	Color backdropColor{};
-	Color parchmentColor{};
-	Color woodBorderColor{};
-	Color inkColor{};
+// Geometría base de un modal centrado: calcula el panel y el fondo interior.
+class ModalShellLayout {
+public:
+	ModalShellLayout(int screenW, int screenH, const ModalShellSpec& spec);
+	ModalShellLayout(int screenW, int screenH, const ModalShellSpec& spec,
+			 const PixelSize& content);
+
+	const PixelBox& panel() const;
+	PixelBox backgroundBox() const;
+
+private:
+	void center(int screenW, int screenH, int panelW, int panelH);
+
+	PixelBox panel_{};
+	int bgInset_ = 0;
 };
 
 // Geometría pura del contenedor paginado: panel centrado, pergamino interior,
 // flechas izquierda/derecha y área útil de contenido entre ambas flechas.
-class PagedModalLayout {
+class PagedModalLayout : public ModalShellLayout {
 public:
 	PagedModalLayout(int screenW, int screenH, const PagedModalSpec& spec,
 			 int contentTopOffset, int contentBottomMargin);
 
-	const PixelBox& panel() const;
-	PixelBox backgroundBox() const;
 	const PixelBox& leftArrowRect() const;
 	const PixelBox& rightArrowRect() const;
 	const PixelBox& innerContentRect() const;
@@ -61,11 +86,9 @@ public:
 	bool hitsAnyArrow(int x, int y) const;
 
 private:
-	PixelBox panel_{};
 	PixelBox leftArrowRect_{};
 	PixelBox rightArrowRect_{};
 	PixelBox innerContentRect_{};
-	int bgInset_ = 0;
 };
 
 }  // namespace world

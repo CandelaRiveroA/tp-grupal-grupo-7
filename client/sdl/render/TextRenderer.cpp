@@ -87,62 +87,97 @@ void TextRenderer::drawLeftWrapped(const std::string& text,
 				static_cast<Uint8>(color.a));
 	const int lineHeight = font.GetHeight();
 	const int step = lineHeight + lineGap;
+	const int bottom = box.y + box.height;
 	int y = box.y;
-
-	std::size_t start = 0;
-	while (start <= text.size()) {
-		const std::size_t end = text.find('\n', start);
-		const std::string paragraph =
-			text.substr(start, end == std::string::npos
-						   ? std::string::npos
-						   : end - start);
-		std::size_t indent = 0;
-		while (indent < paragraph.size() && paragraph[indent] == ' ') {
-			++indent;
+	for (const std::vector<std::string>& lines :
+	     wrapParagraphs(text, font, box.width)) {
+		for (std::size_t i = 0; i + 1 < lines.size(); ++i) {
+			drawLine(lines[i], box.x, y, font, ink);
+			y += step;
 		}
-		std::string line = paragraph.substr(0, indent);
-		std::size_t pos = indent;
-		while (pos < paragraph.size()) {
-			while (pos < paragraph.size() && paragraph[pos] == ' ') {
-				++pos;
-			}
-			if (pos >= paragraph.size()) {
-				break;
-			}
-			std::size_t wordEnd = pos;
-			while (wordEnd < paragraph.size() &&
-			       paragraph[wordEnd] != ' ') {
-				++wordEnd;
-			}
-			const std::string word =
-				paragraph.substr(pos, wordEnd - pos);
-			const std::string candidate =
-				line.find_first_not_of(' ') == std::string::npos
-					? line + word
-					: line + " " + word;
-			if (line.find_first_not_of(' ') == std::string::npos ||
-			    font.GetSizeUTF8(candidate).x <= box.width) {
-				line = candidate;
-			} else {
-				drawLine(line, box.x, y, font, ink);
-				y += step;
-				line = word;
-			}
-			pos = wordEnd;
-		}
-		if (!line.empty()) {
-			if (y + lineHeight > box.y + box.height) {
-				return;
-			}
-			drawLine(line, box.x, y, font, ink);
-		}
-		y += step;
-		if (end == std::string::npos ||
-		    y + lineHeight > box.y + box.height) {
+		const std::string& last = lines.back();
+		if (!last.empty() && y + lineHeight > bottom) {
 			return;
 		}
-		start = end + 1;
+		drawLine(last, box.x, y, font, ink);
+		y += step;
+		if (y + lineHeight > bottom) {
+			return;
+		}
 	}
+}
+
+int TextRenderer::wrappedHeight(const std::string& text, const int size,
+				const int width, const int lineGap,
+				const std::string& face) {
+	if (text.empty() || width <= 0) {
+		return 0;
+	}
+	SDL2pp::Font& font = fontFor(face, size, false);
+	int count = 0;
+	int drawn = 0;
+	for (const std::vector<std::string>& lines :
+	     wrapParagraphs(text, font, width)) {
+		for (const std::string& line : lines) {
+			++count;
+			if (!line.empty()) {
+				drawn = count;
+			}
+		}
+	}
+	if (drawn == 0) {
+		return 0;
+	}
+	return drawn * font.GetHeight() + (drawn - 1) * lineGap;
+}
+
+std::vector<std::vector<std::string>> TextRenderer::wrapParagraphs(
+	const std::string& text, SDL2pp::Font& font, const int width) {
+	std::vector<std::vector<std::string>> paragraphs;
+	std::size_t start = 0;
+	std::size_t end = 0;
+	do {
+		end = text.find('\n', start);
+		paragraphs.push_back(
+			wrapParagraph(text.substr(start, end - start), font, width));
+		start = end + 1;
+	} while (end != std::string::npos);
+	return paragraphs;
+}
+
+std::vector<std::string> TextRenderer::wrapParagraph(
+	const std::string& paragraph, SDL2pp::Font& font, const int width) {
+	std::vector<std::string> lines;
+	std::size_t indent = 0;
+	while (indent < paragraph.size() && paragraph[indent] == ' ') {
+		++indent;
+	}
+	std::string line = paragraph.substr(0, indent);
+	std::size_t pos = indent;
+	while (pos < paragraph.size()) {
+		while (pos < paragraph.size() && paragraph[pos] == ' ') {
+			++pos;
+		}
+		if (pos >= paragraph.size()) {
+			break;
+		}
+		std::size_t wordEnd = pos;
+		while (wordEnd < paragraph.size() && paragraph[wordEnd] != ' ') {
+			++wordEnd;
+		}
+		const std::string word = paragraph.substr(pos, wordEnd - pos);
+		const bool blank = line.find_first_not_of(' ') == std::string::npos;
+		const std::string candidate = blank ? line + word : line + " " + word;
+		if (blank || font.GetSizeUTF8(candidate).x <= width) {
+			line = candidate;
+		} else {
+			lines.push_back(line);
+			line = word;
+		}
+		pos = wordEnd;
+	}
+	lines.push_back(line);
+	return lines;
 }
 
 void TextRenderer::drawLine(const std::string& line, const int x,

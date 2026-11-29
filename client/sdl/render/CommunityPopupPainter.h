@@ -9,6 +9,8 @@
 #include <vector>
 
 #include "sdl/render/PagedModalPainter.h"
+#include "sdl/render/QualitySlotsPainter.h"
+#include "sdl/render/SpriteDrawer.h"
 #include "world/CommunityBoard.h"
 #include "world/CommunityCatalog.h"
 #include "world/CommunityPopupStyle.h"
@@ -70,10 +72,6 @@ private:
 				   const world::PixelBox& card, int iteration);
 	void drawCreature(world::CreatureKind kind, const world::PixelBox& box,
 			  int iteration);
-	void drawVisual(const world::SpriteVisual& visual,
-			const world::PixelBox& box);
-	void drawFittedVisual(const world::SpriteVisual& visual,
-			      const world::PixelBox& box);
 	void drawFooter(const world::CommunityPopupLayout& layout,
 			const world::CommunitySection& section,
 			std::size_t pageIndex, std::size_t pageCount);
@@ -88,6 +86,8 @@ private:
 	const world::CharacterCatalog& characters_;
 	const world::CommunityCatalog& catalog_;
 	PagedModalPainter modalPainter_;
+	SpriteDrawer sprites_;
+	QualitySlotsPainter qualitySlots_;
 	std::map<world::CommunityVisualKind,
 		 void (CommunityPopupPainter::*)(
 			 const world::CommunityPopupLayout&,

@@ -40,6 +40,7 @@ const std::pair<MarkerKind, const char*> kMarkerKinds[] = {
 	{MarkerKind::MerchantRobin, "merchant_robin"},
 	{MarkerKind::GeneralWindow, "general_window"},
 	{MarkerKind::CoopWindow, "coop_window"},
+	{MarkerKind::SmallWindow, "small_window"},
 };
 
 const std::pair<PortalKind, const char*> kPortalKinds[] = {

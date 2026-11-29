@@ -3,7 +3,7 @@
 #include "../map/world.h"
 
 ChestEntity::ChestEntity(uint16_t x, uint16_t y, ItemID drop_id, uint16_t model_id, uint8_t facing)
-    : Furniture(x, y, drop_id, model_id), storage(CHEST_INVENTORY_SIZE), facing(facing) {}
+    : Furniture(x, y, drop_id, model_id, facing), storage(CHEST_INVENTORY_SIZE) {}
 
 Inventory& ChestEntity::get_inventory() { 
     return this->storage; 
@@ -62,4 +62,3 @@ void ChestEntity::on_use(Player& p, World& w) {
 
 Inventory* ChestEntity::container_inventory() { return &storage; }
 const Inventory* ChestEntity::container_inventory() const { return &storage; }
-uint8_t ChestEntity::furniture_facing() const { return facing; }

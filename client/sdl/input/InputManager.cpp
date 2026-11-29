@@ -48,14 +48,11 @@ void InputManager::handleEvent(const SDL_Event& event) {
         return;
     }
 
-    // Clicks: solo con el chat cerrado (sin input de juego no significan
-    // nada).
     if (event.type == SDL_MOUSEBUTTONUP && event.button.button == SDL_BUTTON_LEFT) {
         pointerHeld_ = false;
         return;
     }
-    if (!textMode_ && event.type == SDL_MOUSEBUTTONDOWN &&
-        event.button.button == SDL_BUTTON_LEFT) {
+    if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
         pointerHeld_ = true;
         clicks_.push_back(game::PointerClick{event.button.x, event.button.y});
         return;

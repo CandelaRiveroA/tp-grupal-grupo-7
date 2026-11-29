@@ -855,10 +855,7 @@ void PlaySession::tick(int iteration) {
             }
         }
 
-        // Modal: con el popup abierto el mundo está bloqueado; el resto
-        // de los clicks no hace nada (se drenan para que no se disparen
-        // en cascada al cerrar).
-        if (popupState_.modal()) {
+        if (popupState_.modal() || input_.chatOpen()) {
             continue;
         }
         if (inventory_.isOverTrash(sdlContext_.width(), sdlContext_.height(), screenClick)) {

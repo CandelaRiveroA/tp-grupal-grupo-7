@@ -52,7 +52,6 @@ struct InputCommand {
         // Hace que el Skull ataque con el fuego VERDE (tecla V); el
         // proyectil despues se mueve/borra con J/L como el azul.
         TestGreenFire,
-        // Abrir el chatbox (tecla T).
         OpenChat,
         // Con el chat abierto: Enter manda y ESC descarta.
         ChatSubmit,

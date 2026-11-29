@@ -119,8 +119,7 @@ auto InputManager::defaultCommandBindings() const
     // envoltura MockWorldClient (el disparador de esas pruebas) ya no se
     // superpone; los comandos Test* siguen en InputCommand para cuando
     // vuelva un disparador.
-    // Abrir el chatbox: one-shot que consume PlaySession (T).
-    bindings.insert({SDLK_t, game::InputCommand{Kind::OpenChat, 0}});
+    bindings.insert({SDLK_c, game::InputCommand{Kind::OpenChat, 0}});
     bindings.insert({SDLK_r, game::InputCommand{Kind::RotateFurniture, 0}});
     bindings.insert({SDLK_LSHIFT, game::InputCommand{Kind::ToggleWalking, 0}});
     bindings.insert({SDLK_RSHIFT, game::InputCommand{Kind::ToggleWalking, 0}});

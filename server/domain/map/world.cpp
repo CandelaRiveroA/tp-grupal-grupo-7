@@ -1603,26 +1603,51 @@ void World::place_furniture(uint8_t player_id, uint16_t x, uint16_t y, uint8_t s
 }
 
 void World::grab_furniture(uint8_t player_id, uint16_t x, uint16_t y) {
-    if (!can_use_container(player_id, x, y)) return;
+    const auto found = players.find(player_id);
+    if (found == players.end() || waking || is_sleeping(player_id)) return;
+    const Player& player_ref = *found->second;
+    if (player_ref.get_health() <= 0 || player_ref.faintedByEnergy() || player_ref.faintedByTimeout()) return;
+
     validate_containers();
     Player& player = get_player(player_id);
     Scene& scene = get_scene(player.get_scene());
+    if (!scene.in_bounds(x, y)) return;
+
+    // El mueble puede ocupar varias celdas: se busca en toda la huella
+    // (get_entity_at incluye muebles cuya occupies() cubre (x, y)).
+    IEntity* target = nullptr;
     for (IEntity* entity: scene.get_entity_at(x, y)) {
         const auto snapshot = entity->snapshot();
-        if (!snapshot || snapshot->kind != CellSnapshot::Kind::Furniture) continue;
-        const auto* def = FurnitureCatalog::find(snapshot->item, entity->get_model_id());
-        if (!def) return; // Las camas del mapa conservan su interacción habitual.
-        if (const Inventory* storage = entity->container_inventory()) {
-            if (!container_available(player_id, entity->get_x(), entity->get_y())) return;
-            for (uint8_t i = 0; i < storage->get_max_slots(); ++i) {
-                if (!storage->is_slot_empty(i)) return;
-            }
+        if (snapshot && snapshot->kind == CellSnapshot::Kind::Furniture) {
+            target = entity;
+            break;
         }
-        if (!try_pick_up_item(player, std::make_unique<DecorationItem>(def->item, def->model))) return;
-        scene.remove_entity(entity);
-        record_pickup(player_id, def->item, def->model);
-        return;
     }
+    if (!target) return;
+
+    const auto target_snapshot = target->snapshot();
+    const auto* def = FurnitureCatalog::find(target_snapshot->item, target->get_model_id());
+    if (!def) return; // Las camas del mapa conservan su interacción habitual.
+
+    // El alcance se valida contra toda la huella, no solo contra el ancla:
+    // un jugador al lado de la parte derecha/superior del mueble también
+    // puede agarrarlo.
+    const auto span = def->footprint(target->furniture_facing());
+    const worldmodel::TilePos origin{static_cast<int>(target->get_x()),
+                                    static_cast<int>(target->get_y()) - span.second + 1};
+    if (!worldmodel::withinInteractionRange(origin, span.first, span.second,
+                                            {player.get_x(), player.get_y()},
+                                            kContainerInteractionRadius)) return;
+
+    if (const Inventory* storage = target->container_inventory()) {
+        if (!container_available(player_id, target->get_x(), target->get_y())) return;
+        for (uint8_t i = 0; i < storage->get_max_slots(); ++i) {
+            if (!storage->is_slot_empty(i)) return;
+        }
+    }
+    if (!try_pick_up_item(player, std::make_unique<DecorationItem>(def->item, def->model))) return;
+    scene.remove_entity(target);
+    record_pickup(player_id, def->item, def->model);
 }
 
 bool World::try_remove_animals(ItemID type, uint16_t quantity) {

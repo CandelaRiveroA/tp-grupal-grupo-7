@@ -22,13 +22,7 @@ bool InteractionSession::advance() {
         return false;
     }
     --ticksRemaining_;
-    if (ticksRemaining_ > 0) {
-        return false;
-    }
-    // Cierre: se entrega la recompensa.
-    rewardPending_ = true;
-    recordGain(target_.reward);
-    return true;
+    return ticksRemaining_ == 0;
 }
 
 const InteractionTarget& InteractionSession::target() const { return target_; }
@@ -52,36 +46,6 @@ void InteractionSession::mergePlayer(ViewEntity& player) {
 	}
 	// El jugador hizo otra cosa: la fuente recupera el facing.
 	facingOverride_ = false;
-}
-
-void InteractionSession::mergeRewards(LocalWorldView& view) {
-    if (rewardPending_) {
-        view.obtained.push_back(ViewObtained{target_.reward});
-        rewardPending_ = false;
-    }
-    // En orden de obtención y cada uno en SU slot (el que le tocó la
-    // primera vez): nada se reordena ni le roba el cuadrado a otro.
-    for (InventoryGain& gain: inventoryGains_) {
-        if (gain.slotIndex >= 0 && !view.inventorySlotFree(gain.slotIndex)) {
-            // Otra fuente ocupó su lugar: se reubica (único
-            // caso donde una entrega cambia de slot).
-            gain.slotIndex = -1;
-        }
-        if (gain.slotIndex < 0) {
-            gain.slotIndex = view.addInventoryContent(gain.contentId);
-        }
-        view.placeInventoryContent(gain.slotIndex, gain.contentId, gain.count);
-    }
-}
-
-void InteractionSession::recordGain(const std::string& contentId) {
-    for (InventoryGain& gain: inventoryGains_) {
-        if (gain.contentId == contentId) {
-            ++gain.count;
-            return;
-        }
-    }
-    inventoryGains_.push_back(InventoryGain{contentId, -1, 1});
 }
 
 world::Direction InteractionSession::facingToward(const int fromX, const int fromY, const int toX,

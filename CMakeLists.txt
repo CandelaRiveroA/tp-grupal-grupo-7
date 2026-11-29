@@ -237,7 +237,9 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/world/MarketCatalog.cpp
         client/world/CommunityCatalog.cpp
         client/world/CommunityPopupStyle.cpp
-        client/world/MarketPopupStyle.cpp
+        client/world/QualitySlotRow.cpp
+        client/world/MarketPaging.cpp
+        client/world/MarketPopupLayout.cpp
         client/world/MarketSideNames.cpp
         client/world/CropQualityNames.cpp
         client/world/MarketOfferResolver.cpp
@@ -303,6 +305,7 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/game/MarketPopupState.cpp
         client/game/CommunityBoardResolver.cpp
         client/game/CommunityPopupState.cpp
+        client/game/PagedModalState.cpp
         client/game/MarketSetCycle.cpp
         client/game/PropAnimator.cpp
         client/game/FurnitureKey.cpp

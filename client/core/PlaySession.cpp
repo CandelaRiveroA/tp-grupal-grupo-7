@@ -131,8 +131,13 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         promptPainter_(textRenderer_, promptLayout_, buttonPainter_),
         npcPopupPainter_(sdlContext_, textRenderer_),
         closeButtonPainter_(sdlContext_),
-        marketPopupPainter_(sdlContext_, textRenderer_),
-        marketPopup_(market, inventory_),
+        marketPopupPainter_(sdlContext_, inventoryHud_, textRenderer_, renderer_.sheets(),
+                            inventory_.content, farm_.crops(), market.style()),
+        marketPopup_(market),
+        marketActions_{
+                {world::MarketControl::PrevPage, &PlaySession::prevMarketPage},
+                {world::MarketControl::NextPage, &PlaySession::nextMarketPage},
+        },
         communityResolver_(community),
         communityPopupPainter_(sdlContext_, inventoryHud_, textRenderer_, renderer_.sheets(),
                                inventory_.content, farm_.crops(), characters_, communityCatalog_),
@@ -784,8 +789,11 @@ void PlaySession::tick(int iteration) {
             handleContainerClick(world::PixelPoint{click.x, click.y}, state, iteration);
             continue;
         }
-        // El popup de un NPC o el del catálogo se cierra con ESC.
-        if (npcPopup_ != nullptr || marketPopup_.isOpen()) {
+        if (marketPopup_.isOpen()) {
+            handleMarketClick(click);
+            continue;
+        }
+        if (npcPopup_ != nullptr) {
             continue;
         }
         const world::PixelPoint screenClick{click.x, click.y};
@@ -882,8 +890,7 @@ void PlaySession::tick(int iteration) {
             npcPopup_ = npc;
             // Conserva el comerciante seleccionado para el flujo local del chat.
             lastNpcId_ = npc->id;
-            if (npc->id == "pierre" || npc->id == "marnie" ||
-                npc->id == "clint" || npc->id == "robin") {
+            if (marketCatalog_.hasMerchant(npc->id)) {
                 player_.interact();
             }
             continue;
@@ -981,6 +988,10 @@ void PlaySession::tick(int iteration) {
                 : world::CursorKind::Normal;
     } else if (communityPopup_.isOpen()) {
         cursorKind = overCommunityControl(mousePoint)
+                ? world::CursorKind::Interactive
+                : world::CursorKind::Normal;
+    } else if (marketPopup_.isOpen()) {
+        cursorKind = marketControlAt(mousePoint) != world::MarketControl::None
                 ? world::CursorKind::Interactive
                 : world::CursorKind::Normal;
     } else if (popupState_.modal()) {
@@ -1520,12 +1531,27 @@ void PlaySession::drawMarketCatalog() {
     if (!marketPopup_.isOpen()) {
         return;
     }
-    const world::GridSpan grid = marketPopup_.panelGrid();
-    const world::PixelBox panel = marketPopup_.panel(sdlContext_.width(), sdlContext_.height());
-    inventoryHud_.drawPanel(panel, grid.columns, grid.rows);
-    marketPopupPainter_.draw(marketCatalog_.style(), marketPopup_.sections(), panel,
-                             inventory_.content);
+    marketPopupPainter_.draw(marketPopup_.pages(), marketPopup_.pageIndex(),
+                             marketCatalog_.titleOf(marketPopup_.merchantId()),
+                             sdlContext_.width(), sdlContext_.height());
 }
+
+world::MarketControl PlaySession::marketControlAt(const world::PixelPoint& point) const {
+    const world::MarketPopupLayout layout(sdlContext_.width(), sdlContext_.height(),
+                                          marketCatalog_.style());
+    return layout.controlAt(point.x, point.y, marketPopup_.pages().size());
+}
+
+void PlaySession::handleMarketClick(const game::PointerClick& click) {
+    const auto action = marketActions_.find(marketControlAt(world::PixelPoint{click.x, click.y}));
+    if (action != marketActions_.end()) {
+        (this->*(action->second))();
+    }
+}
+
+void PlaySession::prevMarketPage() { marketPopup_.prevPage(); }
+
+void PlaySession::nextMarketPage() { marketPopup_.nextPage(); }
 
 void PlaySession::updateCamera(const game::LocalWorldView& view, const game::ViewMotion& motion,
                                int iteration) {

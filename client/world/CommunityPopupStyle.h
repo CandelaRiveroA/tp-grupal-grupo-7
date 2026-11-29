@@ -6,6 +6,7 @@
 #include "world/Color.h"
 #include "world/PagedModal.h"
 #include "world/PixelBox.h"
+#include "world/QualitySlotRow.h"
 #include "world/SpriteVisual.h"
 
 namespace world {
@@ -163,6 +164,7 @@ private:
 
 	CommunityPopupStyle style_;
 	PagedModalLayout modal_;
+	QualitySlotRow qualitySlots_;
 	PixelBox superTitleBox_{};
 	PixelBox pageCounterBox_{};
 	PixelBox headerBox_{};

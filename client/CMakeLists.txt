@@ -93,6 +93,8 @@ target_sources(taller_client
     sdl/render/CommunityPopupPainter.cpp
     sdl/render/ModalShellPainter.cpp
     sdl/render/PagedModalPainter.cpp
+    sdl/render/SpriteDrawer.cpp
+    sdl/render/QualitySlotsPainter.cpp
     sdl/render/WorldMapPainter.cpp
     sdl/render/VictoryPopupPainter.cpp
     sdl/render/ChatPainter.cpp
@@ -260,6 +262,13 @@ target_sources(taller_client
     world/WorldMapLayout.h
     world/VictoryLayout.h
     world/PagedModal.h
+    world/QualitySlotRow.h
+    world/MarketKeys.h
+    world/MarketPaging.h
+    world/MarketPopupLayout.h
+    game/PagedModalState.h
+    sdl/render/SpriteDrawer.h
+    sdl/render/QualitySlotsPainter.h
     world/AnchorLayout.h
     world/HudOverlayCatalog.h
     world/HudOverlayTomlReader.h

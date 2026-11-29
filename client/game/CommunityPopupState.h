@@ -2,6 +2,8 @@
 
 #include <cstddef>
 
+#include "game/PagedModalState.h"
+
 namespace game {
 
 // Estado de presentación del tablón paginado del Centro Comunitario: si está
@@ -22,9 +24,8 @@ public:
 	void prevPage(std::size_t pageCount);
 
 private:
-	bool open_ = false;
+	PagedModalState pages_;
 	bool helpOpen_ = false;
-	std::size_t pageIndex_ = 0;
 };
 
 }  // namespace game

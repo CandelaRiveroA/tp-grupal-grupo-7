@@ -87,8 +87,6 @@ std::optional<MarketTier> MarketOfferResolver::tierOf(
 	}
 	MarketTier tier;
 	tier.quality = *entry.quality;
-	tier.label = style->label;
-	tier.star = style->star;
 	if (entry.price.has_value() && *entry.price >= 0) {
 		tier.price = entry.price;
 	}

@@ -61,6 +61,7 @@
 #include "sdl/render/FurnitureGhostPainter.h"
 #include "sdl/render/InventoryHud.h"
 #include "sdl/render/MarketPopupPainter.h"
+#include "world/MarketPopupLayout.h"
 #include "sdl/render/NameplatePainter.h"
 #include "sdl/render/NoticePainter.h"
 #include "sdl/render/NpcPopupPainter.h"
@@ -241,6 +242,10 @@ private:
     void toggleDemoCatalog();
     void openMarketFromView(const game::LocalWorldView& view);
     void drawMarketCatalog();
+    world::MarketControl marketControlAt(const world::PixelPoint& point) const;
+    void handleMarketClick(const game::PointerClick& click);
+    void prevMarketPage();
+    void nextMarketPage();
 
     // Popup del Centro Comunitario (se abre desde el edificio y se cierra con ESC):
     // las secciones se resuelven de la vista cada frame; el dibujo no cambia
@@ -468,6 +473,7 @@ private:
     // Popup del catálogo del comerciante: se declara después de
     // marketCatalog_ y de inventory_ (guarda referencias a ambos).
     game::MarketPopupState marketPopup_;
+    std::map<world::MarketControl, void (PlaySession::*)()> marketActions_;
     // Popup de las metas del Centro Comunitario: se declara después de
     // communityCatalog_ y de inventory_ (guarda referencias a ambos).
     game::CommunityBoardResolver communityResolver_;

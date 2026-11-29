@@ -819,6 +819,16 @@ void PlaySession::tick(int iteration) {
             }
             continue;
         }
+        // Con un mueble en la mano el click lo coloca donde muestra la
+        // vista previa; si ese lugar no es válido no pasa nada (y no
+        // se usa la herramienta).
+        if (const std::optional<game::PlacementSpot>& spot = placement_.spot()) {
+            if (spot->valid) {
+                player_.place(spot->source, spot->facing);
+                orientation_.reset();
+            }
+            continue;
+        }
         // Un NPC: abre su popup y consume el click.
         if (const world::NpcDef* npc = npcCatalog_.npcAt(sceneSwitcher_.id(), worldClick,
                                                          scene().cellPixelSize, npcCells);
@@ -904,16 +914,6 @@ void PlaySession::tick(int iteration) {
         }
         if (clicked.kind != game::PickTarget::Kind::None && isInteractive(clicked, state)) {
             player_.interact();
-            continue;
-        }
-        // Con un mueble en la mano el click lo coloca donde muestra la
-        // vista previa; si ese lugar no es válido no pasa nada (y no
-        // se usa la herramienta).
-        if (const std::optional<game::PlacementSpot>& spot = placement_.spot()) {
-            if (spot->valid) {
-                player_.place(spot->source, spot->facing);
-                orientation_.reset();
-            }
             continue;
         }
         player_.useToward(cells.toCell(worldClick), pressed);

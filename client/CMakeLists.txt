@@ -292,6 +292,7 @@ target_sources(taller_client
     world/ObtainedBannerKeys.h
     world/PaletteKeys.h
     world/PromptKeys.h
+    world/NineSliceBoxes.h
     world/ResourceKeys.h
     world/ToolOverlayKeys.h
     world/WireDirections.h

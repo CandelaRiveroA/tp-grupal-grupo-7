@@ -6,6 +6,7 @@
 #include "sdl/render/SheetCache.h"
 #include "sdl/render/SpriteSheet.h"
 #include "world/ObtainedBannerCatalog.h"
+#include "world/PixelBox.h"
 
 namespace sdl {
 class SdlContext;
@@ -32,6 +33,7 @@ private:
     int borderThickness() const;
 
     void drawPanel(int x, int y, int side);
+    void drawBox(const world::SheetCell& cell, const world::PixelBox& box);
 
     void drawCell(const world::SheetCell& cell, int dx, int dy, int dw, int dh);
 

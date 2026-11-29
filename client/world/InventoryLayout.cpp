@@ -5,6 +5,7 @@
 #include <string>
 
 #include "world/AnchorLayout.h"
+#include "world/NineSliceBoxes.h"
 #include "world/WorldConstants.h"
 
 namespace world {
@@ -184,56 +185,27 @@ int InventoryLayout::rowsFitting(const int heightPx) const {
 }
 
 FrameLayout InventoryLayout::frameLayout(const PixelBox& box) const {
-	FrameLayout fl{};
-	const int t = borderThickness();
-	const int n = frame.borderCells;
-
-	const PixelBox fb{box.x, box.y, box.width, box.height};
-	const int tb = t + overlapPx();
-
-	fl.corners[0] = {frame.topLeft, n, n, {fb.x, fb.y, tb, tb}, false};
-	fl.corners[1] = {frame.topRight, n, n,
-			 {fb.x + fb.width - tb, fb.y, tb, tb}, false};
-	fl.corners[2] = {frame.bottomLeft, n, n,
-			 {fb.x, fb.y + fb.height - tb, tb, tb}, false};
-	fl.corners[3] = {frame.bottomRight, n, n,
-			 {fb.x + fb.width - tb, fb.y + fb.height - tb, tb, tb},
-			 false};
-
-	const int innerW = fb.width - 2 * tb;
-	const int innerH = fb.height - 2 * tb;
-	fl.edges[0] = {frame.top, 1, n, {fb.x + tb, fb.y, innerW, tb}, false};
-	fl.edges[1] = {frame.bottom, 1, n,
-		       {fb.x + tb, fb.y + fb.height - tb, innerW, tb}, false};
-	fl.edges[2] = {frame.left, n, 1, {fb.x, fb.y + tb, tb, innerH}, false};
-	fl.edges[3] = {frame.right, n, 1,
-		       {fb.x + fb.width - tb, fb.y + tb, tb, innerH}, false};
-	return fl;
+	// Mismo 9-slice que los marcos de los slots; solo cambia el grosor
+	// de las esquinas (el marco se superpone `overlapPx()` hacia adentro)
+	// y que los bordes no se repiten en mosaico.
+	return nineSliceInside(box, borderThickness() + overlapPx(),
+			       frame.borderCells, frame, false);
 }
 
 FrameLayout InventoryLayout::nineSliceInside(const PixelBox& box, int t,
 					     int cells, const FrameCells& f,
 					     bool tileEdges) const {
-	FrameLayout fl{};
+	const NineSliceBoxes b = NineSliceLayout().boxes(box, t);
 	const int n = cells;
-	fl.corners[0] = {f.topLeft, n, n, {box.x, box.y, t, t}, false};
-	fl.corners[1] = {f.topRight, n, n,
-			 {box.x + box.width - t, box.y, t, t}, false};
-	fl.corners[2] = {f.bottomLeft, n, n,
-			 {box.x, box.y + box.height - t, t, t}, false};
-	fl.corners[3] = {f.bottomRight, n, n,
-			 {box.x + box.width - t, box.y + box.height - t, t, t},
-			 false};
-	const int innerW = box.width - 2 * t;
-	const int innerH = box.height - 2 * t;
-	fl.edges[0] = {f.top, 1, n, {box.x + t, box.y, innerW, t}, tileEdges};
-	fl.edges[1] = {f.bottom, 1, n,
-		       {box.x + t, box.y + box.height - t, innerW, t},
-		       tileEdges};
-	fl.edges[2] = {f.left, n, 1, {box.x, box.y + t, t, innerH}, tileEdges};
-	fl.edges[3] = {f.right, n, 1,
-		       {box.x + box.width - t, box.y + t, t, innerH},
-		       tileEdges};
+	FrameLayout fl{};
+	fl.corners[0] = {f.topLeft, n, n, b.corners[0], false};
+	fl.corners[1] = {f.topRight, n, n, b.corners[1], false};
+	fl.corners[2] = {f.bottomLeft, n, n, b.corners[2], false};
+	fl.corners[3] = {f.bottomRight, n, n, b.corners[3], false};
+	fl.edges[0] = {f.top, 1, n, b.edges[0], tileEdges};
+	fl.edges[1] = {f.bottom, 1, n, b.edges[1], tileEdges};
+	fl.edges[2] = {f.left, n, 1, b.edges[2], tileEdges};
+	fl.edges[3] = {f.right, n, 1, b.edges[3], tileEdges};
 	return fl;
 }
 

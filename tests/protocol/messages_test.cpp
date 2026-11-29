@@ -255,3 +255,43 @@ TEST(ProtocolMockTest, OfertaDelMercadoConservaLaCalidadYRechazaValoresInvalidos
     socket.set_input(bytes);
     EXPECT_THROW(receiver.receive_server_message(), std::invalid_argument);
 }
+
+TEST(ProtocolMockTest, ListadoDeGuardadosConPersonajeLocalYCapacidad) {
+    MockSocket socket;
+    ProtocolSender sender(socket);
+    ProtocolReceiver receiver(socket);
+    sender.send_match_request(MatchRequest{MatchRequestType::ListSaves, "", "", "",
+                                          "awitah", "", CharacterAppearance{}});
+    socket.set_input(socket.sent_bytes());
+    const auto request = receiver.receive_match_request();
+    EXPECT_EQ(request.type, MatchRequestType::ListSaves);
+    EXPECT_EQ(request.username, "awitah");
+
+    MockSocket reply;
+    ProtocolSender response(reply);
+    ProtocolReceiver read(reply);
+    SaveSummary save;
+    save.codeMatch = "ABC123";
+    save.worldName = "ad";
+    save.inGameDate = "Día 3";
+    save.gold = 1234;
+    save.maxPlayers = 4;
+    save.connectedPlayers = 1;
+    CharacterAppearance appearance;
+    appearance.hair = 7;
+    save.players.push_back({"Diego", appearance});
+    response.send_save_list({save});
+    reply.set_input(reply.sent_bytes());
+    const auto saves = read.receive_save_list();
+    ASSERT_EQ(saves.size(), 1u);
+    EXPECT_EQ(saves.front().codeMatch, "ABC123");
+    EXPECT_EQ(saves.front().worldName, "ad");
+    EXPECT_EQ(saves.front().inGameDate, "Día 3");
+    EXPECT_EQ(saves.front().gold, 1234u);
+    EXPECT_EQ(saves.front().maxPlayers, 4u);
+    EXPECT_EQ(saves.front().connectedPlayers, 1u);
+    EXPECT_TRUE(saves.front().multiplayer);
+    ASSERT_EQ(saves.front().players.size(), 1u);
+    EXPECT_EQ(saves.front().players.front().name, "Diego");
+    EXPECT_EQ(saves.front().players.front().appearance.hair, 7);
+}

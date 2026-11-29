@@ -267,7 +267,12 @@ void SaveListScreen::clearRows() {
 QWidget* SaveListScreen::makeRow(const SaveSummary& save, int index) {
 	auto* row = new SaveRowButton(save, index + 1, source_, sprites_,
 				      rowsHost_);
-	group_->addButton(row, index);
+	if (!saveService_->canDelete()) {
+        if (auto* button = row->findChild<QAbstractButton*>("deleteSaveButton")) {
+            button->hide();
+        }
+    }
+    group_->addButton(row, index);
 	connect(row, &SaveRowButton::deleteRequested, this,
 		[this, index]() { onDeleteClicked(index); });
 	return row;
@@ -281,7 +286,7 @@ void SaveListScreen::onRowClicked(int index) {
 	selectedSave_ = index;
 	selecting_ = true;
 	showState(ScreenState::Loading, "Cargando partida...");
-	sessionService_->loadGame(saves_[selectedSave_].id);
+	sessionService_->loadGame(saves_[selectedSave_], username());
 }
 
 void SaveListScreen::onGameLoaded() {

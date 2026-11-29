@@ -88,6 +88,7 @@ public:
     void leave(const std::string& codeMatch, uint8_t player_id);
     void closeAll();
     std::vector<SavedMatchSummary> savedMatches() const;
+    std::vector<SaveSummary> savedMatchesFor(const std::string& username);
 };
 
 #endif

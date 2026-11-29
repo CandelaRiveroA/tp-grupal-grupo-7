@@ -42,6 +42,10 @@ void ClientHandler::serve() {
             protocol_sender.send_world_list(matches.validWorldSummaries());
             return;
         }
+        if (request.type == MatchRequestType::ListSaves) {
+            protocol_sender.send_save_list(matches.savedMatchesFor(request.username));
+            return;
+        }
         codeMatch = request.codeMatch;
         seat = request.type == MatchRequestType::Create ?
                        matches.create(codeMatch, request.worldName, request.username, request.characterName,

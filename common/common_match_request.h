@@ -6,8 +6,8 @@
 
 #include "common/model/draft/CharacterAppearance.h"
 
-// Primer mensaje de cada conexion del lobby: crear o unirse a un match.
-enum class MatchRequestType : uint8_t { Create = 1, Join = 2, ListWorlds = 3 };
+// Primer mensaje del lobby: crear, unirse o consultar mundos/guardados.
+enum class MatchRequestType : uint8_t { Create = 1, Join = 2, ListWorlds = 3, ListSaves = 4 };
 
 #define kMaxUsernameLength 32
 #define kMaxCharacterNameLength 24

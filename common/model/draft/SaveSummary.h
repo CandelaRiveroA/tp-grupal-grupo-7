@@ -13,8 +13,10 @@ struct SavePlayer {
 
 // Resumen de una partida guardada, para la pantalla "Retomar".
 struct SaveSummary {
-	// Identifica la partida al cargarla. No se muestra en la UI.
+	// Índice local de la lista (usado también por el servicio de demostración).
 	std::uint32_t id = 0;
+	// Identificador estable del guardado en el servidor.
+	std::string codeMatch;
 	// Mundo en el que vive la partida. Tampoco se muestra: lo necesita SDL
 	// para armar el GameSelection al retomar.
 	std::string worldName;

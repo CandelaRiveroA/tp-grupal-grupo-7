@@ -24,6 +24,20 @@
 
 namespace {
 
+CharacterAppearance read_appearance(const toml::table& player) {
+    CharacterAppearance appearance;
+    const auto app = player["appearance"];
+    appearance.skin = static_cast<uint8_t>(app["skin"].value_or<int64_t>(0));
+    appearance.eyes = static_cast<uint8_t>(app["eyes"].value_or<int64_t>(0));
+    appearance.hair = static_cast<uint8_t>(app["hair"].value_or<int64_t>(0));
+    appearance.hairColor = static_cast<uint8_t>(app["hair_color"].value_or<int64_t>(0));
+    appearance.shirt = static_cast<uint8_t>(app["shirt"].value_or<int64_t>(0));
+    appearance.pants = static_cast<uint8_t>(app["pants"].value_or<int64_t>(0));
+    appearance.pantsColor = static_cast<uint8_t>(app["pants_color"].value_or<int64_t>(0));
+    appearance.accessory = static_cast<uint8_t>(app["accessory"].value_or<int64_t>(0));
+    return appearance;
+}
+
 bool is_tool_id(ItemID id) {
     return id == ItemID::PICKAXE || id == ItemID::SHOVEL ||
            id == ItemID::WATERING_CAN || id == ItemID::SWORD;
@@ -468,19 +482,7 @@ SavedMatchData MatchPersistence::load(const std::string& code_match, World& worl
             pdata.energy = static_cast<uint16_t>((*ptbl)["energy"].value_or<int64_t>(0));
             pdata.max_energy = static_cast<uint16_t>((*ptbl)["max_energy"].value_or<int64_t>(0));
 
-            if (const auto* app = (*ptbl)["appearance"].as_table()) {
-                pdata.appearance.skin = static_cast<uint8_t>((*app)["skin"].value_or<int64_t>(0));
-                pdata.appearance.eyes = static_cast<uint8_t>((*app)["eyes"].value_or<int64_t>(0));
-                pdata.appearance.hair = static_cast<uint8_t>((*app)["hair"].value_or<int64_t>(0));
-                pdata.appearance.hairColor =
-                        static_cast<uint8_t>((*app)["hair_color"].value_or<int64_t>(0));
-                pdata.appearance.shirt = static_cast<uint8_t>((*app)["shirt"].value_or<int64_t>(0));
-                pdata.appearance.pants = static_cast<uint8_t>((*app)["pants"].value_or<int64_t>(0));
-                pdata.appearance.pantsColor =
-                        static_cast<uint8_t>((*app)["pants_color"].value_or<int64_t>(0));
-                pdata.appearance.accessory =
-                        static_cast<uint8_t>((*app)["accessory"].value_or<int64_t>(0));
-            }
+            pdata.appearance = read_appearance(*ptbl);
             if (const auto* inv_arr = (*ptbl)["inventory"].as_array()) {
                 for (const auto& snode : *inv_arr) {
                     if (const auto* st = snode.as_table()) {
@@ -649,6 +651,41 @@ std::vector<SavedMatchSummary> MatchPersistence::list_saves() const {
             result.push_back(std::move(summary));
         } catch (const std::exception&) {
             // Archivos corruptos o ajenos se ignoran al listar.
+        }
+    }
+    return result;
+}
+
+std::vector<SaveSummary> MatchPersistence::list_for(const std::string& username) const {
+    std::vector<SaveSummary> result;
+    for (const auto& summary : list_saves()) {
+        try {
+            const auto root = toml::parse_file(save_path_for(summary.code_match).string());
+            const auto* players = root["players"].as_array();
+            if (!players) continue;
+            SaveSummary save;
+            save.codeMatch = summary.code_match;
+            save.gameName = summary.code_match;
+            save.worldName = summary.world_name;
+            save.inGameDate = "Día " + std::to_string(summary.day);
+            bool belongs = false;
+            for (const auto& node : *players) {
+                const auto* player = node.as_table();
+                if (!player) continue;
+                const auto name = (*player)["character_name"].value_or<std::string>("");
+                const auto appearance = read_appearance(*player);
+                SavePlayer saved{name, appearance};
+                if ((*player)["username"].value_or<std::string>("") == username) {
+                    belongs = true;
+                    save.gold = static_cast<uint32_t>((*player)["gold"].value_or<int64_t>(0));
+                    save.players.insert(save.players.begin(), saved);
+                } else {
+                    save.players.push_back(saved);
+                }
+            }
+            if (belongs) result.push_back(std::move(save));
+        } catch (const std::exception&) {
+            // Un guardado ilegible no impide listar los demás.
         }
     }
     return result;

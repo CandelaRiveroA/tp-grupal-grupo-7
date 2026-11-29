@@ -6,6 +6,7 @@
 #include <optional>
 #include <string>
 #include <vector>
+#include "common/model/draft/SaveSummary.h"
 
 #include "common_command.h"
 #include "common_match_request.h"
@@ -95,6 +96,7 @@ public:
     MatchRequest receive_match_request();
     LobbyStatus receive_lobby_status();
     std::vector<WorldSummary> receive_world_list();
+    std::vector<SaveSummary> receive_save_list();
 };
 
 #endif

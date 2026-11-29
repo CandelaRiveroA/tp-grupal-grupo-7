@@ -1,6 +1,5 @@
 #include "NetworkSessionService.h"
 
-#include <QTimer>
 #include <exception>
 #include <unordered_map>
 #include <utility>
@@ -50,10 +49,14 @@ void NetworkSessionService::joinGame(const std::string& code, const std::string&
     sendRequest(MatchRequest{MatchRequestType::Join, code, "", "", username, characterName, appearance});
 }
 
-void NetworkSessionService::loadGame(std::uint32_t) {
-    // shortcut: el servidor no guarda partidas todavía, así que cargar siempre
-    // falla; subir cuando el protocolo tenga guardados.
-    QTimer::singleShot(0, this, [this]() { emit sessionFailed(ServiceError::SaveNotFound); });
+void NetworkSessionService::loadGame(const SaveSummary& save, const std::string& username) {
+    if (save.players.empty() || save.codeMatch.empty()) {
+        emit sessionFailed(ServiceError::SaveNotFound);
+        return;
+    }
+    const auto& player = save.players.front();
+    sendRequest(MatchRequest{MatchRequestType::Join, save.codeMatch, "", "", username,
+                             player.name, player.appearance}, true);
 }
 
 std::optional<Socket> NetworkSessionService::takeConnection() {
@@ -69,12 +72,12 @@ void NetworkSessionService::discardConnection() {
     connection_.reset();
 }
 
-void NetworkSessionService::sendRequest(const MatchRequest& request) {
+void NetworkSessionService::sendRequest(const MatchRequest& request, bool loading) {
     discardConnection();
-    worker_ = std::thread([this, request]() { runRequest(request); });
+    worker_ = std::thread([this, request, loading]() { runRequest(request, loading); });
 }
 
-void NetworkSessionService::runRequest(const MatchRequest& request) {
+void NetworkSessionService::runRequest(const MatchRequest& request, bool loading) {
     try {
         Socket socket(core::kServerHost, core::kServerPort);
         socket.set_receive_timeout(kLobbyTimeoutSeconds);
@@ -83,7 +86,8 @@ void NetworkSessionService::runRequest(const MatchRequest& request) {
         sender.send_match_request(request);
         const LobbyStatus status = receiver.receive_lobby_status();
         if (status != LobbyStatus::Ok) {
-            emit sessionFailed(serviceErrorFor(status));
+            emit sessionFailed(loading && status == LobbyStatus::NotFound ?
+                                       ServiceError::SaveNotFound : serviceErrorFor(status));
             return;
         }
         socket.set_receive_timeout(0);
@@ -93,7 +97,9 @@ void NetworkSessionService::runRequest(const MatchRequest& request) {
         return;
     }
 
-    if (request.type == MatchRequestType::Create) {
+    if (loading) {
+        emit gameLoaded();
+    } else if (request.type == MatchRequestType::Create) {
         emit gameCreated();
     } else {
         // El worldName real llega en ServerWelcome (leído por NetworkGameClient

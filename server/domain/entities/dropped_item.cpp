@@ -28,7 +28,8 @@ void DroppedItem::interact(Player& p, ToolType tool, World& w) {
 if (tool == ToolType::HAND && this->payload) {
         
         bool picked_at_least_one = false;
-        const ItemID picked_id = this->payload->get_id(); 
+        const ItemID picked_id = this->payload->get_id();
+        const uint16_t picked_model = this->payload->get_model_id(); 
 
         while (this->amount > 0) {
             std::unique_ptr<Item> copy = this->payload->clone();
@@ -48,9 +49,10 @@ if (tool == ToolType::HAND && this->payload) {
 
         // Emitimos la señal de pickup UNA SOLA VEZ
         if (picked_at_least_one) {
-            w.record_pickup(p.get_id(), picked_id);
+            w.record_pickup(p.get_id(), picked_id, picked_model);
         }
     }
 }
 
 void DroppedItem::update(World& /*w*/) {} 
+uint16_t DroppedItem::get_model_id() const { return payload ? payload->get_model_id() : 0; }

@@ -11,7 +11,6 @@
 class ChestEntity : public Furniture {
 private:
     Inventory storage;
-    uint8_t facing;
 
 protected:
     // Se ejecuta cuando el jugador interactúa con las manos vacías
@@ -36,7 +35,6 @@ public:
     bool is_empty() const;
     Inventory* container_inventory() override;
     const Inventory* container_inventory() const override;
-    uint8_t furniture_facing() const override;
 };
 
 #endif // CHEST_ENTITY_H

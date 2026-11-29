@@ -103,6 +103,7 @@ private:
 
     // Centro Comunitario (estado global cooperativo).
     CommunityCenter community_center;
+    std::map<SceneId, std::vector<worldmodel::MapObject>> community_buildings;
     bool community_victory;
     uint8_t current_room;
     bool market_discount_active;
@@ -170,8 +171,8 @@ public:
     bool container_available(uint8_t player_id, uint16_t x, uint16_t y) const;
     void transfer_container_item(uint8_t player_id, uint16_t x, uint16_t y,
                                  bool to_container, uint8_t slot, uint8_t amount);
-    void place_chest(uint8_t player_id, uint16_t x, uint16_t y, uint8_t slot, uint8_t facing);
-    void grab_chest(uint8_t player_id, uint16_t x, uint16_t y);
+    void place_furniture(uint8_t player_id, uint16_t x, uint16_t y, uint8_t slot, uint8_t facing);
+    void grab_furniture(uint8_t player_id, uint16_t x, uint16_t y);
     void toggle_player_walking(uint8_t player_id);
     const Player& get_player(uint8_t player_id) const;
     Player& get_player(uint8_t player_id);
@@ -184,6 +185,8 @@ public:
 
     // --- Animales (delegados al establo) ---
     void add_animal(std::unique_ptr<Animal> animal);
+    std::size_t care_animals();
+    std::size_t care_crops();
     void tick_animals();
     AnimalPurchaseResult buy_animals(Player& player, ItemID type, uint16_t quantity,
                                      uint16_t cost);
@@ -234,7 +237,7 @@ public:
     bool try_pick_up_item(Player& player, std::unique_ptr<Item> item);
     void give_item_or_gold(Player& player, std::unique_ptr<Product> item);
     std::set<uint8_t> take_inventory_full();
-    void record_pickup(uint8_t player_id, ItemID item);
+    void record_pickup(uint8_t player_id, ItemID item, uint16_t model_id = 0);
     std::vector<PlayerPickup> take_pickups();
 
     // --- Día y Sueño ---
@@ -262,6 +265,7 @@ public:
     void set_current_room(uint8_t room);
     void leave_dungeon();
     uint8_t get_current_room() const;
+    bool donate_to_community_center(uint8_t player_id, CommunitySet set);
     bool donate_to_community_center(uint8_t player_id, const std::string& set_name,
                                     ItemID item, uint16_t quantity);
     bool complete_set(const std::string& set_name);

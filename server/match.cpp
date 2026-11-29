@@ -261,7 +261,7 @@ void Match::handle(const PlayerMessage& event) {
         send_to(id, ServerInventoryFull{});
     }
     for (const PlayerPickup& pickup: world.take_pickups()) {
-        send_to(pickup.player_id, ServerObtained{content_id_for(pickup.item)});
+        send_to(pickup.player_id, ServerObtained{content_id_for(pickup.item, pickup.model_id)});
     }
     for (const ResourceHit& hit: world.take_resource_hits()) {
         broadcast(ServerResourceHit{hit.x, hit.y, hit.destroyed});

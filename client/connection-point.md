@@ -40,16 +40,17 @@ using ClientMessage = std::variant<MoveMessage, PickMessage, TakeMessage, SleepM
 ```
 
 - `Direction` (global, `common/common_constants.h`): `UP=0, DOWN=1, LEFT=2, RIGHT=3`.
-- El Centro Comunitario usa chat:
-  `/donar [cultivos|minerales|animales] [item] [cantidad]`,
-  `/donar dinero [cantidad]`, `/completar_set [nombre]` y
-  `/completar_todo`. Los sets tienen IDs 1 (`cultivos`), 2 (`minerales`),
-  3 (`animales`), 4 (`pelea`) y 5 (`dinero`). `ServerSetCompleted` lleva
-  `set_id u8`; `ServerVictory` no lleva payload.
-- Desde la UI del cartel del Centro Comunitario, el botón **Donar** llama a
-  `GameClient::donateToCommunityCenter()` (hook solo-cliente listo para
-  conectar el mensaje de donación global al servidor) y el progreso mostrado
-  sale de `LocalWorldView::communitySets`.
+- El botón **Donar** envía `DonateCommunity` (16): `type u8 | set_id u8`.
+  El servidor valida el mapa y el anillo de una celda alrededor del edificio,
+  consume los objetos válidos hasta cubrir lo pendiente y admite aportes parciales.
+  Dinero aporta hasta 1.000 por clic. El progreso compartido llega como
+  `CommunityProgress` (38) dentro de cada snapshot: `set_id u8 | completed u8 |
+  goal_count u8`, seguido por `goal_id string | current u16 | total u16 |
+  completed u8` para cada requisito.
+  `NetworkGameClient` lo traduce a `LocalWorldView::communitySets`.
+  Los sets son 1 (cultivos), 2 (minerales), 3 (productos animales), 4 (pelea,
+  automático) y 5 (dinero). Se conservan `/completar_set` y `/completar_todo`;
+  `/donar` fue eliminado. `ServerSetCompleted` y `ServerVictory` siguen siendo eventos.
 - Quedarse parado **no envía nada**.
 - Serialización: `Move`: `type (u8) | direction (u8)`; `Pick` y `Take`:
   `type (u8) | direction (u8) | slot (u8)` (el casillero elegido: la
@@ -86,7 +87,7 @@ mundo vacío = el parpadeo). Lo que no vuelve en el lote ya no existe.
 | 10 | `Reset` | (sin payload) | Primer mensaje de cada lote de estado: borra mapa e inventario del cliente |
 | 11 | `Animal` | `id u8, kind str, x u16, y u16, direction u8, ready_to_milk u8` | Animal del mundo |
 | 12 | `Sleep` | `sleeping u8, total u8` | Aviso de sueño dirigido a cada jugador. `sleeping > 0` = estoy en la cama (cantidad de durmientes); `total` = jugadores en la partida. Se manda solo al cambiar |
-| 13 | `Furniture` | `x u16, y u16, content_id str` | Mueble del mundo (hoy la cama). El cliente todavía no lo dibuja |
+| 13 | `Furniture` | `x u16, y u16, content_id str, facing u8, interactive u8, open u8, footprint_columns u8, footprint_rows u8` | Mueble colocado. La huella es la frontal; el cliente la gira según facing. |
 | 14 | `Day` | (sin payload) | Amaneció: el día terminó por sueño o por timeout de 30 s |
 | 15 | `SleepingPlayers` | `count u8, ids u8 × count` | Quiénes están en la cama (IDs). Va a todos los jugadores; se manda solo al cambiar |
 | 16 | `Clock` | `day u8, minutes u16` | Día de juego (1 a 28, vuelve al 1) y hora: minutos desde las 6:00 (0 a 1200). La hora salta de a 10 min; se manda al cambiar, al amanecer (día nuevo, 0) y al entrar un jugador |
@@ -101,6 +102,10 @@ mundo vacío = el parpadeo). Lo que no vuelve en el lote ya no existe.
 
 | 34 | `PlayerName` | `player_id u8, characterName str` | Nombre público. Al entrar se reciben los nombres existentes y se transmite el del nuevo a todos, incluso en otros mapas. Se conserva entre lotes y se elimina con `Leave` |
 | 35 | `InventoryFull` | (sin payload) | Evento privado de recogida rechazada por capacidad. Se traduce a `ViewNotice{"inventory_full"}` y usa el cartel real de SDL; la tecla I de demo fue retirada |
+| 36 | `WorldPlayers` | `count u8, (player_id u8, map_id str, x u16, y u16, appearance 8×u8) × count` | Posición y mapa de todos los jugadores, para los nombres sobre el mapa. Va a todos y se reenvía al entrar |
+| 37 | `ContainerState` | `open u8`, si abierto: `x u16, y u16, count u8, (slot u8, count u8, content_id str, tradable u8, quality u8, footprint_columns u8, footprint_rows u8) × count` | Estado del contenedor abierto por el jugador; va solo a él |
+| 38 | `CommunityProgress` | `set_id u8, completed u8, goal_count u8, (goal_id str, current u16, total u16, completed u8) × goal_count` | Progreso de un lote del Centro Comunitario. Va dentro del lote Reset…SyncEnd, cinco mensajes por snapshot |
+| 39 | `SessionInfo` | `capacity u8, join_code str` | Va solo después de `Welcome`, fuera del lote. `capacity` = cabañas del mundo limitada por el máximo del servidor; si vale 1 `join_code` viene vacío y el cliente oculta la sección multijugador |
 
 - `str` = `u16` de longitud + bytes.
 - Enteros en big-endian (`htons`/`ntohs`).
@@ -228,3 +233,30 @@ los hace el equipo de red. El cliente solo llama a `worldState()` y
 | Dónde se drena/pushea | `client/sdl/loop/GameLoop.*` + tick en `client/core/Application.cpp` | listo: constant-rate loop (sección 4) |
 
 Ambos lados compilan la **misma** definición de `common/`.
+
+
+## Código de unión y muebles de Robin
+
+Después de `Welcome`, el servidor envía `SessionInfo` (39): `capacity u8 |
+join_code string`. La capacidad proviene de las cabañas del mundo, limitada
+por el máximo de jugadores del servidor. Si vale uno, el código se envía vacío
+y Escape oculta toda la sección multijugador, incluido el control del botón.
+Si es mayor, el botón muestra el código ya recibido, incluso cuando hay un solo
+jugador conectado. No se genera un código distinto al del lobby.
+
+`FurnitureCatalog` en el dominio del servidor centraliza los 30 muebles de
+Robin: IDs de modelo, content IDs del cliente, precios, huellas y orientaciones
+admitidas. Los precios corresponden a `client/sdl/assets/market.toml`; Robin
+mantiene la rotación existente de hasta siete artículos por día. `/dar` y
+`/dar_info` también utilizan este catálogo.
+
+Los mensajes existentes `PlaceFurniture` y `GrabFurniture` sirven para todos
+los modelos. El servidor valida toda la huella contra límites, paredes,
+entidades, jugadores y otros muebles. Inventario y `Furniture` llevan la huella
+frontal; el servidor y el cliente la intercambian en los giros laterales.
+Las celdas de piso se proyectan desde la base hacia arriba. La altura visual
+no se suma como colisión. Los modelos de decoración se conservan al comprar,
+recoger y romper con el pico. Los cofres mantienen el bloqueo exclusivo y
+requieren estar vacíos y cerrados para recogerse.
+
+Cliente y servidor deben recompilarse juntos por la extensión de `Furniture`.

@@ -223,6 +223,11 @@ world::CropQuality NetworkGameClient::qualityFor(const uint8_t q) const {
 }
 
 void NetworkGameClient::apply(const ServerMessage& message) {
+    if (const auto* session = std::get_if<ServerSessionInfo>(&message)) {
+        view_.matchCapacity = session->capacity;
+        view_.joinCode = session->capacity > 1 ? session->join_code : std::string{};
+        return;
+    }
     // El chat es un evento, no estado: se aplica ya (fuera del lote).
     if (const auto* chat = std::get_if<ServerChat>(&message)) {
         receiveChat(chat->player_id,
@@ -308,6 +313,8 @@ void NetworkGameClient::applyNow(const ServerMessage& message) {
         furniture_.clear();
         groundEffects_.clear();
         inventory_.clear();
+        view_.communitySets.clear();
+        view_.worldMapPlayers.clear();
         worldMapPlayers_.clear();
         view_.containerSlots.clear();
         view_.openContainer.reset();
@@ -317,6 +324,19 @@ void NetworkGameClient::applyNow(const ServerMessage& message) {
         // ventana de animación del último golpe y vaciarla en cada lote
         // (cada 400 ms) la reiniciaría sin parar. Se podan en SyncEnd con
         // lo que el lote no volvió.
+        return;
+    }
+    if (const auto* progress = std::get_if<ServerCommunityProgress>(&message)) {
+        ViewCommunitySet set;
+        set.setId = progress->set_id;
+        set.completed = progress->completed;
+        for (const auto& goal: progress->goals) {
+            set.goals.push_back({goal.goal_id, goal.current, goal.total, goal.completed});
+        }
+        const auto existing = std::find_if(view_.communitySets.begin(), view_.communitySets.end(),
+                [&](const ViewCommunitySet& candidate) { return candidate.setId == set.setId; });
+        if (existing == view_.communitySets.end()) view_.communitySets.push_back(std::move(set));
+        else *existing = std::move(set);
         return;
     }
     if (const auto* gold = std::get_if<ServerGold>(&message)) {
@@ -522,7 +542,7 @@ void NetworkGameClient::applyNow(const ServerMessage& message) {
     if (const auto* furniture = std::get_if<ServerFurniture>(&message)) {
         furniture_.push_back(
                 ViewFurniture{furniture->content_id, furniture->x, furniture->y,
-                              {1, 1}, furniture->interactive,
+                              {furniture->footprint_columns, furniture->footprint_rows}, furniture->interactive,
                               static_cast<world::FurnitureFacing>(furniture->facing), furniture->open});
         return;
     }
@@ -742,6 +762,10 @@ bool NetworkGameClient::connected() const {
     return !clientSender_.failed() && !clientReceiver_.failed();
 }
 
+
+void NetworkGameClient::donateToCommunityCenter(uint8_t setId) {
+    commands_.push(protocol::DonateCommunityMessage{setId});
+}
 
 void NetworkGameClient::requestDiscard(const InventoryDiscard& discard) {
     if (discard.slot < 0 || discard.slot > 255 || discard.amount <= 0 || discard.amount > 255) return;

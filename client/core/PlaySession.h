@@ -8,8 +8,10 @@
 #include "core/StartupScreens.h"
 #include "core/ActionSounds.h"
 #include "core/ToolUseSounds.h"
+#include "core/AmbienceMusic.h"
 #include "core/WindowConfig.h"
 #include "game/ActionResolver.h"
+#include "game/AmbienceDirector.h"
 #include "game/ContainerSession.h"
 #include "game/ChatCue.h"
 #include "game/DayPhase.h"
@@ -37,6 +39,7 @@
 #include "game/ViewMotion.h"
 #include "game/WorldMapState.h"
 #include "sdl/audio/AudioCatalog.h"
+#include "sdl/audio/AmbienceAudio.h"
 #include "sdl/audio/AudioMixer.h"
 #include "sdl/audio/AudioPlayer.h"
 #include "sdl/context/SdlContext.h"
@@ -63,6 +66,7 @@
 #include "sdl/render/TextRenderer.h"
 #include "sdl/render/WorldMapPainter.h"
 #include "world/CursorCatalog.h"
+#include "world/AmbienceCatalog.h"
 #include "world/CreatureCatalog.h"
 #include "world/DialogCatalog.h"
 #include "world/FarmCatalogs.h"
@@ -124,6 +128,8 @@ public:
                 const world::HudOverlayCatalog& hudOverlays,
                 const world::HudOverlayCatalog& lighting,
                 const world::CharacterPalettes& palettes,
+                const world::AmbienceCatalog& ambience,
+                core::AmbienceMusic& music,
                 game::EnemyTestTrigger* enemyTestTrigger = nullptr,
                 const std::string& worldPath = "",
                 std::string initialSceneId = "farm",
@@ -458,6 +464,11 @@ private:
     // Sonido de cada comando de input que lo tiene (hoy ESC: abrir/cerrar
     // la configuración y cerrar el chat). Sumar uno = una fila.
     std::map<game::InputCommand::Kind, sdl::SoundId> commandSounds_;
+
+    const world::AmbienceCatalog& ambienceCatalog_;
+    core::AmbienceMusic& music_;
+    sdl::AmbienceAudio ambienceAudio_;
+    game::AmbienceDirector ambience_;
 };
 
 }  // namespace core

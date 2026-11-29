@@ -189,6 +189,12 @@ endif()
 if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
     add_library(taller_client_world STATIC
         client/world/ConfigError.cpp
+        client/world/AmbienceCatalog.cpp
+        client/world/AmbienceConfigLoader.cpp
+        client/world/HourWindow.cpp
+        client/world/MapIdSet.cpp
+        client/world/MapIdSetReader.cpp
+        client/game/AmbienceDirector.cpp
         client/world/SceneConfigLoader.cpp
         client/world/SceneTomlReader.cpp
         client/world/SceneSwitcher.cpp

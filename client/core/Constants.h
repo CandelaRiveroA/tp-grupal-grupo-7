@@ -85,6 +85,8 @@ constexpr const char* kLightingFile = "ui/lighting.toml";
 
 constexpr const char* kWorldMapFile = "ui/world_map.toml";
 
+constexpr const char* kAmbienceFile = "audio/ambience.toml";
+
 // ==== Chat ====
 
 // Ticks del parpadeo del cursor en la línea de tipeo.

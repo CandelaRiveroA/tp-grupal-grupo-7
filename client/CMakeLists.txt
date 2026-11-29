@@ -96,6 +96,7 @@ target_sources(taller_client
     sdl/audio/AudioPlayer.cpp
     sdl/audio/AudioMixer.cpp
     sdl/audio/MusicPlayer.cpp
+    sdl/audio/AmbienceAudio.cpp
     PUBLIC
     # .h files (los headers con Q_OBJECT van acá: AUTOMOC los necesita)
     core/Application.h
@@ -106,6 +107,7 @@ target_sources(taller_client
     core/PlaySession.h
     core/FarmConstants.h
     core/ToolUseSounds.h
+    core/AmbienceMusic.h
     core/ActionSounds.h
     core/StartupSequence.h
     core/StartupScreens.h
@@ -306,6 +308,15 @@ target_sources(taller_client
     sdl/audio/AudioPlayer.h
     sdl/audio/AudioMixer.h
     sdl/audio/MusicPlayer.h
+    sdl/audio/AmbienceAudio.h
+    game/AmbienceOutput.h
+    game/AmbienceDirector.h
+    world/AmbienceCatalog.h
+    world/MapIdSet.h
+    world/MapIdSetReader.h
+    world/AmbienceConfigLoader.h
+    world/HourWindow.h
+    world/AudioKeys.h
     world/TomlKeys.h
     sdl/log/Logger.h
     )

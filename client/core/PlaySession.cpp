@@ -47,6 +47,8 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
                          const world::HudOverlayCatalog& hudOverlays,
                          const world::HudOverlayCatalog& lighting,
                          const world::CharacterPalettes& palettes,
+                         const world::AmbienceCatalog& ambience,
+                         core::AmbienceMusic& music,
                          game::EnemyTestTrigger* enemyTestTrigger,
                          const std::string& worldPath,
                          std::string initialSceneId,
@@ -149,7 +151,11 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         commandSounds_{
                 {game::InputCommand::Kind::ToggleSettings, sdl::SoundId::Cancel},
                 {game::InputCommand::Kind::ChatCancel, sdl::SoundId::Cancel},
-        } {
+        },
+        ambienceCatalog_(ambience),
+        music_(music),
+        ambienceAudio_(music_, audio_),
+        ambience_(ambienceCatalog_, ambienceAudio_) {
     worldMap_.configureFromSources(sources_.byPriority(), worldMapExteriors(worldMap));
     // El volumen elegido de cada categoría rige desde el primer sonido.
     audioMixer_.apply(settings_.volumes());
@@ -178,6 +184,7 @@ bool PlaySession::run() {
         }
     });
     loop.run();
+    ambience_.stop();
     return leaving;
 }
 
@@ -201,6 +208,7 @@ void PlaySession::tick(int iteration) {
     // El reloj del server decide la etapa del día y lo que muestra el HUD.
     dayPhase_.setClock(state.dayNumber, state.clockMinutes);
     dayPhase_.advance();
+    ambience_.update(sceneSwitcher_.id(), dayPhase_.clockValues().at(game::kClockHourKey));
     if (chatCue_.update(state.incomingChatVersion)) {
         audio_.play(sdl::SoundId::NewMessage);
     }

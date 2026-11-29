@@ -19,6 +19,7 @@
 #include "qt/LobbyWindow.h"
 #include "sdl/audio/MusicPlayer.h"
 #include "sdl/log/Logger.h"
+#include "world/AmbienceConfigLoader.h"
 #include "world/CharacterCatalog.h"
 #include "world/CharacterCatalogLoader.h"
 #include "world/CharacterPaletteLoader.h"
@@ -170,6 +171,8 @@ std::optional<int> Application::runGame(SessionConfig session) {
         const world::NameplateLayout nameplate(core::assetPath(core::kTextFile));
         const world::SettingsLayout settings(core::assetPath(core::kSettingsFile));
         const world::WorldMapConfig worldMap(core::assetPath(core::kWorldMapFile));
+        const world::AmbienceCatalog ambience =
+                world::AmbienceConfigLoader().loadFromFile(core::assetPath(core::kAmbienceFile));
         const int toolUseDuration =
                 characters.dataFor(world::CreatureKind::Player).toolUseDurationTicks();
         std::unique_ptr<game::NetworkGameClient> gameClient =
@@ -208,6 +211,7 @@ std::optional<int> Application::runGame(SessionConfig session) {
         const std::string initialMap = gameClient->initialMapId();
         world::SceneDescription scene = world::MapSceneAdapter(overlay).adapt(world, initialMap);
         world::Scenario scenario(config_, std::move(scene));
+        sdl::MusicPlayer music;
         PlaySession playSession(config_, scenario, *gameClient, characters, npcs, market, inventory,
                                 toolOverlay, resources, banner, digits, cursors, dialogs, font,
                                 prompt, chat, notice, nameplate, settings, worldMap,
@@ -215,8 +219,9 @@ std::optional<int> Application::runGame(SessionConfig session) {
                                 // ahora los manda el server por red, y este
                                 // puntero apagado deja los disparadores de
                                 // prueba (teclas de test) inertes.
-                                hudOverlays, lighting, palettes, nullptr, worldPath, initialMap,
-                                minimapDir);
+                                hudOverlays, lighting, palettes, ambience,
+                                music, nullptr,
+                                worldPath, initialMap, minimapDir);
         if (playSession.run()) {
             return std::nullopt;
         }

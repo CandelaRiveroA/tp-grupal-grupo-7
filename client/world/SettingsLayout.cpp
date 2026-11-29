@@ -9,25 +9,13 @@
 
 namespace world {
 
-namespace {
-
 using tomlcfg::TomlDocument;
 
-// Nombre de la categoría en el TOML -> categoría. Sumar una categoría =
-// una fila acá (y su valor en SoundCategory).
-struct CategoryName {
-    const char* name;
-    SoundCategory category;
-};
-
-constexpr std::array<CategoryName, 2> kCategoryNames = {{
-        {"sfx", SoundCategory::Sfx},
-        {"music", SoundCategory::Music},
-}};
-
-}  // namespace
-
-SettingsLayout::SettingsLayout(const std::string& path) {
+SettingsLayout::SettingsLayout(const std::string& path)
+    : categoryNames_{{
+              {"sfx", SoundCategory::Sfx},
+              {"music", SoundCategory::Music},
+      }} {
     using Kind = ConfigErrorKind;
     try {
         const TomlDocument doc(path, TomlDocument::Source::File);
@@ -101,7 +89,7 @@ SettingsLayout::SettingsLayout(const std::string& path) {
             VolumeRow row;
             const std::string name = entry.getString("category");
             bool known = false;
-            for (const CategoryName& candidate: kCategoryNames) {
+            for (const CategoryName& candidate: categoryNames_) {
                 if (name == candidate.name) {
                     row.category = candidate.category;
                     known = true;

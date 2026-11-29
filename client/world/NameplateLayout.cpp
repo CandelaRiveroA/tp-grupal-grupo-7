@@ -4,54 +4,42 @@
 
 #include "toml/TomlDocument.h"
 #include "world/ConfigError.h"
+#include "world/NameplateKeys.h"
 
 namespace world {
-
-namespace {
-
-constexpr const char* kFont = "nameplate.font";
-constexpr const char* kFontSize = "nameplate.font_size";
-constexpr const char* kBold = "nameplate.bold";
-constexpr const char* kGap = "nameplate.gap";
-constexpr const char* kBoxHeight = "nameplate.box_height";
-constexpr const char* kDayColor = "nameplate.day_color";
-constexpr const char* kNightColor = "nameplate.night_color";
-constexpr const char* kNightFromHour = "nameplate.night_from_hour";
-
-}  // namespace
 
 NameplateLayout::NameplateLayout(const std::string& path) {
     using Kind = ConfigErrorKind;
     try {
         const tomlcfg::TomlDocument doc(path, tomlcfg::TomlDocument::Source::File);
-        if (doc.hasKey(kFont)) {
-            fontFace_ = doc.getString(kFont);
+        if (doc.hasKey(kNameplateFont)) {
+            fontFace_ = doc.getString(kNameplateFont);
         }
-        fontSize_ = doc.getInt(kFontSize);
-        if (doc.hasKey(kBold)) {
-            bold_ = doc.getBool(kBold);
+        fontSize_ = doc.getInt(kNameplateFontSize);
+        if (doc.hasKey(kNameplateBold)) {
+            bold_ = doc.getBool(kNameplateBold);
         }
-        gap_ = doc.getInt(kGap);
-        boxHeight_ = doc.getInt(kBoxHeight);
-        const std::array<int, 4> day = doc.getIntArray<4>(kDayColor);
+        gap_ = doc.getInt(kNameplateGap);
+        boxHeight_ = doc.getInt(kNameplateBoxHeight);
+        const std::array<int, 4> day = doc.getIntArray<4>(kNameplateDayColor);
         dayColor_ = Color{day[0], day[1], day[2], day[3]};
-        const std::array<int, 4> night = doc.getIntArray<4>(kNightColor);
+        const std::array<int, 4> night = doc.getIntArray<4>(kNameplateNightColor);
         nightColor_ = Color{night[0], night[1], night[2], night[3]};
-        nightFromHour_ = doc.getInt(kNightFromHour);
+        nightFromHour_ = doc.getInt(kNameplateNightFromHour);
     } catch (const tomlcfg::TomlError& error) {
         throw ConfigError(error);
     }
     if (fontFace_.empty()) {
-        throw ConfigError(Kind::InvalidValue, kFont);
+        throw ConfigError(Kind::InvalidValue, kNameplateFont);
     }
     if (fontSize_ <= 0) {
-        throw ConfigError(Kind::InvalidValue, kFontSize);
+        throw ConfigError(Kind::InvalidValue, kNameplateFontSize);
     }
     if (gap_ < 0) {
-        throw ConfigError(Kind::InvalidValue, kGap);
+        throw ConfigError(Kind::InvalidValue, kNameplateGap);
     }
     if (boxHeight_ <= 0) {
-        throw ConfigError(Kind::InvalidValue, kBoxHeight);
+        throw ConfigError(Kind::InvalidValue, kNameplateBoxHeight);
     }
 }
 

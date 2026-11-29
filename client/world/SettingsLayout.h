@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <map>
 #include <optional>
 #include <string>
@@ -149,6 +150,15 @@ struct SettingsLayout {
                                           const PixelPoint& point) const;
 
 private:
+    // Nombre de la categoría en el TOML -> categoría. Sumar una categoría =
+    // una fila en el constructor (y su valor en SoundCategory).
+    struct CategoryName {
+        const char* name;
+        SoundCategory category;
+    };
+
+    std::array<CategoryName, 2> categoryNames_;
+
     bool contains(const PixelBox& box, const PixelPoint& point) const;
 
     VolumeRowBoxes volumeRowBoxes(const VolumeRow& row, const PixelBox& band,

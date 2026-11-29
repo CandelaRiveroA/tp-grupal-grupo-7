@@ -7,44 +7,25 @@
 
 #include "toml/TomlDocument.h"
 #include "world/ConfigError.h"
+#include "world/PromptKeys.h"
 #include "world/WorldConstants.h"
 
 namespace world {
 
-namespace {
-
 using tomlcfg::TomlDocument;
 
-// Claves del TOML.
-constexpr const char* kPrompt = "prompt";
-constexpr const char* kPromptCopy = "copy";
-constexpr const char* kText = "text";
-constexpr const char* kOptions = "options";
-constexpr const char* kButton = "button";
-constexpr const char* kOptionOffsetY = "option_offset_y";
-
-// Popup -> clave de su sección [prompt.copy.<clave>]. Sumar un popup =
-// un valor en PromptId + una fila acá + su sección en ui/text.toml.
-struct PromptBinding {
-	PromptId id;
-	const char* tableKey;
-};
-
-constexpr std::array<PromptBinding, 6> kPromptBindings = {{
-	{PromptId::SleepQuestion, "sleep_question"},
-	{PromptId::SleepWaiting, "sleep_waiting"},
-	{PromptId::NextDay, "next_day"},
-	{PromptId::GiftOffer, "gift_offer"},
-	{PromptId::GiftWaiting, "gift_waiting"},
-	{PromptId::GiftReceived, "gift_received"},
-}};
-
-}  // namespace
-
-PromptLayout::PromptLayout(const std::string& path) {
+PromptLayout::PromptLayout(const std::string& path)
+	: bindings_{{
+		  {PromptId::SleepQuestion, "sleep_question"},
+		  {PromptId::SleepWaiting, "sleep_waiting"},
+		  {PromptId::NextDay, "next_day"},
+		  {PromptId::GiftOffer, "gift_offer"},
+		  {PromptId::GiftWaiting, "gift_waiting"},
+		  {PromptId::GiftReceived, "gift_received"},
+	  }} {
 	try {
 		const TomlDocument doc(path, TomlDocument::Source::File);
-		const std::string base = std::string(kPrompt) + ".";
+		const std::string base = std::string(kPromptSection) + ".";
 		const std::array<int, 4> text =
 			doc.getIntArray<4>(base + "text_color");
 		textColor = {text[0], text[1], text[2], text[3]};
@@ -60,7 +41,7 @@ PromptLayout::PromptLayout(const std::string& path) {
 		// nombran exista.
 		readButton(doc, kPromptCancelButton);
 		readButton(doc, kPromptOkButton);
-		for (const PromptBinding& binding : kPromptBindings) {
+		for (const PromptBinding& binding : bindings_) {
 			readPrompt(doc, binding.id, binding.tableKey);
 		}
 	} catch (const tomlcfg::TomlError& error) {
@@ -263,29 +244,29 @@ void PromptLayout::readButton(const tomlcfg::TomlDocument& doc,
 void PromptLayout::readPrompt(const tomlcfg::TomlDocument& doc,
 			      const PromptId id, const std::string& key) {
 	const std::string base =
-		std::string(kPrompt) + "." + kPromptCopy + "." + key + ".";
+		std::string(kPromptSection) + "." + kPromptCopySection + "." + key + ".";
 	PromptCopy copy;
-	copy.text = doc.getString(base + kText);
-	if (doc.hasKey(base + kOptions)) {
-		copy.options = doc.getStringArray(base + kOptions);
+	copy.text = doc.getString(base + kPromptText);
+	if (doc.hasKey(base + kPromptOptions)) {
+		copy.options = doc.getStringArray(base + kPromptOptions);
 	}
-	if (doc.hasKey(base + kButton)) {
-		copy.button = doc.getString(base + kButton);
+	if (doc.hasKey(base + kPromptButton)) {
+		copy.button = doc.getString(base + kPromptButton);
 	}
-	if (doc.hasKey(base + kOptionOffsetY)) {
-		copy.optionsOffsetY = doc.getInt(base + kOptionOffsetY);
+	if (doc.hasKey(base + kPromptOptionOffsetY)) {
+		copy.optionsOffsetY = doc.getInt(base + kPromptOptionOffsetY);
 	}
 	if (copy.text.empty()) {
-		throw ConfigError(ConfigErrorKind::InvalidValue, base + kText);
+		throw ConfigError(ConfigErrorKind::InvalidValue, base + kPromptText);
 	}
 	if (copy.options.empty() && copy.button.empty()) {
 		throw ConfigError(ConfigErrorKind::InvalidValue,
-				  base + kOptions);
+				  base + kPromptOptions);
 	}
 	if (!copy.button.empty() &&
 	    buttons.find(copy.button) == buttons.end()) {
 		throw ConfigError(ConfigErrorKind::InvalidValue,
-				  base + kButton);
+				  base + kPromptButton);
 	}
 	prompts.emplace(id, copy);
 }

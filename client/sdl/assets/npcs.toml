@@ -48,6 +48,12 @@ Usa estos comandos en el chat para comerciar:
   cell   = [16, 16]
   region = [0, 0, 4, 4]
 
+    [npcs.portrait.frame]
+    sheet = "ui/marcoRetrato.png"
+    cell  = [80, 80]
+    inset = 6
+    offset = [-3, 0]
+
 # Marnie, Clint y Robin: mismo patrón que Pierre (cuerpo 1x2 celdas de la hoja
 # NPC_<Nombre>.png, retrato 4x4 celdas de <Nombre>Port.png). `at` es la
 # posición POR DEFECTO: la real la manda la fuente de estado (servidor) en
@@ -77,6 +83,12 @@ Usa estos comandos en el chat para comerciar:
   cell   = [16, 16]
   region = [0, 0, 4, 4]
 
+    [npcs.portrait.frame]
+    sheet = "ui/marcoRetrato.png"
+    cell  = [80, 80]
+    inset = 6
+    offset = [-3, 0]
+
 [[npcs]]
 id    = "clint"
 room  = "blacksmith"
@@ -99,6 +111,12 @@ Usa estos comandos en el chat para comerciar:
   sheet  = "Players/NPCs/ClintPort.png"
   cell   = [16, 16]
   region = [0, 0, 4, 4]
+
+    [npcs.portrait.frame]
+    sheet = "ui/marcoRetrato.png"
+    cell  = [80, 80]
+    inset = 6
+    offset = [-3, 0]
 
 [[npcs]]
 id    = "robin"
@@ -123,6 +141,12 @@ Usa estos comandos en el chat para comerciar:
   sheet  = "Players/NPCs/RobinPort.png"
   cell   = [16, 16]
   region = [0, 0, 4, 4]
+
+    [npcs.portrait.frame]
+    sheet = "ui/marcoRetrato.png"
+    cell  = [80, 80]
+    inset = 6
+    offset = [-3, 0]
 
 # Popup del centro comunitario: contenido de un edificio del editor. No es
 # un NPC de ninguna escena: su `room` ("popup") no coincide con ningún mapa,

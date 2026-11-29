@@ -7,14 +7,10 @@
 
 #include "toml/TomlDocument.h"
 #include "world/ConfigError.h"
+#include "world/NpcKeys.h"
+#include "world/TomlKeys.h"
 
 namespace world {
-
-namespace {
-
-constexpr const char* kDefaultStyle = "default";
-
-}
 
 bool NpcDef::hasPopup() const {
 	return !text.empty();
@@ -67,7 +63,7 @@ void NpcCatalog::readStyles(const tomlcfg::TomlDocument& doc) {
 	for (const std::string& name : names) {
 		styles_.emplace(name, readStyle(doc, name));
 	}
-	if (styles_.find(kDefaultStyle) == styles_.end()) {
+	if (styles_.find(kNpcDefaultStyle) == styles_.end()) {
 		throw ConfigError(ConfigErrorKind::MissingStructure,
 				  "popup_styles.default");
 	}
@@ -256,7 +252,7 @@ NpcDef NpcCatalog::readNpc(const tomlcfg::TomlDocument& doc,
 		const std::string stylePath = base + "style";
 		const std::string styleName = doc.hasKey(stylePath)
 						      ? doc.getString(stylePath)
-						      : kDefaultStyle;
+						      : kNpcDefaultStyle;
 		const auto style = styles_.find(styleName);
 		if (style == styles_.end()) {
 			throw ConfigError(ConfigErrorKind::InvalidValue,
@@ -320,6 +316,7 @@ NpcDef NpcCatalog::readNpc(const tomlcfg::TomlDocument& doc,
 		npc.portrait.cellHeight = portraitCell[1];
 		npc.portrait.at = GridCell{region[0], region[1]};
 		npc.portrait.span = GridSpan{region[2], region[3]};
+		npc.portrait.frame = readPortraitFrame(doc, portraitBase + kNpcFrame + kPathSeparator);
 	}
 
 	if (npc.id.empty()) {
@@ -429,6 +426,35 @@ const NpcDef* NpcCatalog::npcAt(const std::string& room,
 		}
 	}
 	return nullptr;
+}
+
+std::optional<PortraitFrame> NpcCatalog::readPortraitFrame(
+	const tomlcfg::TomlDocument& doc, const std::string& base) const {
+	if (!doc.hasKey(base + kNpcFrameSheet)) {
+		return std::nullopt;
+	}
+	PortraitFrame frame;
+	frame.sheet = doc.getString(base + kNpcFrameSheet);
+	if (frame.sheet.empty()) {
+		throw ConfigError(ConfigErrorKind::InvalidValue, base + kNpcFrameSheet);
+	}
+	const std::array<int, 2> cell = doc.getIntArray<2>(base + kNpcFrameCell);
+	frame.cellWidth = cell[0];
+	frame.cellHeight = cell[1];
+	if (frame.cellWidth <= 0 || frame.cellHeight <= 0) {
+		throw ConfigError(ConfigErrorKind::InvalidValue, base + kNpcFrameCell);
+	}
+	frame.inset = doc.getInt(base + kNpcFrameInset);
+	if (frame.inset < 0 || 2 * frame.inset >= frame.cellWidth ||
+	    2 * frame.inset >= frame.cellHeight) {
+		throw ConfigError(ConfigErrorKind::InvalidValue, base + kNpcFrameInset);
+	}
+	if (doc.hasKey(base + kNpcFrameOffset)) {
+		const std::array<int, 2> offset = doc.getIntArray<2>(base + kNpcFrameOffset);
+		frame.offsetX = offset[0];
+		frame.offsetY = offset[1];
+	}
+	return frame;
 }
 
 }

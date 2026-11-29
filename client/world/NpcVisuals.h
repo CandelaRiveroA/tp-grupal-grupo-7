@@ -1,5 +1,6 @@
 #pragma once
 
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -51,15 +52,32 @@ struct PropEnter {
 	Direction facing;
 };
 
+struct PortraitFrame {
+	std::string sheet;
+	int cellWidth = 0;
+	int cellHeight = 0;
+	int inset = 0;
+	int offsetX = 0;
+	int offsetY = 0;
+};
+
+struct FramedPortrait {
+	std::optional<PixelBox> frame;
+	PixelBox portrait;
+};
+
 struct NpcPortrait {
 	std::string sheet;
 	int cellWidth = 0;
 	int cellHeight = 0;
 	GridCell at{0, 0};
 	GridSpan span{1, 1};
+	std::optional<PortraitFrame> frame;
 
 	// Caja destino que contiene al retrato sin deformarlo.
 	PixelBox fit(const PixelBox& box) const;
+
+	FramedPortrait framedBoxes(const PixelBox& portraitBox) const;
 };
 
 // Botón de cerrar de un popup (la X arriba a la derecha, FUERA del panel,

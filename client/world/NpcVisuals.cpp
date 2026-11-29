@@ -110,4 +110,18 @@ PixelBox NpcPopupStyle::textBox(const PixelBox& panel) const {
 	return box;
 }
 
+FramedPortrait NpcPortrait::framedBoxes(const PixelBox& portraitBox) const {
+	if (!frame.has_value()) {
+		return FramedPortrait{std::nullopt, portraitBox};
+	}
+	const PixelBox outer{portraitBox.x + frame->offsetX, portraitBox.y + frame->offsetY,
+			     portraitBox.width, portraitBox.height};
+	const int borderX = frame->inset * outer.width / frame->cellWidth;
+	const int borderY = frame->inset * outer.height / frame->cellHeight;
+	const PixelBox inner{outer.x + borderX, outer.y + borderY,
+			     std::max(1, outer.width - 2 * borderX),
+			     std::max(1, outer.height - 2 * borderY)};
+	return FramedPortrait{outer, fit(inner)};
+}
+
 }

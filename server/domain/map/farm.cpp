@@ -77,3 +77,17 @@ void Farm::on_new_day(World& world) {
         }
     }
 }
+
+void Farm::add_crop(std::unique_ptr<Crop> crop) {
+    if (!crop) {
+        return;
+    }
+    const uint16_t x = crop->get_x();
+    const uint16_t y = crop->get_y();
+    if (!in_bounds(x, y)) {
+        return;
+    }
+    Crop* raw_ptr = crop.get();
+    set_entity_at(x, y, std::move(crop));
+    crops.push_back(raw_ptr);
+}

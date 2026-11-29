@@ -29,6 +29,9 @@ public:
 
     // --- Fin / inicio de día ---
     void on_new_day(World& world) override;
+
+    // --- Persistencia ---
+    void add_crop(std::unique_ptr<Crop> crop);
 };
 
 #endif  // FARM_H

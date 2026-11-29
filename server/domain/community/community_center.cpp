@@ -212,3 +212,23 @@ std::vector<uint8_t> CommunityCenter::take_completed_sets() {
     taken.swap(completed_sets);
     return taken;
 }
+
+CommunityCenter::State CommunityCenter::export_state() const {
+    return {completed, crop_donations, mineral_donations, animal_donations,
+            orc_kills_by_group, vampire_kills_by_pair, consecutive_skeleton_rooms,
+            last_skeleton_room, skull_survived_without_damage, gold_donated};
+}
+
+void CommunityCenter::import_state(const State& state) {
+    completed = state.completed;
+    crop_donations = state.crop_donations;
+    mineral_donations = state.mineral_donations;
+    animal_donations = state.animal_donations;
+    orc_kills_by_group = state.orc_kills_by_group;
+    vampire_kills_by_pair = state.vampire_kills_by_pair;
+    consecutive_skeleton_rooms = state.consecutive_skeleton_rooms;
+    last_skeleton_room = state.last_skeleton_room;
+    skull_survived_without_damage = state.skull_survived_without_damage;
+    gold_donated = state.gold_donated;
+    completed_sets.clear();
+}

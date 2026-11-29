@@ -286,6 +286,15 @@ public:
     std::vector<uint8_t> take_gift_answers();
     std::vector<uint8_t> take_accepted_gifts();
     void cancel_gift_request(uint8_t sender_id, uint8_t receiver_id);
+
+    // --- Persistencia ---
+    void set_day(uint8_t d);
+    void set_market_discount_active(bool active);
+    void set_double_sell_active(bool active);
+    void set_community_victory(bool won);
+    bool is_community_victory() const;
+    const Farm& get_farm() const;
+    const SceneId& get_barn_scene_id() const; 
 };
 
 #endif  // WORLD_H

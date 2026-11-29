@@ -21,6 +21,10 @@ public:
     void update(World& w) override;
     std::optional<CellSnapshot> snapshot() const override;
     bool pickup_on_take() const override;
+
+    //Para persistencia
+    const Item* get_item() const;
+    uint8_t get_amount() const;
 };
 
 #endif  // DROPPED_ITEM_H

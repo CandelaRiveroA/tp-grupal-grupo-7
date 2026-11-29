@@ -1533,3 +1533,11 @@ void World::grab_chest(uint8_t player_id, uint16_t x, uint16_t y) {
 bool World::try_remove_animals(ItemID type, uint16_t quantity) {
     return barn != nullptr && barn->try_remove_animals(type, quantity);
 }
+
+void World::set_day(uint8_t d) { day = d; }
+void World::set_market_discount_active(bool active) { market_discount_active = active; }
+void World::set_double_sell_active(bool active) { double_sell_active = active; }
+void World::set_community_victory(bool won) { community_victory = won; }
+bool World::is_community_victory() const { return community_victory; }
+const Farm& World::get_farm() const { return *farm; }
+const SceneId& World::get_barn_scene_id() const { return barn_scene_id_; }

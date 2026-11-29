@@ -51,6 +51,19 @@ public:
     std::optional<CropSnapshot> crop_snapshot() const override;
 
     virtual void harvest(Player& p, World& w) = 0;
+
+    //Para persistencia
+    struct CropState {
+        uint16_t days_alive;
+        bool is_ready_to_harvest;
+        uint16_t times_watered_today;
+        uint16_t days_watered_successfully;
+        ItemID product_id;
+        Quality current_quality;
+    };
+
+    CropState export_state() const;
+    void restore_state(const CropState& state);
 };
 
 #endif // CROP_H

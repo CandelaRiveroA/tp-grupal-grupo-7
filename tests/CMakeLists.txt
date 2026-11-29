@@ -119,6 +119,7 @@ target_sources(taller_tests
     prefab_catalog_test.cpp
     world_map_loader_test.cpp
     map_scene_adapter_test.cpp
+    scene_element_index_test.cpp
     structure_selection_test.cpp
     real_overlay_assets_test.cpp
     real_editor_world_test.cpp

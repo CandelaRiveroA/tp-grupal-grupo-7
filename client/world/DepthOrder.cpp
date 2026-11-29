@@ -6,19 +6,16 @@ namespace world {
 
 void DepthOrder::clear() {
 	items_.clear();
-	hasElements_ = false;
 	sortedNow_ = false;
 }
 
 void DepthOrder::addElement(int baseRow, std::uint32_t index) {
 	items_.push_back(DepthItem{baseRow, DepthKind::Element, index});
-	hasElements_ = true;
 	sortedNow_ = false;
 }
 
 void DepthOrder::addFurniture(int baseRow, std::uint32_t index) {
 	items_.push_back(DepthItem{baseRow, DepthKind::Furniture, index});
-	hasElements_ = true;
 	sortedNow_ = false;
 }
 
@@ -29,16 +26,13 @@ void DepthOrder::addEntity(int row, std::uint32_t index) {
 
 void DepthOrder::addNpc(int baseRow, std::uint32_t index) {
 	items_.push_back(DepthItem{baseRow, DepthKind::Npc, index});
-	hasElements_ = true;
 	sortedNow_ = false;
 }
 
-bool DepthOrder::hasElements() const { return hasElements_; }
-
 const std::vector<DepthItem>& DepthOrder::sorted() {
-	// Sin elementos no hay nada que intercalar: las entidades quedan en
-	// el orden en que llegaron.
-	if (hasElements_ && !sortedNow_) {
+	// Siempre se ordena: las entidades también se tapan entre sí (el
+	// jugador y un animal en la misma escena), no solo contra lo fijo.
+	if (!sortedNow_) {
 		// Orden del enum: a igual fila lo fijo va antes que la entidad.
 		std::stable_sort(items_.begin(), items_.end(),
 				 [](const DepthItem& left, const DepthItem& right) {

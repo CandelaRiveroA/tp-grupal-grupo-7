@@ -104,6 +104,22 @@ multiplier = 8.0
 
 # Cómo se llama cada producto (content_id = el del inventario).
 [[products]]
+content_id = "sword"
+label      = "Espada"
+
+[[products]]
+content_id = "watering_can"
+label      = "Regadera"
+
+[[products]]
+content_id = "pickaxe"
+label      = "Pico"
+
+[[products]]
+content_id = "shovel"
+label      = "Pala"
+
+[[products]]
 content_id = "strawberry_seeds"
 label      = "Semillas de Frutilla"
 
@@ -361,11 +377,31 @@ title = "Rancho de Marnie"
   content_id = "egg"
   price = 25
 
-# Clint: solo compra minerales (el producto ya extraído, el mismo que se
-# guarda en el inventario). Precios MOCK.
+# Clint: compra minerales (el producto ya extraído, el mismo que se guarda
+# en el inventario) y entrega herramientas gratis (precio 0). Precios MOCK.
 [[merchants]]
 npc = "clint"
 title = "Herrería de Clint"
+
+  [[merchants.offer]]
+  side = "sells"
+  content_id = "sword"
+  price = 0
+
+  [[merchants.offer]]
+  side = "sells"
+  content_id = "watering_can"
+  price = 0
+
+  [[merchants.offer]]
+  side = "sells"
+  content_id = "pickaxe"
+  price = 0
+
+  [[merchants.offer]]
+  side = "sells"
+  content_id = "shovel"
+  price = 0
 
   [[merchants.offer]]
   side = "buys"

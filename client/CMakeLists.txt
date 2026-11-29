@@ -304,6 +304,7 @@ target_sources(taller_client
     sdl/audio/AudioPlayer.h
     sdl/audio/AudioMixer.h
     sdl/audio/MusicPlayer.h
+    world/TomlKeys.h
     sdl/log/Logger.h
     )
 

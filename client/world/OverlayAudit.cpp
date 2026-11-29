@@ -4,6 +4,7 @@
 #include <string>
 
 #include "world/OverlayKeys.h"
+#include "world/TomlKeys.h"
 #include "world_model/WorldVocabulary.h"
 
 namespace world {
@@ -22,7 +23,7 @@ std::vector<ConfigError> OverlayAudit::unmatched(
 		if (usedTiles.count(entry.first) == 0) {
 			findings.emplace_back(
 				ConfigErrorKind::UnmatchedEntry,
-				std::string(kKeyOverlayDecorations) + "." +
+				std::string(kKeyOverlayDecorations) + kPathSeparator +
 					entry.first);
 		}
 	}
@@ -33,7 +34,15 @@ std::vector<ConfigError> OverlayAudit::unmatched(
 		if (!vocabulary.markerKindFrom(entry.first).has_value()) {
 			findings.emplace_back(
 				ConfigErrorKind::UnmatchedEntry,
-				std::string(kKeyOverlayMarkers) + "." +
+				std::string(kKeyOverlayMarkers) + kPathSeparator +
+					entry.first);
+		}
+	}
+	for (const auto& entry : overlay.windows) {
+		if (!vocabulary.markerKindFrom(entry.first).has_value()) {
+			findings.emplace_back(
+				ConfigErrorKind::UnmatchedEntry,
+				std::string(kKeyOverlayWindows) + kPathSeparator +
 					entry.first);
 		}
 	}
@@ -41,14 +50,14 @@ std::vector<ConfigError> OverlayAudit::unmatched(
 		if (!vocabulary.objectRoleFrom(entry.first).has_value()) {
 			findings.emplace_back(
 				ConfigErrorKind::UnmatchedEntry,
-				std::string(kKeyOverlayRoles) + "." + entry.first);
+				std::string(kKeyOverlayRoles) + kPathSeparator + entry.first);
 		}
 	}
 	for (const auto& entry : overlay.mapElements) {
 		if (world.maps.count(entry.first) == 0) {
 			findings.emplace_back(
 				ConfigErrorKind::UnmatchedEntry,
-				std::string(kKeyOverlayMaps) + "." + entry.first);
+				std::string(kKeyOverlayMaps) + kPathSeparator + entry.first);
 		}
 	}
 	return findings;

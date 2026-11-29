@@ -23,6 +23,41 @@ npc = "clint"
 [markers.merchant_robin]
 npc = "robin"
 
+[tilesets.window_furniture]
+image = "Decorations/Furniture.png"
+cell  = [16, 16]
+
+[tilesets.window_coop]
+image = "Farm/Coop.png"
+cell  = [16, 16]
+
+[windows.general_window]
+span = [1, 2]
+[windows.general_window.day]
+tileset = "window_furniture"
+at      = [14, 50]
+[windows.general_window.night]
+tileset = "window_furniture"
+at      = [15, 50]
+
+[windows.coop_window]
+span = [1, 1]
+[windows.coop_window.day]
+tileset = "window_coop"
+at      = [0, 6]
+[windows.coop_window.night]
+tileset = "window_coop"
+at      = [2, 6]
+
+[windows.small_window]
+span = [1, 2]
+[windows.small_window.day]
+tileset = "window_furniture"
+at      = [16, 50]
+[windows.small_window.night]
+tileset = "window_furniture"
+at      = [17, 50]
+
 # Qué hace el click sobre un edificio según su rol:
 #   popup     -> abre el popup del NPC `target` (npcs.toml)
 #   enter_map -> pide pasar al mapa `target`

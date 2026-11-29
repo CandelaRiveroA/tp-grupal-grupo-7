@@ -3,37 +3,18 @@
 #include <array>
 
 #include "world/ConfigError.h"
+#include "world/BuildPlaceKeys.h"
 
 namespace world {
 
-namespace {
-
 using Kind = ConfigErrorKind;
 
-// Claves del TOML.
-constexpr const char* kSheetImage = "sheet.image";
-constexpr const char* kSheetCell = "sheet.cell";
-constexpr const char* kStates = "states";
-constexpr const char* kBlock = "block";
-constexpr const char* kScale = "scale";
-constexpr const char* kGhostAlpha = "ghost.alpha";
-constexpr const char* kGhostPush = "ghost.push";
-
-// Estado lógico -> tabla del TOML que lo describe.
-struct StateBinding {
-	BuildPlaceState state;
-	const char* tableKey;
-};
-
-constexpr std::array<StateBinding, 2> kStateBindings = {{
-	{BuildPlaceState::Available, "available"},
-	{BuildPlaceState::Placed, "placed"},
-}};
-
-}
-
 BuildPlaceTomlReader::BuildPlaceTomlReader(const tomlcfg::TomlDocument& doc)
-	: doc_(doc) {}
+	: doc_(doc)
+	, stateBindings_{{
+		{BuildPlaceState::Available, "available"},
+		{BuildPlaceState::Placed, "placed"},
+	  }} {}
 
 std::string BuildPlaceTomlReader::join(const std::string& base,
 				       const std::string& key) const {
@@ -42,7 +23,7 @@ std::string BuildPlaceTomlReader::join(const std::string& base,
 
 const BuildPlaceState* BuildPlaceTomlReader::stateFor(
 	const std::string& name) const {
-	for (const StateBinding& binding : kStateBindings) {
+	for (const StateBinding& binding : stateBindings_) {
 		if (name == binding.tableKey) {
 			return &binding.state;
 		}
@@ -56,7 +37,7 @@ BuildPlaceVisual BuildPlaceTomlReader::readVisual(const std::string& sheet,
 						  const std::string& base) const {
 	// Bloque [col, row, cols, rows] en celdas de la hoja: el cuadrado
 	// completo (composición fija), con su esquina sup-izq en sprite.
-	const std::string blockPath = join(base, kBlock);
+	const std::string blockPath = join(base, kBuildPlaceBlock);
 	const std::array<int, 4> block = doc_.getIntArray<4>(blockPath);
 	if (block[0] < 0 || block[1] < 0 || block[2] <= 0 || block[3] <= 0) {
 		throw ConfigError(Kind::InvalidValue, blockPath);
@@ -71,7 +52,7 @@ BuildPlaceVisual BuildPlaceTomlReader::readVisual(const std::string& sheet,
 	visual.cols = block[2];
 	visual.rows = block[3];
 
-	const std::string scalePath = join(base, kScale);
+	const std::string scalePath = join(base, kBuildPlaceScale);
 	if (doc_.hasKey(scalePath)) {
 		visual.scale = doc_.getDouble(scalePath);
 		if (visual.scale <= 0.0) {
@@ -82,13 +63,13 @@ BuildPlaceVisual BuildPlaceTomlReader::readVisual(const std::string& sheet,
 }
 
 BuildPlaceCatalog BuildPlaceTomlReader::read() const {
-	const std::string sheetPath = kSheetImage;
+	const std::string sheetPath = kBuildPlaceSheetImage;
 	const std::string sheet = doc_.getString(sheetPath);
 	if (sheet.empty()) {
 		throw ConfigError(Kind::InvalidValue, sheetPath);
 	}
 
-	const std::string cellPath = kSheetCell;
+	const std::string cellPath = kBuildPlaceSheetCell;
 	const std::array<int, 2> cell = doc_.getIntArray<2>(cellPath);
 	if (cell[0] <= 0 || cell[1] <= 0) {
 		throw ConfigError(Kind::InvalidValue, cellPath);
@@ -98,27 +79,27 @@ BuildPlaceCatalog BuildPlaceTomlReader::read() const {
 	// vocabulario de world::BuildPlaceState). Lo que no se conoce es un
 	// error de configuración, no se ignora en silencio.
 	BuildPlaceCatalog catalog;
-	for (const std::string& name : doc_.subtableKeys(kStates)) {
+	for (const std::string& name : doc_.subtableKeys(kBuildPlaceStates)) {
 		const BuildPlaceState* state = stateFor(name);
 		if (state == nullptr) {
 			throw ConfigError(Kind::InvalidValue,
-					  join(kStates, name));
+					  join(kBuildPlaceStates, name));
 		}
 		catalog.setState(*state, readVisual(sheet, cell[0], cell[1],
-						   join(kStates, name)));
+						   join(kBuildPlaceStates, name)));
 	}
 	// Opacidad de la vista previa de un mueble (opcional; default del catálogo).
-	if (doc_.hasKey(kGhostAlpha)) {
-		const int alpha = doc_.getInt(kGhostAlpha);
+	if (doc_.hasKey(kBuildPlaceGhostAlpha)) {
+		const int alpha = doc_.getInt(kBuildPlaceGhostAlpha);
 		if (alpha < 0 || alpha > 255) {
-			throw ConfigError(Kind::InvalidValue, kGhostAlpha);
+			throw ConfigError(Kind::InvalidValue, kBuildPlaceGhostAlpha);
 		}
 		catalog.setGhostAlpha(alpha);
 	}
-	if (doc_.hasKey(kGhostPush)) {
-		const double push = doc_.getDouble(kGhostPush);
+	if (doc_.hasKey(kBuildPlaceGhostPush)) {
+		const double push = doc_.getDouble(kBuildPlaceGhostPush);
 		if (push < 0.0) {
-			throw ConfigError(Kind::InvalidValue, kGhostPush);
+			throw ConfigError(Kind::InvalidValue, kBuildPlaceGhostPush);
 		}
 		catalog.setGhostPush(push);
 	}

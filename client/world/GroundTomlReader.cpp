@@ -5,76 +5,38 @@
 
 #include "world/ConfigError.h"
 #include "world/WorldConstants.h"
+#include "world/GroundKeys.h"
 
 namespace world {
 
-namespace {
-
 using Kind = ConfigErrorKind;
 
-// Claves del TOML.
-constexpr const char* kSheetImage = "sheet.image";
-constexpr const char* kSheetCell = "sheet.cell";
-constexpr const char* kGround = "ground";
-constexpr const char* kSprite = "sprite";
-constexpr const char* kTiles = "tiles";
-// Hoja propia opcional de una consecuencia (con su tamaño de celda).
-constexpr const char* kImage = "image";
-constexpr const char* kCell = "cell";
-// Opcionales del sprite de la consecuencia: bloque de celdas, tinte y
-// tamaño en el mapa.
-constexpr const char* kBlock = "block";
-constexpr const char* kTint = "tint";
-constexpr const char* kDrawn = "drawn";
-
-// Consecuencia lógica -> tabla del TOML que la describe.
-struct GroundBinding {
-	GroundConsequence consequence;
-	const char* tableKey;
-};
-
-constexpr std::array<GroundBinding, 3> kGroundBindings = {{
-	{GroundConsequence::Dug, "dug"},
-	{GroundConsequence::Watered, "watered"},
-	{GroundConsequence::Blood, "blood"},
-}};
-
-// Pieza del auto-tiling -> máscara de vecinos que la corresponde. El
-// nombre describe la POSICIÓN de la pieza dentro de la zona armada y la
-// máscara son sus vecinos presentes en el parche (kNeighbor*): por
-// ejemplo `h_left` es la punta izquierda de una fila horizontal (solo
-// tiene vecino al este) y `corner_top_left` la esquina superior
-// izquierda de una zona (vecinos al este y al sur). Sumar una pieza
-// nueva = una entrada acá + su celda en el TOML (§4: tabla, no switch).
-struct PieceBinding {
-	const char* role;
-	std::uint8_t mask;
-};
-
-constexpr std::array<PieceBinding, 16> kPieceBindings = {{
-	{"isolated", 0},
-	{"h_left", kNeighborEast},
-	{"h_right", kNeighborWest},
-	{"h_middle", kNeighborEast | kNeighborWest},
-	{"v_top", kNeighborSouth},
-	{"v_bottom", kNeighborNorth},
-	{"v_middle", kNeighborNorth | kNeighborSouth},
-	{"corner_top_left", kNeighborEast | kNeighborSouth},
-	{"corner_top_right", kNeighborWest | kNeighborSouth},
-	{"corner_bottom_left", kNeighborNorth | kNeighborEast},
-	{"corner_bottom_right", kNeighborNorth | kNeighborWest},
-	{"edge_top", kNeighborEast | kNeighborSouth | kNeighborWest},
-	{"edge_bottom", kNeighborNorth | kNeighborEast | kNeighborWest},
-	{"edge_left", kNeighborNorth | kNeighborSouth | kNeighborEast},
-	{"edge_right", kNeighborNorth | kNeighborSouth | kNeighborWest},
-	{"interior", kNeighborNorth | kNeighborEast | kNeighborSouth |
-			     kNeighborWest},
-}};
-
-}
-
 GroundTomlReader::GroundTomlReader(const tomlcfg::TomlDocument& doc)
-	: doc_(doc) {}
+	: doc_(doc)
+	, groundBindings_{{
+		{GroundConsequence::Dug, "dug"},
+		{GroundConsequence::Watered, "watered"},
+		{GroundConsequence::Blood, "blood"},
+	  }}
+	, pieceBindings_{{
+		{"isolated", 0},
+		{"h_left", kNeighborEast},
+		{"h_right", kNeighborWest},
+		{"h_middle", kNeighborEast | kNeighborWest},
+		{"v_top", kNeighborSouth},
+		{"v_bottom", kNeighborNorth},
+		{"v_middle", kNeighborNorth | kNeighborSouth},
+		{"corner_top_left", kNeighborEast | kNeighborSouth},
+		{"corner_top_right", kNeighborWest | kNeighborSouth},
+		{"corner_bottom_left", kNeighborNorth | kNeighborEast},
+		{"corner_bottom_right", kNeighborNorth | kNeighborWest},
+		{"edge_top", kNeighborEast | kNeighborSouth | kNeighborWest},
+		{"edge_bottom", kNeighborNorth | kNeighborEast | kNeighborWest},
+		{"edge_left", kNeighborNorth | kNeighborSouth | kNeighborEast},
+		{"edge_right", kNeighborNorth | kNeighborSouth | kNeighborWest},
+		{"interior", kNeighborNorth | kNeighborEast | kNeighborSouth |
+			kNeighborWest},
+	  }} {}
 
 std::string GroundTomlReader::join(const std::string& base,
 				   const std::string& key) const {
@@ -88,7 +50,7 @@ std::string GroundTomlReader::idx(const std::string& base,
 
 const GroundConsequence* GroundTomlReader::consequenceFor(
 	const std::string& name) const {
-	for (const GroundBinding& binding : kGroundBindings) {
+	for (const GroundBinding& binding : groundBindings_) {
 		if (name == binding.tableKey) {
 			return &binding.consequence;
 		}
@@ -97,7 +59,7 @@ const GroundConsequence* GroundTomlReader::consequenceFor(
 }
 
 const std::uint8_t* GroundTomlReader::maskFor(const std::string& role) const {
-	for (const PieceBinding& binding : kPieceBindings) {
+	for (const PieceBinding& binding : pieceBindings_) {
 		if (role == binding.role) {
 			return &binding.mask;
 		}
@@ -123,7 +85,7 @@ void GroundTomlReader::readSpriteExtras(const std::string& base,
 	// block = [cols, rows]: el sprite es un BLOQUE de celdas (la
 	// salpicadura de la sangre arma sus gotas en una región 4x3).
 	// Opcional; sin la clave, una celda.
-	const std::string blockPath = join(base, kBlock);
+	const std::string blockPath = join(base, kGroundBlock);
 	if (doc_.hasKey(blockPath)) {
 		const std::array<int, 2> block =
 			doc_.getIntArray<2>(blockPath);
@@ -135,7 +97,7 @@ void GroundTomlReader::readSpriteExtras(const std::string& base,
 	}
 	// tint = [r, g, b]: recoloreo del sprite (los blancos de la hoja
 	// de la sangre salen bordó). Opcional.
-	const std::string tintPath = join(base, kTint);
+	const std::string tintPath = join(base, kGroundTint);
 	if (doc_.hasKey(tintPath)) {
 		const std::array<int, 3> tint = doc_.getIntArray<3>(tintPath);
 		if (tint[0] < 0 || tint[0] > 255 || tint[1] < 0 ||
@@ -146,7 +108,7 @@ void GroundTomlReader::readSpriteExtras(const std::string& base,
 	}
 	// drawn = [w, h]: tamaño en el mapa (sin la clave, el sprite cubre
 	// la celda entera). Opcional.
-	const std::string drawnPath = join(base, kDrawn);
+	const std::string drawnPath = join(base, kGroundDrawn);
 	if (doc_.hasKey(drawnPath)) {
 		const std::array<int, 2> drawn =
 			doc_.getIntArray<2>(drawnPath);
@@ -166,7 +128,7 @@ void GroundTomlReader::readPieces(const std::string& tilesPath,
 		return;
 	}
 	// Cada clave es una pieza por su nombre (el vocabulario de
-	// kPieceBindings); lo que no se conoce es error, no se ignora.
+	// pieceBindings_); lo que no se conoce es error, no se ignora.
 	// Cada valor es la lista de sus variantes dibujadas (1 o más).
 	for (const std::string& role : doc_.subtableKeys(tilesPath)) {
 		const std::uint8_t* mask = maskFor(role);
@@ -188,13 +150,13 @@ void GroundTomlReader::readPieces(const std::string& tilesPath,
 }
 
 GroundCatalog GroundTomlReader::read() const {
-	const std::string sheetPath = kSheetImage;
+	const std::string sheetPath = kGroundSheetImage;
 	const std::string sheet = doc_.getString(sheetPath);
 	if (sheet.empty()) {
 		throw ConfigError(Kind::InvalidValue, sheetPath);
 	}
 
-	const std::string cellPath = kSheetCell;
+	const std::string cellPath = kGroundSheetCell;
 	const std::array<int, 2> cell = doc_.getIntArray<2>(cellPath);
 	if (cell[0] <= 0 || cell[1] <= 0) {
 		throw ConfigError(Kind::InvalidValue, cellPath);
@@ -216,13 +178,13 @@ GroundCatalog GroundTomlReader::read() const {
 		std::string consequenceSheet = sheet;
 		int cellWidth = cell[0];
 		int cellHeight = cell[1];
-		const std::string imagePath = join(base, kImage);
+		const std::string imagePath = join(base, kGroundImage);
 		if (doc_.hasKey(imagePath)) {
 			consequenceSheet = doc_.getString(imagePath);
 			if (consequenceSheet.empty()) {
 				throw ConfigError(Kind::InvalidValue, imagePath);
 			}
-			const std::string cellPath = join(base, kCell);
+			const std::string cellPath = join(base, kGroundCell);
 			const std::array<int, 2> ownCell =
 				doc_.getIntArray<2>(cellPath);
 			if (ownCell[0] <= 0 || ownCell[1] <= 0) {
@@ -233,9 +195,9 @@ GroundCatalog GroundTomlReader::read() const {
 		}
 		GroundVisual visual;
 		visual.sprite = readSprite(consequenceSheet, cellWidth,
-					   cellHeight, join(base, kSprite));
+					   cellHeight, join(base, kGroundSprite));
 		readSpriteExtras(base, visual.sprite);
-		readPieces(join(base, kTiles), consequenceSheet, cellWidth,
+		readPieces(join(base, kGroundTiles), consequenceSheet, cellWidth,
 			   cellHeight, visual);
 		catalog.setConsequence(*consequence, std::move(visual));
 	}

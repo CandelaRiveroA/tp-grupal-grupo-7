@@ -279,6 +279,22 @@ target_sources(taller_client
     world/HudOverlayConfigLoader.h
     world/SceneDescription.h
     world/SceneKeys.h
+    world/BuildPlaceKeys.h
+    world/CharacterKeys.h
+    world/ChatKeys.h
+    world/CropKeys.h
+    world/CursorKeys.h
+    world/DialogKeys.h
+    world/DigitKeys.h
+    world/GroundKeys.h
+    world/InventoryKeys.h
+    world/NameplateKeys.h
+    world/ObtainedBannerKeys.h
+    world/PaletteKeys.h
+    world/PromptKeys.h
+    world/ResourceKeys.h
+    world/ToolOverlayKeys.h
+    world/WireDirections.h
     world/ScenePixelMapper.h
     world/SceneTomlReader.h
     world/ElementLayout.h

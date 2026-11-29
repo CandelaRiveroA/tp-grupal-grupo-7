@@ -4,45 +4,12 @@
 #include <vector>
 
 #include "world/ConfigError.h"
+#include "world/ToolOverlayKeys.h"
 
 namespace world {
 
-namespace {
-
 using tomlcfg::TomlDocument;
 using Kind = ConfigErrorKind;
-
-// Claves del TOML.
-constexpr const char* kOffset = "offset";
-constexpr const char* kSheet = "sheet";
-constexpr const char* kCell = "cell";
-constexpr const char* kFrameTicks = "frame_ticks";
-constexpr const char* kAction = "action";
-constexpr const char* kFrames = "frames";
-constexpr const char* kPivot = "pivot";
-constexpr const char* kLayers = "layers";
-constexpr const char* kAnchor = "anchor";
-constexpr const char* kOffsetX = "offset_x";
-constexpr const char* kOffsetYFrame = "offset_y";
-constexpr const char* kAngle = "angle";
-constexpr const char* kFlip = "flip";
-constexpr const char* kScale = "scale";
-constexpr const char* kCellSpan = "cell_span";
-constexpr const char* kDrawn = "drawn";
-constexpr const char* kBehind = "behind";
-constexpr const char* kHeld = "held";
-constexpr const char* kEffect = "effect";
-
-constexpr const char* kAnchorTop = "top";
-constexpr const char* kAnchorBody = "body";
-constexpr const char* kAnchorBottom = "bottom";
-
-// Direcciones en el mismo orden que world::Direction:
-// Front=0, Back=1, Left=2, Right=3.
-constexpr std::array<const char*, 4> kDirectionKeys = {
-	"front", "back", "left", "right"};
-
-}
 
 ToolOverlayTomlReader::ToolOverlayTomlReader(const TomlDocument& doc)
 	: doc_(doc) {}
@@ -59,9 +26,9 @@ std::string ToolOverlayTomlReader::idx(const std::string& base,
 
 std::map<std::string, FrameAnchor> ToolOverlayTomlReader::anchorNames() const {
 	return {
-		{kAnchorTop, FrameAnchor::Top},
-		{kAnchorBody, FrameAnchor::Body},
-		{kAnchorBottom, FrameAnchor::Bottom},
+		{kToolAnchorTop, FrameAnchor::Top},
+		{kToolAnchorBody, FrameAnchor::Body},
+		{kToolAnchorBottom, FrameAnchor::Bottom},
 	};
 }
 
@@ -105,14 +72,14 @@ OverlayLayer ToolOverlayTomlReader::readLayer(
 
 FrameAnchor ToolOverlayTomlReader::readAnchor(
 	const TomlDocument& frameDoc) const {
-	if (!frameDoc.hasKey(kAnchor)) {
+	if (!frameDoc.hasKey(kToolAnchor)) {
 		return FrameAnchor::Top;
 	}
-	const std::string value = frameDoc.getString(kAnchor);
+	const std::string value = frameDoc.getString(kToolAnchor);
 	const std::map<std::string, FrameAnchor> names = anchorNames();
 	const auto it = names.find(value);
 	if (it == names.end()) {
-		throw ConfigError(Kind::InvalidValue, kAnchor);
+		throw ConfigError(Kind::InvalidValue, kToolAnchor);
 	}
 	return it->second;
 }
@@ -120,41 +87,41 @@ FrameAnchor ToolOverlayTomlReader::readAnchor(
 void ToolOverlayTomlReader::readPlacement(
 	const TomlDocument& frameDoc, OverlayFrame& frame) const {
 	frame.anchor = readAnchor(frameDoc);
-	if (frameDoc.hasKey(kOffsetX)) {
-		frame.offsetX = frameDoc.getInt(kOffsetX);
+	if (frameDoc.hasKey(kToolOffsetX)) {
+		frame.offsetX = frameDoc.getInt(kToolOffsetX);
 	}
-	if (frameDoc.hasKey(kOffsetYFrame)) {
-		frame.offsetY = frameDoc.getInt(kOffsetYFrame);
+	if (frameDoc.hasKey(kToolOffsetYFrame)) {
+		frame.offsetY = frameDoc.getInt(kToolOffsetYFrame);
 	}
-	if (frameDoc.hasKey(kAngle)) {
-		frame.angle = frameDoc.getDouble(kAngle);
+	if (frameDoc.hasKey(kToolAngle)) {
+		frame.angle = frameDoc.getDouble(kToolAngle);
 	}
-	if (frameDoc.hasKey(kPivot)) {
-		frame.pivotX = frameDoc.getDouble(idx(kPivot, 0));
-		frame.pivotY = frameDoc.getDouble(idx(kPivot, 1));
+	if (frameDoc.hasKey(kToolPivot)) {
+		frame.pivotX = frameDoc.getDouble(idx(kToolPivot, 0));
+		frame.pivotY = frameDoc.getDouble(idx(kToolPivot, 1));
 	}
-	if (frameDoc.hasKey(kFlip)) {
-		frame.flip = frameDoc.getBool(kFlip);
+	if (frameDoc.hasKey(kToolFlip)) {
+		frame.flip = frameDoc.getBool(kToolFlip);
 	}
-	if (frameDoc.hasKey(kScale)) {
-		frame.scale = frameDoc.getDouble(kScale);
+	if (frameDoc.hasKey(kToolScale)) {
+		frame.scale = frameDoc.getDouble(kToolScale);
 	}
 	// cell_span = [cols, rows]: caja del patrón en celdas, para que todo
 	// el frame entre en UNA celda lógica (el chorro no crece con el
 	// grupo). Opcional; sin la clave, 0 (sin normalizar).
-	if (frameDoc.hasKey(kCellSpan)) {
+	if (frameDoc.hasKey(kToolCellSpan)) {
 		const std::array<int, 2> span =
-			frameDoc.getIntArray<2>(kCellSpan);
+			frameDoc.getIntArray<2>(kToolCellSpan);
 		if (span[0] <= 0 || span[1] <= 0) {
-			throw ConfigError(Kind::InvalidValue, kCellSpan);
+			throw ConfigError(Kind::InvalidValue, kToolCellSpan);
 		}
 		frame.cellSpanX = span[0];
 		frame.cellSpanY = span[1];
 	}
 	// behind = true: el frame se dibuja DETRÁS del cuerpo (la pasada
 	// OverlayPass::Behind). Opcional; sin la clave, false (delante).
-	if (frameDoc.hasKey(kBehind)) {
-		frame.behind = frameDoc.getBool(kBehind);
+	if (frameDoc.hasKey(kToolBehind)) {
+		frame.behind = frameDoc.getBool(kToolBehind);
 	}
 }
 
@@ -163,9 +130,9 @@ ToolOverlayFrame ToolOverlayTomlReader::readFrame(
 	ToolOverlayFrame frame;
 	readPlacement(frameDoc, frame);
 
-	const std::size_t layers = frameDoc.arraySize(kLayers);
+	const std::size_t layers = frameDoc.arraySize(kToolLayers);
 	for (std::size_t i = 0; i < layers; ++i) {
-		frame.layers.push_back(readLayer(frameDoc, idx(kLayers, i)));
+		frame.layers.push_back(readLayer(frameDoc, idx(kToolLayers, i)));
 	}
 	return frame;
 }
@@ -174,8 +141,8 @@ HeldOverlayFrame ToolOverlayTomlReader::readHeldFrame(
 	const TomlDocument& frameDoc) const {
 	HeldOverlayFrame frame;
 	readPlacement(frameDoc, frame);
-	if (frameDoc.hasKey(kDrawn)) {
-		frame.drawn = frameDoc.getBool(kDrawn);
+	if (frameDoc.hasKey(kToolDrawn)) {
+		frame.drawn = frameDoc.getBool(kToolDrawn);
 	}
 	return frame;
 }
@@ -184,7 +151,7 @@ HeldContentOverlay ToolOverlayTomlReader::readHeldContent(
 	const std::string& base) const {
 	HeldContentOverlay overlay;
 
-	const std::string actionPath = join(base, kAction);
+	const std::string actionPath = join(base, kToolAction);
 	if (doc_.hasKey(actionPath)) {
 		const ActionKind* kind =
 			actionNames_.find(doc_.getString(actionPath));
@@ -194,13 +161,13 @@ HeldContentOverlay ToolOverlayTomlReader::readHeldContent(
 		overlay.action = *kind;
 	}
 
-	const std::string ticksPath = join(base, kFrameTicks);
+	const std::string ticksPath = join(base, kToolFrameTicks);
 	overlay.frameTicks = doc_.getInt(ticksPath);
 	if (overlay.frameTicks <= 0) {
 		throw ConfigError(Kind::InvalidValue, ticksPath);
 	}
 
-	const std::string framesPath = join(base, kFrames);
+	const std::string framesPath = join(base, kToolFrames);
 	const std::vector<TomlDocument> frames =
 		doc_.getTableArray(framesPath);
 	if (frames.empty()) {
@@ -216,7 +183,7 @@ void ToolOverlayTomlReader::readAnimated(const std::string& base,
 					 AnimatedOverlay& overlay) const {
 	// Acción con la que se sincroniza el overlay (opcional; sin la
 	// clave, use_tool: el caso histórico de la herramienta).
-	const std::string actionPath = join(base, kAction);
+	const std::string actionPath = join(base, kToolAction);
 	if (doc_.hasKey(actionPath)) {
 		const ActionKind* kind =
 			actionNames_.find(doc_.getString(actionPath));
@@ -226,13 +193,13 @@ void ToolOverlayTomlReader::readAnimated(const std::string& base,
 		overlay.action = *kind;
 	}
 
-	const std::string sheetPath = join(base, kSheet);
+	const std::string sheetPath = join(base, kToolSheet);
 	overlay.sheetImage = doc_.getString(sheetPath);
 	if (overlay.sheetImage.empty()) {
 		throw ConfigError(Kind::InvalidValue, sheetPath);
 	}
 
-	const std::string cellPath = join(base, kCell);
+	const std::string cellPath = join(base, kToolCell);
 	const std::array<int, 2> cell = doc_.getIntArray<2>(cellPath);
 	if (cell[0] <= 0 || cell[1] <= 0) {
 		throw ConfigError(Kind::InvalidValue, cellPath);
@@ -240,7 +207,7 @@ void ToolOverlayTomlReader::readAnimated(const std::string& base,
 	overlay.cellWidth = cell[0];
 	overlay.cellHeight = cell[1];
 
-	const std::string ticksPath = join(base, kFrameTicks);
+	const std::string ticksPath = join(base, kToolFrameTicks);
 	overlay.frameTicks = doc_.getInt(ticksPath);
 	if (overlay.frameTicks <= 0) {
 		throw ConfigError(Kind::InvalidValue, ticksPath);
@@ -248,7 +215,7 @@ void ToolOverlayTomlReader::readAnimated(const std::string& base,
 
 	// getTableArray preserva el orden de los frames (cada frame es una
 	// tabla inline); recorrerlos con paths [i] los desordenaba.
-	const std::string framesPath = join(base, kFrames);
+	const std::string framesPath = join(base, kToolFrames);
 	const std::vector<TomlDocument> frames =
 		doc_.getTableArray(framesPath);
 	if (frames.empty()) {
@@ -268,7 +235,7 @@ ToolOverlayAction ToolOverlayTomlReader::readAction(
 	// chorro de la regadera): otra animación con su propia hoja. Es el
 	// MISMO dato de animación (readAnimated), así sumar un efecto a una
 	// herramienta nueva es solo datos, sin tocar el dibujo.
-	const std::string effectPath = join(base, kEffect);
+	const std::string effectPath = join(base, kToolEffect);
 	if (doc_.hasKey(effectPath)) {
 		AnimatedOverlay effect;
 		readAnimated(effectPath, effect);
@@ -280,8 +247,8 @@ ToolOverlayAction ToolOverlayTomlReader::readAction(
 ToolOverlayAppearance ToolOverlayTomlReader::readAppearance(
 	const std::string& itemKey) const {
 	ToolOverlayAppearance appearance;
-	for (std::size_t i = 0; i < kDirectionKeys.size(); ++i) {
-		const std::string dirBase = join(itemKey, kDirectionKeys[i]);
+	for (std::size_t i = 0; i < kToolDirectionKeys.size(); ++i) {
+		const std::string dirBase = join(itemKey, kToolDirectionKeys[i]);
 		if (!doc_.hasKey(dirBase)) {
 			continue;
 		}
@@ -304,8 +271,8 @@ ToolOverlayCatalog ToolOverlayTomlReader::read() const {
 	}
 	// El contenido sostenido en las manos (la cosecha al recoger) es
 	// UN overlay común por dirección, no uno por contenido.
-	for (std::size_t i = 0; i < kDirectionKeys.size(); ++i) {
-		const std::string dirBase = join(kHeld, kDirectionKeys[i]);
+	for (std::size_t i = 0; i < kToolDirectionKeys.size(); ++i) {
+		const std::string dirBase = join(kToolHeld, kToolDirectionKeys[i]);
 		if (!doc_.hasKey(dirBase)) {
 			continue;
 		}
@@ -317,13 +284,13 @@ ToolOverlayCatalog ToolOverlayTomlReader::read() const {
 
 std::map<FrameAnchor, int> ToolOverlayTomlReader::readAnchorOffsets() const {
 	std::map<FrameAnchor, int> offsets;
-	if (!doc_.hasKey(kOffset)) {
+	if (!doc_.hasKey(kToolOffset)) {
 		return offsets;
 	}
 	// La tabla [offset] mapea nombre de anclaje -> px. Reusa el mismo
 	// vocabulario de anclajes que los frames (anchorNames).
 	for (const auto& [name, anchor] : anchorNames()) {
-		const std::string path = join(kOffset, name);
+		const std::string path = join(kToolOffset, name);
 		if (doc_.hasKey(path)) {
 			offsets.emplace(anchor, doc_.getInt(path));
 		}

@@ -4,25 +4,12 @@
 #include <utility>
 
 #include "world/ConfigError.h"
+#include "world/ResourceKeys.h"
 
 namespace world {
 
-namespace {
-
 using tomlcfg::TomlDocument;
 using Kind = ConfigErrorKind;
-
-// Claves del TOML.
-constexpr const char* kResources = "resources";
-constexpr const char* kOffsetY = "offset_y";
-constexpr const char* kScale = "scale";
-constexpr const char* kSheet = "sheet";
-constexpr const char* kCell = "cell";
-constexpr const char* kIntact = "intact";
-constexpr const char* kCracked = "cracked";
-constexpr const char* kBroken = "broken";
-
-}
 
 ResourceTomlReader::ResourceTomlReader(const TomlDocument& doc) : doc_(doc) {}
 
@@ -33,9 +20,9 @@ std::string ResourceTomlReader::join(const std::string& base,
 
 std::map<std::string, ResourceState> ResourceTomlReader::stateNames() const {
 	return {
-		{kIntact, ResourceState::Intact},
-		{kCracked, ResourceState::Cracked},
-		{kBroken, ResourceState::Broken},
+		{kResourceIntact, ResourceState::Intact},
+		{kResourceCracked, ResourceState::Cracked},
+		{kResourceBroken, ResourceState::Broken},
 	};
 }
 
@@ -62,13 +49,13 @@ ResourceVisual ResourceTomlReader::readVisual(const std::string& base,
 void ResourceTomlReader::readResource(const std::string& contentId,
 				      const std::string& base,
 				      ResourceCatalog& catalog) const {
-	const std::string sheetPath = join(base, kSheet);
+	const std::string sheetPath = join(base, kResourceSheet);
 	const std::string sheet = doc_.getString(sheetPath);
 	if (sheet.empty()) {
 		throw ConfigError(Kind::InvalidValue, sheetPath);
 	}
 
-	const std::string cellPath = join(base, kCell);
+	const std::string cellPath = join(base, kResourceCell);
 	const std::array<int, 2> cell = doc_.getIntArray<2>(cellPath);
 	if (cell[0] <= 0 || cell[1] <= 0) {
 		throw ConfigError(Kind::InvalidValue, cellPath);
@@ -84,11 +71,11 @@ void ResourceTomlReader::readResource(const std::string& contentId,
 
 ResourceCatalog ResourceTomlReader::read() const {
 	ResourceCatalog catalog;
-	if (doc_.hasKey(kOffsetY)) {
-		catalog.offsetY = doc_.getInt(kOffsetY);
+	if (doc_.hasKey(kResourceOffsetY)) {
+		catalog.offsetY = doc_.getInt(kResourceOffsetY);
 	}
-	if (doc_.hasKey(kScale)) {
-		catalog.scale = doc_.getDouble(kScale);
+	if (doc_.hasKey(kResourceScale)) {
+		catalog.scale = doc_.getDouble(kResourceScale);
 	}
 	// Vocabulario ABIERTO: cada subtabla [resources.<contentId>] es un
 	// recurso. Agregar uno = una sección en el TOML, sin tocar código.

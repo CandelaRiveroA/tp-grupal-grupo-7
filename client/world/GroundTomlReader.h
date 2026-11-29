@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <string>
 
@@ -48,6 +49,28 @@ private:
 			GroundVisual& visual) const;
 
 	const tomlcfg::TomlDocument& doc_;
+
+	// Consecuencia lógica -> tabla del TOML que la describe.
+	struct GroundBinding {
+		GroundConsequence consequence;
+		const char* tableKey;
+	};
+
+	// Pieza del auto-tiling -> máscara de vecinos que la corresponde. El
+	// nombre describe la POSICIÓN de la pieza dentro de la zona armada y la
+	// máscara son sus vecinos presentes en el parche (kNeighbor*): por
+	// ejemplo `h_left` es la punta izquierda de una fila horizontal (solo
+	// tiene vecino al este) y `corner_top_left` la esquina superior
+	// izquierda de una zona (vecinos al este y al sur). Sumar una pieza
+	// nueva = una entrada acá + su celda en el TOML (§4: tabla, no switch).
+	struct PieceBinding {
+		const char* role;
+		std::uint8_t mask;
+	};
+
+	std::array<GroundBinding, 3> groundBindings_;
+
+	std::array<PieceBinding, 16> pieceBindings_;
 };
 
 }

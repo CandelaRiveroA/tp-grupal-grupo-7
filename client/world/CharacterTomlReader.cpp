@@ -3,57 +3,11 @@
 #include <algorithm>
 
 #include "world/ConfigError.h"
+#include "world/CharacterKeys.h"
 
 namespace world {
 
-namespace {
-
 using Kind = ConfigErrorKind;
-
-constexpr std::array<const char*, 4> kDirectionKeys = {
-	"front", "back", "left", "right"};
-
-// Claves del TOML (datos, no lógica; sección 1 del contrato).
-constexpr const char* kFrames = "frames";
-constexpr const char* kFramesFrom = "frames_from";
-constexpr const char* kReverse = "reverse";
-constexpr const char* kLoops = "loops";
-constexpr const char* kFrame = "frame";
-constexpr const char* kSheet = "sheet";
-constexpr const char* kGrid = "grid";
-constexpr const char* kDrawn = "drawn";
-constexpr const char* kFrameCells = "frame_cells";
-constexpr const char* kCadence = "cadence";
-constexpr const char* kStep = "step";
-constexpr const char* kMirrored = "mirrored";
-constexpr const char* kHold = "hold";
-constexpr const char* kOffsetY = "offset_y";
-constexpr const char* kScale = "scale";
-constexpr const char* kContentScale = "content_scale";
-
-// Apariencia personalizable.
-constexpr const char* kAppearance = "appearance";
-constexpr const char* kSkin = "skin";
-constexpr const char* kHair = "hair";
-constexpr const char* kShirt = "shirt";
-constexpr const char* kPants = "pants";
-constexpr const char* kAccessory = "accessory";
-constexpr const char* kOption = "option";
-constexpr const char* kOffset = "offset";
-constexpr const char* kCount = "count";
-constexpr const char* kFront = "front";
-constexpr const char* kSide = "side";
-constexpr const char* kBack = "back";
-constexpr const char* kAnchor = "anchor";
-
-constexpr std::array<const char*, 3> kAppearanceSideKeys = {
-	kFront, kSide, kBack};
-
-// Anclas de dibujo de una capa, en el orden del enum AppearanceAnchor.
-constexpr std::array<const char*, 3> kAppearanceAnchorKeys = {
-	"body", "head", "feet"};
-
-}
 
 CharacterTomlReader::CharacterTomlReader(const tomlcfg::TomlDocument& doc)
 	: doc_(doc) {}
@@ -122,12 +76,12 @@ ActionData CharacterTomlReader::readAction(const std::string& actionPath,
 	// `frames_from` hereda los frames de otra acción de la MISMA
 	// dirección (la resolución es de readActions, en dos pasadas): en
 	// ese caso la acción NO declara `frames`.
-	const std::string refPath = join(actionPath, kFramesFrom);
+	const std::string refPath = join(actionPath, kCharacterFramesFrom);
 	if (!doc_.hasKey(refPath)) {
-		action.frames = readFrames(join(actionPath, kFrames));
+		action.frames = readFrames(join(actionPath, kCharacterFrames));
 	}
-	action.loops = doc_.getBool(join(actionPath, kLoops));
-	const std::string framePath = join(actionPath, kFrame);
+	action.loops = doc_.getBool(join(actionPath, kCharacterLoops));
+	const std::string framePath = join(actionPath, kCharacterFrame);
 	if (doc_.hasKey(framePath)) {
 		action.frameTicks = doc_.getInt(framePath);
 		requirePositive(action.frameTicks, framePath);
@@ -142,19 +96,19 @@ ActionData CharacterTomlReader::readAction(const std::string& actionPath,
 	// Hoja PROPIA de la acción (opcional): si la declara, se dibuja con
 	// esta en vez de la de la criatura. Útil para enemigos con una hoja
 	// por acción. `grid` y `frame_cells` acompañan a la hoja.
-	const std::string sheetPath = join(actionPath, kSheet);
+	const std::string sheetPath = join(actionPath, kCharacterSheet);
 	if (doc_.hasKey(sheetPath)) {
 		action.sheet = doc_.getString(sheetPath);
 		if (action.sheet.empty()) {
 			throw ConfigError(Kind::InvalidValue, sheetPath);
 		}
-		const std::string gridPath = join(actionPath, kGrid);
+		const std::string gridPath = join(actionPath, kCharacterGrid);
 		const std::array<int, 2> grid = doc_.getIntArray<2>(gridPath);
 		requirePositive(grid[0], gridPath);
 		requirePositive(grid[1], gridPath);
 		action.cellWidth = grid[0];
 		action.cellHeight = grid[1];
-		const std::string frameCellsPath = join(actionPath, kFrameCells);
+		const std::string frameCellsPath = join(actionPath, kCharacterFrameCells);
 		if (doc_.hasKey(frameCellsPath)) {
 			const std::array<int, 2> fc =
 				doc_.getIntArray<2>(frameCellsPath);
@@ -173,14 +127,14 @@ ActionData CharacterTomlReader::readAction(const std::string& actionPath,
 }
 
 bool CharacterTomlReader::readReverse(const std::string& actionPath) const {
-	const std::string reversePath = join(actionPath, kReverse);
+	const std::string reversePath = join(actionPath, kCharacterReverse);
 	return doc_.hasKey(reversePath) && doc_.getBool(reversePath);
 }
 
 void CharacterTomlReader::applyFramesFrom(
 	std::map<ActionKind, ActionData>& actions, const ActionKind kind,
 	const std::string& refName, const std::string& actionPath) const {
-	const std::string refPath = join(actionPath, kFramesFrom);
+	const std::string refPath = join(actionPath, kCharacterFramesFrom);
 	const ActionKind* refKind = actionNames_.find(refName);
 	if (refKind == nullptr) {
 		throw ConfigError(Kind::InvalidValue, refPath);
@@ -221,7 +175,7 @@ std::map<ActionKind, ActionData> CharacterTomlReader::readActions(
 		if (!doc_.hasKey(actionPath)) {
 			continue;
 		}
-		const std::string refPath = join(actionPath, kFramesFrom);
+		const std::string refPath = join(actionPath, kCharacterFramesFrom);
 		if (doc_.hasKey(refPath)) {
 			pendingRefs.emplace(
 				kind, std::make_pair(doc_.getString(refPath),
@@ -239,7 +193,7 @@ std::map<ActionKind, ActionData> CharacterTomlReader::readActions(
 DirectionAppearance CharacterTomlReader::readDirection(
 	const std::string& dirBase, int defaultFrameTicks) const {
 	DirectionAppearance direction;
-	direction.mirrored = doc_.getBool(join(dirBase, kMirrored));
+	direction.mirrored = doc_.getBool(join(dirBase, kCharacterMirrored));
 	direction.actions = readActions(dirBase, defaultFrameTicks);
 	return direction;
 }
@@ -248,20 +202,20 @@ CharacterCatalog::CreatureEntry CharacterTomlReader::readCreature(
 	const std::string& base) const {
 	CharacterCatalog::CreatureEntry entry;
 
-	const std::string sheetPath = join(base, kSheet);
+	const std::string sheetPath = join(base, kCharacterSheet);
 	entry.sheetFile = doc_.getString(sheetPath);
 	if (entry.sheetFile.empty()) {
 		throw ConfigError(Kind::InvalidValue, sheetPath);
 	}
 
-	const std::string gridPath = join(base, kGrid);
+	const std::string gridPath = join(base, kCharacterGrid);
 	const std::array<int, 2> grid = doc_.getIntArray<2>(gridPath);
 	requirePositive(grid[0], gridPath);
 	requirePositive(grid[1], gridPath);
 	entry.sheetCellWidth = grid[0];
 	entry.sheetCellHeight = grid[1];
 
-	const std::string drawnPath = join(base, kDrawn);
+	const std::string drawnPath = join(base, kCharacterDrawn);
 	const std::array<int, 2> drawn = doc_.getIntArray<2>(drawnPath);
 	requirePositive(drawn[0], drawnPath);
 	requirePositive(drawn[1], drawnPath);
@@ -270,7 +224,7 @@ CharacterCatalog::CreatureEntry CharacterTomlReader::readCreature(
 
 	// Opcional: el frame de referencia en celdas (la escala fija de la
 	// criatura); sin la clave, cada frame se escala por sus celdas.
-	const std::string frameCellsPath = join(base, kFrameCells);
+	const std::string frameCellsPath = join(base, kCharacterFrameCells);
 	if (doc_.hasKey(frameCellsPath)) {
 		const std::array<int, 2> frameCells =
 			doc_.getIntArray<2>(frameCellsPath);
@@ -283,24 +237,24 @@ CharacterCatalog::CreatureEntry CharacterTomlReader::readCreature(
 	entry.data.cadence = readCadence(base);
 	entry.data.hold = readHold(base);
 	entry.data.directions = readDirections(base, entry.data.cadence);
-	entry.appearance = readAppearance(join(base, kAppearance));
+	entry.appearance = readAppearance(join(base, kCharacterAppearance));
 	return entry;
 }
 
 HoldPresentation CharacterTomlReader::readHold(const std::string& base) const {
 	HoldPresentation hold;
-	const std::string holdBase = join(base, kHold);
+	const std::string holdBase = join(base, kCharacterHold);
 	if (!doc_.hasKey(holdBase)) {
 		return hold;
 	}
-	const std::string offsetPath = join(holdBase, kOffsetY);
+	const std::string offsetPath = join(holdBase, kCharacterOffsetY);
 	if (doc_.hasKey(offsetPath)) {
 		// Con signo (como los offsets de tools_overlay.toml):
 		// positivo separa el ítem sobre la cabeza; negativo lo baja
 		// y pisa la cabeza. Es puro ajuste visual.
 		hold.offsetY = doc_.getInt(offsetPath);
 	}
-	const std::string scalePath = join(holdBase, kScale);
+	const std::string scalePath = join(holdBase, kCharacterScale);
 	if (doc_.hasKey(scalePath)) {
 		const double scale = doc_.getDouble(scalePath);
 		if (scale <= 0.0) {
@@ -308,7 +262,7 @@ HoldPresentation CharacterTomlReader::readHold(const std::string& base) const {
 		}
 		hold.scale = scale;
 	}
-	const std::string contentBase = join(holdBase, kContentScale);
+	const std::string contentBase = join(holdBase, kCharacterContentScale);
 	if (doc_.hasKey(contentBase)) {
 		for (const std::string& id : doc_.subtableKeys(contentBase)) {
 			const std::string path = join(contentBase, id);
@@ -358,9 +312,9 @@ std::vector<SheetRegion> CharacterTomlReader::readAppearanceRegions(
 AppearanceOption CharacterTomlReader::readAppearanceOption(
 	const std::string& optionPath) const {
 	AppearanceOption option;
-	for (std::size_t i = 0; i < kAppearanceSideKeys.size(); ++i) {
+	for (std::size_t i = 0; i < kCharacterAppearanceSideKeys.size(); ++i) {
 		const std::string sidePath =
-			join(optionPath, kAppearanceSideKeys[i]);
+			join(optionPath, kCharacterAppearanceSideKeys[i]);
 		if (doc_.hasKey(sidePath)) {
 			option.sides[i] = readAppearanceRegions(sidePath);
 		}
@@ -372,20 +326,20 @@ AppearanceLayerData CharacterTomlReader::readAppearanceLayer(
 	const std::string& base) const {
 	AppearanceLayerData layer;
 
-	const std::string sheetPath = join(base, kSheet);
+	const std::string sheetPath = join(base, kCharacterSheet);
 	layer.sheetImage = doc_.getString(sheetPath);
 	if (layer.sheetImage.empty()) {
 		throw ConfigError(Kind::InvalidValue, sheetPath);
 	}
 
-	const std::string gridPath = join(base, kGrid);
+	const std::string gridPath = join(base, kCharacterGrid);
 	const std::array<int, 2> grid = doc_.getIntArray<2>(gridPath);
 	requirePositive(grid[0], gridPath);
 	requirePositive(grid[1], gridPath);
 	layer.cellWidth = grid[0];
 	layer.cellHeight = grid[1];
 
-	const std::string offsetPath = join(base, kOffset);
+	const std::string offsetPath = join(base, kCharacterOffset);
 	if (doc_.hasKey(offsetPath)) {
 		// Con signo: las capas ancladas a la coronilla se posicionan
 		// sobre ella (offset.y negativo = sobre la cabeza).
@@ -397,21 +351,21 @@ AppearanceLayerData CharacterTomlReader::readAppearanceLayer(
 	}
 	// Override por cara (opcional): `offset_front/side/back` ajustan una
 	// dirección concreta sobre el offset base.
-	for (std::size_t face = 0; face < kAppearanceSideKeys.size(); ++face) {
+	for (std::size_t face = 0; face < kCharacterAppearanceSideKeys.size(); ++face) {
 		const std::string path = join(
-			base, std::string(kOffset) + "_" + kAppearanceSideKeys[face]);
+			base, std::string(kCharacterOffset) + "_" + kCharacterAppearanceSideKeys[face]);
 		if (doc_.hasKey(path)) {
 			layer.offset[face] = doc_.getIntArray<2>(path);
 		}
 	}
 
 	// Ancla de dibujo del offset: `body` (por defecto) o `head`.
-	const std::string anchorPath = join(base, kAnchor);
+	const std::string anchorPath = join(base, kCharacterAnchor);
 	if (doc_.hasKey(anchorPath)) {
 		const std::string value = doc_.getString(anchorPath);
 		bool found = false;
-		for (std::size_t i = 0; i < kAppearanceAnchorKeys.size(); ++i) {
-			if (value == kAppearanceAnchorKeys[i]) {
+		for (std::size_t i = 0; i < kCharacterAppearanceAnchorKeys.size(); ++i) {
+			if (value == kCharacterAppearanceAnchorKeys[i]) {
 				layer.anchor = static_cast<AppearanceAnchor>(i);
 				found = true;
 				break;
@@ -422,7 +376,7 @@ AppearanceLayerData CharacterTomlReader::readAppearanceLayer(
 		}
 	}
 
-	const std::string optionsPath = join(base, kOption);
+	const std::string optionsPath = join(base, kCharacterOption);
 	if (!doc_.hasKey(optionsPath)) {
 		throw ConfigError(Kind::MissingStructure, optionsPath);
 	}
@@ -441,20 +395,20 @@ SkinAppearanceData CharacterTomlReader::readSkinAppearance(
 	const std::string& base) const {
 	SkinAppearanceData skin;
 
-	const std::string sheetPath = join(base, kSheet);
+	const std::string sheetPath = join(base, kCharacterSheet);
 	skin.paletteSheet = doc_.getString(sheetPath);
 	if (skin.paletteSheet.empty()) {
 		throw ConfigError(Kind::InvalidValue, sheetPath);
 	}
 
-	const std::string gridPath = join(base, kGrid);
+	const std::string gridPath = join(base, kCharacterGrid);
 	const std::array<int, 2> grid = doc_.getIntArray<2>(gridPath);
 	requirePositive(grid[0], gridPath);
 	requirePositive(grid[1], gridPath);
 	skin.cellWidth = grid[0];
 	skin.cellHeight = grid[1];
 
-	const std::string countPath = join(base, kCount);
+	const std::string countPath = join(base, kCharacterCount);
 	skin.count = doc_.getInt(countPath);
 	requirePositive(skin.count, countPath);
 	return skin;
@@ -467,19 +421,19 @@ AppearanceData CharacterTomlReader::readAppearance(
 		return appearance;
 	}
 	appearance.present = true;
-	appearance.skin = readSkinAppearance(join(base, kSkin));
-	appearance.hair = readAppearanceLayer(join(base, kHair));
-	appearance.shirt = readAppearanceLayer(join(base, kShirt));
-	appearance.pants = readAppearanceLayer(join(base, kPants));
+	appearance.skin = readSkinAppearance(join(base, kCharacterSkin));
+	appearance.hair = readAppearanceLayer(join(base, kCharacterHair));
+	appearance.shirt = readAppearanceLayer(join(base, kCharacterShirt));
+	appearance.pants = readAppearanceLayer(join(base, kCharacterPants));
 	appearance.accessory =
-		readAppearanceLayer(join(base, kAccessory));
+		readAppearanceLayer(join(base, kCharacterAccessory));
 	return appearance;
 }
 
 MoveCadence CharacterTomlReader::readCadence(const std::string& base) const {
-	const std::string cadenceBase = join(base, kCadence);
-	const std::string stepPath = join(cadenceBase, kStep);
-	const std::string framePath = join(cadenceBase, kFrame);
+	const std::string cadenceBase = join(base, kCharacterCadence);
+	const std::string stepPath = join(cadenceBase, kCharacterStep);
+	const std::string framePath = join(cadenceBase, kCharacterFrame);
 	const int step = doc_.getInt(stepPath);
 	const int frame = doc_.getInt(framePath);
 	requirePositive(frame, framePath);
@@ -494,8 +448,8 @@ std::array<DirectionAppearance, 4>
 CharacterTomlReader::readDirections(const std::string& base,
 				    const MoveCadence& cadence) const {
 	std::array<DirectionAppearance, 4> directions;
-	for (std::size_t i = 0; i < kDirectionKeys.size(); ++i) {
-		const std::string dirBase = join(base, kDirectionKeys[i]);
+	for (std::size_t i = 0; i < kCharacterDirectionKeys.size(); ++i) {
+		const std::string dirBase = join(base, kCharacterDirectionKeys[i]);
 		directions[i] = readDirection(dirBase, cadence.frameTicks);
 		if (directions[i].actions.find(ActionKind::Idle) ==
 		    directions[i].actions.end()) {

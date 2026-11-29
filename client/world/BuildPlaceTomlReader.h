@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <string>
 
 #include "toml/TomlDocument.h"
@@ -27,6 +28,14 @@ private:
 				    const std::string& base) const;
 
 	const tomlcfg::TomlDocument& doc_;
+
+	// Estado lógico -> tabla del TOML que lo describe.
+	struct StateBinding {
+		BuildPlaceState state;
+		const char* tableKey;
+	};
+
+	std::array<StateBinding, 2> stateBindings_;
 };
 
 }

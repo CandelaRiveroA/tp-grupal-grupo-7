@@ -16,6 +16,9 @@ struct FurnitureDefinition {
     uint8_t columns;
     uint8_t rows;
     uint8_t facings;
+    // Opcionales: si son cero, el giro intercambia filas y columnas.
+    uint8_t side_columns = 0;
+    uint8_t side_rows = 0;
 
     bool supports(uint8_t facing) const;
     std::pair<uint8_t, uint8_t> footprint(uint8_t facing) const;

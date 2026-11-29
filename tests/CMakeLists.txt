@@ -32,6 +32,7 @@ target_sources(taller_tests
     animals_test.cpp
     marnie_animals_test.cpp
     enemy_test.cpp
+    furniture_side_footprint_test.cpp
     furniture_session_test.cpp
     furniture_test.cpp
     test_helpers.cpp

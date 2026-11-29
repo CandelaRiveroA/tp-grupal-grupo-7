@@ -80,14 +80,14 @@ mundo vacío = el parpadeo). Lo que no vuelve en el lote ya no existe.
 | 3 | `Leave` | `player_id u8` | Un jugador se desconectó |
 | 4 | `Resource` | `x u16, y u16, content_id str, damage u8` | Mineral visible (`damage`: 0 intacto, 1 fisurado, 2 roto) |
 | 5 | `Dropped` | `x u16, y u16, content_id str, interactive u8` | Item caído en el piso (`interactive`: 1 = se levanta con Take y anima la recogida, 0 = solo entra al inventario) |
-| 6 | `InventorySlot` | `slot u8, count u8, content_id str, tradable u8` | Slot ocupado del inventario propio. `tradable` (0/1) = si se puede regalar (lo decide el server con `Item::can_be_traded`; con 0 el cliente ni ofrece el regalo) |
+| 6 | `InventorySlot` | `slot u8, count u8, content_id str, tradable u8, quality u8, footprint_columns u8, footprint_rows u8, side_footprint_columns u8, side_footprint_rows u8` | Slot ocupado del inventario propio. `tradable` (0/1) = si se puede regalar (lo decide el server con `Item::can_be_traded`; con 0 el cliente ni ofrece el regalo) |
 | 7 | `Obtained` | `content_id str` | Evento puntual: el jugador obtuvo un contenido |
 | 8 | `ToolUsed` | `player_id u8, content_id str` | Un jugador usó su herramienta (animación de golpe); `content_id` es lo equipado (vacío = manos) |
 | 9 | `ResourceHit` | `x u16, y u16, destroyed u8` | Evento puntual: un golpe a un mineral |
 | 10 | `Reset` | (sin payload) | Primer mensaje de cada lote de estado: borra mapa e inventario del cliente |
 | 11 | `Animal` | `id u8, kind str, x u16, y u16, direction u8, ready_to_milk u8` | Animal del mundo |
 | 12 | `Sleep` | `sleeping u8, total u8` | Aviso de sueño dirigido a cada jugador. `sleeping > 0` = estoy en la cama (cantidad de durmientes); `total` = jugadores en la partida. Se manda solo al cambiar |
-| 13 | `Furniture` | `x u16, y u16, content_id str, facing u8, interactive u8, open u8, footprint_columns u8, footprint_rows u8` | Mueble colocado. La huella es la frontal; el cliente la gira según facing. |
+| 13 | `Furniture` | `x u16, y u16, content_id str, facing u8, interactive u8, open u8, footprint_columns u8, footprint_rows u8, side_footprint_columns u8, side_footprint_rows u8` | Mueble colocado. El cliente usa la huella frontal o lateral según facing. |
 | 14 | `Day` | (sin payload) | Amaneció: el día terminó por sueño o por timeout de 30 s |
 | 15 | `SleepingPlayers` | `count u8, ids u8 × count` | Quiénes están en la cama (IDs). Va a todos los jugadores; se manda solo al cambiar |
 | 16 | `Clock` | `day u8, minutes u16` | Día de juego (1 a 28, vuelve al 1) y hora: minutos desde las 6:00 (0 a 1200). La hora salta de a 10 min; se manda al cambiar, al amanecer (día nuevo, 0) y al entrar un jugador |
@@ -103,7 +103,7 @@ mundo vacío = el parpadeo). Lo que no vuelve en el lote ya no existe.
 | 34 | `PlayerName` | `player_id u8, characterName str` | Nombre público. Al entrar se reciben los nombres existentes y se transmite el del nuevo a todos, incluso en otros mapas. Se conserva entre lotes y se elimina con `Leave` |
 | 35 | `InventoryFull` | (sin payload) | Evento privado de recogida rechazada por capacidad. Se traduce a `ViewNotice{"inventory_full"}` y usa el cartel real de SDL; la tecla I de demo fue retirada |
 | 36 | `WorldPlayers` | `count u8, (player_id u8, map_id str, x u16, y u16, appearance 8×u8) × count` | Posición y mapa de todos los jugadores, para los nombres sobre el mapa. Va a todos y se reenvía al entrar |
-| 37 | `ContainerState` | `open u8`, si abierto: `x u16, y u16, count u8, (slot u8, count u8, content_id str, tradable u8, quality u8, footprint_columns u8, footprint_rows u8) × count` | Estado del contenedor abierto por el jugador; va solo a él |
+| 37 | `ContainerState` | `open u8`, si abierto: `x u16, y u16, count u8, (slot u8, count u8, content_id str, tradable u8, quality u8, footprint_columns u8, footprint_rows u8, side_footprint_columns u8, side_footprint_rows u8) × count` | Estado del contenedor abierto por el jugador; va solo a él |
 | 38 | `CommunityProgress` | `set_id u8, completed u8, goal_count u8, (goal_id str, current u16, total u16, completed u8) × goal_count` | Progreso de un lote del Centro Comunitario. Va dentro del lote Reset…SyncEnd, cinco mensajes por snapshot |
 | 39 | `SessionInfo` | `capacity u8, join_code str` | Va solo después de `Welcome`, fuera del lote. `capacity` = cabañas del mundo limitada por el máximo del servidor; si vale 1 `join_code` viene vacío y el cliente oculta la sección multijugador |
 
@@ -260,3 +260,22 @@ recoger y romper con el pico. Los cofres mantienen el bloqueo exclusivo y
 requieren estar vacíos y cerrados para recogerse.
 
 Cliente y servidor deben recompilarse juntos por la extensión de `Furniture`.
+
+
+## Huellas laterales explícitas
+
+`FurnitureDefinition` admite `side_columns` y `side_rows` opcionales (0,0 =
+intercambiar la huella frontal). Los sillones 1, 2 y 3 tienen huella frontal
+3x1 y lateral 2x2. El servidor utiliza esos datos tanto al colocar como para
+comprobar la ocupación de cada celda.
+
+`ServerInventorySlot` y `ServerFurniture` añaden `side_footprint_columns u8`
+y `side_footprint_rows u8` al final de su payload. También se incluyen en los
+slots de `ServerContainerState`, mediante el serializador común de inventario.
+El cliente los conserva como `sideFootprint` opcional en inventario y muebles.
+`CarrySelection` los transmite a la selección de colocación; `FurnitureViews`
+usa la huella explícita para las vistas derecha e izquierda, si existe, y en
+caso contrario intercambia columnas y filas. La misma regla se usa para la
+vista previa y para las celdas ocupadas de muebles ya colocados.
+
+Recompilar y reiniciar ambos ejecutables al aplicar estos cambios.

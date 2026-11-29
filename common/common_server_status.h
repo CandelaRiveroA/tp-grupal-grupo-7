@@ -134,6 +134,8 @@ struct ServerInventorySlot {
     // 0,0 = no colocable; la huella del cofre es 1x1, independiente del sprite.
     uint8_t footprint_columns = 0;
     uint8_t footprint_rows = 0;
+    uint8_t side_footprint_columns = 0;
+    uint8_t side_footprint_rows = 0;
 };
 
 // El jugador local obtuvo un contenido (evento puntual, no estado).
@@ -235,6 +237,8 @@ struct ServerFurniture {
     bool open = false;
     uint8_t footprint_columns = 1;
     uint8_t footprint_rows = 1;
+    uint8_t side_footprint_columns = 0;
+    uint8_t side_footprint_rows = 0;
 };
 
 // Cultivo plantado. crop_id es el contentId del producto (ej. "strawberry").

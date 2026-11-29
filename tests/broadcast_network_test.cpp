@@ -393,4 +393,43 @@ TEST(BroadcastNetworkTest, MundoIndividualNoExponeCodigoEnLaVista) {
     EXPECT_TRUE(client.worldState().joinCode.empty());
 }
 
+TEST(BroadcastNetworkTest, HuellaLateralLlegaAlInventarioContenedorYMuebleColocado) {
+    MockSocket wire;
+    ProtocolSender sender(wire);
+    sender.send_welcome(ServerWelcome{1, "ad"});
+    sender.send_server_message(ServerReset{});
+    sender.send_server_message(ServerMapChange{"farm"});
+    const ServerInventorySlot slot{0, 1, "sillon_1", true, 1, 3, 1, 2, 2};
+    sender.send_server_message(slot);
+    ServerContainerState storage;
+    storage.open = true;
+    storage.x = 4;
+    storage.y = 4;
+    storage.inventory_slots.push_back(slot);
+    sender.send_server_message(storage);
+    sender.send_server_message(ServerFurniture{4, 5, "sillon_1", 1, true, false, 3, 1, 2, 2});
+    sender.send_server_message(ServerSyncEnd{});
+    BroadcastPeer peer(wire.sent_bytes());
+    const world::CharacterCatalog characters;
+    game::NetworkGameClient client(Socket("127.0.0.1", peer.port()), 1, characters, "Ana");
+    client.update(0);
+    const auto& view = client.worldState();
+    ASSERT_EQ(view.inventory.size(), 1u);
+    ASSERT_TRUE(view.inventory[0].sideFootprint.has_value());
+    EXPECT_EQ(view.inventory[0].sideFootprint->columns, 2);
+    EXPECT_EQ(view.inventory[0].sideFootprint->rows, 2);
+    ASSERT_EQ(view.containerSlots.size(), 1u);
+    ASSERT_TRUE(view.containerSlots[0].sideFootprint.has_value());
+    EXPECT_EQ(view.containerSlots[0].sideFootprint->rows, 2);
+    ASSERT_EQ(view.placedFurniture.size(), 1u);
+    ASSERT_TRUE(view.placedFurniture[0].sideFootprint.has_value());
+    EXPECT_EQ(view.placedFurniture[0].sideFootprint->columns, 2);
+    EXPECT_EQ(view.placedFurniture[0].sideFootprint->rows, 2);
+    const world::ContentTraits traits;
+    game::CarrySelection carry(traits);
+    carry.observe(view, 0);
+    ASSERT_TRUE(carry.heldSideFootprint().has_value());
+    EXPECT_EQ(carry.heldSideFootprint()->columns, 2);
+}
+
 }  // namespace

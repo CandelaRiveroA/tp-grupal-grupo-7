@@ -241,8 +241,12 @@ ServerInventorySlot ProtocolReceiver::receive_slot_payload() {
     if ((columns == 0) != (rows == 0)) {
         throw std::invalid_argument("Huella de inventario invalida.");
     }
+    const uint8_t side_columns = receive_uint8(), side_rows = receive_uint8();
+    if ((side_columns == 0) != (side_rows == 0) || (columns == 0 && side_columns > 0)) {
+        throw std::invalid_argument("Huella lateral de inventario invalida.");
+    }
     return ServerInventorySlot{slot, count, std::move(content_id), tradable == 1,
-                               quality, columns, rows};
+                               quality, columns, rows, side_columns, side_rows};
 }
 
 ServerMessage ProtocolReceiver::receive_obtained_message() {
@@ -320,7 +324,12 @@ ServerMessage ProtocolReceiver::receive_furniture_message() {
     }
     const uint8_t columns = receive_uint8(), rows = receive_uint8();
     if (columns == 0 || rows == 0) throw std::invalid_argument("Huella de mueble invalida.");
-    return ServerFurniture{x, y, content, facing, interactive != 0, open != 0, columns, rows};
+    const uint8_t side_columns = receive_uint8(), side_rows = receive_uint8();
+    if ((side_columns == 0) != (side_rows == 0)) {
+        throw std::invalid_argument("Huella lateral de mueble invalida.");
+    }
+    return ServerFurniture{x, y, content, facing, interactive != 0, open != 0,
+                           columns, rows, side_columns, side_rows};
 }
 
 ServerMessage ProtocolReceiver::receive_day_end_message() { return ServerDayEnd{}; }

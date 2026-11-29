@@ -148,7 +148,8 @@ std::vector<ServerMessage> WorldView::sync(const World& world, uint8_t player_id
                     const bool interactive = container ? world.container_available(player_id, x, y) : def != nullptr;
                     out.push_back(ServerFurniture{x, y, content, entity->furniture_facing(),
                             interactive, world.container_in_use(scene_id, x, y),
-                            def ? def->columns : uint8_t{1}, def ? def->rows : uint8_t{1}});
+                            def ? def->columns : uint8_t{1}, def ? def->rows : uint8_t{1},
+                            def ? def->side_columns : uint8_t{0}, def ? def->side_rows : uint8_t{0}});
                 } else {
                     const bool interactive = entity->pickup_on_take();
                     const auto* def = FurnitureCatalog::find(snap->item, entity->get_model_id());
@@ -209,5 +210,6 @@ ServerInventorySlot WorldView::inventory_slot(const Inventory& inventory, uint8_
     // Item base devuelve Quality::BASE = 1 (herramientas, minerales).
     return {slot, inventory.get_amount(slot), content_id_for(*item),
             item->can_be_traded(), static_cast<uint8_t>(item->get_quality()),
-            def ? def->columns : uint8_t{0}, def ? def->rows : uint8_t{0}};
+            def ? def->columns : uint8_t{0}, def ? def->rows : uint8_t{0},
+            def ? def->side_columns : uint8_t{0}, def ? def->side_rows : uint8_t{0}};
 }

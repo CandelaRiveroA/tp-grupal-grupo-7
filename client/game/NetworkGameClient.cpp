@@ -540,10 +540,14 @@ void NetworkGameClient::applyNow(const ServerMessage& message) {
         return;
     }
     if (const auto* furniture = std::get_if<ServerFurniture>(&message)) {
-        furniture_.push_back(
-                ViewFurniture{furniture->content_id, furniture->x, furniture->y,
-                              {furniture->footprint_columns, furniture->footprint_rows}, furniture->interactive,
-                              static_cast<world::FurnitureFacing>(furniture->facing), furniture->open});
+        ViewFurniture piece{furniture->content_id, furniture->x, furniture->y,
+                            {furniture->footprint_columns, furniture->footprint_rows}, furniture->interactive,
+                            static_cast<world::FurnitureFacing>(furniture->facing), furniture->open};
+        if (furniture->side_footprint_columns > 0 && furniture->side_footprint_rows > 0) {
+            piece.sideFootprint = world::GridSpan{
+                    furniture->side_footprint_columns, furniture->side_footprint_rows};
+        }
+        furniture_.push_back(std::move(piece));
         return;
     }
     if (const auto* dropped = std::get_if<ServerDropped>(&message)) {
@@ -806,6 +810,9 @@ ViewInventorySlot NetworkGameClient::inventorySlotFor(const ServerInventorySlot&
     view.quality = qualityFor(slot.quality);
     if (slot.footprint_columns > 0 && slot.footprint_rows > 0) {
         view.footprint = world::GridSpan{slot.footprint_columns, slot.footprint_rows};
+    }
+    if (slot.side_footprint_columns > 0 && slot.side_footprint_rows > 0) {
+        view.sideFootprint = world::GridSpan{slot.side_footprint_columns, slot.side_footprint_rows};
     }
     return view;
 }

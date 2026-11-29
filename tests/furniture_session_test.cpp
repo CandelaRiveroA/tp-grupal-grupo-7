@@ -134,8 +134,10 @@ TEST(FurnitureSessionTest, SillonGiradoBloqueaSuHuellaYRechazaGirosNoDisponibles
     EXPECT_EQ(piece.facing, 1);
     EXPECT_EQ(piece.footprint_columns, 3);
     EXPECT_EQ(piece.footprint_rows, 1);
-    for (uint16_t y: {2, 3, 4}) EXPECT_FALSE(world.get_scene("farm").can_walk_to(4, y));
-    EXPECT_TRUE(world.get_scene("farm").can_walk_to(5, 4));
+    EXPECT_EQ(piece.side_footprint_columns, 2);
+    EXPECT_EQ(piece.side_footprint_rows, 2);
+    for (uint16_t x: {4, 5}) for (uint16_t y: {3, 4}) EXPECT_FALSE(world.get_scene("farm").can_walk_to(x, y));
+    EXPECT_TRUE(world.get_scene("farm").can_walk_to(4, 2));
 }
 
 TEST(FurnitureSessionTest, ColocacionFueraDelMapaODelAlcanceNoConsumeElMueble) {

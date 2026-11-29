@@ -116,6 +116,7 @@ struct ViewInventorySlot {
     // ítems del jugador son muebles no es dato fijo del cliente. Sin
     // valor = no se coloca.
     std::optional<world::GridSpan> footprint = std::nullopt;
+    std::optional<world::GridSpan> sideFootprint = std::nullopt;
 };
 
 // Evento puntual del tick: la fuente informa que el jugador OBTUVO un
@@ -251,6 +252,7 @@ struct ViewFurniture {
     // huella de arriba es la de frente: de costado se gira.
     world::FurnitureFacing facing = world::FurnitureFacing::Front;
     bool open = false;
+    std::optional<world::GridSpan> sideFootprint = std::nullopt;
 };
 
 // Progreso de una meta (ítem) de un set del Centro Comunitario. `goalId`

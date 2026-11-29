@@ -45,10 +45,10 @@ FurnitureView FurnitureViews::viewOf(const std::string& contentId,
 	return FurnitureView{content_.find(contentId + row.suffix), row.mirrored};
 }
 
-GridSpan FurnitureViews::footprintOf(const GridSpan& span,
-				     const FurnitureFacing facing) const {
-	return rows_.at(facing).swapsFootprint ? GridSpan{span.rows, span.columns}
-						: span;
+GridSpan FurnitureViews::footprintOf(const GridSpan& span, const FurnitureFacing facing,
+                                      const std::optional<GridSpan>& side) const {
+    if (!rows_.at(facing).swapsFootprint) return span;
+    return side.has_value() ? *side : GridSpan{span.rows, span.columns};
 }
 
 }

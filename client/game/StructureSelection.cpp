@@ -1,6 +1,7 @@
 #include "game/StructureSelection.h"
 
 #include "game/LocalReach.h"
+#include "world/TopmostHit.h"
 
 #include "game/AreaProximity.h"
 #include "game/GameConstants.h"
@@ -54,13 +55,12 @@ bool StructureSelection::hits(const world::PixelPoint& worldPoint,
 
 const StructureSelection::Entry* StructureSelection::entryAt(
 	const world::PixelPoint& worldPoint) const {
-	for (std::size_t i = entries_.size(); i > 0; --i) {
-		const world::PixelRect& box = entries_[i - 1].bounds;
-		if (box.contains(worldPoint.x, worldPoint.y)) {
-			return &entries_[i - 1];
-		}
-	}
-	return nullptr;
+	const std::optional<std::size_t> index = world::TopmostHit().find(
+		entries_, worldPoint,
+		[](const Entry& entry, std::size_t) -> std::optional<world::PixelRect> {
+			return entry.bounds;
+		});
+	return index.has_value() ? &entries_[*index] : nullptr;
 }
 
 

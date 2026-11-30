@@ -1,3 +1,4 @@
+#include "world/TopmostHit.h"
 #include "world/NpcCatalog.h"
 
 #include <algorithm>
@@ -357,18 +358,15 @@ const NpcDef* NpcCatalog::npcAt(const std::string& room,
 				const PixelPoint& point,
 				const int cellPixelSize,
 				const NpcCells& placed) const {
-	for (std::size_t i = npcs_.size(); i > 0; --i) {
-		const NpcDef& npc = npcs_[i - 1];
-		if (npc.room != room) {
-			continue;
-		}
-		const PixelRect box =
-			npc.body.box(cellPixelSize, npc.cellIn(placed));
-		if (box.contains(point.x, point.y)) {
-			return &npc;
-		}
-	}
-	return nullptr;
+	const std::optional<std::size_t> index = TopmostHit().find(
+		npcs_, point,
+		[&](const NpcDef& npc, std::size_t) -> std::optional<PixelRect> {
+			if (npc.room != room) {
+				return std::nullopt;
+			}
+			return npc.body.box(cellPixelSize, npc.cellIn(placed));
+		});
+	return index.has_value() ? &npcs_[*index] : nullptr;
 }
 
 std::optional<PortraitFrame> NpcCatalog::readPortraitFrame(

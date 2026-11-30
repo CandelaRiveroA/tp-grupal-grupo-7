@@ -1,6 +1,7 @@
 #include "game/EnterSelection.h"
 
 #include "game/LocalReach.h"
+#include "world/TopmostHit.h"
 
 #include "game/AreaProximity.h"
 #include "game/GameConstants.h"
@@ -132,20 +133,14 @@ void EnterSelection::decorate(LocalWorldView& view) const {
     }
 }
 
-bool EnterSelection::contains(const world::PixelRect& box, const world::PixelPoint& point) const {
-    return box.contains(point.x, point.y);
-}
-
 std::optional<std::size_t> EnterSelection::entrableAt(const world::PixelPoint& worldPoint) const {
-    // Orden inverso al de dibujo: si dos se superponen, gana el de
-    // más arriba (el mismo criterio que ObjectPicker).
-    for (std::size_t i = entrables_.size(); i > 0; --i) {
-        const Entrable& entry = entrables_[i - 1];
-        if (contains(entry.bounds, worldPoint)) {
-            return i - 1;
-        }
-    }
-    return std::nullopt;
+    // Si dos se superponen, gana el de más arriba (el mismo criterio que
+    // ObjectPicker).
+    return world::TopmostHit().find(
+            entrables_, worldPoint,
+            [](const Entrable& entry, std::size_t) -> std::optional<world::PixelRect> {
+                return entry.bounds;
+            });
 }
 
 std::optional<std::size_t> EnterSelection::entrableFor(const int cellX, const int cellY) const {

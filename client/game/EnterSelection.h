@@ -104,8 +104,6 @@ private:
         world::ElementEnter enter;
     };
 
-    bool contains(const world::PixelRect& box, const world::PixelPoint& point) const;
-
     // Índice del entrable bajo el punto; si varios se superponen,
     // gana el de más arriba en el orden de dibujo (el último).
     std::optional<std::size_t> entrableAt(const world::PixelPoint& worldPoint) const;

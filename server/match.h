@@ -24,6 +24,14 @@
 #include "world_view.h"
 #include "match_persistence.h"
 
+#define kMatchEventCapacity 256
+#define kMatchLeaveReserve 4
+
+struct PlayerReservation {
+    std::string character_name;
+    uint8_t cabin_k;
+};
+
 struct PlayerMessage {
     uint8_t player_id;
     protocol::ClientMessage message;
@@ -38,6 +46,7 @@ struct PlayerJoined {
     // y contra el que se resuelve el '@' de los mensajes privados.
     std::string characterName;
     std::string username = {};
+    uint8_t cabin_k = 0;  // Asignado por el monitor.
 };
 
 struct PlayerLeft {
@@ -136,6 +145,8 @@ public:
           std::string world_name = {},
           std::string saves_dir = "saves",
           bool load_from_save = false);
+    // Solo antes de start(): el monitor copia las reservas del guardado.
+    std::map<std::string, PlayerReservation> reserved_players() const;
 protected:
     void execute() override;
 };

@@ -4,8 +4,14 @@ ServerSender::ServerSender(ProtocolSender& protocol, Queue<ServerMessage>& messa
         protocol(protocol), messages(messages) {}
 
 void ServerSender::execute() {
-    while (should_keep_running()) {
-        const ServerMessage message = messages.pop();
-        protocol.send_server_message(message);
+    try {
+        while (should_keep_running()) {
+            const ServerMessage message = messages.pop();
+            protocol.send_server_message(message);
+        }
+    } catch (...) {
+        messages.close();
+        throw;
     }
+    messages.close();
 }

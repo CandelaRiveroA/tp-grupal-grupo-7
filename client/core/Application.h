@@ -19,6 +19,7 @@ class GameClient;
 namespace world {
 class ConfigError;
 class CharacterCatalog;
+class CropCatalog;
 struct CharacterPalettes;
 struct GridSpan;
 }  // namespace world
@@ -55,6 +56,7 @@ private:
     // bajo los pies del jugador local).
     std::unique_ptr<game::NetworkGameClient> createGameClient(Socket&& socket,
                                                              const world::CharacterCatalog& characters,
+                                                             const world::CropCatalog& crops,
                                                              int toolUseDurationTicks,
                                                              const std::string& characterName) const;
 

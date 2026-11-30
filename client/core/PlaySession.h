@@ -209,7 +209,7 @@ private:
     // El campo (cultivos, terreno, lugar de plantado) y el inventario
     // con los sacos y la cosecha ya registrados. Van ANTES de todo lo
     // que los consume: el HUD y el renderer guardan lo que reciben.
-    world::FarmCatalogs farm_;
+    const world::FarmCatalogs& farm_;
     world::InventoryLayout inventory_;
     // Geometría única de los muebles (bloque o por piezas, con su ancla):
     // la comparten el dibujo, el click, la colocación y la cama.

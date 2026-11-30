@@ -144,8 +144,8 @@ std::optional<int> Application::runGame(SessionConfig session) {
         const int toolUseDuration =
                 assets.characters.dataFor(world::CreatureKind::Player).toolUseDurationTicks();
         std::unique_ptr<game::NetworkGameClient> gameClient =
-                createGameClient(std::move(*session.connection), assets.characters, toolUseDuration,
-                                 session.personaje);
+                createGameClient(std::move(*session.connection), assets.characters,
+                                 assets.farm.crops(), toolUseDuration, session.personaje);
         const std::string worldName = gameClient->worldName().empty()
                                              ? session.worldName
                                              : gameClient->worldName();
@@ -213,9 +213,10 @@ QString Application::configErrorMessage(const world::ConfigError& error) const {
 
 std::unique_ptr<game::NetworkGameClient> Application::createGameClient(
         Socket&& socket, const world::CharacterCatalog& characters,
-        int toolUseDurationTicks, const std::string& characterName) const {
+        const world::CropCatalog& crops, int toolUseDurationTicks,
+        const std::string& characterName) const {
     return std::make_unique<game::NetworkGameClient>(std::move(socket), toolUseDurationTicks,
-                                                     characters, characterName);
+                                                     characters, crops, characterName);
 }
 
 }  // namespace core

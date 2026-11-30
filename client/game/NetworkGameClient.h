@@ -14,6 +14,7 @@
 #include "game/ViewAssembler.h"
 #include "game/WireTranslator.h"
 #include "world/CharacterCatalog.h"
+#include "world/CropCatalog.h"
 
 namespace game {
 
@@ -29,8 +30,11 @@ public:
     // localCharacterName: el nombre de PERSONAJE elegido al entrar (no el
     // usuario del login). Hoy el server no manda nombres, así que el del
     // jugador local lo pone el cliente; los demás quedan vacíos.
+    // crops: los cultivos (crops.toml): su cosecha abre la animación de
+    // recogida.
     NetworkGameClient(Socket&& socket, int toolUseDurationTicks,
                       const world::CharacterCatalog& characters,
+                      const world::CropCatalog& crops,
                       const std::string& localCharacterName);
 
     void sendCommand(const protocol::ClientMessage& message) override;

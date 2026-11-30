@@ -6,12 +6,13 @@ namespace game {
 
 NetworkGameClient::NetworkGameClient(Socket&& socket, int toolUseDurationTicks,
                                      const world::CharacterCatalog& characters,
+                                     const world::CropCatalog& crops,
                                      const std::string& localCharacterName):
         connection_(std::move(socket)),
         view_(),
         world_(),
         wire_(),
-        interactions_(world_, characters),
+        interactions_(world_, characters, crops),
         mirror_(world_, view_, wire_, interactions_, characters,
                 toolUseDurationTicks > 0 ? toolUseDurationTicks : 1),
         assembler_(world_, view_, interactions_),

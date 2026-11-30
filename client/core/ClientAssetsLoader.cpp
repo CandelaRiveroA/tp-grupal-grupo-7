@@ -4,6 +4,7 @@
 
 #include "core/ActionSoundConfigLoader.h"
 #include "core/Constants.h"
+#include "core/FarmConstants.h"
 #include "world/DayStageConfigLoader.h"
 #include "world/SoundConfigLoader.h"
 #include "world/AmbienceConfigLoader.h"
@@ -107,6 +108,9 @@ ClientAssets ClientAssetsLoader::load(world::CharacterPalettes palettes) const {
     world::DayStageTable dayStages =
             world::DayStageConfigLoader().loadFromFile(core::assetPath(core::kLightingFile));
 
+    world::FarmCatalogs farm(core::assetPath(core::kCropsFile), core::assetPath(core::kGroundFile),
+                             core::assetPath(core::kBuildPlaceFile));
+
     return ClientAssets{
         std::move(characters),
         std::move(palettes),
@@ -135,7 +139,8 @@ ClientAssets ClientAssetsLoader::load(world::CharacterPalettes palettes) const {
         std::move(ambience),
         std::move(obtainedSounds),
         std::move(sounds),
-        std::move(actionSounds)
+        std::move(actionSounds),
+        std::move(farm)
     };
 }
 

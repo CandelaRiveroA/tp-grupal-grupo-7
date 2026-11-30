@@ -7,18 +7,24 @@
 namespace game {
 
 InteractionStarter::InteractionStarter(const RemoteWorld& world,
-                                       const world::CharacterCatalog& characters):
+                                       const world::CharacterCatalog& characters,
+                                       const world::CropCatalog& crops):
         world_(world),
         characters_(characters),
-        starters_{{"milk", &InteractionStarter::startMilking},
-                  {"egg", &InteractionStarter::startPickup},
-                  {"strawberry", &InteractionStarter::startPickup},
-                  {"onion", &InteractionStarter::startPickup},
-                  {"potato", &InteractionStarter::startPickup},
-                  {"pumpkin", &InteractionStarter::startPickup}} {}
+        crops_(crops),
+        starters_{{world::ItemKind::Milk, &InteractionStarter::startMilking},
+                  {world::ItemKind::Egg, &InteractionStarter::startPickup}} {}
 
 void InteractionStarter::onObtained(const std::string& contentId) {
-    const auto starter = starters_.find(contentId);
+    if (crops_.find(contentId) != nullptr) {
+        startPickup();
+        return;
+    }
+    const std::optional<world::ItemKind> item = contentIds_.itemKindFor(contentId);
+    if (!item.has_value()) {
+        return;
+    }
+    const auto starter = starters_.find(*item);
     if (starter != starters_.end()) {
         (this->*(starter->second))();
     }

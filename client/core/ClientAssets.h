@@ -8,6 +8,7 @@
 #include "world/CommunityCatalog.h"
 #include "world/CursorCatalog.h"
 #include "world/DayStageTable.h"
+#include "world/FarmCatalogs.h"
 #include "world/DialogCatalog.h"
 #include "world/DigitCatalog.h"
 #include "world/FontCatalog.h"
@@ -62,6 +63,8 @@ struct ClientAssets {
 	world::ObtainedSoundCatalog obtainedSounds;
 	world::SoundFileCatalog sounds;
 	ActionSoundTable actionSounds;
+	// Cultivos, terreno y lugar de plantado.
+	world::FarmCatalogs farm;
 };
 
 }  // namespace core

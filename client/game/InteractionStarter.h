@@ -7,6 +7,8 @@
 #include "game/LocalWorldView.h"
 #include "game/RemoteWorld.h"
 #include "world/CharacterCatalog.h"
+#include "world/ContentIds.h"
+#include "world/CropCatalog.h"
 
 namespace game {
 
@@ -15,7 +17,10 @@ namespace game {
 // tiene cerca. La recompensa y el inventario los entrega el servidor.
 class InteractionStarter {
 public:
-    InteractionStarter(const RemoteWorld& world, const world::CharacterCatalog& characters);
+    // crops: los cultivos de crops.toml; obtener cualquier cosecha abre la
+    // animación de recogida.
+    InteractionStarter(const RemoteWorld& world, const world::CharacterCatalog& characters,
+                       const world::CropCatalog& crops);
 
     // El servidor aceptó una obtención: según el contenido, arranca la
     // animación que corresponde (los demás contenidos no animan nada).
@@ -40,9 +45,12 @@ private:
 
     const RemoteWorld& world_;
     const world::CharacterCatalog& characters_;
+    const world::CropCatalog& crops_;
     InteractionSession session_;
-    // Contenido obtenido -> animación que dispara.
-    std::map<std::string, void (InteractionStarter::*)()> starters_;
+    world::ContentIds contentIds_;
+    // Ítem obtenido -> animación que dispara. Las cosechas (crops.toml)
+    // abren la recogida sin fila propia.
+    std::map<world::ItemKind, void (InteractionStarter::*)()> starters_;
 };
 
 }  // namespace game

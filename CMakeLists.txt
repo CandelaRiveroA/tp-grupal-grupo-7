@@ -225,6 +225,7 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/world/CharacterPaletteLoader.cpp
         client/world/CreatureCatalog.cpp
         client/world/CharacterTomlReader.cpp
+        client/world/CharacterAppearanceTomlReader.cpp
         client/world/ActionNames.cpp
         client/world/ContentIds.cpp
         client/world/CharacterLayout.cpp

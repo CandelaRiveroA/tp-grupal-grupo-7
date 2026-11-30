@@ -298,6 +298,7 @@ target_sources(taller_client
     world/CharacterLayout.h
     world/WorldConstants.h
     world/CharacterTomlReader.h
+    world/CharacterAppearanceTomlReader.h
     world/Color.h
     world/ConfigError.h
     world/ContentIds.h

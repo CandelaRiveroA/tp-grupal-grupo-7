@@ -178,6 +178,7 @@ target_sources(taller_client
     world/SliderLayout.h
     world/SoundCategory.h
     game/GameClient.h
+    game/ViewDecorator.h
     game/GameConstants.h
     game/InputCommand.h
     game/FractionStat.h

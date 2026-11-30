@@ -106,11 +106,16 @@ std::optional<EnteredFront> EnterSelection::front(const LocalWorldView& view) co
 }
 
 LocalWorldView EnterSelection::displayView(const LocalWorldView& view) const {
+    LocalWorldView placed = view;
+    decorate(placed);
+    return placed;
+}
+
+void EnterSelection::decorate(LocalWorldView& view) const {
     // La pose es para quien DUERME (lo dice el server): en
     // multijugador el remoto se ve tapado en todas las pantallas. Su
     // posición es la REAL (está en la celda de la cama).
-    LocalWorldView placed = view;
-    for (ViewEntity& entity: placed.entities) {
+    for (ViewEntity& entity: view.entities) {
         if (!entity.sleeping) {
             continue;
         }
@@ -123,7 +128,6 @@ LocalWorldView EnterSelection::displayView(const LocalWorldView& view) const {
         entity.moving = false;
         entity.action = world::ActionKind::Idle;
     }
-    return placed;
 }
 
 bool EnterSelection::contains(const world::PixelRect& box, const world::PixelPoint& point) const {

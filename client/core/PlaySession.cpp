@@ -16,6 +16,7 @@
 #include "game/GameConstants.h"
 #include "game/SlotStacker.h"
 #include "game/LocalWorldView.h"
+#include "game/ViewDecorator.h"
 #include "sdl/log/Logger.h"
 #include "sdl/loop/GameLoop.h"
 #include "world/CreatureCatalog.h"
@@ -968,10 +969,14 @@ void PlaySession::tick(int iteration) {
 }
 
 game::LocalWorldView PlaySession::presentationView(const game::LocalWorldView& view) const {
-    // Primero la pose de "meterse" (EnterSelection) y encima el
+    // Una sola copia de la vista, retocada por cada decorador en orden:
+    // primero la pose de "meterse" (EnterSelection) y encima el
     // agradecimiento del regalo recibido por red.
-    game::LocalWorldView display = enterSelection_.displayView(view);
-    giftThanks_.apply(display);
+    game::LocalWorldView display = view;
+    for (const game::ViewDecorator* decorator: {static_cast<const game::ViewDecorator*>(&enterSelection_),
+                                                 static_cast<const game::ViewDecorator*>(&giftThanks_)}) {
+        decorator->decorate(display);
+    }
     return display;
 }
 

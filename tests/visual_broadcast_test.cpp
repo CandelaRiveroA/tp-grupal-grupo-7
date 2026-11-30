@@ -144,18 +144,18 @@ TEST(VisualBroadcastTest, CorazonSeAplicaAlReceptorLocalORemotoPeroNoAlAnimalCon
     game::GiftThanks thanks;
     thanks.update({2}, 2);
     auto drawn = base;
-    thanks.apply(drawn);
+    thanks.decorate(drawn);
     EXPECT_FALSE(drawn.entities[0].indication.has_value());
     EXPECT_EQ(drawn.entities[1].indication, world::Indication::GiftThanks);
     EXPECT_FALSE(drawn.entities[2].indication.has_value());
     std::swap(base.entities[0], base.entities[1]);
     drawn = base;
-    thanks.apply(drawn);
+    thanks.decorate(drawn);
     EXPECT_EQ(drawn.entities[0].indication, world::Indication::GiftThanks);
     thanks.update({}, 2);
     thanks.update({}, 2);
     drawn = base;
-    thanks.apply(drawn);
+    thanks.decorate(drawn);
     EXPECT_FALSE(drawn.entities[0].indication.has_value());
 }
 

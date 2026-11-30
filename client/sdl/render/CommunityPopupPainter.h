@@ -39,9 +39,6 @@ public:
 			      const world::CharacterCatalog& characters,
 			      const world::CommunityCatalog& catalog);
 
-	bool hitsHelpButton(const world::CommunityPopupLayout& layout,
-			    const std::string& setTitle, int x, int y);
-
 	void draw(const std::vector<world::CommunitySection>& sections,
 		  std::size_t pageIndex, bool helpOpen, int iteration,
 		  int screenW, int screenH);

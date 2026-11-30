@@ -30,13 +30,6 @@ WorldMapPainter::WorldMapPainter(
 	}
 }
 
-bool WorldMapPainter::hitsSwitchArrow(const int screenW, const int screenH,
-				      const int x, const int y) const {
-	return world::WorldMapLayout(screenW, screenH, config_,
-				     world::PixelSize{0, 0})
-		.hitsSwitchArrow(x, y);
-}
-
 world::WorldMapLayout WorldMapPainter::layoutFor(
 	const int screenW, const int screenH,
 	const std::string& exterior) const {

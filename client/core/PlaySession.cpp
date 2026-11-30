@@ -26,6 +26,7 @@
 #include "world/ViewDirection.h"
 #include "world/WorldConstants.h"
 #include "world/WorldMapConfig.h"
+#include "world/WorldMapLayout.h"
 
 namespace core {
 
@@ -134,6 +135,7 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         },
         containerSession_(inventory_),
         chatPainter_(sdlContext_, textRenderer_, chat),
+        worldMapConfig_(worldMap),
         worldMapPainter_(sdlContext_, inventoryHud_, textRenderer_, renderer_.appearancePainter(),
                          worldMap, minimapDir),
         worldMapActions_{
@@ -707,8 +709,7 @@ void PlaySession::tick(int iteration) {
             continue;
         }
         if (worldMap_.isOpen()) {
-            if (worldMapPainter_.hitsSwitchArrow(sdlContext_.width(), sdlContext_.height(),
-                                                 click.x, click.y)) {
+            if (overWorldMapArrow(click.x, click.y)) {
                 worldMap_.switchExterior();
             }
             continue;
@@ -920,8 +921,7 @@ void PlaySession::tick(int iteration) {
         cursorKind = overSettingsControl(mousePoint) ? world::CursorKind::Interactive :
                                                        world::CursorKind::Normal;
     } else if (worldMap_.isOpen()) {
-        cursorKind = worldMapPainter_.hitsSwitchArrow(sdlContext_.width(), sdlContext_.height(),
-                                                     mousePoint.x, mousePoint.y)
+        cursorKind = overWorldMapArrow(mousePoint.x, mousePoint.y)
                 ? world::CursorKind::Interactive
                 : world::CursorKind::Normal;
     } else if (communityPopup_.isOpen()) {
@@ -1392,7 +1392,9 @@ PlaySession::CommunityControl PlaySession::communityControlAt(const world::Pixel
     const world::CommunityPopupLayout layout(sdlContext_.width(), sdlContext_.height(),
                                              communityCatalog_.style());
     const world::CommunitySetDef& active = sets[communityPopup_.pageIndex(sets.size())];
-    if (communityPopupPainter_.hitsHelpButton(layout, active.title, point.x, point.y)) {
+    const int titleWidth = textRenderer_.textWidth(
+            active.title, communityCatalog_.style().header.titleSize, true);
+    if (layout.hitsHelpButton(titleWidth, point.x, point.y)) {
         return CommunityControl::Help;
     }
     if (layout.modal().hitsLeftArrow(point.x, point.y)) {
@@ -1603,6 +1605,12 @@ void PlaySession::toggleWorldMap() {
 
 void PlaySession::closeWorldMap() {
     worldMap_.close();
+}
+
+bool PlaySession::overWorldMapArrow(const int x, const int y) const {
+    return world::WorldMapLayout(sdlContext_.width(), sdlContext_.height(), worldMapConfig_,
+                                 world::PixelSize{0, 0})
+            .hitsSwitchArrow(x, y);
 }
 
 std::vector<std::string> PlaySession::worldMapExteriors(const world::WorldMapConfig& config) const {

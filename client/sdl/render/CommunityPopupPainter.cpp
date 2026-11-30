@@ -44,14 +44,6 @@ CommunityPopupPainter::CommunityPopupPainter(
 	, helpButtonTex_(context.tryLoadTexture(
 		  core::assetPath(catalog.style().help.buttonSheet))) {}
 
-bool CommunityPopupPainter::hitsHelpButton(
-	const world::CommunityPopupLayout& layout, const std::string& setTitle,
-	const int x, const int y) {
-	const int titleWidth = text_.textWidth(
-		setTitle, catalog_.style().header.titleSize, true);
-	return layout.hitsHelpButton(titleWidth, x, y);
-}
-
 void CommunityPopupPainter::draw(
 	const std::vector<world::CommunitySection>& sections,
 	const std::size_t pageIndex, const bool helpOpen, const int iteration,

@@ -30,8 +30,6 @@ public:
 			world::WorldMapConfig config,
 			const std::string& minimapDir);
 
-	bool hitsSwitchArrow(int screenW, int screenH, int x, int y) const;
-
 	void draw(const std::string& activeExterior,
 		  const std::vector<game::WorldMapPin>& pins, int screenW,
 		  int screenH);

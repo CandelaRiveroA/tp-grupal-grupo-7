@@ -319,6 +319,9 @@ private:
     void toggleWorldMap();
     void closeWorldMap();
     std::vector<std::string> worldMapExteriors(const world::WorldMapConfig& config) const;
+
+    // ¿El punto está sobre la flecha que cambia de exterior en el mapa?
+    bool overWorldMapArrow(int x, int y) const;
     void handleVictoryClick(const game::PointerClick& click);
 
     // La escena actual: intercambiable al cambiar de escenario (la
@@ -462,6 +465,9 @@ private:
     game::ContainerSession containerSession_;
     sdl::ChatPainter chatPainter_;
     game::WorldMapState worldMap_;
+    // Configuración del mapa del mundo: el clic sobre la flecha de cambio se
+    // resuelve con su layout (geometría), no con el painter.
+    const world::WorldMapConfig& worldMapConfig_;
     sdl::WorldMapPainter worldMapPainter_;
     std::map<game::InputCommand::Kind, void (PlaySession::*)()> worldMapActions_;
     // Aviso en pantalla ("Inventario lleno"): la fuente lo pide, la cola

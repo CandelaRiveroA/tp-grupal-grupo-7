@@ -13,10 +13,14 @@ MarketModal::MarketModal(sdl::SdlContext& context, sdl::InventoryHud& inventoryH
 	  catalog_(catalog),
 	  state_(catalog),
 	  painter_(context, inventoryHud, text, sheets, content, crops, catalog.style()),
-	  actions_{
-		  {world::MarketControl::PrevPage, &MarketModal::prevPage},
-		  {world::MarketControl::NextPage, &MarketModal::nextPage},
-	  } {}
+	  controls_{
+		  {world::MarketControl::None, ModalControl::None},
+		  {world::MarketControl::PrevPage, ModalControl::PrevPage},
+		  {world::MarketControl::NextPage, ModalControl::NextPage},
+	  } {
+	bind(ModalControl::PrevPage, [this] { state_.prevPage(); });
+	bind(ModalControl::NextPage, [this] { state_.nextPage(); });
+}
 
 void MarketModal::open(const world::MarketOffer& offer) {
 	if (state_.isOpen()) {
@@ -32,30 +36,15 @@ bool MarketModal::isOpen() const { return state_.isOpen(); }
 
 void MarketModal::close() { state_.close(); }
 
-world::MarketControl MarketModal::controlAt(const world::PixelPoint& point) const {
+ModalControl MarketModal::controlAt(const world::PixelPoint& point,
+				    const ModalFrame& /*frame*/) const {
 	const world::MarketPopupLayout layout(context_.width(), context_.height(), catalog_.style());
-	return layout.controlAt(point.x, point.y, state_.pages().size());
-}
-
-void MarketModal::onClick(const game::PointerClick& click, const ModalFrame& /*frame*/) {
-	const auto action = actions_.find(controlAt(world::PixelPoint{click.x, click.y}));
-	if (action != actions_.end()) {
-		(this->*(action->second))();
-	}
-}
-
-bool MarketModal::overControl(const world::PixelPoint& point,
-			      const ModalFrame& /*frame*/) const {
-	return controlAt(point) != world::MarketControl::None;
+	return controls_.at(layout.controlAt(point.x, point.y, state_.pages().size()));
 }
 
 void MarketModal::draw(const ModalFrame& /*frame*/) {
 	painter_.draw(state_.pages(), state_.pageIndex(), catalog_.titleOf(state_.merchantId()),
 		      context_.width(), context_.height());
 }
-
-void MarketModal::prevPage() { state_.prevPage(); }
-
-void MarketModal::nextPage() { state_.nextPage(); }
 
 }  // namespace core

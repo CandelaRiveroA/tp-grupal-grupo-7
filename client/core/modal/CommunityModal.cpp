@@ -21,13 +21,12 @@ CommunityModal::CommunityModal(sdl::SdlContext& context, sdl::InventoryHud& inve
 	  client_(client),
 	  resolver_(catalog),
 	  painter_(context, inventoryHud, text, sheets, content, crops, characters, catalog),
-	  state_(),
-	  actions_{
-		  {Control::Help, &CommunityModal::openHelp},
-		  {Control::PrevPage, &CommunityModal::prevPage},
-		  {Control::NextPage, &CommunityModal::nextPage},
-		  {Control::Donate, &CommunityModal::donate},
-	  } {}
+	  state_() {
+	bind(ModalControl::Help, [this] { state_.openHelp(); });
+	bind(ModalControl::PrevPage, [this] { state_.prevPage(catalog_.sets().size()); });
+	bind(ModalControl::NextPage, [this] { state_.nextPage(catalog_.sets().size()); });
+	bind(ModalControl::Donate, [this] { donate(); });
+}
 
 void CommunityModal::open() { state_.open(); }
 
@@ -44,47 +43,40 @@ bool CommunityModal::dismiss(const int /*iteration*/) {
 	return true;
 }
 
-CommunityModal::Control CommunityModal::controlAt(const world::PixelPoint& point) const {
+ModalControl CommunityModal::controlAt(const world::PixelPoint& point,
+				       const ModalFrame& /*frame*/) const {
 	if (state_.isHelpOpen()) {
-		return Control::None;
+		return ModalControl::None;
 	}
 	const std::vector<world::CommunitySetDef>& sets = catalog_.sets();
 	if (sets.empty()) {
-		return Control::None;
+		return ModalControl::None;
 	}
 	const world::CommunityPopupLayout layout(context_.width(), context_.height(),
 						 catalog_.style());
 	const world::CommunitySetDef& active = sets[state_.pageIndex(sets.size())];
 	const int titleWidth = text_.textWidth(active.title, catalog_.style().header.titleSize, true);
 	if (layout.hitsHelpButton(titleWidth, point.x, point.y)) {
-		return Control::Help;
+		return ModalControl::Help;
 	}
 	if (layout.modal().hitsLeftArrow(point.x, point.y)) {
-		return Control::PrevPage;
+		return ModalControl::PrevPage;
 	}
 	if (layout.modal().hitsRightArrow(point.x, point.y)) {
-		return Control::NextPage;
+		return ModalControl::NextPage;
 	}
 	if (layout.hitsDonateButton(active.donatable, point.x, point.y)) {
-		return Control::Donate;
+		return ModalControl::Donate;
 	}
-	return Control::None;
+	return ModalControl::None;
 }
 
-void CommunityModal::onClick(const game::PointerClick& click, const ModalFrame& /*frame*/) {
+void CommunityModal::onClick(const game::PointerClick& click, const ModalFrame& frame) {
 	if (state_.isHelpOpen()) {
 		state_.closeHelp();
 		return;
 	}
-	const auto action = actions_.find(controlAt(world::PixelPoint{click.x, click.y}));
-	if (action != actions_.end()) {
-		(this->*(action->second))();
-	}
-}
-
-bool CommunityModal::overControl(const world::PixelPoint& point,
-				 const ModalFrame& /*frame*/) const {
-	return controlAt(point) != Control::None;
+	ControlModal::onClick(click, frame);
 }
 
 void CommunityModal::draw(const ModalFrame& frame) {
@@ -94,12 +86,6 @@ void CommunityModal::draw(const ModalFrame& frame) {
 	painter_.draw(sections, state_.pageIndex(sections.size()), state_.isHelpOpen(),
 		      frame.iteration, context_.width(), context_.height());
 }
-
-void CommunityModal::openHelp() { state_.openHelp(); }
-
-void CommunityModal::prevPage() { state_.prevPage(catalog_.sets().size()); }
-
-void CommunityModal::nextPage() { state_.nextPage(catalog_.sets().size()); }
 
 void CommunityModal::donate() {
 	const std::vector<world::CommunitySetDef>& sets = catalog_.sets();

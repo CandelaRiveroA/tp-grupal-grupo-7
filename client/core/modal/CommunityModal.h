@@ -1,8 +1,6 @@
 #pragma once
 
-#include <map>
-
-#include "core/modal/ModalPopup.h"
+#include "core/modal/ControlModal.h"
 #include "game/CommunityBoardResolver.h"
 #include "game/CommunityPopupState.h"
 #include "sdl/render/CommunityPopupPainter.h"
@@ -27,7 +25,7 @@ class CropCatalog;
 namespace core {
 
 // El tablón del Centro Comunitario: páginas, ayuda y botón de donar.
-class CommunityModal : public ModalPopup {
+class CommunityModal : public ControlModal {
 public:
 	CommunityModal(sdl::SdlContext& context, sdl::InventoryHud& inventoryHud,
 		       sdl::TextRenderer& text, sdl::SheetCache& sheets,
@@ -41,17 +39,15 @@ public:
 	void close() override;
 	// ESC: con la ayuda abierta cierra solo la ayuda.
 	bool dismiss(int iteration) override;
+	// Con la ayuda abierta cualquier click la cierra.
 	void onClick(const game::PointerClick& click, const ModalFrame& frame) override;
-	bool overControl(const world::PixelPoint& point, const ModalFrame& frame) const override;
 	void draw(const ModalFrame& frame) override;
 
-private:
-	enum class Control { None, Help, PrevPage, NextPage, Donate };
+protected:
+	ModalControl controlAt(const world::PixelPoint& point,
+			       const ModalFrame& frame) const override;
 
-	Control controlAt(const world::PixelPoint& point) const;
-	void openHelp();
-	void prevPage();
-	void nextPage();
+private:
 	void donate();
 
 	sdl::SdlContext& context_;
@@ -61,7 +57,6 @@ private:
 	game::CommunityBoardResolver resolver_;
 	sdl::CommunityPopupPainter painter_;
 	game::CommunityPopupState state_;
-	std::map<Control, void (CommunityModal::*)()> actions_;
 };
 
 }  // namespace core

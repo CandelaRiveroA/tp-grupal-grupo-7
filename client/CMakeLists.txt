@@ -32,6 +32,7 @@ target_sources(taller_client
     core/PropInteraction.cpp
     core/CursorResolver.cpp
     core/modal/CommunityModal.cpp
+    core/modal/ControlModal.cpp
     core/modal/ContainerModal.cpp
     core/modal/MarketModal.cpp
     core/modal/NpcModal.cpp
@@ -153,6 +154,7 @@ target_sources(taller_client
     core/PropInteraction.h
     core/CursorResolver.h
     core/modal/CommunityModal.h
+    core/modal/ControlModal.h
     core/modal/ContainerModal.h
     core/modal/MarketModal.h
     core/modal/NpcModal.h

@@ -2,7 +2,7 @@
 
 #include <map>
 
-#include "core/modal/ModalPopup.h"
+#include "core/modal/ControlModal.h"
 #include "game/MarketPopupState.h"
 #include "sdl/render/MarketPopupPainter.h"
 #include "world/MarketPopupLayout.h"
@@ -22,7 +22,7 @@ class MarketCatalog;
 namespace core {
 
 // El catálogo de un comerciante: estado, páginas y dibujo juntos.
-class MarketModal : public ModalPopup {
+class MarketModal : public ControlModal {
 public:
 	MarketModal(sdl::SdlContext& context, sdl::InventoryHud& inventoryHud,
 		    sdl::TextRenderer& text, sdl::SheetCache& sheets,
@@ -35,20 +35,20 @@ public:
 
 	bool isOpen() const override;
 	void close() override;
-	void onClick(const game::PointerClick& click, const ModalFrame& frame) override;
-	bool overControl(const world::PixelPoint& point, const ModalFrame& frame) const override;
 	void draw(const ModalFrame& frame) override;
 
+protected:
+	ModalControl controlAt(const world::PixelPoint& point,
+			       const ModalFrame& frame) const override;
+
 private:
-	world::MarketControl controlAt(const world::PixelPoint& point) const;
-	void prevPage();
-	void nextPage();
 
 	sdl::SdlContext& context_;
 	const world::MarketCatalog& catalog_;
 	game::MarketPopupState state_;
 	sdl::MarketPopupPainter painter_;
-	std::map<world::MarketControl, void (MarketModal::*)()> actions_;
+	// Control del layout del catálogo -> control común de los popups.
+	std::map<world::MarketControl, ModalControl> controls_;
 };
 
 }  // namespace core

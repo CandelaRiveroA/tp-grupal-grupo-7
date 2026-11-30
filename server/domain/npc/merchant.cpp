@@ -35,25 +35,22 @@ Merchant::Merchant(uint16_t x, uint16_t y, std::string name, std::string id,
         buy_base_prices(std::move(buy_base_prices)) {}
 
 bool Merchant::is_in_range(uint16_t x, uint16_t y) const {
-    return worldmodel::withinInteractionRange({get_x(), get_y()}, 1, 1, {x, y},
-                                              kMerchantInteractionRadius);
+    return worldmodel::TileRect{{get_x(), get_y()}, 1, 1}.withinRange({x, y},
+                                                                      kMerchantInteractionRadius);
 }
 
 bool Merchant::is_walkable() const { return false; }
 
 void Merchant::update(World& /*w*/) {}
 
-void Merchant::interact(Player& /*p*/, ToolType /*tool*/, World& /*w*/) {
-}
+void Merchant::interact(Player& /*p*/, ToolType /*tool*/, World& /*w*/) {}
 
 const std::string& Merchant::get_id() const { return id; }
 const std::string& Merchant::get_name() const { return name; }
 const std::map<std::string, CatalogEntry>& Merchant::get_sell_catalog() const {
     return sell_catalog;
 }
-const std::map<std::string, ItemID>& Merchant::get_buy_catalog() const {
-    return buy_catalog;
-}
+const std::map<std::string, ItemID>& Merchant::get_buy_catalog() const { return buy_catalog; }
 
 std::string Merchant::process_command(Player& p, const std::string& raw_command, World& w) {
     std::istringstream iss(raw_command);
@@ -80,8 +77,7 @@ std::string Merchant::process_command(Player& p, const std::string& raw_command,
     return name + ": No reconozco ese comando.";
 }
 
-std::string Merchant::handle_buy(Player& p, const std::string& item_name, uint16_t qty,
-                                 World& w) {
+std::string Merchant::handle_buy(Player& p, const std::string& item_name, uint16_t qty, World& w) {
     const auto it = sell_catalog.find(item_name);
     if (it == sell_catalog.end() || !it->second.make_item) {
         return name + ": No vendo '" + item_name + "'.";
@@ -121,8 +117,7 @@ std::string Merchant::handle_buy(Player& p, const std::string& item_name, uint16
     return name + ": ¡Compra exitosa! Compraste " + std::to_string(qty) + " de " + item_name + ".";
 }
 
-std::string Merchant::handle_sell(Player& p, const std::string& item_name, uint16_t qty,
-                                  World& w) {
+std::string Merchant::handle_sell(Player& p, const std::string& item_name, uint16_t qty, World& w) {
     const auto it = buy_catalog.find(item_name);
     if (it == buy_catalog.end()) {
         return name + ": No compro '" + item_name + "'.";

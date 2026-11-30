@@ -1,39 +1,39 @@
 #include "NetworkSaveService.h"
 
-#include <QMetaObject>
 #include <exception>
 #include <utility>
+#include <vector>
+
 #include "common/common_protocol_receiver.h"
 #include "common/common_protocol_sender.h"
 #include "common/common_socket.h"
 #include "core/Constants.h"
 
-NetworkSaveService::NetworkSaveService(QObject* parent) : SaveService(parent) {}
-NetworkSaveService::~NetworkSaveService() {
-    if (worker_.joinable()) worker_.join();
-}
+NetworkSaveService::NetworkSaveService(QObject* parent): SaveService(parent) {}
+
 void NetworkSaveService::requestSaves(const std::string& username) {
-    if (worker_.joinable()) worker_.join();
-    worker_ = std::thread([this, username]() {
-        try {
-            Socket socket(core::kServerHost, core::kServerPort);
-            socket.set_receive_timeout(60);
-            ProtocolSender sender(socket);
-            ProtocolReceiver receiver(socket);
-            sender.send_match_request(MatchRequest{MatchRequestType::ListSaves, "", "",
-                                                  username, "", CharacterAppearance{}});
-            auto saves = receiver.receive_save_list();
-            QMetaObject::invokeMethod(this, [this, saves = std::move(saves)]() mutable {
-                emit savesReady(std::move(saves));
-            }, Qt::QueuedConnection);
-        } catch (const std::exception&) {
-            QMetaObject::invokeMethod(this, [this]() { emit savesFailed(ServiceError::Network); },
-                                      Qt::QueuedConnection);
-        }
-    });
+    request_.start([this, username]() { fetchSaves(username); });
 }
-void NetworkSaveService::deleteSave(std::uint32_t saveId) {
-    // Borrar guardados del servidor queda fuera de esta conexión de carga.
-    (void)saveId;
-    emit deleteFailed(ServiceError::Network);
+
+// shortcut: el servidor no borra guardados todavía; sumar el pedido cuando el protocolo lo tenga.
+void NetworkSaveService::deleteSave(std::uint32_t) { emit deleteFailed(ServiceError::Network); }
+
+void NetworkSaveService::cancelPending() { request_.cancel(); }
+
+bool NetworkSaveService::canDelete() const { return false; }
+
+void NetworkSaveService::fetchSaves(const std::string& username) {
+    try {
+        Socket socket(core::kServerHost, core::kServerPort);
+        const LobbyRequest::Tracking tracking(request_, socket);
+        socket.set_receive_timeout(core::kLobbyTimeoutSeconds);
+        ProtocolSender sender(socket);
+        ProtocolReceiver receiver(socket);
+        sender.send_match_request(MatchRequest{MatchRequestType::ListSaves, "", "", username, "",
+                                               CharacterAppearance{}});
+        std::vector<SaveSummary> saves = receiver.receive_save_list();
+        request_.reply(this, [this, saves = std::move(saves)]() { emit savesReady(saves); });
+    } catch (const std::exception&) {
+        request_.reply(this, [this]() { emit savesFailed(ServiceError::Network); });
+    }
 }

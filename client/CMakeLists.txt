@@ -58,13 +58,13 @@ target_sources(taller_client
     qt/services/SaveService.cpp
     qt/services/SessionService.cpp
     qt/services/CharacterSpriteComposer.cpp
+    qt/services/LobbyRequest.cpp
     qt/services/NetworkSessionService.cpp
     qt/services/NetworkWorldService.cpp
     qt/services/NetworkSaveService.cpp
-    qt/services/WorldService.cpp
-    qt/services/fakes/FakeSaveService.cpp
+    qt/services/ServiceErrorMessages.cpp
     qt/theme/CharacterSheets.cpp
-    qt/theme/TitleSprites.cpp
+    qt/theme/LobbyAssets.cpp
     qt/util/CharacterLayers.cpp
     qt/util/IndexCycle.cpp
     qt/widgets/AsyncStateView.cpp
@@ -75,14 +75,9 @@ target_sources(taller_client
     qt/widgets/WorldButton.cpp
     qt/widgets/UsernamePlate.cpp
     qt/widgets/WorldSelectorWidget.cpp
-    qt/theme/CharacterSprites.cpp
-    qt/theme/JoinCodeSprites.cpp
     qt/theme/SkinRecolorer.cpp
-    qt/theme/SaveListSprites.cpp
-    qt/theme/WorldSprites.cpp
     qt/widgets/InputBox.cpp
     qt/widgets/SliderRow.cpp
-    qt/widgets/ParchmentBanner.cpp
     qt/widgets/PromptForm.cpp
     world/Scenario.cpp
     sdl/context/SdlContext.cpp
@@ -191,26 +186,22 @@ target_sources(taller_client
     qt/services/CharacterSpriteComposer.h
     qt/services/SaveService.h
     qt/services/ServiceError.h
+    qt/services/ServiceErrorMessages.h
     qt/services/SessionService.h
+    qt/services/LobbyRequest.h
     qt/services/NetworkSessionService.h
     qt/services/NetworkWorldService.h
     qt/services/NetworkSaveService.h
-    qt/services/WorldService.h
-    qt/services/fakes/FakeLatency.h
-    qt/services/fakes/FakeSaveService.h
     qt/theme/CharacterRects.h
     qt/theme/JoinCodeRects.h
-    qt/theme/CharacterSprites.h
-    qt/theme/JoinCodeSprites.h
+    qt/theme/PromptRects.h
+    qt/theme/LobbyAssets.h
+    qt/theme/LobbyConstants.h
     qt/theme/SaveListRects.h
-    qt/theme/SaveListSprites.h
     qt/theme/WorldSpriteRects.h
-    qt/theme/WorldSprites.h
     qt/theme/CharacterSheetRects.h
     qt/theme/CharacterSheets.h
     qt/theme/SkinRecolorer.h
-    qt/theme/TitleSprites.h
-    qt/theme/UsernameRects.h
     qt/util/CharacterLayer.h
     qt/util/CharacterLayers.h
     qt/util/IndexCycle.h
@@ -224,7 +215,6 @@ target_sources(taller_client
     qt/widgets/UsernamePlate.h
     qt/widgets/WorldSelectorWidget.h
     qt/widgets/SliderRow.h
-    qt/widgets/ParchmentBanner.h
     qt/widgets/PromptForm.h
     client_sender.h
     client_receiver.h

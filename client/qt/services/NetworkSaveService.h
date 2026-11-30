@@ -1,16 +1,27 @@
 #pragma once
 
-#include <thread>
+#include <cstdint>
+#include <string>
+
+#include "qt/services/LobbyRequest.h"
 #include "qt/services/SaveService.h"
 
-class NetworkSaveService : public SaveService {
+// Partidas guardadas del usuario, pedidas al servidor. El servidor todavía no
+// borra guardados: canDelete() es falso y deleteSave() siempre falla.
+class NetworkSaveService: public SaveService {
     Q_OBJECT
+
 public:
     explicit NetworkSaveService(QObject* parent = nullptr);
-    ~NetworkSaveService() override;
+
     void requestSaves(const std::string& username) override;
     void deleteSave(std::uint32_t saveId) override;
-    bool canDelete() const override { return false; }
+    // Corta el pedido en vuelo sin esperar al servidor; no responde.
+    void cancelPending() override;
+    bool canDelete() const override;
+
 private:
-    std::thread worker_;
+    LobbyRequest request_;
+
+    void fetchSaves(const std::string& username);
 };

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QColor>
 #include <QPixmap>
 #include <QPoint>
 #include <QRect>
@@ -8,10 +9,12 @@
 #include <vector>
 
 #include "qt/services/CharacterLayerSource.h"
-#include "qt/theme/CharacterSheets.h"
-#include "qt/theme/SkinRecolorer.h"
-#include "world/CharacterCatalog.h"
-#include "world/CharacterPalettes.h"
+#include "qt/util/CharacterLayers.h"
+
+namespace world {
+class CharacterCatalog;
+struct CharacterPalettes;
+}  // namespace world
 
 // Catalogo con las hojas reales de Stardew: arma al construirse todas las variantes
 // en un lienzo de 32x48. Cuerpo y brazos salen de characters.toml, como en SDL.
@@ -20,44 +23,42 @@ class CharacterSpriteComposer: public CharacterLayerSource {
 
 public:
     CharacterSpriteComposer(const world::CharacterCatalog& characters,
-                       const world::CharacterPalettes& palettes, QObject* parent = nullptr);
+                            const world::CharacterPalettes& palettes, QObject* parent = nullptr);
 
     QSize canvasSize() const override;
     std::uint8_t count(CharacterLayer layer) const override;
-    QPixmap pixmap(CharacterLayer layer, std::uint8_t index) const override;
+    QPixmap layerPixmap(CharacterLayer layer, const CharacterAppearance& appearance) const override;
 
 private:
-    using Builder = void (CharacterSpriteComposer::*)();
-
-    // Pixel de manga en los brazos y su tono (0 oscuro, 1 medio, 2 claro).
     struct SleevePixel {
         QPoint at;
-        int tone;
+        int tone = 0;
     };
 
-    CharacterSheets sheets_;
-    SkinRecolorer skins_;
-    world::CharacterPalettes palettes_;
-    QRect bodyRect_;
-    QRect armsRect_;
-    std::vector<SleevePixel> sleeve_;
-    std::map<CharacterLayer, Builder> builders_;
-    std::map<CharacterLayer, std::vector<QPixmap>> layers_;
+    struct BuildContext;
 
-    void readPose(const world::CharacterCatalog& characters);
-    void readSleeve();
-    void build();
-    void buildSkin();
-    void buildPants();
-    void buildPantsColor();
-    void buildShirt();
-    void buildEyes();
-    void buildAccessory();
-    void buildHairColor();
-    void buildHair();
+    std::map<CharacterLayer, std::vector<QPixmap>> layers_;
+    std::map<CharacterLayer, std::vector<QColor>> tintColors_;
+    // Capa dibujable -> capa de color que la tiñe.
+    std::map<CharacterLayer, CharacterLayer> tints_;
+    CharacterLayers fields_;
+
+    QColor tintColor(CharacterLayer layer, std::uint8_t index) const;
+    QPixmap tinted(const QPixmap& sprite, const QColor& color) const;
+    void readPose(const world::CharacterCatalog& characters, BuildContext& context) const;
+    void readSleeve(BuildContext& context) const;
+    void build(const world::CharacterCatalog& characters, const world::CharacterPalettes& palettes);
+    void buildSkin(const BuildContext& context);
+    void buildPants(const BuildContext& context);
+    void buildPantsColor(const world::CharacterPalettes& palettes);
+    void buildShirt(const BuildContext& context);
+    void buildEyes(const BuildContext& context, const world::CharacterPalettes& palettes);
+    void buildAccessory(const BuildContext& context);
+    void buildHairColor(const world::CharacterPalettes& palettes);
+    void buildHair(const BuildContext& context);
 
     QImage blankCanvas() const;
     bool isDyeable(const QImage& cell) const;
     QPixmap placed(const QImage& piece, const QPoint& at) const;
-    QPoint armsOrigin() const;
+    QPoint armsOrigin(const BuildContext& context) const;
 };

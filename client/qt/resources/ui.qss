@@ -7,13 +7,13 @@
  * Application en el arranque (recursos del qrc).
  */
 
-QLabel#codePrompt, QLabel#usernamePrompt {
+QLabel#promptLabel {
     color: #4a1808;
     font-family: "StardewValley";
     font-size: 26px;
 }
 
-QLineEdit#codeInput, QLineEdit#usernameInput {
+QLineEdit#promptInput {
     color: #3b170c;
     background: transparent;
     border: none;
@@ -63,7 +63,7 @@ QLineEdit#gameInput:read-only {
     color: #7a5a40;
 }
 
-/* Deslizadores: linea fina y perilla chica de Cursors. */
+/* Deslizadores: linea fina y perilla chica (ui/character/slider_knob.png). */
 QSlider#eyesSlider::groove:horizontal,
 QSlider#hairColorSlider::groove:horizontal,
 QSlider#pantsColorSlider::groove:horizontal {
@@ -101,7 +101,6 @@ QWidget#saveList QLabel#savePlayer {
     font-size: 28px;
 }
 
-QWidget#saveList QLabel#saveBadge,
 QWidget#saveList QLabel#savePlayers {
     color: #7a5230;
     font-family: "Pixel Operator";

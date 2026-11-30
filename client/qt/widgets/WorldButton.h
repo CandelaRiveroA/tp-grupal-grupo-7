@@ -6,29 +6,27 @@
 
 #include "common/model/draft/WorldSummary.h"
 
-class QEnterEvent;
-class QEvent;
+class LobbyAssets;
 class QPaintEvent;
-class WorldSprites;
 
+// Mundo elegible: icono, hover y marco de seleccionado. WA_Hover repinta
+// solo al entrar y salir el mouse.
 class WorldButton: public QAbstractButton {
     Q_OBJECT
 
 public:
-    WorldButton(const WorldSummary& world, std::uint32_t iconId, const WorldSprites& sprites,
+    WorldButton(const WorldSummary& world, std::uint32_t iconId, const LobbyAssets& assets,
                 QWidget* parent = nullptr);
 
     const WorldSummary& world() const;
 
 protected:
     void paintEvent(QPaintEvent* event) override;
-    void enterEvent(QEnterEvent* event) override;
-    void leaveEvent(QEvent* event) override;
 
 private:
     QString makeToolTip() const;
 
     WorldSummary world_;
     std::uint32_t iconId_;
-    const WorldSprites& sprites_;
+    const LobbyAssets& assets_;
 };

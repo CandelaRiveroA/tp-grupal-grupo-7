@@ -15,7 +15,7 @@ public:
     const QImage& accessories() const;
 
 private:
-    QImage load(const char* path) const;
+    static QImage load(const char* path);
 
     QImage base_;
     QImage skins_;

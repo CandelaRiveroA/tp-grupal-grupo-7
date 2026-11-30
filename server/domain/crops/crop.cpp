@@ -105,6 +105,19 @@ void Crop::interact(Player& p, ToolType tool, World& w) {
     }
 }
 
+Crop::CropState Crop::export_state() const {
+    return {days_alive, is_ready_to_harvest, times_watered_today,
+            days_watered_successfully, product_id, current_quality};
+}
+
+void Crop::restore_state(const CropState& state) {
+    days_alive = state.days_alive;
+    is_ready_to_harvest = state.is_ready_to_harvest;
+    times_watered_today = state.times_watered_today;
+    days_watered_successfully = state.days_watered_successfully;
+    current_quality = state.current_quality;
+}
+
 void Crop::mature() {
     if (this->is_ready_to_harvest) return;
     this->days_alive = this->required_days_to_harvest;

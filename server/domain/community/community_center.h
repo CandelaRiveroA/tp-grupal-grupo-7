@@ -62,6 +62,21 @@ public:
     bool is_community_center_completed() const;
     uint32_t get_gold_donated() const;
     std::vector<uint8_t> take_completed_sets();
+    //Para persistencia
+    struct State {
+        std::unordered_map<uint8_t, bool> completed;
+        std::unordered_map<ItemID, uint32_t> crop_donations;
+        std::unordered_map<ItemID, uint32_t> mineral_donations;
+        std::unordered_map<ItemID, uint32_t> animal_donations;
+        std::unordered_map<uint16_t, uint16_t> orc_kills_by_group;
+        std::unordered_map<uint16_t, uint16_t> vampire_kills_by_pair;
+        uint16_t consecutive_skeleton_rooms = 0;
+        uint16_t last_skeleton_room = 65535;
+        bool skull_survived_without_damage = false;
+        uint32_t gold_donated = 0;
+    };
+    State export_state() const;
+    void import_state(const State& state);
 };
 
 #endif  // COMMUNITY_CENTER_H

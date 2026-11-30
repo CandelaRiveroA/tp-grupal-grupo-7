@@ -1,6 +1,7 @@
 target_sources(taller_tests
     PRIVATE
     # .cpp files
+    save_listing_test.cpp
     character_layers.cpp
     community_protocol_test.cpp
     give_invincibility_cheats_test.cpp
@@ -45,6 +46,7 @@ target_sources(taller_tests
     ../server/world_view.cpp
     ../server/matches_monitor.cpp
     ../server/match.cpp
+    ../server/match_persistence.cpp
     ../server/server_output_monitor.cpp
     ../server/commands/move_command.cpp
     ../server/commands/pick_command.cpp

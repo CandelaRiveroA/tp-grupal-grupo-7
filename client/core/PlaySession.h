@@ -11,6 +11,8 @@
 #include "core/SessionAudio.h"
 #include "core/modal/CommunityModal.h"
 #include "core/CursorResolver.h"
+#include "core/DialogLayer.h"
+#include "core/HudComposer.h"
 #include "core/PropInteraction.h"
 #include "core/SleepFlow.h"
 #include "core/StructureRunner.h"
@@ -237,14 +239,12 @@ private:
     // HUD (etiquetas de hud.toml), por eso se declara antes que ellos.
     sdl::TextRenderer textRenderer_;
     sdl::InventoryHud inventoryHud_;
-    sdl::ObtainedBannerHud bannerHud_;
-    sdl::HudOverlayPainter hudOverlayPainter_;
+    HudComposer hud_;
     // Luz nocturna: mismo painter que el HUD fijo, con otro catálogo
     // (ui/lighting.toml) y dibujado antes de los HUD, modulado por la
     // intensidad de DayPhase.
     sdl::HudOverlayPainter lightingPainter_;
     game::NightLight nightLight_;
-    game::ObtainedBannerQueue bannerQueue_;
     sdl::InputManager input_;
     sdl::AudioPlayer audio_;
     sdl::AudioMixer audioMixer_;
@@ -252,6 +252,7 @@ private:
     StartupScreens screens_;
     game::SceneSnapshot sceneSnapshot_;
     game::ViewMotion motion_;
+    DialogLayer dialogs_;
     SessionAudio sessionAudio_;
     game::FarmSelection farmSelection_;
     game::EnterSelection enterSelection_;
@@ -275,7 +276,6 @@ private:
     // Stats simulados del jugador: hoy los simula el cliente y el server
     // los reemplazará. La traducción a las claves del HUD queda en el
     // borde de dibujo, no en el estado.
-    std::map<game::StatKind, game::FractionStat> stats_;
     // Regalo aceptado: el diálogo de agradecimiento es presentación
     // local hasta que el server mande la indicación. El reloj dura lo
     // que la animación (dato del catálogo), así se puede repetir.
@@ -290,9 +290,6 @@ private:
     sdl::FurnitureGhostPainter ghostPainter_;
     world::CursorCatalog cursorCatalog_;
     sdl::CursorPainter cursorPainter_;
-    game::DialogAnimator dialogAnimator_;
-    world::DialogCatalog dialogCatalog_;
-    sdl::DialogPainter dialogPainter_;
     world::PromptLayout promptLayout_;
     sdl::ButtonPainter buttonPainter_;
     // Objetos animados clickeables (cofre): abierto/cerrado por id.
@@ -317,8 +314,6 @@ private:
     std::map<game::InputCommand::Kind, void (PlaySession::*)()> worldMapActions_;
     // Aviso en pantalla ("Inventario lleno"): la fuente lo pide, la cola
     // cuenta el tiempo y el painter dibuja.
-    game::NoticeQueue noticeQueue_;
-    sdl::NoticePainter noticePainter_;
     // Nombre bajo los pies de cada jugador (ViewEntity::displayName).
     sdl::NameplatePainter nameplatePainter_;
 

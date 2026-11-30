@@ -17,6 +17,8 @@ target_sources(taller_client
     core/ChatController.cpp
     core/SessionAudio.cpp
     core/SleepFlow.cpp
+    core/HudComposer.cpp
+    core/DialogLayer.cpp
     core/WorldTargeting.cpp
     core/WorldClickRouter.cpp
     core/StructureRunner.cpp
@@ -134,6 +136,8 @@ target_sources(taller_client
     core/ChatController.h
     core/SessionAudio.h
     core/SleepFlow.h
+    core/HudComposer.h
+    core/DialogLayer.h
     core/WorldTargeting.h
     core/WorldClickRouter.h
     core/StructureRunner.h

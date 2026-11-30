@@ -76,14 +76,13 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         digitPainter_(sdlContext_, digits),
         textRenderer_(sdlContext_, font),
         inventoryHud_(sdlContext_, inventory_, digitPainter_, textRenderer_),
-        bannerHud_(sdlContext_, banner, inventory_.slotDrawWidth()),
-        hudOverlayPainter_(sdlContext_, textRenderer_, hudOverlays),
+        hud_(sdlContext_, textRenderer_, inventoryHud_, inventory_, banner, notice, hudOverlays),
         lightingPainter_(sdlContext_, textRenderer_, lighting),
         nightLight_(unlitMaps),
-        bannerQueue_(banner.durationTicks, banner.maxVisible),
         input_(inventory_.count),
         screens_(sdlContext_, renderer_, audio_, scenario, camera_.viewport()),
         motion_(characters),
+        dialogs_(sdlContext_, dialogs, motion_),
         sessionAudio_(audio_, characters, obtainedSounds),
         farmSelection_(inventory_.traits),
         enterSelection_(scenario.scene(), scenario.scene().cellPixelSize),
@@ -93,10 +92,6 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         structureSelection_(scenario.scene(), scenario.scene().cellPixelSize),
         sceneTransition_(core::kFadeTicks),
         dayPhase_(core::kLightTransitionTicks),
-        stats_{
-                {game::StatKind::Energy, game::FractionStat{}},
-                {game::StatKind::Life, game::FractionStat{}},
-        },
         actionResolver_(motion_, farmSelection_.carry()),
         player_(gameClient, characters.dataFor(world::CreatureKind::Player).cadence,
                 inventory_.count),
@@ -105,8 +100,6 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         ghostPainter_(renderer_.sheets(), furnitureGeometry_),
         cursorCatalog_(cursors),
         cursorPainter_(sdlContext_),
-        dialogCatalog_(dialogs),
-        dialogPainter_(sdlContext_),
         promptLayout_(prompt),
         buttonPainter_(sdlContext_, promptLayout_),
         chat_(input_, sdlContext_, textRenderer_, gameClient, chat),
@@ -136,8 +129,6 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
                 {game::InputCommand::Kind::ToggleWorldMap, &PlaySession::toggleWorldMap},
                 {game::InputCommand::Kind::CancelOverlay, &PlaySession::closeWorldMap},
         },
-        noticeQueue_(notice.durationTicks),
-        noticePainter_(sdlContext_, textRenderer_, notice),
         nameplatePainter_(textRenderer_, nameplate),
         ambienceCatalog_(ambience),
         music_(music),
@@ -185,9 +176,8 @@ void PlaySession::tick(int iteration) {
     gameClient_.update(iteration);
     const game::LocalWorldView& state = gameClient_.worldState();
     settings_.setMultiplayer(state.matchCapacity > 1);
-    const world::DialogData* thanks = dialogCatalog_.find(world::Indication::GiftThanks);
     giftThanks_.update(state.giftAcceptedPlayers,
-                       thanks ? thanks->animation.durationTicks() : 0);
+                       dialogs_.durationTicks(world::Indication::GiftThanks));
     // La presentación local del tick (desmayo incluido) es la que ven
     // el movimiento, el renderer y los diálogos.
     const game::LocalWorldView& scoped = sceneSnapshot_.observe(state, sceneSwitcher_.id());
@@ -228,9 +218,7 @@ void PlaySession::tick(int iteration) {
         sleep_.onDayChanged(state);
         audio_.play(sdl::SoundId::RoosterCrow);
         // Día nuevo: los stats simulados arrancan llenos (lo dirá el server).
-        for (auto& entry : stats_) {
-            entry.second.reset();
-        }
+        hud_.resetStats();
     }
 
     const GamePhase phase = phaseForIteration(iteration);
@@ -391,14 +379,7 @@ void PlaySession::tick(int iteration) {
     // suena por lo que dice la vista.
     sessionAudio_.observeWorld(state, presentation, motion_, iteration);
 
-    // Obtención: evento que manda la fuente (no se deduce del
-    // cambio visual).
-    for (const game::ViewObtained& obtained: state.obtained) {
-        bannerQueue_.push(obtained.contentId);
-    }
-
-    bannerQueue_.tick();
-    noticeQueue_.observe(state.notices);
+    hud_.observe(state);
 
     // El mundo se dibuja con la vista "puesta": si el jugador está
     // metido en un elemento, en su pose (presentación local; ver
@@ -412,29 +393,7 @@ void PlaySession::tick(int iteration) {
     // Diálogos de las entidades (lo que "dicen"): la indicación viene en
     // el estado y el catálogo dice cómo se ve. Sobre el mundo, después
     // de las entidades.
-    dialogAnimator_.observe(presentation, iteration);
-    for (std::size_t i = 0; i < presentation.entities.size(); ++i) {
-        const game::ViewEntity& entity = presentation.entities[i];
-        if (!entity.indication.has_value()) {
-            continue;
-        }
-        const world::PixelRect entityBox =
-                motion_.drawBoxFor(entity, i, iteration, scene().cellPixelSize);
-        dialogPainter_.draw(dialogCatalog_, *entity.indication, entityBox,
-                            dialogAnimator_.animationTickFor(entity, iteration),
-                            camera_.viewport());
-    }
-    // Y los de los cultivos (p. ej. piden agua): mismo mecanismo, el
-    // dueño es la celda de tierra donde se dibuja la planta.
-    for (const game::ViewCrop& crop: presentation.plantedCrops) {
-        if (!crop.indication.has_value()) {
-            continue;
-        }
-        const world::PixelRect cropBox =
-                cells.toPixels(world::GridCell{crop.cellX, crop.cellY}, world::kUnitCellSpan);
-        dialogPainter_.draw(dialogCatalog_, *crop.indication, cropBox,
-                            dialogAnimator_.animationTickFor(crop, iteration), camera_.viewport());
-    }
+    dialogs_.draw(presentation, iteration, cells, scene().cellPixelSize, camera_.viewport());
 
     // Luz nocturna: es el corte mundo/HUD. Todo lo anterior es mundo
     // (queda tintado); todo lo posterior es interfaz fija (no).
@@ -447,33 +406,7 @@ void PlaySession::tick(int iteration) {
             inventory_.isOverTrash(
                     sdlContext_.width(), sdlContext_.height(),
                     world::PixelPoint{input_.mousePosition().x, input_.mousePosition().y});
-    inventoryHud_.draw(state.inventory, player_.activeSlot(), trashHovered);
-    bannerHud_.draw(bannerQueue_.active());
-    noticePainter_.draw(noticeQueue_.active());
-    noticeQueue_.tick();
-    // Overlays de HUD fijos (arriba a la derecha, etc.): sin cámara,
-    // antes del popup y del puntero para que queden encima.
-    std::map<std::string, double> hudFillValues;
-    // Con el server en línea manda su vida/energía; sin server (offline)
-    // sigue mandando la simulación local.
-    if (state.playerMaxHealth > 0) {
-        hudFillValues[game::kHudLifeKey] =
-                static_cast<double>(state.playerHealth) / state.playerMaxHealth;
-        if (state.playerMaxEnergy > 0) {
-            hudFillValues[game::kHudEnergyKey] =
-                    static_cast<double>(state.playerEnergy) / state.playerMaxEnergy;
-        }
-    } else {
-        hudFillValues[game::kHudEnergyKey] =
-                stats_.at(game::StatKind::Energy).fraction();
-        hudFillValues[game::kHudLifeKey] =
-                stats_.at(game::StatKind::Life).fraction();
-    }
-    hudOverlayPainter_.draw(hudFillValues);
-    // Valores crudos de las etiquetas: el reloj y la plata (la manda la fuente).
-    std::map<std::string, int> hudValues = dayPhase_.clockValues();
-    hudValues[game::kHudGoldKey] = state.gold;
-    hudOverlayPainter_.drawLabels(hudValues);
+    hud_.draw(state, player_.activeSlot(), trashHovered, dayPhase_.clockValues());
     chat_.draw(state, iteration);
     sleep_.draw();
     popups_.update(modalFrame);

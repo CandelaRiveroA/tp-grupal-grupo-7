@@ -6,6 +6,7 @@
 
 #include "core/WindowConfig.h"
 #include "sdl/context/SdlConstants.h"
+#include "sdl/log/Logger.h"
 
 namespace sdl {
 
@@ -22,7 +23,9 @@ SdlContext::SdlContext(const core::WindowConfig& config)
 		try {
 			SDL2pp::Surface icon(config.iconPath());
 			SDL_SetWindowIcon(window_.Get(), icon.Get());
-		} catch (const std::exception&) {
+		} catch (const std::exception& error) {
+			// El ícono es decorativo: se juega igual, pero se avisa.
+			Logger().warning(error.what());
 		}
 	}
 
@@ -92,7 +95,9 @@ std::optional<SDL2pp::Texture> SdlContext::tryLoadTexture(
 	}
 	try {
 		return createTexture(path);
-	} catch (const std::exception&) {
+	} catch (const std::exception& error) {
+		// Textura opcional: el popup se dibuja sin ella, pero se avisa.
+		Logger().warning(error.what());
 		return std::nullopt;
 	}
 }

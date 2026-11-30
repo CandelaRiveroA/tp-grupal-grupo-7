@@ -11,6 +11,7 @@
 #include "sdl/input/InputManager.h"
 #include "sdl/render/InventoryHud.h"
 #include "world/NpcCatalog.h"
+#include "world/WorldConstants.h"
 
 namespace core {
 
@@ -37,12 +38,12 @@ void ContainerModal::sync(const game::LocalWorldView& view, const std::string& s
 		return;
 	}
 	const auto cell = *view.openContainer;
-	const game::ViewFurniture piece{"cofre", cell.column, cell.row};
+	const game::ViewFurniture piece{world::kChestContentId, cell.column, cell.row};
 	const std::string key = game::FurnitureKey().of(piece);
 	if (open_ != nullptr && key_ == key) {
 		return;
 	}
-	const world::NpcDef* def = npcs_.find("cofre");
+	const world::NpcDef* def = npcs_.find(world::kChestContentId);
 	if (def == nullptr || !def->isContainer()) {
 		return;
 	}

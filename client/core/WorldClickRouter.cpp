@@ -1,4 +1,5 @@
 #include "core/WorldClickRouter.h"
+#include "world/WorldConstants.h"
 
 namespace core {
 
@@ -109,7 +110,7 @@ bool WorldClickRouter::touchPicked(const WorldClick& click) {
 			// Solo la cama es transitable: caminar hacia un mueble sólido
 			// nunca llega (el servidor rechaza el paso) y deja el
 			// auto-movimiento trabado. Levantar muebles es con Take.
-			if (furniture.contentId == "bed") {
+			if (furniture.contentId == world::kBedContentId) {
 				const game::ViewEntity& local = *state.localPlayer();
 				if (local.cellX == furniture.cellX && local.cellY == furniture.cellY) {
 					player_.interact();

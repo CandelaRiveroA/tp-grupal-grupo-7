@@ -177,6 +177,7 @@ target_sources(taller_client
     core/WindowConfig.h
     qt/LobbyWindow.h
     qt/screens/CharacterScreen.h
+    qt/screens/CharacterSelection.h
     qt/screens/JoinCodeScreen.h
     qt/screens/MainMenuScreen.h
     qt/screens/SaveListScreen.h

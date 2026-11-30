@@ -11,6 +11,7 @@
 #include "core/MusicControl.h"
 #include "core/WindowConfig.h"
 #include "qt/screens/CharacterScreen.h"
+#include "qt/screens/CharacterSelection.h"
 #include "qt/screens/JoinCodeScreen.h"
 #include "qt/screens/MainMenuScreen.h"
 #include "qt/screens/SaveListScreen.h"

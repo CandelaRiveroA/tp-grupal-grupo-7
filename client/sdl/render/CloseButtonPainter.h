@@ -13,12 +13,12 @@ namespace sdl {
 // la calcula world::CloseButton; esto solo dibuja la celda en esa caja.
 class CloseButtonPainter {
 public:
-	explicit CloseButtonPainter(SdlContext& context);
+    explicit CloseButtonPainter(SdlContext& context);
 
-	void draw(const world::CloseButton& button, const world::PixelBox& panel);
+    void draw(const world::CloseButton& button, const world::PixelBox& panel);
 
 private:
-	SheetCache sheets_;
+    SheetCache sheets_;
 };
 
-}
+}  // namespace sdl

@@ -34,4 +34,4 @@ private:
     std::map<std::string, std::string> overlays_;
 };
 
-}
+}  // namespace game

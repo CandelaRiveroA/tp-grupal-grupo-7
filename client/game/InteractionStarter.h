@@ -40,8 +40,8 @@ private:
     // de recogida.
     void startPickup();
 
-    void startPickupAt(const RemotePlayer& self, const std::string& contentId, int cellX,
-                       int cellY, int targetId);
+    void startPickupAt(const RemotePlayer& self, const std::string& contentId, int cellX, int cellY,
+                       int targetId);
 
     const RemoteWorld& world_;
     const world::CharacterCatalog& characters_;

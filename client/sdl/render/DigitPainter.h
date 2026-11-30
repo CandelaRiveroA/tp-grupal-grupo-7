@@ -17,16 +17,15 @@ namespace sdl {
 // inventario, el porcentaje del volumen), cada uno con su geometría.
 class DigitPainter {
 public:
-	DigitPainter(SdlContext& context, const world::DigitCatalog& digits);
+    DigitPainter(SdlContext& context, const world::DigitCatalog& digits);
 
-	// Cada dígito en su caja (digits[i] en boxes[i]); lo que sobre en
-	// cualquiera de las dos listas se ignora.
-	void draw(const std::vector<int>& digits,
-		  const std::vector<world::PixelBox>& boxes);
+    // Cada dígito en su caja (digits[i] en boxes[i]); lo que sobre en
+    // cualquiera de las dos listas se ignora.
+    void draw(const std::vector<int>& digits, const std::vector<world::PixelBox>& boxes);
 
 private:
-	world::DigitCatalog digits_;
-	SpriteSheet sheet_;
+    world::DigitCatalog digits_;
+    SpriteSheet sheet_;
 };
 
 }  // namespace sdl

@@ -10,15 +10,15 @@ namespace world {
 
 class HudSlotLayout {
 public:
-	explicit HudSlotLayout(const HudSlots& slots);
+    explicit HudSlotLayout(const HudSlots& slots);
 
-	std::vector<HudSlotGlyph> place(const std::string& text, const PixelBox& box) const;
+    std::vector<HudSlotGlyph> place(const std::string& text, const PixelBox& box) const;
 
 private:
-	std::string fitted(const std::string& text) const;
-	bool numeric(const std::string& text) const;
+    std::string fitted(const std::string& text) const;
+    bool numeric(const std::string& text) const;
 
-	HudSlots slots_;
+    HudSlots slots_;
 };
 
-}
+}  // namespace world

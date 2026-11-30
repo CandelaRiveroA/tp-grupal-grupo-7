@@ -51,8 +51,8 @@ ViewEntity ViewAssembler::playerEntity(const uint8_t id, RemotePlayer& player) c
                       player.moving,
                       player.moving ? world::ActionKind::Walk : world::ActionKind::Idle,
                       std::nullopt};
-    entity.sleeping = std::find(world_.sleepers.begin(), world_.sleepers.end(), id) !=
-                      world_.sleepers.end();
+    entity.sleeping =
+            std::find(world_.sleepers.begin(), world_.sleepers.end(), id) != world_.sleepers.end();
     entity.id = id;
     entity.appearance = player.appearance;
     entity.carriedContent = player.carriedContent;

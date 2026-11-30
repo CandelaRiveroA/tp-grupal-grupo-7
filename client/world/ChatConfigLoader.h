@@ -1,8 +1,8 @@
 #pragma once
 
 #include "world/ChatLayout.h"
-#include "world/ConfigLoader.h"
 #include "world/ChatTomlReader.h"
+#include "world/ConfigLoader.h"
 
 namespace world {
 

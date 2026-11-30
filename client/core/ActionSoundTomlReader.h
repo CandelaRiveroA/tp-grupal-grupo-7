@@ -10,12 +10,12 @@ namespace core {
 // (criatura, acción) repetido es un ConfigError con el path de la entrada.
 class ActionSoundTomlReader {
 public:
-	explicit ActionSoundTomlReader(const tomlcfg::TomlDocument& doc);
+    explicit ActionSoundTomlReader(const tomlcfg::TomlDocument& doc);
 
-	ActionSoundTable read() const;
+    ActionSoundTable read() const;
 
 private:
-	const tomlcfg::TomlDocument& doc_;
+    const tomlcfg::TomlDocument& doc_;
 };
 
 }  // namespace core

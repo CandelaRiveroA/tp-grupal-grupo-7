@@ -12,8 +12,7 @@ namespace world {
 
 using tomlcfg::TomlDocument;
 
-SettingsLayout::SettingsLayout(const std::string& path)
-    {
+SettingsLayout::SettingsLayout(const std::string& path) {
     using Kind = ConfigErrorKind;
     try {
         const TomlDocument doc(path, TomlDocument::Source::File);
@@ -163,10 +162,10 @@ SettingsBoxes SettingsLayout::boxes(const PixelBox& panel, bool multiplayer) con
         // Etiqueta, espacio reservado y botón, uno a continuación del otro.
         const int areaX = qrBand.x + labelWidth + columnGap;
         result.qrArea = PixelBox{areaX, qrBand.y, qrAreaWidth, qrBand.height};
-        result.qrButton = PixelBox{areaX + qrAreaWidth + columnGap + qrButtonOffset.width,
-                                   qrBand.y + (qrBand.height - qrButtonSize.height) / 2 +
-                                           qrButtonOffset.height,
-                                   qrButtonSize.width, qrButtonSize.height};
+        result.qrButton = PixelBox{
+                areaX + qrAreaWidth + columnGap + qrButtonOffset.width,
+                qrBand.y + (qrBand.height - qrButtonSize.height) / 2 + qrButtonOffset.height,
+                qrButtonSize.width, qrButtonSize.height};
 
         y += sectionGap;
     }
@@ -179,10 +178,11 @@ SettingsBoxes SettingsLayout::boxes(const PixelBox& panel, bool multiplayer) con
     y += sectionGap;
     const PixelBox leaveBand = nextBand(rowHeight);
     result.leaveLabel = PixelBox{leaveBand.x, leaveBand.y, leaveLabelWidth, leaveBand.height};
-    result.leaveButton = PixelBox{leaveBand.x + leaveLabelWidth + columnGap + leaveButtonOffset.width,
-                                  leaveBand.y + (leaveBand.height - leaveButtonSize.height) / 2 +
-                                          leaveButtonOffset.height,
-                                  leaveButtonSize.width, leaveButtonSize.height};
+    result.leaveButton =
+            PixelBox{leaveBand.x + leaveLabelWidth + columnGap + leaveButtonOffset.width,
+                     leaveBand.y + (leaveBand.height - leaveButtonSize.height) / 2 +
+                             leaveButtonOffset.height,
+                     leaveButtonSize.width, leaveButtonSize.height};
     return result;
 }
 
@@ -201,16 +201,16 @@ VolumeRowBoxes SettingsLayout::volumeRowBoxes(const VolumeRow& row, const PixelB
     return result;
 }
 
-PercentBoxes SettingsLayout::percentBoxes(const PixelBox& percentArea,
-                                          const int digitCount) const {
+PercentBoxes SettingsLayout::percentBoxes(const PixelBox& percentArea, const int digitCount) const {
     PercentBoxes result;
     result.sign = PixelBox{percentArea.x + percentArea.width - percent.signWidth, percentArea.y,
                            percent.signWidth, percentArea.height};
     const int y = percentArea.y + (percentArea.height - percent.digitSize) / 2;
     for (int i = 0; i < digitCount; ++i) {
         const int fromEnd = digitCount - 1 - i;
-        result.digits.push_back(PixelBox{result.sign.x - percent.digitSize - fromEnd * percent.digitStep,
-                                         y, percent.digitSize, percent.digitSize});
+        result.digits.push_back(
+                PixelBox{result.sign.x - percent.digitSize - fromEnd * percent.digitStep, y,
+                         percent.digitSize, percent.digitSize});
     }
     return result;
 }

@@ -2,7 +2,8 @@
 
 namespace game {
 
-NoticeQueue::NoticeQueue(int durationTicks): durationTicks_(durationTicks > 0 ? durationTicks : 1) {}
+NoticeQueue::NoticeQueue(int durationTicks):
+        durationTicks_(durationTicks > 0 ? durationTicks : 1) {}
 
 void NoticeQueue::show(const std::string& id) { active_ = ActiveNotice{id, durationTicks_}; }
 

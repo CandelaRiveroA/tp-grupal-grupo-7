@@ -21,13 +21,12 @@ namespace game {
 //  - Una meta sin nombre muestra solo la cantidad.
 class CommunityBoardResolver {
 public:
-	explicit CommunityBoardResolver(const world::CommunityCatalog& catalog);
+    explicit CommunityBoardResolver(const world::CommunityCatalog& catalog);
 
-	std::vector<world::CommunitySection> sectionsFrom(
-		const LocalWorldView& view) const;
+    std::vector<world::CommunitySection> sectionsFrom(const LocalWorldView& view) const;
 
 private:
-	const world::CommunityCatalog& catalog_;
+    const world::CommunityCatalog& catalog_;
 };
 
-}
+}  // namespace game

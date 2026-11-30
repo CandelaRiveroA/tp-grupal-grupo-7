@@ -12,16 +12,16 @@ namespace core {
 
 class SessionSounds {
 public:
-	explicit SessionSounds(const world::ObtainedSoundCatalog& obtained);
+    explicit SessionSounds(const world::ObtainedSoundCatalog& obtained);
 
-	std::vector<sdl::SoundId> soundsFor(const game::LocalWorldView& state);
+    std::vector<sdl::SoundId> soundsFor(const game::LocalWorldView& state);
 
 private:
-	bool receivedGift(const game::LocalWorldView& state) const;
+    bool receivedGift(const game::LocalWorldView& state) const;
 
-	game::ValueChangeCue chat_;
-	game::ValueChangeCue gold_;
-	ObtainedSounds obtained_;
+    game::ValueChangeCue chat_;
+    game::ValueChangeCue gold_;
+    ObtainedSounds obtained_;
 };
 
-}
+}  // namespace core

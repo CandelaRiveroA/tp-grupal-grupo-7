@@ -1,11 +1,10 @@
 #include "game/EnterSelection.h"
 
-#include "game/LocalReach.h"
-#include "world/TopmostHit.h"
-
 #include "game/AreaProximity.h"
 #include "game/GameConstants.h"
+#include "game/LocalReach.h"
 #include "world/ElementLayout.h"
+#include "world/TopmostHit.h"
 
 namespace game {
 
@@ -49,10 +48,10 @@ void EnterSelection::observeFurniture(const LocalWorldView& view,
             continue;
         }
         const world::PropEnter& enter = *prop->furnitureEnter;
-        entrables_.push_back(Entrable{
-                EnterSource::Furniture, i, shape->box, shape->topLeft, shape->cells,
-                world::ElementEnter{enter.firstFrontRow, enter.lastFrontRow, source,
-                                    enter.facing}});
+        entrables_.push_back(Entrable{EnterSource::Furniture, i, shape->box, shape->topLeft,
+                                      shape->cells,
+                                      world::ElementEnter{enter.firstFrontRow, enter.lastFrontRow,
+                                                          source, enter.facing}});
     }
 }
 
@@ -87,7 +86,8 @@ bool EnterSelection::hits(const world::PixelPoint& worldPoint, const LocalWorldV
     if (!found.has_value()) {
         return false;
     }
-    return enteredIndex(view) == found || LocalReach().near(view, entrables_[*found].at, entrables_[*found].span);
+    return enteredIndex(view) == found ||
+           LocalReach().near(view, entrables_[*found].at, entrables_[*found].span);
 }
 
 std::optional<EnteredFront> EnterSelection::front(const LocalWorldView& view) const {

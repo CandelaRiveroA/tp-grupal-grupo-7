@@ -13,12 +13,12 @@ namespace world {
 
 class ObtainedSoundConfigLoader {
 public:
-	ObtainedSoundCatalog loadFromFile(const std::string& path) const;
+    ObtainedSoundCatalog loadFromFile(const std::string& path) const;
 
 private:
-	ObtainedSoundCatalog read(const tomlcfg::TomlDocument& doc) const;
+    ObtainedSoundCatalog read(const tomlcfg::TomlDocument& doc) const;
 
-	std::string entryPath(std::size_t index, const std::string& key) const;
+    std::string entryPath(std::size_t index, const std::string& key) const;
 };
 
-}
+}  // namespace world

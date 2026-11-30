@@ -33,8 +33,7 @@ public:
     // crops: los cultivos (crops.toml): su cosecha abre la animación de
     // recogida.
     NetworkGameClient(Socket&& socket, int toolUseDurationTicks,
-                      const world::CharacterCatalog& characters,
-                      const world::CropCatalog& crops,
+                      const world::CharacterCatalog& characters, const world::CropCatalog& crops,
                       const std::string& localCharacterName);
 
     void sendCommand(const protocol::ClientMessage& message) override;

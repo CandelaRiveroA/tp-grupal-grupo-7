@@ -10,12 +10,12 @@ namespace world {
 // ConfigError con el path de la entrada.
 class SoundTomlReader {
 public:
-	explicit SoundTomlReader(const tomlcfg::TomlDocument& doc);
+    explicit SoundTomlReader(const tomlcfg::TomlDocument& doc);
 
-	SoundFileCatalog read() const;
+    SoundFileCatalog read() const;
 
 private:
-	const tomlcfg::TomlDocument& doc_;
+    const tomlcfg::TomlDocument& doc_;
 };
 
 }  // namespace world

@@ -22,8 +22,8 @@ BannerBox ObtainedBannerLayout::panelBox(int stackIndex) const {
     // El primer panel (stackIndex 0) se ancla con AnchorLayout; la pila
     // crece hacia abajo sumando panel+gap por nivel.
     const AnchorLayout anchors;
-    const PixelBox anchored = anchors.box(panelAnchor_, marginX_, 0, panelSide_,
-                                          panelSide_, windowWidth_, windowHeight_);
+    const PixelBox anchored = anchors.box(panelAnchor_, marginX_, 0, panelSide_, panelSide_,
+                                          windowWidth_, windowHeight_);
     BannerBox box;
     box.width = panelSide_;
     box.height = panelSide_;

@@ -19,4 +19,4 @@ constexpr const char* kNpcFrameCell = "cell";
 constexpr const char* kNpcFrameInset = "inset";
 constexpr const char* kNpcFrameOffset = "offset";
 
-}
+}  // namespace world

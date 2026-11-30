@@ -13,10 +13,10 @@ namespace game {
 // que quien reacciona pueda leer los datos de ESA dirección (el ritmo de
 // la animación, por ejemplo).
 struct ActionStart {
-	int id = 0;
-	world::CreatureKind kind = world::CreatureKind::Player;
-	world::ActionKind action = world::ActionKind::Idle;
-	world::Direction facing = world::Direction::Front;
+    int id = 0;
+    world::CreatureKind kind = world::CreatureKind::Player;
+    world::ActionKind action = world::ActionKind::Idle;
+    world::Direction facing = world::Direction::Front;
 };
 
 // Detecta el FLANCO de "empezó una acción" por entidad: la fuente de
@@ -28,13 +28,13 @@ struct ActionStart {
 // entidad y sobre la acción en vez de la herramienta.
 class ActionStartCue {
 public:
-	// Eventos de este tick: una entrada por entidad que ACABA de
-	// empezar una acción (las que siguen en la misma acción no emiten).
-	std::vector<ActionStart> update(const LocalWorldView& view);
+    // Eventos de este tick: una entrada por entidad que ACABA de
+    // empezar una acción (las que siguen en la misma acción no emiten).
+    std::vector<ActionStart> update(const LocalWorldView& view);
 
 private:
-	// Última acción vista por id de entidad (el flanco vive acá).
-	std::map<std::uint32_t, world::ActionKind> lastActions_;
+    // Última acción vista por id de entidad (el flanco vive acá).
+    std::map<std::uint32_t, world::ActionKind> lastActions_;
 };
 
 }  // namespace game

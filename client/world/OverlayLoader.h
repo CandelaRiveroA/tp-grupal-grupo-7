@@ -1,9 +1,9 @@
 #pragma once
 
 #include "world/ConfigError.h"
-#include "world/WorldOverlay.h"
 #include "world/ConfigLoader.h"
 #include "world/OverlayTomlReader.h"
+#include "world/WorldOverlay.h"
 
 namespace world {
 

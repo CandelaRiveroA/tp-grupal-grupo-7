@@ -15,25 +15,23 @@ namespace world {
 // para que el HUD sepa dibujar lo que el servidor mande por su id.
 class FarmCatalogs {
 public:
-	FarmCatalogs(const std::string& cropsPath,
-		     const std::string& groundPath,
-		     const std::string& buildPlacePath);
+    FarmCatalogs(const std::string& cropsPath, const std::string& groundPath,
+                 const std::string& buildPlacePath);
 
-	FarmCatalogs(CropCatalog crops, GroundCatalog ground,
-		     BuildPlaceCatalog buildPlaces);
+    FarmCatalogs(CropCatalog crops, GroundCatalog ground, BuildPlaceCatalog buildPlaces);
 
-	// Copia del inventario con los sacos y la cosecha registrados
-	// (apariencia y rasgos). No modifica el original.
-	InventoryLayout withCropContents(const InventoryLayout& base) const;
+    // Copia del inventario con los sacos y la cosecha registrados
+    // (apariencia y rasgos). No modifica el original.
+    InventoryLayout withCropContents(const InventoryLayout& base) const;
 
-	const CropCatalog& crops() const;
-	const GroundCatalog& ground() const;
-	const BuildPlaceCatalog& buildPlaces() const;
+    const CropCatalog& crops() const;
+    const GroundCatalog& ground() const;
+    const BuildPlaceCatalog& buildPlaces() const;
 
 private:
-	CropCatalog crops_;
-	GroundCatalog ground_;
-	BuildPlaceCatalog buildPlaces_;
+    CropCatalog crops_;
+    GroundCatalog ground_;
+    BuildPlaceCatalog buildPlaces_;
 };
 
-}
+}  // namespace world

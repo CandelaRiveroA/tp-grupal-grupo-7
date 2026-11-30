@@ -51,4 +51,4 @@ constexpr const char* kKeyMode = "mode";
 constexpr const char* kKeyScaleX = "scale_x";
 constexpr const char* kKeyScaleY = "scale_y";
 
-}
+}  // namespace world

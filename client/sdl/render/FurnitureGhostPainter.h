@@ -18,19 +18,17 @@ class Viewport;
 // decide game::PlacementSelection; la forma sale de FurnitureGeometry.
 class FurnitureGhostPainter {
 public:
-	FurnitureGhostPainter(SheetCache& sheets,
-			      const world::FurnitureGeometry& furniture);
+    FurnitureGhostPainter(SheetCache& sheets, const world::FurnitureGeometry& furniture);
 
-	// `toward`/`push`: el sprite se adelanta `push` celdas hacia ese lado.
-	void draw(const std::string& contentId, const world::GridCell& base,
-		  world::FurnitureFacing facing, const world::GridCell& toward, double push, int alpha,
-		  const world::ScenePixelMapper& mapper,
-		  const Viewport& viewport);
+    // `toward`/`push`: el sprite se adelanta `push` celdas hacia ese lado.
+    void draw(const std::string& contentId, const world::GridCell& base,
+              world::FurnitureFacing facing, const world::GridCell& toward, double push, int alpha,
+              const world::ScenePixelMapper& mapper, const Viewport& viewport);
 
 private:
-	SheetCache& sheets_;
-	const world::FurnitureGeometry& furniture_;
-	PropPainter props_;
+    SheetCache& sheets_;
+    const world::FurnitureGeometry& furniture_;
+    PropPainter props_;
 };
 
-}
+}  // namespace sdl

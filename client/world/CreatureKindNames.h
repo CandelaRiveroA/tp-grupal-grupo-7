@@ -13,13 +13,13 @@ namespace world {
 // (convenciones.md §4/§9) usada por CharacterTomlReader y CommunityCatalog.
 class CreatureKindNames {
 public:
-	CreatureKindNames();
+    CreatureKindNames();
 
-	std::optional<CreatureKind> find(const std::string& name) const;
-	const std::map<std::string, CreatureKind>& entries() const;
+    std::optional<CreatureKind> find(const std::string& name) const;
+    const std::map<std::string, CreatureKind>& entries() const;
 
 private:
-	std::map<std::string, CreatureKind> creatures_;
+    std::map<std::string, CreatureKind> creatures_;
 };
 
 }  // namespace world

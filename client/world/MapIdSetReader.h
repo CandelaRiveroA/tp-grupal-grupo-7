@@ -13,12 +13,11 @@ namespace world {
 
 class MapIdSetReader {
 public:
-	MapIdSet read(const tomlcfg::TomlDocument& section, const std::string& path) const;
+    MapIdSet read(const tomlcfg::TomlDocument& section, const std::string& path) const;
 
 private:
-	std::vector<std::string> readList(const tomlcfg::TomlDocument& section,
-					  const std::string& key,
-					  const std::string& path) const;
+    std::vector<std::string> readList(const tomlcfg::TomlDocument& section, const std::string& key,
+                                      const std::string& path) const;
 };
 
-}
+}  // namespace world

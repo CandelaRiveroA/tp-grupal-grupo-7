@@ -7,7 +7,7 @@
 namespace sdl {
 class SdlContext;
 class Viewport;
-}
+}  // namespace sdl
 
 namespace sdl {
 
@@ -18,18 +18,16 @@ namespace sdl {
 // world::DialogLayout.
 class DialogPainter {
 public:
-	explicit DialogPainter(SdlContext& context);
+    explicit DialogPainter(SdlContext& context);
 
-	// Dibuja el diálogo sobre una caja de mundo (la de una entidad o
-	// la celda de un cultivo). Los rectángulos pasan por el viewport
-	// como todo dibujo de mundo (§11).
-	void draw(const world::DialogCatalog& catalog,
-		  world::Indication indication,
-		  const world::PixelRect& anchorBox,
-		  int animationTick, const Viewport& viewport);
+    // Dibuja el diálogo sobre una caja de mundo (la de una entidad o
+    // la celda de un cultivo). Los rectángulos pasan por el viewport
+    // como todo dibujo de mundo (§11).
+    void draw(const world::DialogCatalog& catalog, world::Indication indication,
+              const world::PixelRect& anchorBox, int animationTick, const Viewport& viewport);
 
 private:
-	SheetCache sheets_;
+    SheetCache sheets_;
 };
 
 }  // namespace sdl

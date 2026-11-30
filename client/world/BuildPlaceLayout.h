@@ -11,8 +11,8 @@ namespace world {
 // culling: lo que se toca coincide con lo que se ve (§9). Sin SDL.
 class BuildPlaceLayout {
 public:
-	world::PixelRect rectFor(const world::PixelRect& cellRect,
-				const world::BuildPlaceVisual& visual) const;
+    world::PixelRect rectFor(const world::PixelRect& cellRect,
+                             const world::BuildPlaceVisual& visual) const;
 };
 
-}
+}  // namespace world

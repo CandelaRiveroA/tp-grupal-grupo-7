@@ -13,24 +13,24 @@ namespace world {
 // Los mapas del TOML del editor como fuente de escenas: el id es el id
 // del mapa (`farm`, `town`, `market`, ...). El mundo se lee una vez y
 // cada escena se arma al pedirla (MapSceneAdapter).
-class EditorWorldSource : public SceneSource {
+class EditorWorldSource: public SceneSource {
 public:
-	EditorWorldSource(worldmodel::World world, WorldOverlay overlay);
+    EditorWorldSource(worldmodel::World world, WorldOverlay overlay);
 
-	// Entradas del overlay que no coinciden con nada del mundo (no son
-	// fatales; las muestra quien arma la sesión).
-	const std::vector<ConfigError>& findings() const;
+    // Entradas del overlay que no coinciden con nada del mundo (no son
+    // fatales; las muestra quien arma la sesión).
+    const std::vector<ConfigError>& findings() const;
 
-	std::vector<std::string> ids() const override;
+    std::vector<std::string> ids() const override;
 
-	bool has(const std::string& id) const override;
+    bool has(const std::string& id) const override;
 
-	SceneDescription load(const std::string& id) const override;
+    SceneDescription load(const std::string& id) const override;
 
 private:
-	worldmodel::World world_;
-	WorldOverlay overlay_;
-	std::vector<ConfigError> findings_;
+    worldmodel::World world_;
+    WorldOverlay overlay_;
+    std::vector<ConfigError> findings_;
 };
 
-}
+}  // namespace world

@@ -14,13 +14,13 @@ namespace sdl {
 // [[sound]] en audio/sounds.toml.
 class SoundIdNames {
 public:
-	SoundIdNames();
+    SoundIdNames();
 
-	std::optional<SoundId> find(const std::string& name) const;
-	const std::map<std::string, SoundId>& entries() const;
+    std::optional<SoundId> find(const std::string& name) const;
+    const std::map<std::string, SoundId>& entries() const;
 
 private:
-	std::map<std::string, SoundId> names_;
+    std::map<std::string, SoundId> names_;
 };
 
 }  // namespace sdl

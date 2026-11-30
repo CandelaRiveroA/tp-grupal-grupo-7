@@ -5,7 +5,12 @@
 namespace game {
 
 AmbienceDirector::AmbienceDirector(const world::AmbienceCatalog& catalog, AmbienceOutput& output):
-        catalog_(catalog), output_(output), applied_(), track_(), musicSilenced_(false), overlays_() {}
+        catalog_(catalog),
+        output_(output),
+        applied_(),
+        track_(),
+        musicSilenced_(false),
+        overlays_() {}
 
 void AmbienceDirector::update(const std::string& mapId, const int hour) {
     const std::pair<std::string, int> current{mapId, hour};
@@ -81,4 +86,4 @@ void AmbienceDirector::stop() {
     applied_.reset();
 }
 
-}
+}  // namespace game

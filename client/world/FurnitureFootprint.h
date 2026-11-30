@@ -12,13 +12,13 @@ namespace world {
 // hacia la derecha y hacia arriba, como el sprite.
 class FurnitureFootprint {
 public:
-	explicit FurnitureFootprint(const GridSpan& span);
+    explicit FurnitureFootprint(const GridSpan& span);
 
-	// Las celdas de piso que ocupa al estar con su base en `base`.
-	std::vector<GridCell> cellsAt(const GridCell& base) const;
+    // Las celdas de piso que ocupa al estar con su base en `base`.
+    std::vector<GridCell> cellsAt(const GridCell& base) const;
 
 private:
-	GridSpan span_;
+    GridSpan span_;
 };
 
-}
+}  // namespace world

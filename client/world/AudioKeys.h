@@ -29,4 +29,4 @@ constexpr const char* kKeyObtainedContents = "contents";
 
 constexpr int kHoursPerDay = 24;
 
-}
+}  // namespace world

@@ -7,14 +7,14 @@
 
 #include "common/model/draft/CharacterAppearance.h"
 #include "game/GameConstants.h"
-#include "world/FurnitureFacing.h"
 #include "world/CreatureCatalog.h"
 #include "world/CropCatalog.h"
-#include "world/MarketOffer.h"
+#include "world/FurnitureFacing.h"
 #include "world/Grid.h"
 #include "world/GroundCatalog.h"
 #include "world/Indication.h"
 #include "world/ItemKind.h"
+#include "world/MarketOffer.h"
 #include "world/ResourceCatalog.h"
 #include "world/ViewDirection.h"
 
@@ -375,8 +375,8 @@ struct LocalWorldView {
     // Vida y energía del jugador local (0..max).
     int playerHealth = 0;
     int playerMaxHealth = 0;
-    int playerEnergy = 0;      // x100
-    int playerMaxEnergy = 0;   // x100
+    int playerEnergy = 0;        // x100
+    int playerMaxEnergy = 0;     // x100
     bool playerFainted = false;  // desmayado por falta de energía
 
     // Historial del chat

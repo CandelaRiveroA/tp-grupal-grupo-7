@@ -10,13 +10,12 @@ namespace game {
 // cerca, según la posición que manda la fuente de estado.
 class AreaProximity {
 public:
-	explicit AreaProximity(int ring);
+    explicit AreaProximity(int ring);
 
-	bool around(const world::GridCell& at, const world::GridSpan& span,
-		    int cellX, int cellY) const;
+    bool around(const world::GridCell& at, const world::GridSpan& span, int cellX, int cellY) const;
 
 private:
-	int ring_;
+    int ring_;
 };
 
-}
+}  // namespace game

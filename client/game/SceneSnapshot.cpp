@@ -3,7 +3,7 @@
 namespace game {
 
 const LocalWorldView& SceneSnapshot::observe(const LocalWorldView& incoming,
-                                            const std::string& sceneId) {
+                                             const std::string& sceneId) {
     if (incoming.mapId.empty() || incoming.mapId == sceneId) {
         visible_ = incoming;
     }

@@ -15,7 +15,7 @@ namespace sdl {
 class InventoryHud;
 class SdlContext;
 class TextRenderer;
-}
+}  // namespace sdl
 namespace world {
 class InventoryLayout;
 }
@@ -28,35 +28,34 @@ namespace core {
 // tick y se dibuja después del mundo.
 class HudComposer {
 public:
-	HudComposer(sdl::SdlContext& context, sdl::TextRenderer& text,
-		    sdl::InventoryHud& inventoryHud, const world::InventoryLayout& inventory,
-		    const world::ObtainedBannerCatalog& banner, const world::NoticeLayout& notice,
-		    const world::HudOverlayCatalog& overlays);
+    HudComposer(sdl::SdlContext& context, sdl::TextRenderer& text, sdl::InventoryHud& inventoryHud,
+                const world::InventoryLayout& inventory, const world::ObtainedBannerCatalog& banner,
+                const world::NoticeLayout& notice, const world::HudOverlayCatalog& overlays);
 
-	// Obtenidos y avisos nuevos que manda la fuente de estado.
-	void observe(const game::LocalWorldView& state);
+    // Obtenidos y avisos nuevos que manda la fuente de estado.
+    void observe(const game::LocalWorldView& state);
 
-	// Día nuevo: los stats simulados arrancan llenos.
-	void resetStats();
+    // Día nuevo: los stats simulados arrancan llenos.
+    void resetStats();
 
-	// `clockValues` son los valores crudos del reloj del HUD.
-	void draw(const game::LocalWorldView& state, int activeSlot, bool trashHovered,
-		  const std::map<std::string, int>& clockValues);
+    // `clockValues` son los valores crudos del reloj del HUD.
+    void draw(const game::LocalWorldView& state, int activeSlot, bool trashHovered,
+              const std::map<std::string, int>& clockValues);
 
 private:
-	// Con el server en línea manda su vida/energía; sin server (offline)
-	// sigue mandando la simulación local.
-	std::map<std::string, double> fillValues(const game::LocalWorldView& state) const;
+    // Con el server en línea manda su vida/energía; sin server (offline)
+    // sigue mandando la simulación local.
+    std::map<std::string, double> fillValues(const game::LocalWorldView& state) const;
 
-	sdl::InventoryHud& inventoryHud_;
-	sdl::ObtainedBannerHud banner_;
-	sdl::HudOverlayPainter overlays_;
-	game::ObtainedBannerQueue bannerQueue_;
-	game::NoticeQueue noticeQueue_;
-	sdl::NoticePainter noticePainter_;
-	// Stats simulados del jugador: hoy los simula el cliente y el server
-	// los reemplazará.
-	std::map<game::StatKind, game::FractionStat> stats_;
+    sdl::InventoryHud& inventoryHud_;
+    sdl::ObtainedBannerHud banner_;
+    sdl::HudOverlayPainter overlays_;
+    game::ObtainedBannerQueue bannerQueue_;
+    game::NoticeQueue noticeQueue_;
+    sdl::NoticePainter noticePainter_;
+    // Stats simulados del jugador: hoy los simula el cliente y el server
+    // los reemplazará.
+    std::map<game::StatKind, game::FractionStat> stats_;
 };
 
 }  // namespace core

@@ -14,8 +14,8 @@ namespace world {
 // devuelven como datos (kind + path) para que UN solo lugar los muestre.
 class OverlayAudit {
 public:
-	std::vector<ConfigError> unmatched(const worldmodel::World& world,
-					   const WorldOverlay& overlay) const;
+    std::vector<ConfigError> unmatched(const worldmodel::World& world,
+                                       const WorldOverlay& overlay) const;
 };
 
-}
+}  // namespace world

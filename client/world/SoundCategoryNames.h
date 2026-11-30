@@ -14,12 +14,12 @@ namespace world {
 // SoundCategory).
 class SoundCategoryNames {
 public:
-	SoundCategoryNames();
+    SoundCategoryNames();
 
-	std::optional<SoundCategory> find(const std::string& name) const;
+    std::optional<SoundCategory> find(const std::string& name) const;
 
 private:
-	std::map<std::string, SoundCategory> names_;
+    std::map<std::string, SoundCategory> names_;
 };
 
 }  // namespace world

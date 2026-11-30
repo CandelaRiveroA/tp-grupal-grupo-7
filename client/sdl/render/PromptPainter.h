@@ -13,7 +13,7 @@
 namespace sdl {
 class SdlContext;
 class TextRenderer;
-}
+}  // namespace sdl
 
 namespace sdl {
 
@@ -25,42 +25,36 @@ namespace sdl {
 // dibuja TextRenderer.
 class PromptPainter {
 public:
-	PromptPainter(TextRenderer& text, const world::PromptLayout& layout,
-		      ButtonPainter& buttons);
+    PromptPainter(TextRenderer& text, const world::PromptLayout& layout, ButtonPainter& buttons);
 
-	void draw(const game::PopupState& state, int hoveredOption,
-		  const world::PixelBox& panel);
+    void draw(const game::PopupState& state, int hoveredOption, const world::PixelBox& panel);
 
 private:
-	// Cómo se dibuja cada vista, por tabla (§9: sin switch de opciones
-	// de dibujo).
-	using DrawMethod = void (PromptPainter::*)(const game::PopupState&,
-						   int,
-						   const world::PixelBox&);
+    // Cómo se dibuja cada vista, por tabla (§9: sin switch de opciones
+    // de dibujo).
+    using DrawMethod = void (PromptPainter::*)(const game::PopupState&, int,
+                                               const world::PixelBox&);
 
-	void drawQuestion(const game::PopupState& state, int hoveredOption,
-			  const world::PixelBox& panel);
-	void drawWaiting(const game::PopupState& state, int hoveredOption,
-			 const world::PixelBox& panel);
-	void drawNextDay(const game::PopupState& state, int hoveredOption,
-			 const world::PixelBox& panel);
-	void drawHidden(const game::PopupState& state, int hoveredOption,
-			const world::PixelBox& panel);
+    void drawQuestion(const game::PopupState& state, int hoveredOption,
+                      const world::PixelBox& panel);
+    void drawWaiting(const game::PopupState& state, int hoveredOption,
+                     const world::PixelBox& panel);
+    void drawNextDay(const game::PopupState& state, int hoveredOption,
+                     const world::PixelBox& panel);
+    void drawHidden(const game::PopupState& state, int hoveredOption, const world::PixelBox& panel);
 
-	// Un botón del popup (por nombre) en su lugar del panel.
-	void drawButton(const std::string& name, const world::PixelBox& panel);
+    // Un botón del popup (por nombre) en su lugar del panel.
+    void drawButton(const std::string& name, const world::PixelBox& panel);
 
-	// Reemplaza los tokens ({0}, {1}, ...) por los valores del estado.
-	// Es el único lugar que formatea el copy del popup.
-	std::string fillTokens(
-		const std::string& text,
-		const std::vector<std::pair<std::string, std::string>>& tokens)
-		const;
+    // Reemplaza los tokens ({0}, {1}, ...) por los valores del estado.
+    // Es el único lugar que formatea el copy del popup.
+    std::string fillTokens(const std::string& text,
+                           const std::vector<std::pair<std::string, std::string>>& tokens) const;
 
-	std::map<game::PopupView, DrawMethod> drawMethods_;
-	TextRenderer& text_;
-	const world::PromptLayout& layout_;
-	ButtonPainter& buttons_;
+    std::map<game::PopupView, DrawMethod> drawMethods_;
+    TextRenderer& text_;
+    const world::PromptLayout& layout_;
+    ButtonPainter& buttons_;
 };
 
 }  // namespace sdl

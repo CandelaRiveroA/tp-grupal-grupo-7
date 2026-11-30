@@ -112,9 +112,9 @@ bool ServerStateMirror::immediate(const ServerSessionInfo& info) {
 
 bool ServerStateMirror::immediate(const ServerChat& chat) {
     // El chat es un evento, no estado: se aplica ya (fuera del lote).
-    view_.addChatLine(ViewChatLine{
-            chat.player_id, chat.system ? std::string{} : chat.characterName, chat.text,
-            chat.system ? ChatSender::System : ChatSender::Player});
+    view_.addChatLine(ViewChatLine{chat.player_id, chat.system ? std::string{} : chat.characterName,
+                                   chat.text,
+                                   chat.system ? ChatSender::System : ChatSender::Player});
     if (isIncomingChat(chat)) {
         ++view_.incomingChatVersion;
     }
@@ -138,7 +138,8 @@ void ServerStateMirror::handle(const ServerWorldPlayers& players) {
 void ServerStateMirror::handle(const ServerContainerState& container) {
     view_.containerSlots.clear();
     view_.openContainer = container.open ?
-            std::optional<world::GridCell>{{container.x, container.y}} : std::nullopt;
+                                  std::optional<world::GridCell>{{container.x, container.y}} :
+                                  std::nullopt;
     for (const auto& slot: container.inventory_slots) {
         view_.containerSlots.push_back(wire_.inventorySlot(slot));
     }
@@ -153,8 +154,8 @@ void ServerStateMirror::handle(const ServerInventoryFull& /*full*/) {
 }
 
 void ServerStateMirror::handle(const ServerPlayerHeld& held) {
-    world_.players[held.player_id].carriedContent = held.content_id.empty()
-            ? std::nullopt : std::optional<std::string>{held.content_id};
+    world_.players[held.player_id].carriedContent =
+            held.content_id.empty() ? std::nullopt : std::optional<std::string>{held.content_id};
 }
 
 void ServerStateMirror::handle(const ServerGiftAccepted& accepted) {
@@ -207,9 +208,7 @@ void ServerStateMirror::handle(const ServerNpcPlacement& placement) {
     view_.npcPlacements.push_back(ViewNpcPlacement{placement.id, placement.x, placement.y});
 }
 
-void ServerStateMirror::handle(const ServerMapChange& mapChange) {
-    view_.mapId = mapChange.mapId;
-}
+void ServerStateMirror::handle(const ServerMapChange& mapChange) { view_.mapId = mapChange.mapId; }
 
 void ServerStateMirror::handle(const ServerMarketOffer& offer) {
     view_.marketOffer = wire_.marketOffer(offer);
@@ -235,8 +234,10 @@ void ServerStateMirror::handle(const ServerAnimal& animal) {
     if (!kind.has_value()) {
         return;
     }
-    ViewEntity entity{kind.value(), animal.x, animal.y, wire_.direction(animal.direction),
-                      false, world::ActionKind::Idle, std::nullopt};
+    ViewEntity entity{kind.value(), animal.x,
+                      animal.y,     wire_.direction(animal.direction),
+                      false,        world::ActionKind::Idle,
+                      std::nullopt};
     entity.id = animal.id;
     entity.interactive = true;
     if (animal.ready_to_milk) {
@@ -276,8 +277,7 @@ void ServerStateMirror::handle(const ServerEnemy& enemy) {
     const int ticks = characters_.dataFor(kind.value()).actionCycleTicks(action);
     // Reabre la ventana si hubo flanco O si la anterior ya cerró (evita que
     // un lastReceived stale bloquee el re-golpe).
-    if (enemy.action != EnemyAction::Idle && ticks > 0 &&
-        (flank || remote.actionRemaining == 0)) {
+    if (enemy.action != EnemyAction::Idle && ticks > 0 && (flank || remote.actionRemaining == 0)) {
         entity.action = action;
         remote.actionRemaining = ticks;
     }
@@ -290,8 +290,9 @@ void ServerStateMirror::handle(const ServerProjectile& projectile) {
     }
     // Sin IA ni ventana de acción: la celda y la dirección que fija el
     // server.
-    ViewEntity entity{kind.value(), projectile.x, projectile.y,
-                      wire_.direction(projectile.direction), false, world::ActionKind::Idle,
+    ViewEntity entity{kind.value(), projectile.x,
+                      projectile.y, wire_.direction(projectile.direction),
+                      false,        world::ActionKind::Idle,
                       std::nullopt};
     entity.id = projectile.id;
     entity.interactive = false;
@@ -371,13 +372,14 @@ void ServerStateMirror::handle(const ServerResource& resource) {
 }
 
 void ServerStateMirror::handle(const ServerFurniture& furniture) {
-    ViewFurniture piece{furniture.content_id, furniture.x, furniture.y,
-                        {furniture.footprint_columns, furniture.footprint_rows},
-                        furniture.interactive,
-                        static_cast<world::FurnitureFacing>(furniture.facing), furniture.open};
+    ViewFurniture piece{
+            furniture.content_id,  furniture.x,
+            furniture.y,           {furniture.footprint_columns, furniture.footprint_rows},
+            furniture.interactive, static_cast<world::FurnitureFacing>(furniture.facing),
+            furniture.open};
     if (furniture.side_footprint_columns > 0 && furniture.side_footprint_rows > 0) {
-        piece.sideFootprint = world::GridSpan{furniture.side_footprint_columns,
-                                              furniture.side_footprint_rows};
+        piece.sideFootprint =
+                world::GridSpan{furniture.side_footprint_columns, furniture.side_footprint_rows};
     }
     world_.furniture.push_back(std::move(piece));
 }

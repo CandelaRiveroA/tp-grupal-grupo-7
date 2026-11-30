@@ -7,68 +7,59 @@
 
 namespace game {
 
-DayPhase::DayPhase(const int transitionTicks, const world::DayStageTable& stages)
-	: phase_(world::TimeOfDay::Day)
-	, level_(0.0)
-	, step_(1.0 / std::max(1, transitionTicks))
-	, clockStage_(std::nullopt)
-	, clockValues_{
-		  {kClockWeekdayKey, 0},
-		  {kClockDayKey, kFirstDayNumber},
-		  {kClockHourKey, kClockStartHour},
-		  {kClockMinuteKey, 0},
-	  } {
-	for (const world::DayStage& stage : stages.stages) {
-		nightFactors_[stage.stage] = stage.nightFactor;
-		lookPhases_[stage.stage] = stage.look;
-		stageFromHour_[stage.fromHour] = stage.stage;
-	}
+DayPhase::DayPhase(const int transitionTicks, const world::DayStageTable& stages):
+        phase_(world::TimeOfDay::Day),
+        level_(0.0),
+        step_(1.0 / std::max(1, transitionTicks)),
+        clockStage_(std::nullopt),
+        clockValues_{
+                {kClockWeekdayKey, 0},
+                {kClockDayKey, kFirstDayNumber},
+                {kClockHourKey, kClockStartHour},
+                {kClockMinuteKey, 0},
+        } {
+    for (const world::DayStage& stage: stages.stages) {
+        nightFactors_[stage.stage] = stage.nightFactor;
+        lookPhases_[stage.stage] = stage.look;
+        stageFromHour_[stage.fromHour] = stage.stage;
+    }
 }
 
 void DayPhase::setClock(const int dayNumber, const int minutesSinceStart) {
-	const int hour = kClockStartHour + minutesSinceStart / kMinutesPerHour;
-	clockValues_[kClockWeekdayKey] =
-		(dayNumber - kFirstDayNumber) % kDaysPerWeek;
-	clockValues_[kClockDayKey] = dayNumber;
-	clockValues_[kClockHourKey] = hour;
-	clockValues_[kClockMinuteKey] = minutesSinceStart % kMinutesPerHour;
+    const int hour = kClockStartHour + minutesSinceStart / kMinutesPerHour;
+    clockValues_[kClockWeekdayKey] = (dayNumber - kFirstDayNumber) % kDaysPerWeek;
+    clockValues_[kClockDayKey] = dayNumber;
+    clockValues_[kClockHourKey] = hour;
+    clockValues_[kClockMinuteKey] = minutesSinceStart % kMinutesPerHour;
 
-	const world::TimeOfDay stage = stageForHour(hour);
-	if (clockStage_ != stage) {
-		clockStage_ = stage;
-		setPhase(stage);
-	}
+    const world::TimeOfDay stage = stageForHour(hour);
+    if (clockStage_ != stage) {
+        clockStage_ = stage;
+        setPhase(stage);
+    }
 }
 
-void DayPhase::setPhase(const world::TimeOfDay phase) {
-	phase_ = phase;
-}
+void DayPhase::setPhase(const world::TimeOfDay phase) { phase_ = phase; }
 
 void DayPhase::advance() {
-	const double gap = nightFactors_.at(phase_) - level_;
-	level_ += std::clamp(gap, -step_, step_);
+    const double gap = nightFactors_.at(phase_) - level_;
+    level_ += std::clamp(gap, -step_, step_);
 }
 
-world::TimeOfDay DayPhase::phase() const {
-	return lookPhases_.at(phase_);
-}
+world::TimeOfDay DayPhase::phase() const { return lookPhases_.at(phase_); }
 
-double DayPhase::nightFactor() const {
-	return level_;
-}
+double DayPhase::nightFactor() const { return level_; }
 
-const std::map<std::string, int>& DayPhase::clockValues() const {
-	return clockValues_;
-}
+const std::map<std::string, int>& DayPhase::clockValues() const { return clockValues_; }
 
 world::TimeOfDay DayPhase::stageForHour(const int hour) const {
-	// La última etapa cuyo umbral ya pasó; antes del primero (no debería
-	// pasar: el reloj arranca a las 6) rige el día.
-	const auto after = stageFromHour_.upper_bound(hour);
-	if (after == stageFromHour_.begin()) {
-		return world::TimeOfDay::Day;
-	}
-	return std::prev(after)->second;
+    // La última etapa cuyo umbral ya pasó; antes del primero (no debería
+    // pasar: el reloj arranca a las 6) rige el día.
+    const auto after = stageFromHour_.upper_bound(hour);
+    if (after == stageFromHour_.begin()) {
+        return world::TimeOfDay::Day;
+    }
+    return std::prev(after)->second;
 }
 
 }  // namespace game

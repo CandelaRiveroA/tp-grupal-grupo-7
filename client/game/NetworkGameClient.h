@@ -60,6 +60,11 @@ public:
 
 private:
     void receiveInitialState();
+    void disconnect();
+    static constexpr unsigned int kMaxPendingCommands = 256;
+    static constexpr unsigned int kMaxPendingMessages = 8192;
+    static constexpr std::size_t kMessagesPerUpdate = 512;
+    bool disconnected_ = false;
 
     // ¿El mensaje es de otro jugador? (ni del local ni de sistema)
     bool isIncomingChat(const ServerChat& chat) const;
@@ -133,8 +138,8 @@ private:
     Socket socket_;
     ProtocolSender sender_;
     ProtocolReceiver receiver_;
-    Queue<protocol::ClientMessage> commands_;
-    Queue<ServerMessage> messages_;
+    Queue<protocol::ClientMessage> commands_{kMaxPendingCommands};
+    Queue<ServerMessage> messages_{kMaxPendingMessages};
     ClientSender clientSender_;
     ClientReceiver clientReceiver_;
 

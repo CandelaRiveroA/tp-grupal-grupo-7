@@ -24,6 +24,10 @@ bool DroppedItem::pickup_on_take() const {
     return this->payload != nullptr && kTakePickups.count(this->payload->get_id()) > 0;
 }
 
+const Item* DroppedItem::get_item() const { return payload.get(); }
+
+uint8_t DroppedItem::get_amount() const { return amount; }
+
 void DroppedItem::interact(Player& p, ToolType tool, World& w) {
 if (tool == ToolType::HAND && this->payload) {
         

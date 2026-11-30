@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Instalador / desinstalador del TP Final - Grupo 7.
 # Uso:
-#   sudo ./installer.sh             -> descarga main de GitHub e instala
+#   sudo ./installer.sh             -> descarga develop de GitHub e instala
 #   sudo ./installer.sh --local     -> instala el proyecto junto al script
 #   sudo ./installer.sh --uninstall -> desinstala
 
@@ -133,8 +133,11 @@ fi
 
 # La copia local debe estar junto al instalador. Validar antes de instalar
 # dependencias o eliminar una instalacion existente.
-if [[ $LOCAL -eq 1 && ! -f "${SRC_DIR}/CMakeLists.txt" ]]; then
-    fail "No se encontro CMakeLists.txt en ${SRC_DIR}. Coloca el instalador en la raiz del proyecto para usar --local."
+if [[ $LOCAL -eq 1 ]]; then
+    info "Usando copia local del proyecto: ${SRC_DIR}"
+
+    [[ -f "${SRC_DIR}/CMakeLists.txt" ]] ||
+        fail "Coloca el instalador junto a CMakeLists.txt para usar --local."
 fi
 
 # ---------- Instalacion ----------
@@ -162,12 +165,10 @@ ok "Paso 0 - Completado"
 if [[ $LOCAL -eq 0 ]]; then
     TMP_SRC="$(mktemp -d /tmp/taller-clone-XXXXXX)"
     trap 'rm -rf "$TMP_SRC"' EXIT
-    info "Clonando repositorio desde GitHub (rama main)..."
-    git clone --depth 1 --branch main "$REPO_URL" "$TMP_SRC"
+    info "Clonando repositorio desde GitHub (rama develop)..."
+    git clone --depth 1 --branch develop "$REPO_URL" "$TMP_SRC"
     SRC_DIR="$TMP_SRC"
     ok "Repositorio clonado"
-else
-    info "Usando copia local del proyecto: ${SRC_DIR}"
 fi
 
 [[ -f "${SRC_DIR}/CMakeLists.txt" ]] || fail "No se encontro CMakeLists.txt en ${SRC_DIR}."
@@ -194,6 +195,7 @@ info "Paso 4 - Resto de dependencias instaladas."
 info "Paso 5 - Compilando el juego (puede tardar varios minutos)..."
 cmake -S "$SRC_DIR" -B "$PREFIX" \
     -DCMAKE_BUILD_TYPE=Debug \
+    -DSDL_PIPEWIRE=OFF \
     -DTALLER_TESTS=ON \
     -DTALLER_TILE_INSPECTOR=OFF \
     -DTALLER_QT_HARNESS=OFF \

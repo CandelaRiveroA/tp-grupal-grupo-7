@@ -9,6 +9,8 @@
 #include "common/model/draft/CharacterAppearance.h"
 #include "common_constants.h"
 
+// Servidor -> cliente: estados confirmados, respuestas y eventos de la partida.
+// Estos códigos identifican el payload que serializan el sender y el receiver.
 enum class ServerMessageType : uint8_t {
     Status = 1,
     Welcome = 2,
@@ -58,6 +60,8 @@ enum class ResourceDamage : uint8_t { Intact = 0, Cracked = 1, Broken = 2 };
 // charco de sangre).
 enum class GroundEffect : uint8_t { Dug = 0, Watered = 1, Blood = 2 };
 
+// Estado visible de un jugador: posición, dirección, apariencia y estadísticas.
+// Forma parte del snapshot de su escena; player_id indica a quién corresponde.
 struct ServerStatus {
     uint8_t player_id;
     uint16_t x;
@@ -84,11 +88,15 @@ struct ServerStatus {
             fainted(fainted) {}
 };
 
+// Datos de la sesión para la interfaz de ajustes: capacidad máxima del mundo
+// y código de unión. join_code se envía vacío en partidas individuales.
 struct ServerSessionInfo {
     uint8_t capacity;
     std::string join_code;
 };
 
+// Bienvenida posterior a una entrada aceptada por el lobby.
+// Asigna el ID de esta conexión e indica el mundo base que debe cargar el cliente.
 struct ServerWelcome {
     uint8_t player_id;
     std::string worldName;
@@ -96,10 +104,14 @@ struct ServerWelcome {
             player_id(player_id), worldName(worldName) {}
 };
 
+// Notifica que un jugador dejó la partida; el cliente retira su representación
+// y su nombre público utilizando player_id.
 struct ServerLeave {
     uint8_t player_id;
 };
 
+// Estado visible de un recurso del mapa (piedra, árbol u otro contenido).
+// (x, y) pertenece a la escena actual; content_id elige el visual y damage su daño.
 struct ServerResource {
     uint16_t x;
     uint16_t y;
@@ -157,8 +169,9 @@ struct ServerResourceHit {
     bool destroyed;
 };
 
-// Borra el estado ya aplicado (mapa, inventario). El lote que sigue es
-// siempre el estado completo, así que lo que no vuelva ya no existe.
+// Inicia un lote de estado completo. Al aplicarlo, el cliente reemplaza el
+// estado anterior: los objetos y slots que no vuelvan a describirse desaparecen.
+// La aplicación se completa al recibir ServerSyncEnd para evitar estados a medias.
 struct ServerReset {};
 
 // Último mensaje de cada lote de estado: sin él el cliente no sabe dónde
@@ -256,8 +269,8 @@ struct ServerCrop {
 
 // Consecuencia en una celda: tierra arada/regada, o charco de sangre
 // (Blood, estado PERSISTENTE del dia: se seca al terminar el dia o lo
-// consume una vampira). Va a todos los jugadores para que vean de donde
-// pueden revivir los vampiros. Una celda regada manda Dug y despues Watered.
+// consume una vampira). Se incluye en el estado de la escena del cliente.
+// Una celda regada manda Dug y después Watered.
 struct ServerGroundEffect {
     uint16_t x;
     uint16_t y;
@@ -288,6 +301,9 @@ struct ServerGiftRequest {
 // Evento sin payload, igual que ServerDayEnd.
 struct ServerGiftAnswered {};
 
+// Objetivo individual dentro de un lote comunitario; no se envía por separado.
+// goal_id identifica el requisito, current su progreso y total la meta requerida.
+// completed indica si ese requisito ya está satisfecho.
 struct ServerCommunityGoal {
     std::string goal_id;
     uint16_t current;
@@ -295,19 +311,27 @@ struct ServerCommunityGoal {
     bool completed;
 };
 
-// Estado completo de un lote; forma parte del snapshot Reset...SyncEnd.
+// Progreso completo del lote comunitario set_id, compartido por la partida.
+// completed indica si el lote está terminado y goals detalla sus requisitos.
+// Forma parte del snapshot Reset...SyncEnd.
 struct ServerCommunityProgress {
     uint8_t set_id;
     bool completed;
     std::vector<ServerCommunityGoal> goals;
 };
 
+// Evento puntual: se acaba de completar el lote comunitario set_id.
+// Permite mostrar su aviso; el progreso detallado viaja en ServerCommunityProgress.
 struct ServerSetCompleted {
     uint8_t set_id;
 };
 
+// Evento puntual: se completó el Centro Comunitario y debe mostrarse la victoria.
+// No lleva payload.
 struct ServerVictory {};
 
+// Saldo actual de dinero del jugador destinatario; reemplaza el mostrado.
+// Es un valor absoluto, no una cantidad que deba sumarse.
 struct ServerGold {
     uint16_t gold;
 };
@@ -324,8 +348,13 @@ struct ServerMapChange {
     std::string mapId;
 };
 
+// Compra o venta desde la perspectiva del mercader, no del jugador.
 enum class ServerMarketSide : uint8_t { Sells = 0, Buys = 1 };
 
+// Entrada del catálogo de un mercader; va dentro de ServerMarketOffer.
+// content_id identifica el objeto y label su texto visible. side se interpreta
+// desde el mercader: Sells vende al jugador y Buys le compra.
+// Si has_price es false, price no representa un precio disponible.
 struct ServerMarketEntry {
     std::string content_id;
     std::string label;
@@ -336,6 +365,8 @@ struct ServerMarketEntry {
     uint8_t quality = 0;
 };
 
+// Catálogo que ofrece merchant_id al jugador que lo consultó.
+// Incluye las entradas de compra/venta y sus precios para armar el popup de mercado.
 struct ServerMarketOffer {
     std::string merchant_id;
     std::vector<ServerMarketEntry> entries;
@@ -352,13 +383,20 @@ struct ServerGiftAccepted {
     uint8_t receiver_id;
 };
 
+// Asocia un player_id con su nombre público de personaje.
+// El cliente conserva esa asociación para etiquetas y mensajes de la partida.
 struct ServerPlayerName {
     uint8_t player_id;
     std::string characterName;
 };
 
+// Aviso puntual: no hay espacio en el inventario del jugador destinatario
+// para una entrega solicitada. Dispara la notificación correspondiente, sin payload.
 struct ServerInventoryFull {};
 
+// Jugador ubicado en el mapa global; es un elemento de ServerWorldPlayers.
+// map_id identifica la escena a la que pertenecen (x, y); appearance permite
+// dibujar su marcador incluso si está en otra escena que el jugador local.
 struct ServerMapPlayer {
     uint8_t player_id;
     std::string map_id;
@@ -366,7 +404,13 @@ struct ServerMapPlayer {
     uint16_t y;
     CharacterAppearance appearance;
 };
+// Lista completa de jugadores presentes en el mundo, incluidas otras escenas.
+// Reemplaza los marcadores usados por el mapa global y sus etiquetas.
 struct ServerWorldPlayers { std::vector<ServerMapPlayer> players; };
+// Estado privado del cofre abierto por el jugador destinatario.
+// Si open es false, se cierra la interfaz y los demás campos se ignoran.
+// Si open es true, (x, y) identifica el cofre de su escena e inventory_slots
+// describe todo el contenido: los slots omitidos se consideran vacíos.
 struct ServerContainerState {
     bool open = false;
     uint16_t x = 0;
@@ -374,6 +418,7 @@ struct ServerContainerState {
     std::vector<ServerInventorySlot> inventory_slots;
 };
 
+// Mensaje del servidor recibido o encolado en memoria: estado, respuesta o evento.
 using ServerMessage =
         std::variant<ServerStatus, ServerLeave, ServerResource, ServerDropped, ServerInventorySlot,
                      ServerObtained, ServerToolUsed, ServerResourceHit, ServerReset, ServerAnimal,

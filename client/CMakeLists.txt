@@ -32,6 +32,7 @@ target_sources(taller_client
     qt/services/CharacterSpriteComposer.cpp
     qt/services/NetworkSessionService.cpp
     qt/services/NetworkWorldService.cpp
+    qt/services/NetworkSaveService.cpp
     qt/services/WorldService.cpp
     qt/services/fakes/FakeSaveService.cpp
     qt/theme/CharacterSheets.cpp
@@ -134,6 +135,7 @@ target_sources(taller_client
     qt/services/SessionService.h
     qt/services/NetworkSessionService.h
     qt/services/NetworkWorldService.h
+    qt/services/NetworkSaveService.h
     qt/services/WorldService.h
     qt/services/fakes/FakeLatency.h
     qt/services/fakes/FakeSaveService.h

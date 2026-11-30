@@ -30,6 +30,9 @@ public:
     // --- Fin / inicio de día ---
     std::size_t mature_crops();
     void on_new_day(World& world) override;
+
+    // --- Persistencia ---
+    void add_crop(std::unique_ptr<Crop> crop);
 };
 
 #endif  // FARM_H

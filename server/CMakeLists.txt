@@ -10,6 +10,7 @@ target_sources(taller_server
     server_receiver.cpp
     match.cpp
     world_view.cpp
+    match_persistence.cpp
     commands/move_command.cpp
     commands/pick_command.cpp
     commands/take_command.cpp

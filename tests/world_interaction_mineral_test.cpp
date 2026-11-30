@@ -96,6 +96,7 @@ TEST(WorldInteractionTest, EveryAcceptedHitEmitsAnEventIncludingDestruction) {
         world.use_tool(1);
         const auto events = world.take_resource_hits();
         ASSERT_EQ(events.size(), 1u);
+        EXPECT_EQ(events[0].scene, world.get_player(1).get_scene());
         EXPECT_EQ(events[0].x, 1);
         EXPECT_EQ(events[0].y, 1);
         EXPECT_EQ(events[0].destroyed, hit == 4);

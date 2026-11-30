@@ -19,6 +19,7 @@ public:
 
 	virtual void requestSaves(const std::string& username) = 0;
 	virtual void deleteSave(std::uint32_t saveId) = 0;
+	virtual bool canDelete() const { return true; }
 
 signals:
 	void savesReady(std::vector<SaveSummary> saves);

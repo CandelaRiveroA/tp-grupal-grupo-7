@@ -6,6 +6,7 @@
 #include <optional>
 #include <string>
 #include <vector>
+#include "common/model/draft/SaveSummary.h"
 
 #include "common_command.h"
 #include "common_match_request.h"
@@ -24,7 +25,7 @@ private:
     std::optional<uint8_t> receive_uint8_or_end();
     uint8_t receive_uint8();
     uint16_t receive_uint16();
-    std::string receive_string();
+    std::string receive_string(uint16_t max_size = 65535);
     // Inverso de ProtocolSender::send_appearance: mismo orden, 8 bytes.
     CharacterAppearance receive_appearance();
     ServerInventorySlot receive_slot_payload();
@@ -95,6 +96,7 @@ public:
     MatchRequest receive_match_request();
     LobbyStatus receive_lobby_status();
     std::vector<WorldSummary> receive_world_list();
+    std::vector<SaveSummary> receive_save_list();
 };
 
 #endif

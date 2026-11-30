@@ -38,6 +38,11 @@ public:
     bool can_extract_items(ItemID id, uint16_t qty) const;
     bool can_extract_items_with_min_quality(
             ItemID id, Quality minimum_quality, uint16_t qty) const;
+
+    //Para persistencia
+    void clear();
+void set_slot(uint8_t index, std::unique_ptr<Item> item, uint8_t amount);
+
 };
 
 #endif  // INVENTORY_H

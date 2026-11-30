@@ -21,7 +21,7 @@ public:
     void createGame(const GameSelection& selection) override;
     void joinGame(const std::string& code, const std::string& username,
                   const std::string& characterName, const CharacterAppearance& appearance) override;
-    void loadGame(std::uint32_t saveId) override;
+    void loadGame(const SaveSummary& save, const std::string& username) override;
 
     // Socket ya unido a la partida. Solo válido después de gameCreated/gameJoined.
     std::optional<Socket> takeConnection();
@@ -32,6 +32,6 @@ private:
     std::thread worker_;
     std::optional<Socket> connection_;
 
-    void sendRequest(const MatchRequest& request);
-    void runRequest(const MatchRequest& request);
+    void sendRequest(const MatchRequest& request, bool loading = false);
+    void runRequest(const MatchRequest& request, bool loading);
 };

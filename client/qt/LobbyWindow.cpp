@@ -17,7 +17,7 @@
 #include "qt/services/NetworkSessionService.h"
 #include "qt/services/NetworkWorldService.h"
 #include "qt/services/WorldService.h"
-#include "qt/services/fakes/FakeSaveService.h"
+#include "qt/services/NetworkSaveService.h"
 #include "qt/services/CharacterSpriteComposer.h"
 #include "qt_theme/GameCursor.h"
 
@@ -87,7 +87,7 @@ LobbyWindow::LobbyWindow(const core::WindowConfig& config,
 	connect(joins, &JoinCodeScreen::joinAccepted, this,
 		&LobbyWindow::onJoinAccepted);
 
-	auto* saveService = new FakeSaveService(std::nullopt, this);
+	auto* saveService = new NetworkSaveService(this);
 	auto* saves =
 		new SaveListScreen(saveService, sessionService, composer,
 				   stack_);
@@ -169,9 +169,7 @@ void LobbyWindow::onCharacterConfirmed(CharacterSelection selection) {
 }
 
 void LobbyWindow::onSaveLoaded(SaveSummary save) {
-    // El jugador local al retomar es el primero de la partida guardada.
-    // TODO con protocolo: confirmar cómo se identifica al jugador que
-    // pide la carga.
+    // El servidor ordena primero el personaje del username solicitado.
     const std::string character = save.players.empty() ? std::string() : save.players.front().name;
     core::SessionConfig session;
     session.partida = save.gameName;

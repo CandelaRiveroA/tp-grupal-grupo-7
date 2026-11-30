@@ -60,6 +60,7 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         lightingPainter_(sdlContext_, textRenderer_, assets.lighting),
         nightLight_(assets.unlitMaps),
         input_(inventory_.count),
+        audio_(sdl::SoundCatalog(assets.sounds)),
         screens_(sdlContext_, renderer_, audio_, scenario, camera_.viewport()),
         motion_(assets.characters),
         dialogs_(sdlContext_, assets.dialogs, motion_),

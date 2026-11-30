@@ -21,6 +21,7 @@
 #include "world/PromptLayout.h"
 #include "world/ResourceCatalog.h"
 #include "world/SettingsLayout.h"
+#include "world/SoundFileCatalog.h"
 #include "world/ToolOverlay.h"
 #include "world/VictoryLayout.h"
 #include "world/WorldMapConfig.h"
@@ -56,6 +57,7 @@ struct ClientAssets {
 	world::VictoryConfig victory;
 	world::AmbienceCatalog ambience;
 	world::ObtainedSoundCatalog obtainedSounds;
+	world::SoundFileCatalog sounds;
 };
 
 }  // namespace core

@@ -18,7 +18,7 @@ namespace sdl {
 // (dispositivo y efectos) tiene dueño RAII: no hay destructor manual.
 class AudioPlayer {
 public:
-	AudioPlayer();
+	explicit AudioPlayer(const SoundCatalog& sounds);
 
 	AudioPlayer(const AudioPlayer&) = delete;
 	AudioPlayer& operator=(const AudioPlayer&) = delete;

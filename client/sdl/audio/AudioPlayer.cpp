@@ -7,9 +7,9 @@
 
 namespace sdl {
 
-AudioPlayer::AudioPlayer()
+AudioPlayer::AudioPlayer(const SoundCatalog& sounds)
 	: device_(),
-	  sounds_(),
+	  sounds_(sounds),
 	  chunks_{},
 	  cueSounds_{{game::CueKind::ChickenCluck, SoundId::ChickenCluck},
 		     {game::CueKind::CowMoo, SoundId::CowMoo}} {

@@ -127,6 +127,7 @@ target_sources(taller_client
     sdl/render/ChatPainter.cpp
     sdl/input/InputManager.cpp
     sdl/audio/AudioCatalog.cpp
+    sdl/audio/SoundIdNames.cpp
     sdl/audio/MixerDevice.cpp
     sdl/audio/MixResources.cpp
     sdl/audio/AudioPlayer.cpp
@@ -228,6 +229,9 @@ target_sources(taller_client
     world/SettingsLayout.h
     world/SliderLayout.h
     world/SoundCategory.h
+    world/SoundFileCatalog.h
+    world/SoundConfigLoader.h
+    world/SoundTomlReader.h
     game/GameClient.h
     game/ViewDecorator.h
     game/GameConstants.h
@@ -292,6 +296,7 @@ target_sources(taller_client
     world/InventoryLayout.h
     world/InventoryTomlReader.h
     world/ConfigLoader.h
+    world/SoundCategoryNames.h
     world/InventoryConfigLoader.h
     world/ItemKind.h
     world/SpriteVisual.h
@@ -405,6 +410,7 @@ target_sources(taller_client
     sdl/render/ChatPainter.h
     sdl/input/InputManager.h
     sdl/audio/AudioCatalog.h
+    sdl/audio/SoundIdNames.h
     sdl/audio/MixerDevice.h
     sdl/audio/MixResources.h
     sdl/audio/AudioConfig.h

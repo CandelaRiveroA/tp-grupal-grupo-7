@@ -90,6 +90,8 @@ constexpr const char* kAmbienceFile = "audio/ambience.toml";
 
 constexpr const char* kObtainedSoundsFile = "audio/obtained.toml";
 
+constexpr const char* kSoundsFile = "audio/sounds.toml";
+
 // ==== Chat ====
 
 // Ticks del parpadeo del cursor en la línea de tipeo.

@@ -5,6 +5,7 @@
 
 #include "toml/TomlDocument.h"
 #include "world/ConfigError.h"
+#include "world/SoundCategoryNames.h"
 #include "world/WorldConstants.h"
 
 namespace world {
@@ -12,10 +13,7 @@ namespace world {
 using tomlcfg::TomlDocument;
 
 SettingsLayout::SettingsLayout(const std::string& path)
-    : categoryNames_{{
-              {"sfx", SoundCategory::Sfx},
-              {"music", SoundCategory::Music},
-      }} {
+    {
     using Kind = ConfigErrorKind;
     try {
         const TomlDocument doc(path, TomlDocument::Source::File);
@@ -88,16 +86,11 @@ SettingsLayout::SettingsLayout(const std::string& path)
         for (const TomlDocument& entry: doc.getTableArray("settings.volume")) {
             VolumeRow row;
             const std::string name = entry.getString("category");
-            bool known = false;
-            for (const CategoryName& candidate: categoryNames_) {
-                if (name == candidate.name) {
-                    row.category = candidate.category;
-                    known = true;
-                }
-            }
-            if (!known) {
+            const std::optional<SoundCategory> category = SoundCategoryNames().find(name);
+            if (!category.has_value()) {
                 throw ConfigError(Kind::InvalidValue, "settings.volume.category");
             }
+            row.category = *category;
             row.label = entry.getString("label");
             row.defaultPercent = entry.getInt("default");
             if (row.defaultPercent < kMinVolumePercent || row.defaultPercent > kMaxVolumePercent) {

@@ -93,20 +93,24 @@ void ToolOverlayPainter::drawOverlayFrames(
 	SpriteSheet& sheet = sheets_.sheetOf(overlay.sheetImage, overlay.cellWidth, overlay.cellHeight);
 
 	for (const world::OverlayLayer& layer : frame->layers) {
-		const world::PixelRect rect = layout.layerRect(*frame, layer);
-		const SDL2pp::Point pivot(
-			static_cast<int>(frame->pivotX * rect.width),
-			static_cast<int>(frame->pivotY * rect.height));
-		const Flip flip =
-			frame->flip ? Flip::Horizontal : Flip::None;
-		sheet.drawBlock(layer.layer.frame.col, layer.layer.frame.row,
-				layer.layer.cols, layer.layer.rows,
-				SDL2pp::Rect(rect.x, rect.y, rect.width,
-					     rect.height),
-				flip, render::kFullSourceFraction,
-				render::kFullSourceFraction, frame->angle,
-				pivot);
+		blit(sheet, layer.layer.frame, layer.layer.cols, layer.layer.rows, *frame,
+		     layout.layerRect(*frame, layer));
 	}
+}
+
+void ToolOverlayPainter::blit(SpriteSheet& sheet, const world::SheetCell& cell, const int cols,
+			      const int rows, const world::OverlayFrame& frame,
+			      const world::PixelRect& rect) const {
+	// La rotación gira sobre el pivote del frame (fracción de la caja) y
+	// el espejado sale del mismo frame: la herramienta y el contenido
+	// sostenido se pintan igual.
+	const SDL2pp::Point pivot(static_cast<int>(frame.pivotX * rect.width),
+				  static_cast<int>(frame.pivotY * rect.height));
+	const Flip flip = frame.flip ? Flip::Horizontal : Flip::None;
+	sheet.drawBlock(cell.col, cell.row, cols, rows,
+			SDL2pp::Rect(rect.x, rect.y, rect.width, rect.height), flip,
+			render::kFullSourceFraction, render::kFullSourceFraction, frame.angle,
+			pivot);
 }
 
 void ToolOverlayPainter::drawHeldContent(
@@ -141,16 +145,9 @@ void ToolOverlayPainter::drawHeldContent(
 		world::LayerFrame{world::Layer::Body, world::SheetCell{0, 0},
 				  1, 1},
 		0, 0};
-	const world::PixelRect rect = layout.layerRect(*frame, layer);
 	SpriteSheet& sheet = sheets_.sheetOf(visual->sheetImage, visual->cellWidth, visual->cellHeight);
-	const SDL2pp::Point pivot(
-		static_cast<int>(frame->pivotX * rect.width),
-		static_cast<int>(frame->pivotY * rect.height));
-	const Flip flip = frame->flip ? Flip::Horizontal : Flip::None;
-	sheet.drawBlock(visual->col, visual->row, 1, 1,
-			SDL2pp::Rect(rect.x, rect.y, rect.width, rect.height),
-			flip, render::kFullSourceFraction,
-			render::kFullSourceFraction, frame->angle, pivot);
+	blit(sheet, world::SheetCell{visual->col, visual->row}, 1, 1, *frame,
+	     layout.layerRect(*frame, layer));
 }
 
 }  // namespace sdl

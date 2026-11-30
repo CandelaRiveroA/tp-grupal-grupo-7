@@ -381,10 +381,12 @@ void PlaySession::tick(int iteration) {
                     sdlContext_.width(), sdlContext_.height(),
                     world::PixelPoint{input_.mousePosition().x, input_.mousePosition().y});
     hud_.draw(state, player_.activeSlot(), trashHovered, dayPhase_.clockValues());
-    chat_.draw(state, iteration);
     sleep_.draw();
     popups_.update(modalFrame);
     popups_.draw(modalFrame);
+    // El chat va encima de los popups: abierto o en vista previa nunca
+    // queda tapado.
+    chat_.draw(state, iteration);
 
     // El puntero: la variante la decide el estado de juego (si hay algo
     // interactivo bajo el cursor); el painter solo dibuja.

@@ -84,8 +84,7 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         input_(inventory_.count),
         screens_(sdlContext_, renderer_, audio_, scenario, camera_.viewport()),
         motion_(characters),
-        actionSounds_(characters),
-        sessionSounds_(obtainedSounds),
+        sessionAudio_(audio_, characters, obtainedSounds),
         farmSelection_(inventory_.traits),
         enterSelection_(scenario.scene(), scenario.scene().cellPixelSize),
         enteredFronts_{{game::EnterSource::Element, &PlaySession::drawElementFront},
@@ -153,17 +152,9 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         victoryPopup_(),
         victoryPopupPainter_(sdlContext_, inventoryHud_, textRenderer_,
                              renderer_.appearancePainter(), victoryConfig_),
-        resourceSounds_{
-                {game::ResourceAudioEvent::Hit, sdl::SoundId::MineralHit},
-                {game::ResourceAudioEvent::Broke, sdl::SoundId::MineralCrack},
-        },
         propSounds_{
                 {game::PropMotion::Opening, sdl::SoundId::ChestOpen},
                 {game::PropMotion::Closing, sdl::SoundId::ChestClose},
-        },
-        commandSounds_{
-                {game::InputCommand::Kind::ToggleSettings, sdl::SoundId::Cancel},
-                {game::InputCommand::Kind::ChatCancel, sdl::SoundId::Cancel},
         },
         ambienceCatalog_(ambience),
         music_(music),
@@ -223,9 +214,7 @@ void PlaySession::tick(int iteration) {
     dayPhase_.setClock(state.dayNumber, state.clockMinutes);
     dayPhase_.advance();
     ambience_.update(sceneSwitcher_.id(), dayPhase_.clockValues().at(game::kClockHourKey));
-    for (const sdl::SoundId sound: sessionSounds_.soundsFor(state)) {
-        audio_.play(sound);
-    }
+    sessionAudio_.observeState(state);
 
     if (victoryPopup_.observe(state, sdlContext_.width(), sdlContext_.height(),
                               victoryConfig_.confetti)) {
@@ -429,10 +418,7 @@ void PlaySession::tick(int iteration) {
     // El server real pondrá la acción/posición directo en la vista y
     // esto se saca.
     for (const game::InputCommand& command: commands) {
-        const auto commandSound = commandSounds_.find(command.kind);
-        if (commandSound != commandSounds_.end()) {
-            audio_.play(commandSound->second);
-        }
+        sessionAudio_.onCommand(command);
         // Abrir, enviar y cancelar el chat pasan aunque el popup sea modal.
         if (chat_.handle(command)) {
             continue;
@@ -506,38 +492,9 @@ void PlaySession::tick(int iteration) {
     // valen las celdas por defecto de npcs.toml.
     const world::NpcCells npcCells = npcPlacements_.cellsFrom(state, scene());
 
-    if (!state.entities.empty()) {
-        const game::ViewEntity& local = *state.localPlayer();
-        const world::CreatureData& creature = characters_.dataFor(local.kind);
-        const world::AppearanceResolver resolver(creature);
-        const int walkFrame = resolver.frameIndexFor(
-                local.facing, world::ActionKind::Walk,
-                motion_.animationTickFor(game::kLocalPlayerIndex, iteration));
-        const bool walking = motion_.isWalking(game::kLocalPlayerIndex, iteration, local.moving);
-        if (footstepCue_.update(walking, walkFrame)) {
-            audio_.play(sdl::SoundId::Step);
-        }
-        if (const std::optional<sdl::SoundId> sound = toolUseSounds_.update(local.activeTool)) {
-            audio_.play(*sound);
-        }
-    }
-
-    // Un sonido por cada acción que ACABA de empezar (el daño recibido:
-    // golpe al jugador o al enemigo, según la criatura), o al entrar a
-    // su último cuadro (el momento lo decide la tabla de ActionSounds).
-    // Va sobre la vista de PRESENTACIÓN: así suenan también las
-    // acciones locales.
-    for (const sdl::SoundId sound : actionSounds_.update(presentation, iteration)) {
-        audio_.play(sound);
-    }
-
-    // Un sonido por impacto confirmado, aunque el aspecto no cambie.
-    for (const auto event: resourceAudioCue_.update(state.resourceHits)) {
-        const auto soundIt = resourceSounds_.find(event);
-        if (soundIt != resourceSounds_.end()) {
-            audio_.play(soundIt->second);
-        }
-    }
+    // Pasos, herramienta, acciones, impactos y ambientales: todo lo que
+    // suena por lo que dice la vista.
+    sessionAudio_.observeWorld(state, presentation, motion_, iteration);
 
     // Obtención: evento que manda la fuente (no se deduce del
     // cambio visual).
@@ -545,12 +502,6 @@ void PlaySession::tick(int iteration) {
         bannerQueue_.push(obtained.contentId);
     }
 
-    // Sonidos ambientales de las entidades (cacareo, mugido). Los agenda
-    // la presentación: el servidor no sabe de sonidos.
-    for (const game::ViewSoundEvent& event:
-         ambientSounds_.update(state.entities, iteration)) {
-        audio_.playCue(event.cue);
-    }
     bannerQueue_.tick();
     noticeQueue_.observe(state.notices);
 

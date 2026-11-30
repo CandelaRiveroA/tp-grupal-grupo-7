@@ -6,14 +6,11 @@
 #include <string>
 
 #include "core/StartupScreens.h"
-#include "core/ActionSounds.h"
-#include "core/ToolUseSounds.h"
 #include "core/AmbienceMusic.h"
 #include "core/ChatController.h"
-#include "core/SessionSounds.h"
+#include "core/SessionAudio.h"
 #include "core/WindowConfig.h"
 #include "game/ActionResolver.h"
-#include "game/AmbientSoundScheduler.h"
 #include "game/AmbienceDirector.h"
 #include "game/CommunityBoardResolver.h"
 #include "game/CommunityPopupState.h"
@@ -26,7 +23,6 @@
 #include "game/FurnitureOrientation.h"
 #include "game/StructureSelection.h"
 #include "game/FarmSelection.h"
-#include "game/FootstepCue.h"
 #include "game/FractionStat.h"
 #include "game/InputCommand.h"
 #include "game/ObjectPicker.h"
@@ -37,7 +33,6 @@
 #include "game/PropAnimator.h"
 #include "game/PopupState.h"
 #include "game/GiftThanks.h"
-#include "game/ResourceAudioCue.h"
 #include "game/SettingsState.h"
 #include "game/SceneTransition.h"
 #include "game/SceneSnapshot.h"
@@ -364,12 +359,7 @@ private:
     StartupScreens screens_;
     game::SceneSnapshot sceneSnapshot_;
     game::ViewMotion motion_;
-    game::FootstepCue footstepCue_;
-    ToolUseSounds toolUseSounds_;
-    ActionSounds actionSounds_;
-    game::ResourceAudioCue resourceAudioCue_;
-    game::AmbientSoundScheduler ambientSounds_;
-    SessionSounds sessionSounds_;
+    SessionAudio sessionAudio_;
     game::FarmSelection farmSelection_;
     game::EnterSelection enterSelection_;
     // De dónde sale la capa frontal -> quién la pinta (tabla, no switch).
@@ -473,14 +463,9 @@ private:
     game::VictoryPopupState victoryPopup_;
     sdl::VictoryPopupPainter victoryPopupPainter_;
 
-    // Sonido por cada evento de recurso confirmado. Es dato: se arma una
-    // vez en el constructor, no por frame.
-    std::map<game::ResourceAudioEvent, sdl::SoundId> resourceSounds_;
+    // Sonido del cofre al abrirse y cerrarse. Es dato: se arma una vez en
+    // el constructor, no por frame.
     std::map<game::PropMotion, sdl::SoundId> propSounds_;
-
-    // Sonido de cada comando de input que lo tiene (hoy ESC: abrir/cerrar
-    // la configuración y cerrar el chat). Sumar uno = una fila.
-    std::map<game::InputCommand::Kind, sdl::SoundId> commandSounds_;
 
     const world::AmbienceCatalog& ambienceCatalog_;
     core::AmbienceMusic& music_;

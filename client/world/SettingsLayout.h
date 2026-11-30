@@ -152,8 +152,7 @@ struct SettingsLayout {
 private:
     bool contains(const PixelBox& box, const PixelPoint& point) const;
 
-    VolumeRowBoxes volumeRowBoxes(const VolumeRow& row, const PixelBox& band,
-                                  int innerRight) const;
+    VolumeRowBoxes volumeRowBoxes(const VolumeRow& row, const PixelBox& band, int innerRight) const;
 };
 
 }  // namespace world

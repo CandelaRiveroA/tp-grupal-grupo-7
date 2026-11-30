@@ -11,21 +11,21 @@ namespace game {
 // abierto.
 class CommunityPopupState {
 public:
-	void open();
-	void close();
-	bool isOpen() const;
+    void open();
+    void close();
+    bool isOpen() const;
 
-	void openHelp();
-	void closeHelp();
-	bool isHelpOpen() const;
+    void openHelp();
+    void closeHelp();
+    bool isHelpOpen() const;
 
-	std::size_t pageIndex(std::size_t pageCount) const;
-	void nextPage(std::size_t pageCount);
-	void prevPage(std::size_t pageCount);
+    std::size_t pageIndex(std::size_t pageCount) const;
+    void nextPage(std::size_t pageCount);
+    void prevPage(std::size_t pageCount);
 
 private:
-	PagedModalState pages_;
-	bool helpOpen_ = false;
+    PagedModalState pages_;
+    bool helpOpen_ = false;
 };
 
 }  // namespace game

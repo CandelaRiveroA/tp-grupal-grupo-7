@@ -13,20 +13,16 @@ class Viewport;
 // solo pinta cada una con la hoja cacheada, ya en pantalla.
 class TileLayerPainter {
 public:
-	explicit TileLayerPainter(SheetCache& sheets);
+    explicit TileLayerPainter(SheetCache& sheets);
 
-	void draw(const world::SceneDescription& scene,
-		  const world::ScenePixelMapper& mapper,
-		  const Viewport& viewport,
-		  world::LayerPass pass = world::LayerPass::Background);
+    void draw(const world::SceneDescription& scene, const world::ScenePixelMapper& mapper,
+              const Viewport& viewport, world::LayerPass pass = world::LayerPass::Background);
 
 private:
-	void drawLayer(const world::TileLayer& layer,
-		       const world::SceneDescription& scene,
-		       const world::ScenePixelMapper& mapper,
-		       const Viewport& viewport);
+    void drawLayer(const world::TileLayer& layer, const world::SceneDescription& scene,
+                   const world::ScenePixelMapper& mapper, const Viewport& viewport);
 
-	SheetCache& sheets_;
+    SheetCache& sheets_;
 };
 
 }  // namespace sdl

@@ -33,8 +33,7 @@ public:
     // slotCount: cuántos slots tiene el inventario (para validar la
     // selección). Lo pasa quien construye desde los datos del layout
     // (InventoryLayout::count).
-    PlayerController(game::GameClient& client, const world::MoveCadence& cadence,
-                     int slotCount);
+    PlayerController(game::GameClient& client, const world::MoveCadence& cadence, int slotCount);
 
     // Procesa un tick: primero el movimiento sostenido (un paso por
     // cadencia) y después las intenciones one-shot en orden de pulsación.
@@ -51,8 +50,7 @@ public:
     // un eje): lo válido es apuntar donde se golpea. La dirección de la
     // intención la resuelve acá; la fuente de estado decide si se puede
     // (mañana el servidor validará la celda exacta).
-    void useToward(const world::GridCell& target,
-                   const std::optional<world::Direction>& pressed);
+    void useToward(const world::GridCell& target, const std::optional<world::Direction>& pressed);
 
     // Auto-caminata: camina hasta la celda destino con los MISMOS pasos
     // que la caminata manual (un comando de movimiento por cadencia).
@@ -88,8 +86,7 @@ private:
 
     using WalkHandler = std::function<void()>;
     using CommandHandler =
-            std::function<void(const game::InputCommand&,
-                               const std::optional<world::Direction>&)>;
+            std::function<void(const game::InputCommand&, const std::optional<world::Direction>&)>;
 
     // Celda alrededor del jugador -> dirección que la enfrenta. Tabla, no
     // switch (convención §4): lo que no está acá está fuera de alcance.

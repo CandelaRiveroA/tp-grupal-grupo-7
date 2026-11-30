@@ -1,7 +1,7 @@
 #pragma once
 
-#include "world/DigitCatalog.h"
 #include "world/ConfigLoader.h"
+#include "world/DigitCatalog.h"
 #include "world/DigitTomlReader.h"
 
 namespace world {

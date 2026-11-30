@@ -66,9 +66,9 @@ void ObtainedBannerHud::drawBox(const world::SheetCell& cell, const world::Pixel
 
 void ObtainedBannerHud::draw(const std::vector<game::ActiveBanner>& banners) {
     const int side = panelSide();
-    const world::ObtainedBannerLayout layout(context_.width(), context_.height(), side, render::kObtainedBannerMarginX,
-                                             catalog_.stackGap, catalog_.iconMargin,
-                                             catalog_.iconOffsetX, catalog_.iconOffsetY);
+    const world::ObtainedBannerLayout layout(
+            context_.width(), context_.height(), side, render::kObtainedBannerMarginX,
+            catalog_.stackGap, catalog_.iconMargin, catalog_.iconOffsetX, catalog_.iconOffsetY);
 
     for (const game::ActiveBanner& banner: banners) {
         const world::SpriteVisual* iconVisual = catalog_.find(banner.contentId);
@@ -79,19 +79,16 @@ void ObtainedBannerHud::draw(const std::vector<game::ActiveBanner>& banners) {
         drawPanel(panel.x, panel.y, panel.width);
 
         const world::BannerBox icon = layout.iconBox(panel);
-        SpriteSheet& iconSheet =
-                iconSheets_.sheetOf(iconVisual->sheetImage, iconVisual->cellWidth, iconVisual->cellHeight);
+        SpriteSheet& iconSheet = iconSheets_.sheetOf(iconVisual->sheetImage, iconVisual->cellWidth,
+                                                     iconVisual->cellHeight);
         // Si el icono declara `drawn` se dibuja a ese tamaño, centrado en
         // la caja; si no, llena la caja entera (los minerales, por
         // ejemplo, se estiran a ella).
-        const int drawW = iconVisual->drawnWidth > 0 ? iconVisual->displayWidth()
-                                                     : icon.width;
-        const int drawH = iconVisual->drawnHeight > 0 ? iconVisual->displayHeight()
-                                                      : icon.height;
+        const int drawW = iconVisual->drawnWidth > 0 ? iconVisual->displayWidth() : icon.width;
+        const int drawH = iconVisual->drawnHeight > 0 ? iconVisual->displayHeight() : icon.height;
         iconSheet.draw(iconVisual->col, iconVisual->row,
                        SDL2pp::Rect(icon.x + (icon.width - drawW) / 2,
-                                    icon.y + (icon.height - drawH) / 2, drawW,
-                                    drawH));
+                                    icon.y + (icon.height - drawH) / 2, drawW, drawH));
     }
 }
 

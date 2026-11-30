@@ -1,5 +1,7 @@
 #include "game/WireTranslator.h"
 
+#include <utility>
+
 namespace game {
 
 WireTranslator::WireTranslator():

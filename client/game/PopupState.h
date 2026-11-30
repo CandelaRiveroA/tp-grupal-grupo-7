@@ -46,8 +46,7 @@ public:
     // durmientes no hay popup; quien ya votó —o está muerto, que el
     // server da por aceptado y no puede levantarse— ve el avance; el
     // resto, la pregunta.
-    void showSleepState(int sleeping, int total, bool voted,
-                        bool localDied);
+    void showSleepState(int sleeping, int total, bool voted, bool localDied);
 
     // ¿El avance ofrece el botón de cancelar? Un muerto espera sin
     // cancelar: PlaySession lo apaga con este flag (lo leen el pintor,

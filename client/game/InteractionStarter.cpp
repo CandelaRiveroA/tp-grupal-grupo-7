@@ -1,5 +1,6 @@
 #include "game/InteractionStarter.h"
 
+#include <algorithm>
 #include <cstdlib>
 
 #include "game/GameConstants.h"
@@ -96,12 +97,14 @@ void InteractionStarter::startPickup() {
                     return;
                 }
             }
-            for (const ViewCrop& crop: world_.crops) {
-                if (crop.interactive && crop.cellX == cellX && crop.cellY == cellY) {
-                    // los cultivos no usan targetId
-                    startPickupAt(self, crop.cropId, cellX, cellY, -1);
-                    return;
-                }
+            const auto crop = std::find_if(
+                    world_.crops.begin(), world_.crops.end(), [cellX, cellY](const ViewCrop& c) {
+                        return c.interactive && c.cellX == cellX && c.cellY == cellY;
+                    });
+            if (crop != world_.crops.end()) {
+                // los cultivos no usan targetId
+                startPickupAt(self, crop->cropId, cellX, cellY, -1);
+                return;
             }
         }
     }

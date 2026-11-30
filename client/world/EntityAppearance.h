@@ -6,11 +6,11 @@
 namespace world {
 
 struct EntityAppearance {
-	const Pose* pose;
-	bool mirrored;
-	// La acción resuelta: de ahí sale su hoja propia (si la declara) y
-	// su escala. El render la consulta para elegir la hoja correcta.
-	const ActionData* action;
+    const Pose* pose;
+    bool mirrored;
+    // La acción resuelta: de ahí sale su hoja propia (si la declara) y
+    // su escala. El render la consulta para elegir la hoja correcta.
+    const ActionData* action;
 };
 
 // Resuelve la apariencia de una criatura a partir de sus datos: dado el
@@ -19,19 +19,16 @@ struct EntityAppearance {
 // Separa la lógica de animación de CreatureData (datos puros).
 class AppearanceResolver {
 public:
-	explicit AppearanceResolver(const CreatureData& creature);
+    explicit AppearanceResolver(const CreatureData& creature);
 
-	int frameIndexFor(Direction facing, ActionKind action,
-			  int animationTick) const;
+    int frameIndexFor(Direction facing, ActionKind action, int animationTick) const;
 
-	EntityAppearance appearanceFor(Direction facing, ActionKind action,
-				       int animationTick) const;
+    EntityAppearance appearanceFor(Direction facing, ActionKind action, int animationTick) const;
 
 private:
-	const ActionData& actionData(Direction facing,
-				     ActionKind action) const;
+    const ActionData& actionData(Direction facing, ActionKind action) const;
 
-	const CreatureData& creature_;
+    const CreatureData& creature_;
 };
 
-}
+}  // namespace world

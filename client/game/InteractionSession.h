@@ -17,34 +17,33 @@ namespace game {
 // animación (contrato §10), así ventana y animación no se desfasan.
 class InteractionSession {
 public:
-	// Abre la ventana sobre el objetivo, mirándolo desde la celda del
-	// jugador. Duración = cycles × los datos de la acción (mínimo 1).
-	void start(const InteractionTarget& target, int playerCellX,
-		   int playerCellY, const world::CreatureData& creature);
+    // Abre la ventana sobre el objetivo, mirándolo desde la celda del
+    // jugador. Duración = cycles × los datos de la acción (mínimo 1).
+    void start(const InteractionTarget& target, int playerCellX, int playerCellY,
+               const world::CreatureData& creature);
 
-	bool active() const;
+    bool active() const;
 
-	// Avanza un tick. Devuelve true solo en el tick en que la ventana
-	// se cierra.
-	bool advance();
+    // Avanza un tick. Devuelve true solo en el tick en que la ventana
+    // se cierra.
+    bool advance();
 
-	const InteractionTarget& target() const;
+    const InteractionTarget& target() const;
 
-	// Presentación: la acción/facing/en-manos del jugador mientras
-	// dura; al terminar el facing se mantiene hasta que el jugador
-	// haga otra cosa.
-	void mergePlayer(ViewEntity& player);
+    // Presentación: la acción/facing/en-manos del jugador mientras
+    // dura; al terminar el facing se mantiene hasta que el jugador
+    // haga otra cosa.
+    void mergePlayer(ViewEntity& player);
 
 private:
-	// Dirección dominante desde una celda hacia otra (mirar al
-	// objetivo).
-	world::Direction facingToward(int fromX, int fromY, int toX,
-				      int toY) const;
+    // Dirección dominante desde una celda hacia otra (mirar al
+    // objetivo).
+    world::Direction facingToward(int fromX, int fromY, int toX, int toY) const;
 
-	InteractionTarget target_;
-	world::Direction facing_ = world::Direction::Front;
-	int ticksRemaining_ = 0;
-	bool facingOverride_ = false;
+    InteractionTarget target_;
+    world::Direction facing_ = world::Direction::Front;
+    int ticksRemaining_ = 0;
+    bool facingOverride_ = false;
 };
 
 }  // namespace game

@@ -33,14 +33,14 @@ constexpr int kObtainedBannerMarginX = 12;
 // no reglas que el jugador pueda cambiar.
 constexpr int kSkinTones = 3;
 constexpr std::array<std::array<std::uint8_t, 3>, 3> kSleeveMarkers = {{
-	{{74, 12, 6}},
-	{{112, 23, 24}},
-	{{142, 31, 12}},
+        {{74, 12, 6}},
+        {{112, 23, 24}},
+        {{142, 31, 12}},
 }};
 constexpr int kSleeveSampleX = 0;
 // Tonos de la manga muestreados de la camisa, en el orden de los testigos:
 // oscuro, medio y claro.
 constexpr std::array<int, 3> kSleeveSampleY = {{0, 3, 1}};
 
-}
-}
+}  // namespace render
+}  // namespace sdl

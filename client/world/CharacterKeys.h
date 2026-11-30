@@ -5,8 +5,7 @@
 namespace world {
 
 // Claves de characters.toml y enemies.toml (CharacterTomlReader).
-constexpr std::array<const char*, 4> kCharacterDirectionKeys = {
-	"front", "back", "left", "right"};
+constexpr std::array<const char*, 4> kCharacterDirectionKeys = {"front", "back", "left", "right"};
 // Claves del TOML (datos, no lógica; sección 1 del contrato).
 constexpr const char* kCharacterFrames = "frames";
 constexpr const char* kCharacterFramesFrom = "frames_from";
@@ -39,9 +38,8 @@ constexpr const char* kCharacterSide = "side";
 constexpr const char* kCharacterBack = "back";
 constexpr const char* kCharacterAnchor = "anchor";
 constexpr std::array<const char*, 3> kCharacterAppearanceSideKeys = {
-	kCharacterFront, kCharacterSide, kCharacterBack};
+        kCharacterFront, kCharacterSide, kCharacterBack};
 // Anclas de dibujo de una capa, en el orden del enum AppearanceAnchor.
-constexpr std::array<const char*, 3> kCharacterAppearanceAnchorKeys = {
-	"body", "head", "feet"};
+constexpr std::array<const char*, 3> kCharacterAppearanceAnchorKeys = {"body", "head", "feet"};
 
 }  // namespace world

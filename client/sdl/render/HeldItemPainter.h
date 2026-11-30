@@ -1,8 +1,8 @@
 #pragma once
 
-#include <SDL2pp/SDL2pp.hh>
-
 #include <string>
+
+#include <SDL2pp/SDL2pp.hh>
 
 #include "world/CharacterCatalog.h"
 #include "world/CreatureCatalog.h"
@@ -23,19 +23,18 @@ class SheetCache;
 // decide qué dibujar ni cuándo: eso lo resolvió game::ActionResolver.
 class HeldItemPainter {
 public:
-	HeldItemPainter(SheetCache& sheets,
-			const world::ContentCatalog& content,
-			const world::CharacterCatalog& characters);
+    HeldItemPainter(SheetCache& sheets, const world::ContentCatalog& content,
+                    const world::CharacterCatalog& characters);
 
-	// Dibuja el contenido `contentId` sobre la cabeza de la entidad.
-	// No hace nada si el contenido no tiene visual.
-	void draw(const std::string& contentId, world::CreatureKind kind,
-		  const SDL2pp::Rect& drawBox) const;
+    // Dibuja el contenido `contentId` sobre la cabeza de la entidad.
+    // No hace nada si el contenido no tiene visual.
+    void draw(const std::string& contentId, world::CreatureKind kind,
+              const SDL2pp::Rect& drawBox) const;
 
 private:
-	SheetCache& sheets_;
-	const world::ContentCatalog& content_;
-	const world::CharacterCatalog& characters_;
+    SheetCache& sheets_;
+    const world::ContentCatalog& content_;
+    const world::CharacterCatalog& characters_;
 };
 
-}
+}  // namespace sdl

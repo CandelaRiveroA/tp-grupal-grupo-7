@@ -11,7 +11,7 @@ namespace sdl {
 class SdlContext;
 class SheetCache;
 class TextRenderer;
-}
+}  // namespace sdl
 
 namespace sdl {
 
@@ -22,29 +22,27 @@ namespace sdl {
 // SettingsLayout (las mismas que usa el click).
 class SettingsPainter {
 public:
-	SettingsPainter(SdlContext& context, SheetCache& sheets, TextRenderer& text,
-			ButtonPainter& buttons, DigitPainter& digits,
-			const world::SettingsLayout& layout);
+    SettingsPainter(SdlContext& context, SheetCache& sheets, TextRenderer& text,
+                    ButtonPainter& buttons, DigitPainter& digits,
+                    const world::SettingsLayout& layout);
 
-	void draw(const game::SettingsState& state, const world::PixelBox& panel);
+    void draw(const game::SettingsState& state, const world::PixelBox& panel);
 
 private:
-	void drawMultiplayer(const game::SettingsState& state,
-			     const world::SettingsBoxes& boxes);
-	void drawLeave(const world::SettingsBoxes& boxes);
-	void drawVolumeRow(const game::SettingsState& state,
-			   const world::VolumeRow& row,
-			   const world::VolumeRowBoxes& boxes);
+    void drawMultiplayer(const game::SettingsState& state, const world::SettingsBoxes& boxes);
+    void drawLeave(const world::SettingsBoxes& boxes);
+    void drawVolumeRow(const game::SettingsState& state, const world::VolumeRow& row,
+                       const world::VolumeRowBoxes& boxes);
 
-	SdlContext& context_;
-	TextRenderer& text_;
-	ButtonPainter& buttons_;
-	DigitPainter& digits_;
-	const world::SettingsLayout& layout_;
-	SpriteSheet& tabSheet_;
-	SpriteSheet& knobSheet_;
-	SpriteSheet& iconSheet_;
-	SpriteSheet& mutedIconSheet_;
+    SdlContext& context_;
+    TextRenderer& text_;
+    ButtonPainter& buttons_;
+    DigitPainter& digits_;
+    const world::SettingsLayout& layout_;
+    SpriteSheet& tabSheet_;
+    SpriteSheet& knobSheet_;
+    SpriteSheet& iconSheet_;
+    SpriteSheet& mutedIconSheet_;
 };
 
 }  // namespace sdl

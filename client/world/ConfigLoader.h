@@ -15,23 +15,23 @@ namespace world {
 template <typename Reader>
 class ConfigLoader {
 public:
-	auto loadFromFile(const std::string& path) const {
-		return load(path, tomlcfg::TomlDocument::Source::File);
-	}
+    auto loadFromFile(const std::string& path) const {
+        return load(path, tomlcfg::TomlDocument::Source::File);
+    }
 
-	auto loadFromString(const std::string& toml) const {
-		return load(toml, tomlcfg::TomlDocument::Source::Text);
-	}
+    auto loadFromString(const std::string& toml) const {
+        return load(toml, tomlcfg::TomlDocument::Source::Text);
+    }
 
 private:
-	auto load(const std::string& source, const tomlcfg::TomlDocument::Source kind) const {
-		try {
-			const tomlcfg::TomlDocument doc(source, kind);
-			return Reader(doc).read();
-		} catch (const tomlcfg::TomlError& error) {
-			throw ConfigError(error);
-		}
-	}
+    auto load(const std::string& source, const tomlcfg::TomlDocument::Source kind) const {
+        try {
+            const tomlcfg::TomlDocument doc(source, kind);
+            return Reader(doc).read();
+        } catch (const tomlcfg::TomlError& error) {
+            throw ConfigError(error);
+        }
+    }
 };
 
 }  // namespace world

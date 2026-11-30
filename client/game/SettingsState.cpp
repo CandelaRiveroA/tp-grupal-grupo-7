@@ -60,7 +60,10 @@ void SettingsState::endDrag() { dragging_.reset(); }
 
 const std::optional<world::SoundCategory>& SettingsState::dragging() const { return dragging_; }
 
-void SettingsState::requestQr() { if (multiplayer_) qrRequested_ = true; }
+void SettingsState::requestQr() {
+    if (multiplayer_)
+        qrRequested_ = true;
+}
 
 bool SettingsState::takeQrRequest() {
     const bool requested = qrRequested_;
@@ -76,7 +79,9 @@ bool SettingsState::takeLeaveRequest() {
     return requested;
 }
 
-void SettingsState::setQrCode(const std::string& code) { qrCode_ = multiplayer_ ? code : std::string{}; }
+void SettingsState::setQrCode(const std::string& code) {
+    qrCode_ = multiplayer_ ? code : std::string{};
+}
 
 const std::string& SettingsState::qrCode() const { return qrCode_; }
 

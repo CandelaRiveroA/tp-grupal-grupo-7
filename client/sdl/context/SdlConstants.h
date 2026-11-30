@@ -12,4 +12,4 @@ constexpr const char* kLogErrorPrefix = "[SDL][ERROR] ";
 
 enum class Flip { None, Horizontal };
 
-}
+}  // namespace sdl

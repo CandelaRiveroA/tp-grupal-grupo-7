@@ -12,29 +12,28 @@ namespace sdl {
 // el renderer. El cálculo de encuadre vive en CameraZoom.
 class Camera {
 public:
-	Camera(const world::PixelRect& worldBounds, int viewportWidth,
-	       int viewportHeight);
+    Camera(const world::PixelRect& worldBounds, int viewportWidth, int viewportHeight);
 
-	// Nuevos bounds del mundo (al cambiar de escena): recalcula el zoom y
-	// reencuadra. El viewport conserva su tamaño de pantalla.
-	void setWorldBounds(const world::PixelRect& worldBounds);
+    // Nuevos bounds del mundo (al cambiar de escena): recalcula el zoom y
+    // reencuadra. El viewport conserva su tamaño de pantalla.
+    void setWorldBounds(const world::PixelRect& worldBounds);
 
-	void follow(const world::PixelRect& target);
+    void follow(const world::PixelRect& target);
 
-	const Viewport& viewport() const;
+    const Viewport& viewport() const;
 
-	int offsetX() const;
-	int offsetY() const;
+    int offsetX() const;
+    int offsetY() const;
 
 private:
-	// Encuadra sin target (al construir o cambiar de escena): centra si el
-	// mundo entra; si no, arranca en el origen del mundo.
-	void resetFraming();
+    // Encuadra sin target (al construir o cambiar de escena): centra si el
+    // mundo entra; si no, arranca en el origen del mundo.
+    void resetFraming();
 
-	world::PixelRect worldBounds_;
-	CameraZoom framing_;
-	double zoom_;
-	Viewport viewport_;
+    world::PixelRect worldBounds_;
+    CameraZoom framing_;
+    double zoom_;
+    Viewport viewport_;
 };
 
 }  // namespace sdl

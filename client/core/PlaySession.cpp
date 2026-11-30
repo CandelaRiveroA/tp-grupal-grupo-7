@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <utility>
 #include <vector>
 
 #include "core/Constants.h"
@@ -13,8 +14,8 @@
 #include "game/AreaProximity.h"
 #include "game/GameClient.h"
 #include "game/GameConstants.h"
-#include "game/SlotStacker.h"
 #include "game/LocalWorldView.h"
+#include "game/SlotStacker.h"
 #include "game/ViewDecorator.h"
 #include "sdl/log/Logger.h"
 #include "sdl/loop/GameLoop.h"
@@ -32,10 +33,8 @@ namespace core {
 
 PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scenario,
                          game::GameClient& gameClient, const ClientAssets& assets,
-                         core::AmbienceMusic& music,
-                         const std::string& worldPath,
-                         std::string initialSceneId,
-                         const std::string& minimapDir):
+                         core::AmbienceMusic& music, const std::string& worldPath,
+                         std::string initialSceneId, const std::string& minimapDir):
         sources_(std::string(), worldPath, core::assetPath(core::kOverlayFile)),
         sceneSwitcher_(sources_.byPriority(), std::move(initialSceneId), scenario.scene()),
         gameClient_(gameClient),
@@ -50,13 +49,14 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         camera_(world::ScenePixelMapper(scenario.scene().cellPixelSize)
                         .worldBounds(scenario.scene().grid),
                 sdlContext_.width(), sdlContext_.height()),
-        renderer_(sdlContext_, assets.characters, assets.toolOverlay, assets.resources, inventory_.content,
-                  farm_.ground(), farm_.crops(), assets.palettes),
+        renderer_(sdlContext_, assets.characters, assets.toolOverlay, assets.resources,
+                  inventory_.content, farm_.ground(), farm_.crops(), assets.palettes),
         digitPainter_(sdlContext_, assets.digits),
         textRenderer_(sdlContext_, assets.font),
         panel_(sdlContext_, inventory_),
         inventoryHud_(sdlContext_, inventory_, panel_, digitPainter_, textRenderer_),
-        hud_(sdlContext_, textRenderer_, inventoryHud_, inventory_, assets.banner, assets.notice, assets.hudOverlays),
+        hud_(sdlContext_, textRenderer_, inventoryHud_, inventory_, assets.banner, assets.notice,
+             assets.hudOverlays),
         lightingPainter_(sdlContext_, textRenderer_, assets.lighting),
         nightLight_(assets.unlitMaps),
         input_(inventory_.count),
@@ -86,8 +86,8 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         chat_(input_, sdlContext_, textRenderer_, gameClient, assets.chat),
         worldMap_(sdlContext_, panel_, textRenderer_, renderer_.appearancePainter(),
                   assets.worldMap, minimapDir),
-        victory_(sdlContext_, panel_, textRenderer_, renderer_.appearancePainter(),
-                 assets.victory, sessionAudio_),
+        victory_(sdlContext_, panel_, textRenderer_, renderer_.appearancePainter(), assets.victory,
+                 sessionAudio_),
         settings_(sdlContext_, panel_, renderer_.sheets(), textRenderer_, buttonPainter_,
                   digitPainter_, assets.settings, inventory_, audioMixer_, input_),
         community_(sdlContext_, panel_, textRenderer_, renderer_.sheets(), inventory_.content,
@@ -99,8 +99,8 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         npc_(sdlContext_, panel_, textRenderer_, renderer_.sheets()),
         sleep_(sdlContext_, panel_, textRenderer_, inventory_, promptLayout_, buttonPainter_,
                input_, gameClient, player_, popups_),
-        targeting_(sceneSwitcher_, npcCatalog_, npcPlacements_, enterSelection_, structureSelection_,
-                   picker_, motion_, furnitureGeometry_, player_),
+        targeting_(sceneSwitcher_, npcCatalog_, npcPlacements_, enterSelection_,
+                   structureSelection_, picker_, motion_, furnitureGeometry_, player_),
         propInteraction_(props_, npcCatalog_, gameClient, sessionAudio_),
         structureRunner_(player_, npcCatalog_, npc_, community_, popups_, sleep_),
         clickRouter_(player_, placement_, orientation_, npc_, marketCatalog_, enterSelection_,
@@ -258,9 +258,8 @@ void PlaySession::tick(int iteration) {
             sleep_.draw();
             const world::PixelPoint mouse{input_.mousePosition().x, input_.mousePosition().y};
             cursorPainter_.draw(cursorCatalog_,
-                                sleep_.overOk(mouse) ?
-                                        world::CursorKind::Interactive :
-                                        world::CursorKind::Normal,
+                                sleep_.overOk(mouse) ? world::CursorKind::Interactive :
+                                                       world::CursorKind::Normal,
                                 input_.mousePosition());
         }
         sdlContext_.present();
@@ -324,10 +323,8 @@ void PlaySession::tick(int iteration) {
     // Mientras el popup es modal no hay input manual: la auto-caminata
     // en curso (el "meterse") termina su paso y después el personaje
     // queda quieto hasta que se responda.
-    const game::PlayerEvents events =
-            player_.tick(iteration,
-                         sleep_.modal() || isWorldBlocked() ? std::nullopt : pressed,
-                         playerCommands);
+    const game::PlayerEvents events = player_.tick(
+            iteration, sleep_.modal() || isWorldBlocked() ? std::nullopt : pressed, playerCommands);
     if (events.toolSwitched) {
         audio_.play(sdl::SoundId::ToolSwitch);
     }
@@ -374,11 +371,10 @@ void PlaySession::tick(int iteration) {
     // Nombres bajo los pies: siguen a la cámara pero van después de la luz
     // nocturna, así no se oscurecen.
     drawNameplates(presentation, iteration);
-    const bool trashHovered =
-            !sleep_.modal() && !isWorldBlocked() &&
-            inventory_.isOverTrash(
-                    sdlContext_.width(), sdlContext_.height(),
-                    world::PixelPoint{input_.mousePosition().x, input_.mousePosition().y});
+    const bool trashHovered = !sleep_.modal() && !isWorldBlocked() &&
+                              inventory_.isOverTrash(sdlContext_.width(), sdlContext_.height(),
+                                                     world::PixelPoint{input_.mousePosition().x,
+                                                                       input_.mousePosition().y});
     hud_.draw(state, player_.activeSlot(), trashHovered, dayPhase_.clockValues());
     sleep_.draw();
     popups_.update(modalFrame);
@@ -422,9 +418,9 @@ void PlaySession::tick(int iteration) {
 
     // El puntero: mientras hay un popup el mundo está bloqueado y solo es
     // apretable lo del popup; fuera de él, lo que haya bajo el cursor.
-    const world::CursorKind cursorKind = cursorResolver_.resolve(CursorProbe{
-            world::PixelPoint{input_.mousePosition().x, input_.mousePosition().y}, worldCursor,
-            target, modalFrame, npcCells});
+    const world::CursorKind cursorKind = cursorResolver_.resolve(
+            CursorProbe{world::PixelPoint{input_.mousePosition().x, input_.mousePosition().y},
+                        worldCursor, target, modalFrame, npcCells});
     cursorPainter_.draw(cursorCatalog_, cursorKind, input_.mousePosition());
     sdlContext_.present();
 }
@@ -434,8 +430,9 @@ game::LocalWorldView PlaySession::presentationView(const game::LocalWorldView& v
     // primero la pose de "meterse" (EnterSelection) y encima el
     // agradecimiento del regalo recibido por red.
     game::LocalWorldView display = view;
-    for (const game::ViewDecorator* decorator: {static_cast<const game::ViewDecorator*>(&enterSelection_),
-                                                 static_cast<const game::ViewDecorator*>(&giftThanks_)}) {
+    for (const game::ViewDecorator* decorator:
+         {static_cast<const game::ViewDecorator*>(&enterSelection_),
+          static_cast<const game::ViewDecorator*>(&giftThanks_)}) {
         decorator->decorate(display);
     }
     return display;
@@ -539,7 +536,8 @@ void PlaySession::toggleSettings() {
 }
 
 void PlaySession::drawNightLight() {
-    lightingPainter_.draw({}, nightLight_.intensityAt(sceneSwitcher_.id(), dayPhase_.nightFactor()));
+    lightingPainter_.draw({},
+                          nightLight_.intensityAt(sceneSwitcher_.id(), dayPhase_.nightFactor()));
 }
 
 void PlaySession::syncContainers(const game::LocalWorldView& view, const int iteration) {
@@ -550,7 +548,8 @@ void PlaySession::syncContainers(const game::LocalWorldView& view, const int ite
 void PlaySession::openMarketFromView(const game::LocalWorldView& view) {
     // El catálogo que pide la fuente de estado. Abre el popup (cerrando el de
     // un NPC si lo hubiera) y reemplaza la oferta abierta si es de otro
-    // comerciante. Se ignora con un popup modal, el mapa abierto o si no se puede interactuar con el mercader.
+    // comerciante. Se ignora con un popup modal, el mapa abierto o si no se puede interactuar con
+    // el mercader.
     if (!view.marketOffer.has_value() || sleep_.modal() || worldMap_.isOpen() ||
         community_.isOpen() || settings_.isOpen() || victory_.isOpen() ||
         !targeting_.canInteractWithMerchant(view.marketOffer->merchantId, view)) {
@@ -567,8 +566,8 @@ void PlaySession::updateCamera(const game::LocalWorldView& view, const game::Vie
     if (view.entities.empty()) {
         return;
     }
-    camera_.follow(motion.drawBoxFor(*view.localPlayer(),
-                                     game::kLocalPlayerIndex, iteration, scene().cellPixelSize));
+    camera_.follow(motion.drawBoxFor(*view.localPlayer(), game::kLocalPlayerIndex, iteration,
+                                     scene().cellPixelSize));
 }
 
 void PlaySession::handleGrabs(const game::LocalWorldView& view, const int iteration) {
@@ -582,14 +581,12 @@ void PlaySession::handleGrabs(const game::LocalWorldView& view, const int iterat
         const game::PickTarget target = targeting_.pick(worldClick, view, iteration);
         if (targeting_.isGrabbable(target, view)) {
             const game::ViewFurniture& piece = view.placedFurniture[target.index];
-            gameClient_.requestGrab(game::FurnitureGrab{
-                    piece.contentId, world::GridCell{piece.cellX, piece.cellY}});
+            gameClient_.requestGrab(game::FurnitureGrab{piece.contentId,
+                                                        world::GridCell{piece.cellX, piece.cellY}});
         }
     }
 }
 
-void PlaySession::toggleWorldMap() {
-    worldMap_.toggle(sceneSwitcher_.id());
-}
+void PlaySession::toggleWorldMap() { worldMap_.toggle(sceneSwitcher_.id()); }
 
 }  // namespace core

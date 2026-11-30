@@ -25,8 +25,7 @@ public:
     // paneles. iconMargin: margen interior del icono. iconOffsetX/Y: ajuste
     // fino del icono para compensar el aire de su celda.
     ObtainedBannerLayout(int windowWidth, int windowHeight, int panelSide, int marginX,
-                         int stackGap, int iconMargin, int iconOffsetX = 0,
-                         int iconOffsetY = 0);
+                         int stackGap, int iconMargin, int iconOffsetX = 0, int iconOffsetY = 0);
 
     // Caja del panel para un cartel en la posición stackIndex de la pila.
     BannerBox panelBox(int stackIndex) const;

@@ -22,8 +22,8 @@ public:
 
     // drawn: rectángulo dibujado de la entidad (px de mundo, el de
     // ViewMotion::drawBoxFor). hour: hora cruda del reloj del juego.
-    void draw(const std::string& name, const world::PixelRect& drawn,
-              const Viewport& viewport, int hour);
+    void draw(const std::string& name, const world::PixelRect& drawn, const Viewport& viewport,
+              int hour);
 
 private:
     TextRenderer& text_;

@@ -10,15 +10,15 @@ namespace world {
 // rige, cuánta noche se ve (0.0 día pleno a 1.0 noche plena) y con qué arte
 // (`when` day o night) se dibuja el mapa.
 struct DayStage {
-	TimeOfDay stage;
-	int fromHour;
-	double nightFactor;
-	TimeOfDay look;
+    TimeOfDay stage;
+    int fromHour;
+    double nightFactor;
+    TimeOfDay look;
 };
 
 // Todas las etapas, ordenadas por hora. Solo datos: las usa game::DayPhase.
 struct DayStageTable {
-	std::vector<DayStage> stages;
+    std::vector<DayStage> stages;
 };
 
 }  // namespace world

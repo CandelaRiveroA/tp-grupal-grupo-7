@@ -11,7 +11,7 @@ namespace world {
 // él. Mañana la regla real la valida el servidor; este rasgo es el
 // dato local que hoy usa la pose de "sostener" (game::CarrySelection).
 struct ContentTrait {
-	bool droppable = false;
+    bool droppable = false;
 };
 
 // Tabla contentId -> rasgos. UNA sola búsqueda por contenido, sin
@@ -20,16 +20,16 @@ struct ContentTrait {
 // false (solo lo declarado es soltable).
 class ContentTraits {
 public:
-	// Registra los rasgos de un contenido (pisando los previos).
-	void set(const std::string& contentId, ContentTrait trait);
+    // Registra los rasgos de un contenido (pisando los previos).
+    void set(const std::string& contentId, ContentTrait trait);
 
-	// nullptr si el contenido no declara rasgos.
-	const ContentTrait* find(const std::string& contentId) const;
+    // nullptr si el contenido no declara rasgos.
+    const ContentTrait* find(const std::string& contentId) const;
 
-	bool isDroppable(const std::string& contentId) const;
+    bool isDroppable(const std::string& contentId) const;
 
 private:
-	std::map<std::string, ContentTrait> traits_;
+    std::map<std::string, ContentTrait> traits_;
 };
 
 }  // namespace world

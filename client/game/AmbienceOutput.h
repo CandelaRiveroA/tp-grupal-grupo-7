@@ -15,4 +15,4 @@ public:
     virtual void stopOverlay(const std::string& file) = 0;
 };
 
-}
+}  // namespace game

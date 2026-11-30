@@ -16,25 +16,20 @@ class SdlContext;
 // Compartido entre PagedModalPainter y VictoryPopupPainter.
 class ModalShellPainter {
 public:
-	ModalShellPainter(SdlContext& context, PanelPainter& panel,
-			  const world::ModalShellSpec& spec);
+    ModalShellPainter(SdlContext& context, PanelPainter& panel, const world::ModalShellSpec& spec);
 
-	void drawShell(const world::ModalShellLayout& layout, int screenW,
-		       int screenH);
-	void fillRect(const world::PixelBox& box,
-		      const world::Color& color) const;
-	void drawBorderedBox(const world::PixelBox& box,
-			     const world::Color& fill,
-			     const world::Color& border, int borderPx) const;
-	void drawTexture(SDL2pp::Texture& texture,
-			 const world::PixelBox& box) const;
+    void drawShell(const world::ModalShellLayout& layout, int screenW, int screenH);
+    void fillRect(const world::PixelBox& box, const world::Color& color) const;
+    void drawBorderedBox(const world::PixelBox& box, const world::Color& fill,
+                         const world::Color& border, int borderPx) const;
+    void drawTexture(SDL2pp::Texture& texture, const world::PixelBox& box) const;
 
 private:
-	SDL2pp::Rect toSdlRect(const world::PixelBox& box) const;
+    SDL2pp::Rect toSdlRect(const world::PixelBox& box) const;
 
-	SdlContext& context_;
-	PanelPainter& panel_;
-	world::ModalShellSpec spec_;
+    SdlContext& context_;
+    PanelPainter& panel_;
+    world::ModalShellSpec spec_;
 };
 
 }  // namespace sdl

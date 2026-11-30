@@ -15,32 +15,32 @@ namespace world {
 // por orden de prioridad: gana la primera que conoce el id.
 class SceneSwitcher {
 public:
-	// Las fuentes son PRESTADAS: deben vivir más que el switcher.
-	SceneSwitcher(std::vector<const SceneSource*> sources,
-		      std::string initialId, SceneDescription initialScene);
+    // Las fuentes son PRESTADAS: deben vivir más que el switcher.
+    SceneSwitcher(std::vector<const SceneSource*> sources, std::string initialId,
+                  SceneDescription initialScene);
 
-	const SceneDescription& scene() const;
+    const SceneDescription& scene() const;
 
-	// Id de la escena actual (sala o mapa).
-	const std::string& id() const;
+    // Id de la escena actual (sala o mapa).
+    const std::string& id() const;
 
-	// ¿Alguna fuente conoce esta escena?
-	bool knows(const std::string& id) const;
+    // ¿Alguna fuente conoce esta escena?
+    bool knows(const std::string& id) const;
 
-	// Cambio que pide la fuente de estado (LocalWorldView::mapId): el id
-	// pedido si hay que cambiar de escena, o nada si no pidió ninguna
-	// (vacío), ya es la actual o ninguna fuente la conoce.
-	std::optional<std::string> changeFor(const std::string& requestedId) const;
+    // Cambio que pide la fuente de estado (LocalWorldView::mapId): el id
+    // pedido si hay que cambiar de escena, o nada si no pidió ninguna
+    // (vacío), ya es la actual o ninguna fuente la conoce.
+    std::optional<std::string> changeFor(const std::string& requestedId) const;
 
-	// Carga la escena `id` y la deja como actual. Si ninguna fuente la
-	// conoce lanza ConfigError(MissingStructure, ...) y la actual no
-	// cambia.
-	void switchTo(const std::string& id);
+    // Carga la escena `id` y la deja como actual. Si ninguna fuente la
+    // conoce lanza ConfigError(MissingStructure, ...) y la actual no
+    // cambia.
+    void switchTo(const std::string& id);
 
 private:
-	std::vector<const SceneSource*> sources_;
-	std::string id_;
-	SceneDescription scene_;
+    std::vector<const SceneSource*> sources_;
+    std::string id_;
+    SceneDescription scene_;
 };
 
-}
+}  // namespace world

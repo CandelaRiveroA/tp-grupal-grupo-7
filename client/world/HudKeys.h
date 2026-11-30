@@ -40,4 +40,4 @@ constexpr char kHudTokenClose = '}';
 constexpr char kHudPadChar = '0';
 constexpr char kHudSaturatedChar = '9';
 
-}
+}  // namespace world

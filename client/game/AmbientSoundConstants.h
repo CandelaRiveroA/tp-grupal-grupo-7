@@ -11,4 +11,4 @@ constexpr int kMaxAmbientSoundPeriodTicks = 2700;
 // Semilla fija: el patrón es estable entre ejecuciones y testeable.
 constexpr unsigned int kAmbientSoundSeed = 20261129;
 
-}
+}  // namespace game

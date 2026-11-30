@@ -12,7 +12,7 @@ namespace game {
 // para que quien anima y quien dibuja hablen de lo mismo.
 class FurnitureKey {
 public:
-	std::string of(const ViewFurniture& furniture) const;
+    std::string of(const ViewFurniture& furniture) const;
 };
 
-}
+}  // namespace game

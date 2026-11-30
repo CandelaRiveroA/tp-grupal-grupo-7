@@ -8,7 +8,7 @@
 namespace sdl {
 class SdlContext;
 class Viewport;
-}
+}  // namespace sdl
 
 namespace sdl {
 
@@ -19,17 +19,16 @@ namespace sdl {
 // pasan por el viewport como todo dibujo de mundo (§9/§11).
 class BuildPlacePainter {
 public:
-	explicit BuildPlacePainter(SdlContext& context);
+    explicit BuildPlacePainter(SdlContext& context);
 
-	// Dibuja el marcador del estado sobre la celda. No hace nada si el
-	// estado no tiene bloque cargado.
-	void draw(const world::BuildPlaceCatalog& catalog,
-		  world::BuildPlaceState state, const world::GridCell& cell,
-		  const world::ScenePixelMapper& mapper,
-		  const Viewport& viewport);
+    // Dibuja el marcador del estado sobre la celda. No hace nada si el
+    // estado no tiene bloque cargado.
+    void draw(const world::BuildPlaceCatalog& catalog, world::BuildPlaceState state,
+              const world::GridCell& cell, const world::ScenePixelMapper& mapper,
+              const Viewport& viewport);
 
 private:
-	SheetCache sheets_;
+    SheetCache sheets_;
 };
 
-}
+}  // namespace sdl

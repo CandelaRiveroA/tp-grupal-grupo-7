@@ -1,7 +1,7 @@
 #pragma once
 
-#include "world/GroundCatalog.h"
 #include "world/ConfigLoader.h"
+#include "world/GroundCatalog.h"
 #include "world/GroundTomlReader.h"
 
 namespace world {

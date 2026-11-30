@@ -88,11 +88,12 @@ void PlayerController::useToward(const world::GridCell& target,
         useTool(walkPacer_.lastDirection());
         return;
     }
-    for (const FacingOffset& offset: facingOffsets_) {
-        if (offset.dx == dx && offset.dy == dy) {
-            useTool(offset.direction);
-            return;
-        }
+    const auto match = std::find_if(
+            facingOffsets_.begin(), facingOffsets_.end(),
+            [dx, dy](const FacingOffset& offset) { return offset.dx == dx && offset.dy == dy; });
+    if (match != facingOffsets_.end()) {
+        useTool(match->direction);
+        return;
     }
     // Fuera de las celdas alrededor: el click no dispara nada (lo
     // válido es apuntar donde se golpea; el servidor validará la celda
@@ -107,9 +108,7 @@ void PlayerController::stepWalk() {
     client_.sendCommand(moveCommand_.propose(walkPacer_.lastDirection()));
 }
 
-void PlayerController::walkTo(const world::GridCell& target) {
-    walkTarget_ = target;
-}
+void PlayerController::walkTo(const world::GridCell& target) { walkTarget_ = target; }
 
 std::optional<world::Direction> PlayerController::walkingDirection(
         const std::optional<world::Direction>& pressed) {
@@ -164,8 +163,8 @@ void PlayerController::handleSelectSlot(const game::InputCommand& command) {
     inventorySelector_.select(command.slot, slotCount_);
     if (inventorySelector_.active() != previous) {
         events_.toolSwitched = true;
-        client_.sendCommand(protocol::SelectSlotMessage{
-                static_cast<uint8_t>(inventorySelector_.active())});
+        client_.sendCommand(
+                protocol::SelectSlotMessage{static_cast<uint8_t>(inventorySelector_.active())});
     }
 }
 

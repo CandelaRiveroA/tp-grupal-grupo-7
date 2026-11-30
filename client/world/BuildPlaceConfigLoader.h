@@ -1,8 +1,8 @@
 #pragma once
 
 #include "world/BuildPlaceCatalog.h"
-#include "world/ConfigLoader.h"
 #include "world/BuildPlaceTomlReader.h"
+#include "world/ConfigLoader.h"
 
 namespace world {
 

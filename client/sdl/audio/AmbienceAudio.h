@@ -8,18 +8,18 @@
 
 namespace sdl {
 
-class AmbienceAudio : public game::AmbienceOutput {
+class AmbienceAudio: public game::AmbienceOutput {
 public:
-	AmbienceAudio(core::AmbienceMusic& music, AudioPlayer& effects);
+    AmbienceAudio(core::AmbienceMusic& music, AudioPlayer& effects);
 
-	void playMusic(const std::string& file) override;
-	void stopMusic() override;
-	void startOverlay(const std::string& file) override;
-	void stopOverlay(const std::string& file) override;
+    void playMusic(const std::string& file) override;
+    void stopMusic() override;
+    void startOverlay(const std::string& file) override;
+    void stopOverlay(const std::string& file) override;
 
 private:
-	core::AmbienceMusic& music_;
-	AudioPlayer& effects_;
+    core::AmbienceMusic& music_;
+    AudioPlayer& effects_;
 };
 
-}
+}  // namespace sdl

@@ -16,23 +16,23 @@ namespace world {
 // disponible solo para consumidores que la soliciten explícitamente.
 class SceneSources {
 public:
-	// `worldPath` vacío o inexistente = sin mundo del editor. Si existe
-	// y es inválido lanza ConfigError. `scenesPath` vacío deshabilita la
-	// fuente legacy. `overlayPath` completa el mundo si existe.
-	SceneSources(const std::string& scenesPath, const std::string& worldPath,
-		     const std::string& overlayPath);
+    // `worldPath` vacío o inexistente = sin mundo del editor. Si existe
+    // y es inválido lanza ConfigError. `scenesPath` vacío deshabilita la
+    // fuente legacy. `overlayPath` completa el mundo si existe.
+    SceneSources(const std::string& scenesPath, const std::string& worldPath,
+                 const std::string& overlayPath);
 
-	// Entradas del overlay sin coincidencia (vacío sin mundo del editor).
-	std::vector<ConfigError> findings() const;
+    // Entradas del overlay sin coincidencia (vacío sin mundo del editor).
+    std::vector<ConfigError> findings() const;
 
-	// Las fuentes por orden de prioridad (prestadas: viven lo que vive
-	// este objeto).
-	std::vector<const SceneSource*> byPriority() const;
+    // Las fuentes por orden de prioridad (prestadas: viven lo que vive
+    // este objeto).
+    std::vector<const SceneSource*> byPriority() const;
 
 private:
-	ScenesRoomSource rooms_;
-	bool roomsEnabled_;
-	std::optional<EditorWorldSource> editor_;
+    ScenesRoomSource rooms_;
+    bool roomsEnabled_;
+    std::optional<EditorWorldSource> editor_;
 };
 
-}
+}  // namespace world

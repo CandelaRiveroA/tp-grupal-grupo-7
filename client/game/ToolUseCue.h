@@ -14,14 +14,13 @@ namespace game {
 // decide una tabla en la capa de presentación). Espejo de FootstepCue.
 class ToolUseCue {
 public:
-	// activeTool: la herramienta en uso este tick (nullopt si ninguna).
-	// Devuelve la herramienta solo en el flanco nullopt -> tool; en los
-	// ticks siguientes (misma herramienta sostenida) devuelve nullopt.
-	std::optional<world::ItemKind> update(
-		const std::optional<world::ItemKind>& activeTool);
+    // activeTool: la herramienta en uso este tick (nullopt si ninguna).
+    // Devuelve la herramienta solo en el flanco nullopt -> tool; en los
+    // ticks siguientes (misma herramienta sostenida) devuelve nullopt.
+    std::optional<world::ItemKind> update(const std::optional<world::ItemKind>& activeTool);
 
 private:
-	bool using_ = false;
+    bool using_ = false;
 };
 
 }  // namespace game

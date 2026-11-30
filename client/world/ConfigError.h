@@ -9,37 +9,37 @@
 namespace world {
 
 enum class ConfigErrorKind {
-	UnreadableInput,
-	MissingStructure,
-	WrongType,
-	InvalidValue,
-	// Una entrada de un TOML opcional (overlay) que no coincide con
-	// nada del mundo cargado: no es fatal, se avisa (kind + path).
-	UnmatchedEntry,
+    UnreadableInput,
+    MissingStructure,
+    WrongType,
+    InvalidValue,
+    // Una entrada de un TOML opcional (overlay) que no coincide con
+    // nada del mundo cargado: no es fatal, se avisa (kind + path).
+    UnmatchedEntry,
 };
 
-class ConfigError : public std::exception {
+class ConfigError: public std::exception {
 public:
-	ConfigError(ConfigErrorKind kind, const std::string& path);
+    ConfigError(ConfigErrorKind kind, const std::string& path);
 
-	explicit ConfigError(const tomlcfg::TomlError& error);
+    explicit ConfigError(const tomlcfg::TomlError& error);
 
-	// Traduce el error del modelo de mundo del editor (common/
-	// world_model): misma categoría y mismo path crudo.
-	explicit ConfigError(const worldmodel::FormatError& error);
+    // Traduce el error del modelo de mundo del editor (common/
+    // world_model): misma categoría y mismo path crudo.
+    explicit ConfigError(const worldmodel::FormatError& error);
 
-	ConfigErrorKind kind() const;
+    ConfigErrorKind kind() const;
 
-	const char* what() const noexcept override;
+    const char* what() const noexcept override;
 
-	const std::string& path() const;
+    const std::string& path() const;
 
 private:
-	ConfigErrorKind kindFor(tomlcfg::TomlErrorKind tomlKind) const;
-	ConfigErrorKind kindFor(worldmodel::FormatErrorKind formatKind) const;
+    ConfigErrorKind kindFor(tomlcfg::TomlErrorKind tomlKind) const;
+    ConfigErrorKind kindFor(worldmodel::FormatErrorKind formatKind) const;
 
-	ConfigErrorKind kind_;
-	std::string path_;
+    ConfigErrorKind kind_;
+    std::string path_;
 };
 
-}
+}  // namespace world

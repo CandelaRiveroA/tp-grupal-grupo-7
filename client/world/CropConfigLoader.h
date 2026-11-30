@@ -1,7 +1,7 @@
 #pragma once
 
-#include "world/CropCatalog.h"
 #include "world/ConfigLoader.h"
+#include "world/CropCatalog.h"
 #include "world/CropTomlReader.h"
 
 namespace world {

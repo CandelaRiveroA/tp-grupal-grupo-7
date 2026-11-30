@@ -9,9 +9,9 @@ namespace core {
 // informa).
 class ClientAssetsLoader {
 public:
-	// Las paletas del personaje vienen del recurso Qt embebido: las lee
-	// quien tiene Qt y se entregan ya cargadas.
-	ClientAssets load(world::CharacterPalettes palettes) const;
+    // Las paletas del personaje vienen del recurso Qt embebido: las lee
+    // quien tiene Qt y se entregan ya cargadas.
+    ClientAssets load(world::CharacterPalettes palettes) const;
 };
 
 }  // namespace core

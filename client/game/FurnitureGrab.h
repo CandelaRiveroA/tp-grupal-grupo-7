@@ -7,8 +7,8 @@
 namespace game {
 
 struct FurnitureGrab {
-	std::string contentId;
-	world::GridCell cell;
+    std::string contentId;
+    world::GridCell cell;
 };
 
-}
+}  // namespace game

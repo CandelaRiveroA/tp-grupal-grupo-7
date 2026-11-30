@@ -10,7 +10,7 @@
 namespace sdl {
 class SdlContext;
 class Viewport;
-}
+}  // namespace sdl
 
 namespace core {
 
@@ -19,21 +19,21 @@ namespace core {
 // de las entidades.
 class DialogLayer {
 public:
-	DialogLayer(sdl::SdlContext& context, const world::DialogCatalog& catalog,
-		    const game::ViewMotion& motion);
+    DialogLayer(sdl::SdlContext& context, const world::DialogCatalog& catalog,
+                const game::ViewMotion& motion);
 
-	// Los ticks que dura la animación de una indicación (0 si no existe).
-	int durationTicks(world::Indication indication) const;
+    // Los ticks que dura la animación de una indicación (0 si no existe).
+    int durationTicks(world::Indication indication) const;
 
-	void draw(const game::LocalWorldView& presentation, int iteration,
-		  const world::ScenePixelMapper& cells, int cellPixelSize,
-		  const sdl::Viewport& viewport);
+    void draw(const game::LocalWorldView& presentation, int iteration,
+              const world::ScenePixelMapper& cells, int cellPixelSize,
+              const sdl::Viewport& viewport);
 
 private:
-	const game::ViewMotion& motion_;
-	game::DialogAnimator animator_;
-	world::DialogCatalog catalog_;
-	sdl::DialogPainter painter_;
+    const game::ViewMotion& motion_;
+    game::DialogAnimator animator_;
+    world::DialogCatalog catalog_;
+    sdl::DialogPainter painter_;
 };
 
 }  // namespace core

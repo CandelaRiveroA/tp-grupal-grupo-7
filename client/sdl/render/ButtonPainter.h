@@ -18,14 +18,14 @@ namespace sdl {
 // configuración; cada uno decide dónde va el botón, esto solo lo pinta.
 class ButtonPainter {
 public:
-	ButtonPainter(SdlContext& context, const world::PromptLayout& layout);
+    ButtonPainter(SdlContext& context, const world::PromptLayout& layout);
 
-	// El botón `name` con sus 9 piezas estiradas a la caja.
-	void draw(const std::string& name, const world::PixelBox& box);
+    // El botón `name` con sus 9 piezas estiradas a la caja.
+    void draw(const std::string& name, const world::PixelBox& box);
 
 private:
-	const world::PromptLayout& layout_;
-	std::map<std::string, SpriteSheet> sheets_;
+    const world::PromptLayout& layout_;
+    std::map<std::string, SpriteSheet> sheets_;
 };
 
 }  // namespace sdl

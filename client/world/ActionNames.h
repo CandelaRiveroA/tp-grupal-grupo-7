@@ -13,19 +13,19 @@ namespace world {
 // no duplicar la tabla por reader).
 class ActionNames {
 public:
-	ActionNames();
+    ActionNames();
 
-	// nullptr si el nombre no es una acción conocida.
-	const ActionKind* find(const std::string& name) const;
+    // nullptr si el nombre no es una acción conocida.
+    const ActionKind* find(const std::string& name) const;
 
-	// Búsqueda inversa: nullptr si la acción no tiene nombre TOML.
-	const std::string* nameFor(ActionKind action) const;
+    // Búsqueda inversa: nullptr si la acción no tiene nombre TOML.
+    const std::string* nameFor(ActionKind action) const;
 
-	// Todas las acciones conocidas, por nombre TOML.
-	const std::map<std::string, ActionKind>& entries() const;
+    // Todas las acciones conocidas, por nombre TOML.
+    const std::map<std::string, ActionKind>& entries() const;
 
 private:
-	std::map<std::string, ActionKind> names_;
+    std::map<std::string, ActionKind> names_;
 };
 
 }  // namespace world

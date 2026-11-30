@@ -13,7 +13,7 @@ using Kind = ConfigErrorKind;
 ObtainedBannerTomlReader::ObtainedBannerTomlReader(const TomlDocument& doc): doc_(doc) {}
 
 SheetCell ObtainedBannerTomlReader::readCell(const std::string& base,
-                                              const std::string& key) const {
+                                             const std::string& key) const {
     return SheetCell(doc_, path_.join(base, key));
 }
 
@@ -98,7 +98,7 @@ ObtainedBannerCatalog ObtainedBannerTomlReader::read() const {
     // La tabla de iconos es opcional: un TOML sin [icons] no tiene
     // ningún icono (igual que los items del inventario).
     if (doc_.hasKey(kBannerIcons)) {
-        for (const std::string& name : doc_.subtableKeys(kBannerIcons)) {
+        for (const std::string& name: doc_.subtableKeys(kBannerIcons)) {
             catalog.icons.emplace(name, readIcon(path_.join(kBannerIcons, name)));
         }
     }

@@ -13,16 +13,16 @@ namespace world {
 // un arte day o night; si no, ConfigError con el path de la entrada.
 class DayStageTomlReader {
 public:
-	explicit DayStageTomlReader(const tomlcfg::TomlDocument& doc);
+    explicit DayStageTomlReader(const tomlcfg::TomlDocument& doc);
 
-	DayStageTable read() const;
+    DayStageTable read() const;
 
 private:
-	const tomlcfg::TomlDocument& doc_;
-	// Nombre de la etapa en el TOML -> etapa.
-	std::map<std::string, TimeOfDay> stages_;
-	// Arte que puede usar una etapa (solo existen day y night).
-	std::map<std::string, TimeOfDay> looks_;
+    const tomlcfg::TomlDocument& doc_;
+    // Nombre de la etapa en el TOML -> etapa.
+    std::map<std::string, TimeOfDay> stages_;
+    // Arte que puede usar una etapa (solo existen day y night).
+    std::map<std::string, TimeOfDay> looks_;
 };
 
 }  // namespace world

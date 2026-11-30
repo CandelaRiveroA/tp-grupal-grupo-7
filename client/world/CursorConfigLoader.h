@@ -1,7 +1,7 @@
 #pragma once
 
-#include "world/CursorCatalog.h"
 #include "world/ConfigLoader.h"
+#include "world/CursorCatalog.h"
 #include "world/CursorTomlReader.h"
 
 namespace world {

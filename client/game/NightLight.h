@@ -8,12 +8,12 @@ namespace game {
 
 class NightLight {
 public:
-	explicit NightLight(world::MapIdSet unlitMaps);
+    explicit NightLight(world::MapIdSet unlitMaps);
 
-	double intensityAt(const std::string& mapId, double nightFactor) const;
+    double intensityAt(const std::string& mapId, double nightFactor) const;
 
 private:
-	world::MapIdSet unlitMaps_;
+    world::MapIdSet unlitMaps_;
 };
 
-}
+}  // namespace game

@@ -120,7 +120,6 @@ private:
 
     // ¿El jugador está sobre el elemento o al lado (anillo de 1
     // celda)? La cercanía sale de los datos del elemento (at/span).
-    bool near(const Entrable& entry, const LocalWorldView& view) const;
 
     // Los de la escena (fijos) y, encima, los muebles del tick.
     std::vector<Entrable> sceneEntrables_;

@@ -1,5 +1,7 @@
 #include "game/EnterSelection.h"
 
+#include "game/LocalReach.h"
+
 #include "game/AreaProximity.h"
 #include "game/GameConstants.h"
 #include "world/ElementLayout.h"
@@ -68,7 +70,7 @@ EnterClick EnterSelection::clickAt(const world::PixelPoint& worldPoint,
         click.ask = true;
         return click;
     }
-    if (near(entry, view)) {
+    if (LocalReach().near(view, entry.at, entry.span)) {
         // En la zona de la cama (según la vista): se puede meter.
         click.ask = true;
         click.walkTo = entry.enter.lie;
@@ -84,7 +86,7 @@ bool EnterSelection::hits(const world::PixelPoint& worldPoint, const LocalWorldV
     if (!found.has_value()) {
         return false;
     }
-    return enteredIndex(view) == found || near(entrables_[*found], view);
+    return enteredIndex(view) == found || LocalReach().near(view, entrables_[*found].at, entrables_[*found].span);
 }
 
 std::optional<EnteredFront> EnterSelection::front(const LocalWorldView& view) const {
@@ -164,13 +166,5 @@ std::optional<std::size_t> EnterSelection::enteredIndex(const LocalWorldView& vi
     return entrableFor(local.cellX, local.cellY);
 }
 
-bool EnterSelection::near(const Entrable& entry, const LocalWorldView& view) const {
-    if (view.entities.empty()) {
-        return false;
-    }
-    const ViewEntity& local = *view.localPlayer();
-    // Sobre el elemento o en el anillo de una celda alrededor.
-    return AreaProximity(kInteractRing).around(entry.at, entry.span, local.cellX, local.cellY);
-}
 
 }  // namespace game

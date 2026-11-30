@@ -50,9 +50,6 @@ public:
 private:
 	using CellKey = std::pair<int, int>;
 
-	bool isReachable(const LocalWorldView& view,
-			 const world::GridCell& hovered) const;
-
 	// Celdas que la vista ya ocupa (entidades, recursos, ítems, cultivos
 	// y la huella de cada mueble colocado).
 	std::set<CellKey> occupiedCells(const LocalWorldView& view) const;

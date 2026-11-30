@@ -321,6 +321,7 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/game/FarmSelection.cpp
         client/game/EnterSelection.cpp
         client/game/AreaProximity.cpp
+        client/game/LocalReach.cpp
         client/game/StructureSelection.cpp
         client/game/PopupState.cpp
         client/game/GiftThanks.cpp

@@ -1,5 +1,7 @@
 #include "game/PlantingSelection.h"
 
+#include "game/LocalReach.h"
+
 #include "game/GameConstants.h"
 
 namespace game {
@@ -14,7 +16,7 @@ void PlantingSelection::observe(const LocalWorldView& view,
 	}
 	// Solo se marca donde un click siembra exactamente esa celda (el
 	// mismo alcance que PlayerController::useToward).
-	if (!isReachable(view, hovered)) {
+	if (!LocalReach().touchesNeighbor(view, hovered)) {
 		return;
 	}
 	for (const ViewCrop& crop : view.plantedCrops) {
@@ -42,19 +44,6 @@ void PlantingSelection::observe(const LocalWorldView& view,
 
 const std::optional<PlantingSpot>& PlantingSelection::spot() const {
 	return spot_;
-}
-
-bool PlantingSelection::isReachable(const LocalWorldView& view,
-				    const world::GridCell& hovered) const {
-	if (view.entities.empty()) {
-		return false;
-	}
-	const ViewEntity& player = *view.localPlayer();
-	const int dx = hovered.column - player.cellX;
-	const int dy = hovered.row - player.cellY;
-	// Las 4 celdas vecinas en eje: ni diagonales ni la propia.
-	return (dx == 0 && (dy == 1 || dy == -1)) ||
-	       (dy == 0 && (dx == 1 || dx == -1));
 }
 
 }

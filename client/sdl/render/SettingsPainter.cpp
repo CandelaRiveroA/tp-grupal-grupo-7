@@ -66,7 +66,10 @@ void SettingsPainter::drawMultiplayer(const game::SettingsState& state,
 		text_.drawLeft(state.qrCode(), boxes.qrArea, ink,
 			       layout_.labelSize);
 	}
-	buttons_.draw(world::kPromptOkButton, boxes.qrButton);
+	// El botón que pide el código desaparece cuando el código ya se ve.
+	if (!state.codeShown()) {
+		buttons_.draw(world::kPromptOkButton, boxes.qrButton);
+	}
 }
 
 void SettingsPainter::drawVolumeRow(const game::SettingsState& state,

@@ -80,4 +80,6 @@ void SettingsState::setQrCode(const std::string& code) { qrCode_ = multiplayer_ 
 
 const std::string& SettingsState::qrCode() const { return qrCode_; }
 
+bool SettingsState::codeShown() const { return !qrCode_.empty(); }
+
 }  // namespace game

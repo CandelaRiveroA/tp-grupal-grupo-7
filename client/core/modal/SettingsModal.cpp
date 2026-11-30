@@ -72,9 +72,12 @@ void SettingsModal::onClick(const game::PointerClick& click, const ModalFrame& f
 	const world::SettingsBoxes current = boxes();
 	const world::PixelPoint point{click.x, click.y};
 	if (layout_.onQrButton(current, point)) {
-		state_.requestQr();
-		if (state_.takeQrRequest()) {
-			state_.setQrCode(frame.state.joinCode);
+		// Con el código a la vista el botón ya no está: el click no pide nada.
+		if (!state_.codeShown()) {
+			state_.requestQr();
+			if (state_.takeQrRequest()) {
+				state_.setQrCode(frame.state.joinCode);
+			}
 		}
 		return;
 	}
@@ -91,7 +94,8 @@ void SettingsModal::onClick(const game::PointerClick& click, const ModalFrame& f
 bool SettingsModal::overControl(const world::PixelPoint& point,
 				const ModalFrame& /*frame*/) const {
 	const world::SettingsBoxes current = boxes();
-	return layout_.onQrButton(current, point) || layout_.onLeaveButton(current, point) ||
+	const bool overCodeButton = !state_.codeShown() && layout_.onQrButton(current, point);
+	return overCodeButton || layout_.onLeaveButton(current, point) ||
 	       layout_.sliderAt(current, point).has_value();
 }
 

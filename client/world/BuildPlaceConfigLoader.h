@@ -1,19 +1,14 @@
 #pragma once
 
-#include <string>
-
 #include "world/BuildPlaceCatalog.h"
+#include "world/ConfigLoader.h"
+#include "world/BuildPlaceTomlReader.h"
 
 namespace world {
 
 // Carga buildplace.toml hacia un BuildPlaceCatalog.
 // Mismo patrón que GroundConfigLoader / CropConfigLoader.
 // Lanza ConfigError si el archivo es inválido.
-class BuildPlaceConfigLoader {
-public:
-	BuildPlaceCatalog loadFromFile(const std::string& path) const;
+using BuildPlaceConfigLoader = ConfigLoader<BuildPlaceTomlReader>;
 
-	BuildPlaceCatalog loadFromString(const std::string& toml) const;
-};
-
-}
+}  // namespace world

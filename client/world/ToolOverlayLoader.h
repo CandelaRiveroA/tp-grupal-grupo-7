@@ -1,8 +1,8 @@
 #pragma once
 
-#include <string>
-
 #include "world/ToolOverlay.h"
+#include "world/ConfigLoader.h"
+#include "world/ToolOverlayTomlReader.h"
 
 namespace world {
 
@@ -10,11 +10,6 @@ namespace world {
 // Mismo patrón que CharacterCatalogLoader / InventoryConfigLoader:
 // TomlDocument -> reader interno -> structs de datos puros.
 // Lanza ConfigError si el archivo es inválido.
-class ToolOverlayLoader {
-public:
-	ToolOverlayCatalog loadFromFile(const std::string& path) const;
+using ToolOverlayLoader = ConfigLoader<ToolOverlayTomlReader>;
 
-	ToolOverlayCatalog loadFromString(const std::string& toml) const;
-};
-
-}
+}  // namespace world

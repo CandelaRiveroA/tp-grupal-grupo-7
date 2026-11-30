@@ -213,7 +213,6 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/world/SceneSources.cpp
         client/world/TileLayerLayout.cpp
         client/world/OverlayTomlReader.cpp
-        client/world/OverlayLoader.cpp
         client/world/OverlayAudit.cpp
         client/world/DepthOrder.cpp
         client/world/FurnitureLayout.cpp
@@ -230,7 +229,6 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/world/ContentIds.cpp
         client/world/CharacterLayout.cpp
         client/world/InventoryTomlReader.cpp
-        client/world/InventoryConfigLoader.cpp
         client/world/InventoryLayout.cpp
         client/world/NpcCatalog.cpp
         client/world/NpcVisuals.cpp
@@ -246,26 +244,20 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/world/MarketOfferResolver.cpp
         client/world/ContentCatalog.cpp
         client/world/CursorCatalog.cpp
-        client/world/CursorConfigLoader.cpp
         client/world/CursorTomlReader.cpp
         client/world/DialogCatalog.cpp
-        client/world/DialogConfigLoader.cpp
         client/world/DialogTomlReader.cpp
         client/world/DialogLayout.cpp
         client/world/DroppedItemLayout.cpp
         client/world/SpriteVisual.cpp
         client/world/DigitCatalog.cpp
-        client/world/DigitConfigLoader.cpp
         client/world/DigitTomlReader.cpp
         client/world/ToolOverlay.cpp
         client/world/ToolOverlayLayout.cpp
-        client/world/ToolOverlayLoader.cpp
         client/world/ToolOverlayTomlReader.cpp
         client/world/ResourceCatalog.cpp
-        client/world/ResourceConfigLoader.cpp
         client/world/ResourceTomlReader.cpp
         client/world/ObtainedBannerCatalog.cpp
-        client/world/ObtainedBannerConfigLoader.cpp
         client/world/ObtainedBannerTomlReader.cpp
         client/world/ObtainedBannerLayout.cpp
         client/world/AnchorLayout.cpp
@@ -274,13 +266,11 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
 
         # Chatbox: layout como datos y geometría de las cajas.
         client/world/ChatTomlReader.cpp
-        client/world/ChatConfigLoader.cpp
         client/world/ChatLayout.cpp
         client/world/ChatPanel.cpp
 
         client/world/HudFillLayout.cpp
         client/world/HudSlotLayout.cpp
-        client/world/HudOverlayConfigLoader.cpp
         client/world/ScenePixelMapper.cpp
         client/world/ElementLayout.cpp
         client/world/ChunkGrid.cpp
@@ -318,14 +308,11 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/world/ContentTraits.cpp
         client/world/CropCatalog.cpp
         client/world/CropTomlReader.cpp
-        client/world/CropConfigLoader.cpp
         client/world/GroundCatalog.cpp
         client/world/GroundTomlReader.cpp
-        client/world/GroundConfigLoader.cpp
         client/world/CellPatch.cpp
         client/world/BuildPlaceCatalog.cpp
         client/world/BuildPlaceTomlReader.cpp
-        client/world/BuildPlaceConfigLoader.cpp
         client/world/BuildPlaceLayout.cpp
         client/world/HeldItemLayout.cpp
         client/world/Grid.cpp

@@ -291,6 +291,7 @@ target_sources(taller_client
     world/Scenario.h
     world/InventoryLayout.h
     world/InventoryTomlReader.h
+    world/ConfigLoader.h
     world/InventoryConfigLoader.h
     world/ItemKind.h
     world/SpriteVisual.h

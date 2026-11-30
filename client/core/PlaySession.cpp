@@ -145,7 +145,7 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         nameplatePainter_(textRenderer_, nameplate),
         settingsLayout_(settings),
         settings_(settingsLayout_.defaultVolumes()),
-        settingsPainter_(sdlContext_, textRenderer_, buttonPainter_, digitPainter_,
+        settingsPainter_(sdlContext_, renderer_.sheets(), textRenderer_, buttonPainter_, digitPainter_,
                          settingsLayout_),
         victoryConfig_(victory),
         victoryPopup_(),

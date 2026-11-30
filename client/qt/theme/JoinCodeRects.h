@@ -10,6 +10,7 @@ constexpr int kBackdropDimAlpha = 184;
 
 // Posicion del pergamino (1280x720).
 constexpr int kScrollTopY = 294;
+constexpr int kStatusGap = 18;
 
 // Margenes de la pantalla (1280x720).
 constexpr int kMarginLeft = 96;

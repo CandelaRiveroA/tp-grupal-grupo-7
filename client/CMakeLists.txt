@@ -67,6 +67,7 @@ target_sources(taller_client
     qt/theme/LobbyAssets.cpp
     qt/util/CharacterLayers.cpp
     qt/util/IndexCycle.cpp
+    qt/util/SavedCharacterFinder.cpp
     qt/widgets/AsyncStateView.cpp
     qt/widgets/CharacterAppearanceEditor.cpp
     qt/widgets/CharacterPreview.cpp
@@ -206,6 +207,7 @@ target_sources(taller_client
     qt/util/CharacterLayer.h
     qt/util/CharacterLayers.h
     qt/util/IndexCycle.h
+    qt/util/SavedCharacterFinder.h
     qt/widgets/AsyncStateView.h
     qt/widgets/CharacterAppearanceEditor.h
     qt/widgets/CharacterPreview.h

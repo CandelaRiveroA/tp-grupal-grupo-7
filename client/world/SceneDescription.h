@@ -46,13 +46,12 @@ struct ElementEnter {
 	Direction facing;
 };
 
-// Momento del día. Hoy lo setean las teclas de prueba T, C y N; cuando
-// el server mande la hora real, game::DayPhase la deriva. Dusk (6 pm) y
-// Evening (8 pm) son etapas intermedias de LUZ: para el filtrado por
-// `when` del TOML solo existen Day y Night (DayPhase::phase() traduce
-// cada etapa a uno de los dos), así que no están en el diccionario del
-// reader. Sumar una etapa es: un valor acá + sus filas en las tablas
-// de DayPhase: el dibujo no se toca.
+// Momento del día: game::DayPhase lo deriva del reloj del server. Dusk y
+// Evening son etapas intermedias de LUZ: para el filtrado por `when` del
+// TOML solo existen Day y Night (cada etapa declara su `look`), así que no
+// están en el diccionario del reader de escenas. Sumar una etapa es: un
+// valor acá, su nombre en DayStageTomlReader y su [[stage]] en
+// ui/lighting.toml: el dibujo no se toca.
 enum class TimeOfDay {
 	Day,
 	Dusk,
@@ -176,7 +175,6 @@ struct SceneDescription {
 	// elementos. Vacío = la escena no usa piso en grilla (scenes.toml).
 	std::vector<TileLayer> layers;
 	std::vector<ElementPlacement> elements;
-	std::vector<std::string> soundCues;
 	SceneSpawns spawns;
 	std::vector<SceneMarker> markers;
 	std::vector<ScenePortal> portals;

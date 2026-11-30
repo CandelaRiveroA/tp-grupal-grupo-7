@@ -54,6 +54,11 @@ public:
     void setQrCode(const std::string& code);
     const std::string& qrCode() const;
 
+    // ¿Ya se ve el código? Es la regla del botón que lo pide: con el
+    // código a la vista deja de estar disponible. Si llegó vacío, se
+    // puede volver a pedir.
+    bool codeShown() const;
+
 private:
     bool open_ = false;
     bool multiplayer_ = false;

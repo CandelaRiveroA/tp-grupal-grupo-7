@@ -42,17 +42,12 @@ public:
 	// Un NPC estático (comerciante), por la fila de sus pies.
 	void addNpc(int baseRow, std::uint32_t index);
 
-	// ¿Hay elementos o muebles para intercalar? Sin ellos el orden de las
-	// entidades no se toca (el dibujo de siempre).
-	bool hasElements() const;
-
 	// Ordenado por fila (estable: a igual fila y tipo, el orden en que
 	// se agregaron).
 	const std::vector<DepthItem>& sorted();
 
 private:
 	std::vector<DepthItem> items_;
-	bool hasElements_ = false;
 	bool sortedNow_ = false;
 };
 

@@ -4,52 +4,9 @@
 
 namespace core {
 
-ActionSounds::ActionSounds(const world::CharacterCatalog& characters)
-	: characters_(characters)
-	, sounds_{
-		  // El jugador recibe daño: la titilación suena como golpe
-		  // al jugador (una vez por daño, al empezar la acción).
-		  {{world::CreatureKind::Player, world::ActionKind::Damage},
-		   {sdl::SoundId::CharacterHit, ActionSoundMoment::Start}},
-		  // El jugador desmaya (vida o energía en 0): la caída suena
-		  // una sola vez, al empezar el one-shot terminal.
-		  {{world::CreatureKind::Player, world::ActionKind::Faint},
-		   {sdl::SoundId::Death, ActionSoundMoment::Start}},
-		  // Enemigos recibiendo daño: todos comparten el golpe a
-		  // enemigo (una fila por criatura; sin fila no suena).
-		  {{world::CreatureKind::Orc, world::ActionKind::Damage},
-		   {sdl::SoundId::EnemyHit, ActionSoundMoment::Start}},
-		  {{world::CreatureKind::Skeleton, world::ActionKind::Damage},
-		   {sdl::SoundId::EnemyHit, ActionSoundMoment::Start}},
-		  {{world::CreatureKind::Vampire, world::ActionKind::Damage},
-		   {sdl::SoundId::EnemyHit, ActionSoundMoment::Start}},
-		  {{world::CreatureKind::Skull, world::ActionKind::Damage},
-		   {sdl::SoundId::EnemyHit, ActionSoundMoment::Start}},
-		  // Enemigos muriendo: el crujido de monstruo muerto. La
-		  // acción Death es terminal (se queda en el último frame),
-		  // así que el flanco suena UNA sola vez por muerte.
-		  {{world::CreatureKind::Orc, world::ActionKind::Death},
-		   {sdl::SoundId::MonsterDead, ActionSoundMoment::Start}},
-		  {{world::CreatureKind::Skeleton, world::ActionKind::Death},
-		   {sdl::SoundId::MonsterDead, ActionSoundMoment::Start}},
-		  {{world::CreatureKind::Vampire, world::ActionKind::Death},
-		   {sdl::SoundId::MonsterDead, ActionSoundMoment::Start}},
-		  {{world::CreatureKind::Skull, world::ActionKind::Death},
-		   {sdl::SoundId::MonsterDead, ActionSoundMoment::Start}},
-		  // Enemigos atacando: cada uno suena con su arma. Orco y
-		  // esqueleto reutilizan el tajo de la espada AL EMPEZAR; el
-		  // vampiro suena con el gesto FINAL del ataque (LastFrame:
-		  // el hechizo sale cuando está por terminar); el Skull, la
-		  // bola de fuego al empezar.
-		  {{world::CreatureKind::Orc, world::ActionKind::Attack},
-		   {sdl::SoundId::SwordSwing, ActionSoundMoment::Start}},
-		  {{world::CreatureKind::Skeleton, world::ActionKind::Attack},
-		   {sdl::SoundId::SwordSwing, ActionSoundMoment::Start}},
-		  {{world::CreatureKind::Vampire, world::ActionKind::Attack},
-		   {sdl::SoundId::ColdSpell, ActionSoundMoment::LastFrame}},
-		  {{world::CreatureKind::Skull, world::ActionKind::Attack},
-		   {sdl::SoundId::Fireball, ActionSoundMoment::Start}},
-	  } {}
+ActionSounds::ActionSounds(const world::CharacterCatalog& characters,
+			       const ActionSoundTable& table)
+	: characters_(characters), table_(table) {}
 
 int ActionSounds::lastFrameTick(const game::ActionStart& start) const {
 	const world::CreatureData& creature = characters_.dataFor(start.kind);
@@ -98,8 +55,8 @@ std::vector<sdl::SoundId> ActionSounds::update(
 	// Flancos de este tick: los de Start suenan de una; los de
 	// LastFrame se agendan para el último cuadro de la animación.
 	for (const game::ActionStart& start : cue_.update(view)) {
-		const auto sound = sounds_.find({start.kind, start.action});
-		if (sound == sounds_.end()) {
+		const auto sound = table_.sounds.find({start.kind, start.action});
+		if (sound == table_.sounds.end()) {
 			continue;
 		}
 		if (sound->second.moment == ActionSoundMoment::Start) {

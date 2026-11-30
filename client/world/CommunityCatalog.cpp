@@ -1,5 +1,7 @@
 #include "world/CommunityCatalog.h"
 
+#include <algorithm>
+#include <array>
 #include <unordered_set>
 #include <utility>
 
@@ -188,6 +190,21 @@ CommunitySetDef CommunityCatalog::readSet(
 	return set;
 }
 
+CommunityVisualKind CommunityCatalog::visualKindOf(const CommunityGoalVisual& visual,
+						  const bool useCoin) const {
+	// Fuentes en orden de prioridad: la primera que la meta declara manda
+	// (un ícono con calidades se dibuja como cultivo con calidades).
+	const std::array<std::pair<bool, CommunityVisualKind>, 4> sources{{
+		{!visual.cropQualities.empty(), CommunityVisualKind::CropQualities},
+		{!visual.iconId.empty(), CommunityVisualKind::ContentIcon},
+		{visual.creature.has_value(), CommunityVisualKind::Creature},
+		{useCoin, CommunityVisualKind::Coin},
+	}};
+	const auto chosen = std::find_if(sources.begin(), sources.end(),
+					 [](const auto& source) { return source.first; });
+	return chosen != sources.end() ? chosen->second : CommunityVisualKind::None;
+}
+
 CommunityGoalDef CommunityCatalog::readGoal(
 	const TomlConfigReader& goalReader) const {
 	CommunityGoalDef goal;
@@ -240,15 +257,7 @@ CommunityGoalDef CommunityCatalog::readGoal(
 		}
 	}
 
-	if (!goal.visual.cropQualities.empty()) {
-		goal.visual.kind = CommunityVisualKind::CropQualities;
-	} else if (hasIcon) {
-		goal.visual.kind = CommunityVisualKind::ContentIcon;
-	} else if (hasCreature) {
-		goal.visual.kind = CommunityVisualKind::Creature;
-	} else if (useCoin) {
-		goal.visual.kind = CommunityVisualKind::Coin;
-	}
+	goal.visual.kind = visualKindOf(goal.visual, useCoin);
 
 	if (goalReader.hasKey("sprite_size")) {
 		goal.visual.spriteSize = goalReader.positiveInt("sprite_size");

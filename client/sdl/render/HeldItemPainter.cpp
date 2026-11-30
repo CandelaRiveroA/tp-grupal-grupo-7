@@ -44,9 +44,7 @@ void HeldItemPainter::draw(const std::string& contentId,
 		itemWidth, itemHeight, creature.hold.offsetY);
 	const world::PixelRect rect = layout.rect();
 
-	SpriteSheet& sheet = sheets_.sheet(
-		visual->sheetImage, core::assetPath(visual->sheetImage),
-		visual->cellWidth, visual->cellHeight);
+	SpriteSheet& sheet = sheets_.sheetOf(visual->sheetImage, visual->cellWidth, visual->cellHeight);
 	// drawBlock: un mueble abarca varias celdas de la hoja (span); un
 	// ítem común es el bloque de 1x1 (mismo resultado que antes).
 	sheet.drawBlock(visual->col, visual->row, visual->cols, visual->rows,

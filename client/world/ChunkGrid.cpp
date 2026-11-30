@@ -2,8 +2,8 @@
 
 #include <algorithm>
 #include <limits>
-#include <stdexcept>
 
+#include "world/ConfigError.h"
 #include "world/WorldConstants.h"
 
 namespace world {
@@ -19,7 +19,8 @@ ChunkGrid::ChunkGrid() : chunkSizePixels_(kDefaultChunkSizePixels) {}
 
 void ChunkGrid::setChunkSize(const int chunkSizePixels) {
 	if (chunkSizePixels <= 0) {
-		throw std::invalid_argument("chunk size must be positive");
+		throw ConfigError(ConfigErrorKind::InvalidValue,
+				  "chunk size must be positive");
 	}
 	if (chunkSizePixels_ != chunkSizePixels) {
 		chunkSizePixels_ = chunkSizePixels;
@@ -89,7 +90,8 @@ std::uint32_t ChunkGrid::packChunkKey(const int chunkX, const int chunkY) const 
 	    chunkX > std::numeric_limits<std::int16_t>::max() ||
 	    chunkY < std::numeric_limits<std::int16_t>::min() ||
 	    chunkY > std::numeric_limits<std::int16_t>::max()) {
-		throw std::out_of_range("chunk coordinate out of range");
+		throw ConfigError(ConfigErrorKind::InvalidValue,
+				  "chunk coordinate out of range");
 	}
 
 	const auto xBits = static_cast<std::uint16_t>(

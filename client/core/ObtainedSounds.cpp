@@ -7,10 +7,7 @@
 namespace core {
 
 ObtainedSounds::ObtainedSounds(const world::ObtainedSoundCatalog& catalog)
-	: catalog_(catalog),
-	  names_{
-		  {world::kObtainedMineralSound, sdl::SoundId::MineralObtained},
-	  } {
+	: catalog_(catalog), names_() {
 	requireKnownNames();
 }
 
@@ -19,12 +16,12 @@ std::optional<sdl::SoundId> ObtainedSounds::soundFor(const std::string& contentI
 	if (!name.has_value()) {
 		return std::nullopt;
 	}
-	return names_.at(*name);
+	return names_.find(*name);
 }
 
 void ObtainedSounds::requireKnownNames() const {
 	for (const std::string& name : catalog_.soundNames()) {
-		if (names_.count(name) == 0) {
+		if (!names_.find(name).has_value()) {
 			throw world::ConfigError(world::ConfigErrorKind::InvalidValue,
 						 std::string(world::kKeyObtainedSounds) +
 							 world::kPathSeparator + name);

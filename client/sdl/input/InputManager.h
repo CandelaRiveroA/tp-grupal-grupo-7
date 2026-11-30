@@ -62,13 +62,14 @@ public:
 	// ignora y los caracteres se acumulan
 	void setTextMode(bool open);
 
-	bool chatOpen() const { return textMode_; }
+	bool chatOpen() const;
 
 	// Caracteres acumulados (crudos); vacía la cola.
 	std::string takeText();
 
 	// Backspaces pendientes (el repeat borra en cadena); vacía el contador.
 	int takeBackspaces();
+
 
 private:
 

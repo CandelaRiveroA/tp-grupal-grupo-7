@@ -34,10 +34,7 @@ void TextRenderer::drawLeft(const std::string& text,
 		return;
 	}
 	SDL2pp::Font& font = fontFor(face, size, bold);
-	const SDL2pp::Color ink(static_cast<Uint8>(color.r),
-				static_cast<Uint8>(color.g),
-				static_cast<Uint8>(color.b),
-				static_cast<Uint8>(color.a));
+	const SDL2pp::Color ink = context_.toSdlColor(color);
 	SDL2pp::Surface surface = font.RenderUTF8_Blended(text, ink);
 	const SDL2pp::Point measured = font.GetSizeUTF8(text);
 	const int y = box.y + (box.height - measured.y) / 2;
@@ -54,10 +51,7 @@ SDL2pp::Texture TextRenderer::renderWrapped(const std::string& text,
 					    const world::Color& color,
 					    const int maxWidth,
 					    const std::string& face) {
-	const SDL2pp::Color ink(static_cast<Uint8>(color.r),
-				static_cast<Uint8>(color.g),
-				static_cast<Uint8>(color.b),
-				static_cast<Uint8>(color.a));
+	const SDL2pp::Color ink = context_.toSdlColor(color);
 	SDL_Surface* raw = TTF_RenderUTF8_Blended_Wrapped(
 		fontFor(face, size, false).Get(), text.c_str(), ink, maxWidth);
 	// Un texto sin glifos da superficie nula: un espacio la mantiene
@@ -81,10 +75,7 @@ void TextRenderer::drawLeftWrapped(const std::string& text,
 		return;
 	}
 	SDL2pp::Font& font = fontFor(face, size, false);
-	const SDL2pp::Color ink(static_cast<Uint8>(color.r),
-				static_cast<Uint8>(color.g),
-				static_cast<Uint8>(color.b),
-				static_cast<Uint8>(color.a));
+	const SDL2pp::Color ink = context_.toSdlColor(color);
 	const int lineHeight = font.GetHeight();
 	const int step = lineHeight + lineGap;
 	const int bottom = box.y + box.height;

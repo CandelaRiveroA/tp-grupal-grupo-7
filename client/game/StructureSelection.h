@@ -54,7 +54,6 @@ private:
 	// arriba), o nullptr.
 	const Entry* entryAt(const world::PixelPoint& worldPoint) const;
 
-	bool near(const Entry& entry, const LocalWorldView& view) const;
 
 	std::vector<Entry> entries_;
 };

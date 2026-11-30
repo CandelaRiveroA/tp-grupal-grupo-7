@@ -50,6 +50,9 @@ private:
 	CommunitySetDef readSet(const TomlConfigReader& setReader) const;
 	CommunityGoalDef readGoal(const TomlConfigReader& goalReader) const;
 
+	// Tipo de visual de una meta según lo que declara (tabla de prioridad).
+	CommunityVisualKind visualKindOf(const CommunityGoalVisual& visual, bool useCoin) const;
+
 	CreatureKindNames creatureNames_;
 	CropQualityNames qualityNames_;
 	CommunityPopupStyle style_;

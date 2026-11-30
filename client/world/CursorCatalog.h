@@ -2,6 +2,7 @@
 
 #include <map>
 
+#include "world/PixelBox.h"
 #include "world/ScenePixelMapper.h"
 #include "world/SpriteVisual.h"
 
@@ -30,6 +31,11 @@ struct CursorCatalog {
 
 	// Una sola búsqueda: nullptr si la variante no está en el TOML.
 	const SpriteVisual* find(CursorKind kind) const;
+
+	// Dónde se dibuja el sprite para que su hotspot quede sobre el
+	// puntero. Tamaño: el `drawn` si lo declara, si no el de la celda; el
+	// hotspot escala con ese tamaño para que la punta no se corra.
+	PixelBox drawBoxAt(const SpriteVisual& visual, const PixelPoint& pointer) const;
 };
 
 }  // namespace world

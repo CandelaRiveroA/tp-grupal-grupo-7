@@ -4,6 +4,7 @@
 #include <map>
 #include <string>
 
+#include "world/TomlPath.h"
 #include "toml/TomlDocument.h"
 #include "world/ActionNames.h"
 #include "world/CharacterAppearance.h"
@@ -24,10 +25,6 @@ public:
 	ToolOverlayCatalog read() const;
 
 private:
-	std::string join(const std::string& base,
-			 const std::string& key) const;
-
-	std::string idx(const std::string& base, std::size_t i) const;
 
 	std::map<std::string, FrameAnchor> anchorNames() const;
 
@@ -65,6 +62,8 @@ private:
 	ActionNames actionNames_;
 	// Vocabulario contentId: los nombres de tabla del TOML (ContentIds).
 	ContentIds contentIds_;
+	// Paths de clave y validación de enteros (compartido por los readers).
+	TomlPath path_;
 };
 
 }

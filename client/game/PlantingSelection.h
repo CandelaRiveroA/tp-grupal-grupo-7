@@ -39,14 +39,6 @@ public:
 	const std::optional<PlantingSpot>& spot() const;
 
 private:
-	// ¿Un click sobre esta celda siembra EXACTAMENTE esa celda? El
-	// mensaje de "usar" solo lleva dirección: llega a las 4 celdas
-	// adyacentes en eje a la del jugador (la celda propia planta "al
-	// frente", por eso no cuenta). Sin este gate el marcador invitaría
-	// a clicks que no hacen nada.
-	bool isReachable(const LocalWorldView& view,
-			 const world::GridCell& hovered) const;
-
 	std::optional<PlantingSpot> spot_;
 };
 

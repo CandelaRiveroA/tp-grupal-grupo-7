@@ -1,5 +1,8 @@
 #include "game/EnterSelection.h"
 
+#include "game/LocalReach.h"
+#include "world/TopmostHit.h"
+
 #include "game/AreaProximity.h"
 #include "game/GameConstants.h"
 #include "world/ElementLayout.h"
@@ -68,7 +71,7 @@ EnterClick EnterSelection::clickAt(const world::PixelPoint& worldPoint,
         click.ask = true;
         return click;
     }
-    if (near(entry, view)) {
+    if (LocalReach().near(view, entry.at, entry.span)) {
         // En la zona de la cama (según la vista): se puede meter.
         click.ask = true;
         click.walkTo = entry.enter.lie;
@@ -84,7 +87,7 @@ bool EnterSelection::hits(const world::PixelPoint& worldPoint, const LocalWorldV
     if (!found.has_value()) {
         return false;
     }
-    return enteredIndex(view) == found || near(entrables_[*found], view);
+    return enteredIndex(view) == found || LocalReach().near(view, entrables_[*found].at, entrables_[*found].span);
 }
 
 std::optional<EnteredFront> EnterSelection::front(const LocalWorldView& view) const {
@@ -106,11 +109,16 @@ std::optional<EnteredFront> EnterSelection::front(const LocalWorldView& view) co
 }
 
 LocalWorldView EnterSelection::displayView(const LocalWorldView& view) const {
+    LocalWorldView placed = view;
+    decorate(placed);
+    return placed;
+}
+
+void EnterSelection::decorate(LocalWorldView& view) const {
     // La pose es para quien DUERME (lo dice el server): en
     // multijugador el remoto se ve tapado en todas las pantallas. Su
     // posición es la REAL (está en la celda de la cama).
-    LocalWorldView placed = view;
-    for (ViewEntity& entity: placed.entities) {
+    for (ViewEntity& entity: view.entities) {
         if (!entity.sleeping) {
             continue;
         }
@@ -123,24 +131,16 @@ LocalWorldView EnterSelection::displayView(const LocalWorldView& view) const {
         entity.moving = false;
         entity.action = world::ActionKind::Idle;
     }
-    return placed;
-}
-
-bool EnterSelection::contains(const world::PixelRect& box, const world::PixelPoint& point) const {
-    return point.x >= box.x && point.x < box.x + box.width && point.y >= box.y &&
-           point.y < box.y + box.height;
 }
 
 std::optional<std::size_t> EnterSelection::entrableAt(const world::PixelPoint& worldPoint) const {
-    // Orden inverso al de dibujo: si dos se superponen, gana el de
-    // más arriba (el mismo criterio que ObjectPicker).
-    for (std::size_t i = entrables_.size(); i > 0; --i) {
-        const Entrable& entry = entrables_[i - 1];
-        if (contains(entry.bounds, worldPoint)) {
-            return i - 1;
-        }
-    }
-    return std::nullopt;
+    // Si dos se superponen, gana el de más arriba (el mismo criterio que
+    // ObjectPicker).
+    return world::TopmostHit().find(
+            entrables_, worldPoint,
+            [](const Entrable& entry, std::size_t) -> std::optional<world::PixelRect> {
+                return entry.bounds;
+            });
 }
 
 std::optional<std::size_t> EnterSelection::entrableFor(const int cellX, const int cellY) const {
@@ -157,17 +157,9 @@ std::optional<std::size_t> EnterSelection::enteredIndex(const LocalWorldView& vi
     if (view.entities.empty()) {
         return std::nullopt;
     }
-    const ViewEntity& local = view.entities[kLocalPlayerIndex];
+    const ViewEntity& local = *view.localPlayer();
     return entrableFor(local.cellX, local.cellY);
 }
 
-bool EnterSelection::near(const Entrable& entry, const LocalWorldView& view) const {
-    if (view.entities.empty()) {
-        return false;
-    }
-    const ViewEntity& local = view.entities[kLocalPlayerIndex];
-    // Sobre el elemento o en el anillo de una celda alrededor.
-    return AreaProximity(kInteractRing).around(entry.at, entry.span, local.cellX, local.cellY);
-}
 
 }  // namespace game

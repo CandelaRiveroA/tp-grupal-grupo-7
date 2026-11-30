@@ -5,16 +5,9 @@
 #include <vector>
 
 #include "world/ConfigError.h"
+#include "world/PaletteKeys.h"
 
 namespace world {
-
-namespace {
-constexpr int kMaxChannel = 255;
-constexpr const char* kEyesTable = "eyes";
-constexpr const char* kHairTable = "hair";
-constexpr const char* kPantsTable = "pants";
-constexpr const char* kColorKey = "color";
-}
 
 CharacterPalettes CharacterPaletteLoader::loadFromString(
 	const std::string& toml) const {
@@ -41,9 +34,9 @@ CharacterPalettes CharacterPaletteLoader::loadFromFile(
 CharacterPalettes CharacterPaletteLoader::read(
 	const tomlcfg::TomlDocument& doc) const {
 	CharacterPalettes palettes;
-	palettes.eyes = readColors(doc, kEyesTable);
-	palettes.hair = readColors(doc, kHairTable);
-	palettes.pants = readColors(doc, kPantsTable);
+	palettes.eyes = readColors(doc, kPaletteEyesTable);
+	palettes.hair = readColors(doc, kPaletteHairTable);
+	palettes.pants = readColors(doc, kPalettePantsTable);
 	return palettes;
 }
 
@@ -54,11 +47,11 @@ std::vector<std::array<int, 3>> CharacterPaletteLoader::readColors(
 		doc.getTableArray(table);
 	for (std::size_t i = 0; i < entries.size(); ++i) {
 		const std::string path = table + "[" + std::to_string(i) + "]." +
-					 kColorKey;
+					 kPaletteColorKey;
 		const std::array<int, 3> color =
-			entries[i].getIntArray<3>(kColorKey);
+			entries[i].getIntArray<3>(kPaletteColorKey);
 		for (const int channel : color) {
-			if (channel < 0 || channel > kMaxChannel) {
+			if (channel < 0 || channel > kPaletteMaxChannel) {
 				throw ConfigError(ConfigErrorKind::InvalidValue, path);
 			}
 		}

@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "game/LocalWorldView.h"
+#include "game/ViewDecorator.h"
 #include "world/FurnitureGeometry.h"
 #include "world/SceneDescription.h"
 #include "world/ScenePixelMapper.h"
@@ -56,7 +57,7 @@ struct EnteredFront {
 // "meterse" es caminar hasta ahí (PlayerController::walkTo), así después
 // camina libre desde la cama, sin saltos. Es un efecto visual del
 // cliente: la fuente de estado no participa.
-class EnterSelection {
+class EnterSelection: public ViewDecorator {
 public:
     // Indexa los elementos entrables de la escena con las MISMAS
     // cajas que el renderer (ElementLayout), para que lo que se toca
@@ -86,8 +87,11 @@ public:
     // una cama. Nadie durmiendo = nada.
     std::optional<EnteredFront> front(const LocalWorldView& view) const;
 
-    // La vista a dibujar: con cada entidad que duerme en la pose del
-    // elemento (facing y quieto). La posición NO se toca.
+    // Pone a cada entidad que duerme en la pose del elemento (facing y
+    // quieto). La posición NO se toca.
+    void decorate(LocalWorldView& view) const override;
+
+    // La vista a dibujar: una copia con la pose aplicada (decorate).
     LocalWorldView displayView(const LocalWorldView& view) const;
 
 private:
@@ -99,8 +103,6 @@ private:
         world::GridSpan span;
         world::ElementEnter enter;
     };
-
-    bool contains(const world::PixelRect& box, const world::PixelPoint& point) const;
 
     // Índice del entrable bajo el punto; si varios se superponen,
     // gana el de más arriba en el orden de dibujo (el último).
@@ -116,7 +118,6 @@ private:
 
     // ¿El jugador está sobre el elemento o al lado (anillo de 1
     // celda)? La cercanía sale de los datos del elemento (at/span).
-    bool near(const Entrable& entry, const LocalWorldView& view) const;
 
     // Los de la escena (fijos) y, encima, los muebles del tick.
     std::vector<Entrable> sceneEntrables_;

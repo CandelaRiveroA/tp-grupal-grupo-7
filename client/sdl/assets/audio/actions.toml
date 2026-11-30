@@ -1,0 +1,87 @@
+# Qué suena al EMPEZAR cada acción de cada criatura (criatura y acción de
+# characters.toml, sonido de sounds.toml). `moment` es opcional:
+#   "start"      (por defecto) al empezar la acción.
+#   "last_frame" al entrar al último cuadro de la animación (el hechizo del
+#                vampiro suena con el gesto final, no con el arranque).
+# Un par criatura/acción sin fila no suena.
+
+# El jugador recibe daño: la titilación suena como golpe al jugador (una vez
+# por daño, al empezar la acción).
+[[action_sound]]
+creature = "player"
+action = "damage"
+sound = "character_hit"
+
+# El jugador desmaya (vida o energía en 0): la caída suena una sola vez, al
+# empezar el one-shot terminal.
+[[action_sound]]
+creature = "player"
+action = "faint"
+sound = "death"
+
+# Enemigos recibiendo daño: todos comparten el golpe a enemigo.
+[[action_sound]]
+creature = "orc"
+action = "damage"
+sound = "enemy_hit"
+
+[[action_sound]]
+creature = "skeleton"
+action = "damage"
+sound = "enemy_hit"
+
+[[action_sound]]
+creature = "vampire"
+action = "damage"
+sound = "enemy_hit"
+
+[[action_sound]]
+creature = "skull"
+action = "damage"
+sound = "enemy_hit"
+
+# Enemigos muriendo: el crujido de monstruo muerto. La acción death es terminal
+# (se queda en el último frame), así que suena UNA sola vez por muerte.
+[[action_sound]]
+creature = "orc"
+action = "death"
+sound = "monster_dead"
+
+[[action_sound]]
+creature = "skeleton"
+action = "death"
+sound = "monster_dead"
+
+[[action_sound]]
+creature = "vampire"
+action = "death"
+sound = "monster_dead"
+
+[[action_sound]]
+creature = "skull"
+action = "death"
+sound = "monster_dead"
+
+# Enemigos atacando: cada uno suena con su arma. Orco y esqueleto reutilizan el
+# tajo de la espada; el vampiro, el hechizo con el gesto final; el skull, la
+# bola de fuego.
+[[action_sound]]
+creature = "orc"
+action = "attack"
+sound = "sword_swing"
+
+[[action_sound]]
+creature = "skeleton"
+action = "attack"
+sound = "sword_swing"
+
+[[action_sound]]
+creature = "vampire"
+action = "attack"
+sound = "cold_spell"
+moment = "last_frame"
+
+[[action_sound]]
+creature = "skull"
+action = "attack"
+sound = "fireball"

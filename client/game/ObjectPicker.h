@@ -52,9 +52,6 @@ public:
 			int iteration, int cellPixelSize) const;
 
 private:
-	bool contains(const world::PixelRect& box,
-		      const world::PixelPoint& point) const;
-
 	const world::ContentCatalog& content_;
 	const world::FurnitureGeometry& furniture_;
 };

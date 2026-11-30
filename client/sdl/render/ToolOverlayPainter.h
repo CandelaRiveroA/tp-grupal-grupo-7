@@ -14,6 +14,7 @@ struct ViewEntity;
 namespace sdl {
 
 class SheetCache;
+class SpriteSheet;
 
 // Dibuja el overlay de lo que la entidad lleva en las manos (herramienta
 // en use_tool, el contenido al recoger con pickup, ...) sobre su cuerpo.
@@ -59,6 +60,11 @@ private:
 			     world::ActionKind action,
 			     const world::ToolOverlayLayout& layout,
 			     world::OverlayPass pass) const;
+
+	// Pinta un bloque de la hoja en la caja, con la rotación y el espejado
+	// del frame: el único blit de los dos orígenes de sprite.
+	void blit(SpriteSheet& sheet, const world::SheetCell& cell, int cols, int rows,
+		  const world::OverlayFrame& frame, const world::PixelRect& rect) const;
 
 	SheetCache& sheets_;
 	const world::ToolOverlayCatalog& toolOverlay_;

@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 #include <memory>
 
+#include "test_helpers.h"
 #include "../server/domain/map/world.h"
 #include "../server/domain/entities/player.h"
 #include "world_model/WorldRepository.h"
@@ -251,7 +252,9 @@ TEST(WorldTest, TakeJugadorCercanoPideRegalo) {
     auto giver = std::make_unique<Player>(1, 2, 2);
     Player* p = giver.get();
     world.add_player(1, std::move(giver));
+    give_starter_seeds(world.get_player(1));
     world.add_player(2, std::make_unique<Player>(2, 3, 2));
+    give_starter_seeds(world.get_player(2));
 
     // El Take manda el casillero elegido (la selección es local): con el
     // pico del slot 0 no se puede regalar, no se pide nada.
@@ -278,7 +281,9 @@ TEST(WorldTest, ContestarElRegaloAvisaAlEmisor) {
     auto giver = std::make_unique<Player>(1, 2, 2);
     Player* p = giver.get();
     world.add_player(1, std::move(giver));
+    give_starter_seeds(world.get_player(1));
     world.add_player(2, std::make_unique<Player>(2, 3, 2));
+    give_starter_seeds(world.get_player(2));
 
     p->pick_up_item(std::make_unique<Product>(ItemID::STRAWBERRY, 80, Quality::BASE));
     commands::apply(world, 1, protocol::TakeMessage{Direction::RIGHT, 8});

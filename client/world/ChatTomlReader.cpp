@@ -3,29 +3,11 @@
 #include <array>
 
 #include "world/ConfigError.h"
+#include "world/ChatKeys.h"
 
 namespace world {
 
-namespace {
-
 using Kind = ConfigErrorKind;
-
-constexpr const char* kChat = "chat";
-constexpr const char* kSheet = "sheet";
-constexpr const char* kCell = "cell";
-constexpr const char* kBorder = "border";
-constexpr const char* kWidthFraction = "width_fraction";
-constexpr const char* kMarginX = "margin_x";
-constexpr const char* kMarginBottom = "margin_bottom";
-constexpr const char* kInputFraction = "input_fraction";
-constexpr const char* kTextPad = "text_pad";
-constexpr const char* kFontSize = "font_size";
-constexpr const char* kFont = "font";
-constexpr const char* kColor = "color";
-constexpr const char* kPreviewAlpha = "preview_alpha";
-constexpr const char* kPreviewRows = "preview_rows";
-
-}
 
 ChatTomlReader::ChatTomlReader(const tomlcfg::TomlDocument& doc)
 	: doc_(doc) {}
@@ -38,61 +20,66 @@ ChatLayout ChatTomlReader::read() const {
 	const tomlcfg::TomlDocument chat = doc_.getSubtable(kChat);
 
 	ChatLayout layout;
-	layout.sheetImage = chat.getString(kSheet);
+	layout.sheetImage = chat.getString(kChatSheet);
 	if (layout.sheetImage.empty()) {
-		throw ConfigError(Kind::InvalidValue, kSheet);
+		throw ConfigError(Kind::InvalidValue, kChatSheet);
 	}
 
-	const std::array<int, 2> cell = chat.getIntArray<2>(kCell);
+	const std::array<int, 2> cell = chat.getIntArray<2>(kChatCell);
 	layout.sheetCellWidth = cell[0];
 	layout.sheetCellHeight = cell[1];
 	if (layout.sheetCellWidth <= 0 || layout.sheetCellHeight <= 0) {
-		throw ConfigError(Kind::InvalidValue, kCell);
+		throw ConfigError(Kind::InvalidValue, kChatCell);
 	}
 
 	// El grosor del marco puede ser 0 (sin 9-slice), pero no negativo.
-	layout.sheetBorder = chat.getInt(kBorder);
+	layout.sheetBorder = chat.getInt(kChatBorder);
 	if (layout.sheetBorder < 0) {
-		throw ConfigError(Kind::InvalidValue, kBorder);
+		throw ConfigError(Kind::InvalidValue, kChatBorder);
 	}
 
-	layout.widthFraction = chat.getDouble(kWidthFraction);
+	layout.widthFraction = chat.getDouble(kChatWidthFraction);
 	if (layout.widthFraction <= 0.0 || layout.widthFraction > 1.0) {
-		throw ConfigError(Kind::InvalidValue, kWidthFraction);
+		throw ConfigError(Kind::InvalidValue, kChatWidthFraction);
 	}
 
-	layout.marginX = chat.getInt(kMarginX);
-	layout.marginBottom = chat.getInt(kMarginBottom);
+	layout.marginX = chat.getInt(kChatMarginX);
+	layout.marginBottom = chat.getInt(kChatMarginBottom);
 
-	layout.inputFraction = chat.getDouble(kInputFraction);
+	layout.inputFraction = chat.getDouble(kChatInputFraction);
 	if (layout.inputFraction <= 0.0 || layout.inputFraction > 1.0) {
-		throw ConfigError(Kind::InvalidValue, kInputFraction);
+		throw ConfigError(Kind::InvalidValue, kChatInputFraction);
 	}
 
-	layout.textPad = chat.getInt(kTextPad);
-	layout.fontSize = chat.getInt(kFontSize);
+	layout.textPad = chat.getInt(kChatTextPad);
+	layout.fontSize = chat.getInt(kChatFontSize);
 	// Cara de fuente opcional (ui/text.toml [[font.face]]).
-	if (chat.hasKey(kFont)) {
-		layout.fontFace = chat.getString(kFont);
+	if (chat.hasKey(kChatFont)) {
+		layout.fontFace = chat.getString(kChatFont);
 	}
 	if (layout.textPad < 0) {
-		throw ConfigError(Kind::InvalidValue, kTextPad);
+		throw ConfigError(Kind::InvalidValue, kChatTextPad);
 	}
 	if (layout.fontSize <= 0) {
-		throw ConfigError(Kind::InvalidValue, kFontSize);
+		throw ConfigError(Kind::InvalidValue, kChatFontSize);
 	}
 
-	const std::array<int, 4> color = chat.getIntArray<4>(kColor);
+	const std::array<int, 4> color = chat.getIntArray<4>(kChatColor);
 	layout.textColor = Color{color[0], color[1], color[2], color[3]};
 
-	layout.previewAlpha = chat.getInt(kPreviewAlpha);
+	layout.previewAlpha = chat.getInt(kChatPreviewAlpha);
 	if (layout.previewAlpha < 0 || layout.previewAlpha > 255) {
-		throw ConfigError(Kind::InvalidValue, kPreviewAlpha);
+		throw ConfigError(Kind::InvalidValue, kChatPreviewAlpha);
 	}
 
-	layout.previewRows = chat.getInt(kPreviewRows);
+	layout.previewRows = chat.getInt(kChatPreviewRows);
 	if (layout.previewRows <= 0) {
-		throw ConfigError(Kind::InvalidValue, kPreviewRows);
+		throw ConfigError(Kind::InvalidValue, kChatPreviewRows);
+	}
+
+	layout.systemName = chat.getString(kChatSystemName);
+	if (layout.systemName.empty()) {
+		throw ConfigError(Kind::InvalidValue, kChatSystemName);
 	}
 
 	return layout;

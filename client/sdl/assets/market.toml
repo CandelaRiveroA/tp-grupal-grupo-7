@@ -13,11 +13,15 @@
 # opcional (enteros >= 0): estilos rotativos en los que aparece la
 # entrada; sin `sets` aparece en todos.
 
+# Tamaño del panel de los comerciantes (el del Centro Comunitario tiene el
+# suyo en community.toml). Al achicarlo, `min_size` tiene que seguir dando
+# lugar a `cards_per_page` tarjetas del alto mayor y la tarjeta con
+# calidades a su contenido: si no, MarketCatalog da ConfigError al arrancar.
 [panel]
-width_fraction  = 0.66
-height_fraction = 0.8
-min_size        = [640, 560]
-max_size        = [780, 620]
+width_fraction  = 0.62
+height_fraction = 0.68
+min_size        = [600, 480]
+max_size        = [720, 500]
 frame_pad       = 22
 bg_inset        = 10
 
@@ -38,38 +42,38 @@ wood_border = [91, 43, 22, 255]
 ink         = [62, 39, 17, 255]
 
 [popup]
-title_top           = 16
+title_top           = 12
 title_height        = 24
 title_size          = 18
 counter_width       = 80
 counter_size        = 17
 header_gap          = 6
-header_height       = 38
+header_height       = 32
 header_size         = 26
-content_gap         = 12
+content_gap         = 8
 cards_per_page      = 4
-card_height         = 64
-tiered_card_height  = 100
-card_gap            = 10
+card_height         = 54
+tiered_card_height  = 88
+card_gap            = 6
 card_pad_x          = 12
 card_pad_y          = 4
 card_border         = 2
 icon_column_width   = 76
 icon_size           = 38
 icon_gap            = 12
-label_height        = 26
+label_height        = 24
 label_size          = 19
 price_width         = 96
 price_size          = 18
 coin_gap            = 4
-quality_slot_size   = 36
+quality_slot_size   = 30
 quality_slot_gap    = 24
 quality_slot_pad    = 2
 quality_slot_border = 1
 quality_top_gap     = 2
 quality_price_gap   = 2
 quality_price_size  = 15
-quality_price_height = 18
+quality_price_height = 16
 
 ink_muted   = [122, 82, 48, 255]
 card_bg     = [253, 232, 196, 255]

@@ -12,7 +12,7 @@
 #include "game/ViewSpatialIndex.h"
 #include "sdl/render/EntityRenderer.h"
 #include "sdl/render/CropPainter.h"
-#include "game/NpcPlacementResolver.h"
+#include "world/NpcCatalog.h"
 #include "sdl/render/GroundEffectPainter.h"
 #include "sdl/render/NpcRenderer.h"
 #include "sdl/render/PropPainter.h"
@@ -81,13 +81,14 @@ public:
 				int lastRow);
 
 	// `timeOfDay` filtra los elementos con `when` (scenes.toml):
-	// qué momento es lo dice el dueño de DayPhase, no esto.
+	// qué momento es lo dice el dueño de DayPhase, no esto. `npcCells`:
+	// dónde está cada NPC (lo resuelve la sesión, una sola vez por tick).
 	void drawWorld(const world::SceneDescription& scene,
 		       const game::LocalWorldView& view,
 		       const game::ViewMotion& motion,
 		       const game::ActionResolver& actionResolver,
 		       int animationTick, const Viewport& viewport,
-		       world::TimeOfDay timeOfDay);
+		       world::TimeOfDay timeOfDay, const world::NpcCells& npcCells);
 
 	// Capa frontal de un elemento: solo el rango de filas de su pieza,
 	// ya sobre las entidades (lo que "tapa" al jugador metido adentro).
@@ -165,7 +166,6 @@ private:
 	game::FurnitureKey furnitureKey_;
 	const world::FurnitureGeometry* furniture_ = nullptr;
 	std::map<std::string, int> propFrames_;
-	game::NpcPlacementResolver npcPlacements_;
 	GroundEffectPainter groundPainter_;
 	CropPainter cropPainter_;
 

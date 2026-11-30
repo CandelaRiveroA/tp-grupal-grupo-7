@@ -14,10 +14,6 @@
 
 namespace world {
 
-enum class InventoryAnchor {
-	BottomCenter,
-};
-
 struct FrameCells {
 	bool enabled = false;
 	int borderCells = 0;
@@ -78,7 +74,6 @@ struct InventoryLayout {
 	int scale = 1;
 	int gap = 0;
 	int margin = 0;
-	InventoryAnchor anchor = InventoryAnchor::BottomCenter;
 
 	double uiScale = 1.0;
 
@@ -137,12 +132,8 @@ struct InventoryLayout {
 
 	int slotsWidth() const;
 
-	int slotInset() const;
-
 	int totalWidth() const;
 	int totalHeight() const;
-
-	int barWidth() const;
 
 	PixelBox outerBox(int windowWidth, int windowHeight) const;
 
@@ -178,9 +169,6 @@ struct InventoryLayout {
 	// contener `heightPx` de contenido. Usa gridBox, no repite su fórmula.
 	int rowsFitting(int heightPx) const;
 
-	std::vector<PixelBox> slotBoxesNatural(int windowWidth,
-					       int windowHeight) const;
-
 	FrameLayout frameLayout(int windowWidth, int windowHeight) const;
 
 	// El MISMO marco del inventario dibujado dentro de cualquier caja
@@ -199,6 +187,12 @@ struct InventoryLayout {
 	FrameLayout activeSlotFrameLayout(const PixelBox& slot) const;
 
 	PixelBox iconBox(const PixelBox& slot) const;
+
+	// Dónde va el sprite de un ítem dentro del slot: el `slot_drawn` del
+	// ítem si lo declara, si no el `drawn` del sprite (centrado), si no el
+	// sprite ajustado a la caja del ícono sin deformarse.
+	PixelBox itemBox(const PixelBox& slot, const std::string& contentId,
+			 const SpriteVisual& visual) const;
 
 	// Rects de cada dígito del número de cantidad, alineados ABAJO y a
 	// la DERECHA dentro del slot, en orden izquierda->derecha. Los
@@ -221,8 +215,6 @@ private:
 		    const PixelPoint& point) const;
 
 	bool contains(const PixelBox& box, const PixelPoint& point) const;
-
-	PixelBox shrink(const PixelBox& box, int pad) const;
 
 	FrameLayout nineSliceInside(const PixelBox& box, int t, int cells,
 				    const FrameCells& f,

@@ -3,6 +3,7 @@
 #include <array>
 #include <string>
 
+#include "world/TomlPath.h"
 #include "toml/TomlDocument.h"
 #include "world/ObtainedBannerCatalog.h"
 
@@ -19,7 +20,6 @@ public:
     ObtainedBannerCatalog read() const;
 
 private:
-    std::string join(const std::string& base, const std::string& key) const;
 
     SheetCell readCell(const std::string& base, const std::string& key) const;
 
@@ -28,6 +28,8 @@ private:
     SpriteVisual readIcon(const std::string& base) const;
 
     const tomlcfg::TomlDocument& doc_;
+	// Paths de clave y validación de enteros (compartido por los readers).
+	TomlPath path_;
 };
 
 }  // namespace world

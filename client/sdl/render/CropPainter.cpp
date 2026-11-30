@@ -48,9 +48,7 @@ void CropPainter::draw(const std::vector<game::ViewCrop>& planted,
 			crop.stage == definition->finalStage()
 				? crops_.harvestScale()
 				: crops_.plantScale();
-		SpriteSheet& sheet = sheets_.sheet(
-			visual->sheetImage, core::assetPath(visual->sheetImage),
-			visual->cellWidth, visual->cellHeight);
+		SpriteSheet& sheet = sheets_.sheetOf(visual->sheetImage, visual->cellWidth, visual->cellHeight);
 		sheet.drawContentCentered(visual->col, visual->row,
 					  SDL2pp::Rect(rect.x, rect.y,
 						       rect.width,

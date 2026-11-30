@@ -101,21 +101,8 @@ auto InputManager::defaultCommandBindings() const
     // "Usar herramienta" ya no se dispara con tecla: lo dispara el
     // click sobre el mundo (PlayerController::useToward). Si algún día
     // se rebindea a una tecla, vuelve a entrar acá.
-    bindings.insert({SDLK_RETURN, game::InputCommand{Kind::Collect, 0}});
     // Mapa del mundo (tecla M). El cierre con ESC se resuelve vía ToggleSettings en PlaySession.
     bindings.insert({SDLK_m, game::InputCommand{Kind::ToggleWorldMap, 0}});
-    // DEMO: siguiente escena (lo reemplaza el mapa que mande el server).
-    bindings.insert({SDLK_o, game::InputCommand{Kind::CycleMap, 0}});
-    // DEMO: catálogo del mercado (lo reemplaza el server).
-    bindings.insert({SDLK_b, game::InputCommand{Kind::OpenCatalog, 0}});
-    // DEMO: aviso "Inventario lleno" (lo reemplaza el server).
-    // DEMO: rota el estilo del catálogo (lo reemplaza el server).
-    bindings.insert({SDLK_n, game::InputCommand{Kind::NextMarketSet, 0}});
-    // Los teclas de test de enemigos (G/F/H/K/V/J/L) quedaron SIN bind
-    // a propósito: los enemigos los manda el server por red y la
-    // envoltura MockWorldClient (el disparador de esas pruebas) ya no se
-    // superpone; los comandos Test* siguen en InputCommand para cuando
-    // vuelva un disparador.
     bindings.insert({SDLK_c, game::InputCommand{Kind::OpenChat, 0}});
     bindings.insert({SDLK_r, game::InputCommand{Kind::RotateFurniture, 0}});
     bindings.insert({SDLK_LSHIFT, game::InputCommand{Kind::ToggleWalking, 0}});
@@ -170,6 +157,8 @@ void InputManager::setTextMode(bool open) {
     textPending_.clear();
     backspacePending_ = 0;
 }
+
+bool InputManager::chatOpen() const { return textMode_; }
 
 void InputManager::handleTextEvent(const SDL_Event& event) {
     if (event.type == SDL_TEXTINPUT) {

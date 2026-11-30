@@ -12,7 +12,7 @@
 
 namespace sdl {
 
-class InventoryHud;
+class PanelPainter;
 class SdlContext;
 class TextRenderer;
 
@@ -20,7 +20,7 @@ class TextRenderer;
 // (WorldMapPainter y CommunityPopupPainter), componiendo ModalShellPainter.
 class PagedModalPainter {
 public:
-	PagedModalPainter(SdlContext& context, InventoryHud& inventoryHud,
+	PagedModalPainter(SdlContext& context, PanelPainter& panel,
 			  TextRenderer& text, const world::PagedModalSpec& spec);
 
 	void drawShell(const world::ModalShellLayout& layout, int screenW,

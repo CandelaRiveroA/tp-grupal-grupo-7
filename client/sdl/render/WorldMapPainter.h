@@ -15,7 +15,7 @@
 
 namespace sdl {
 
-class InventoryHud;
+class PanelPainter;
 class PlayerAppearancePainter;
 class SdlContext;
 class TextRenderer;
@@ -24,13 +24,11 @@ class TextRenderer;
 // para el fondo, pergamino, marco y flechas.
 class WorldMapPainter {
 public:
-	WorldMapPainter(SdlContext& context, InventoryHud& inventoryHud,
+	WorldMapPainter(SdlContext& context, PanelPainter& panel,
 			TextRenderer& text,
 			const PlayerAppearancePainter& appearancePainter,
 			world::WorldMapConfig config,
 			const std::string& minimapDir);
-
-	bool hitsSwitchArrow(int screenW, int screenH, int x, int y) const;
 
 	void draw(const std::string& activeExterior,
 		  const std::vector<game::WorldMapPin>& pins, int screenW,

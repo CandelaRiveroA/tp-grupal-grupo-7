@@ -13,6 +13,8 @@
 #include <optional>
 #include <utility>
 
+#include "core/ClientAssets.h"
+#include "core/ClientAssetsLoader.h"
 #include "core/Constants.h"
 #include "core/PlaySession.h"
 #include "game/GameClient.h"
@@ -138,61 +140,12 @@ std::optional<int> Application::runGame(SessionConfig session) {
         return EXIT_FAILURE;
     }
     try {
-        world::CharacterCatalog characters = world::CharacterCatalogLoader().loadFromFile(
-                core::assetPath(core::kCharactersFile));
-        const world::NpcCatalog npcs(core::assetPath(core::kNpcsFile));
-        const world::MarketCatalog market(core::assetPath(core::kMarketFile));
-        const world::CommunityCatalog community(core::assetPath(core::kCommunityFile));
-        const world::CharacterPalettes palettes = loadPalettes();
-        // Los enemigos viven en su propio archivo (se fusionan sobre el
-        // mismo catálogo): mantiene characters.toml chico (contrato §9).
-        world::CharacterCatalogLoader().mergeFromFile(
-                characters, core::assetPath(core::kEnemiesFile));
-        const world::InventoryLayout inventory =
-                world::InventoryConfigLoader().loadFromFile(core::assetPath(core::kInventoryFile));
-        const world::ToolOverlayCatalog toolOverlay =
-                world::ToolOverlayLoader().loadFromFile(core::assetPath(core::kToolsOverlayFile));
-        const world::ResourceCatalog resources =
-                world::ResourceConfigLoader().loadFromFile(core::assetPath(core::kResourcesFile));
-        const world::ObtainedBannerCatalog banner =
-                world::ObtainedBannerConfigLoader().loadFromFile(
-                        core::assetPath(core::kObtainedBannerFile));
-        const world::DigitCatalog digits =
-                world::DigitConfigLoader().loadFromFile(core::assetPath(core::kDigitsFile));
-        const world::CursorCatalog cursors =
-                world::CursorConfigLoader().loadFromFile(core::assetPath(core::kCursorsFile));
-        const world::DialogCatalog dialogs =
-                world::DialogConfigLoader().loadFromFile(core::assetPath(core::kDialogsFile));
-        const world::HudOverlayCatalog hudOverlays =
-                world::HudOverlayConfigLoader().loadFromFile(
-                        core::assetPath(core::kHudOverlaysFile));
-        const world::HudOverlayCatalog lighting =
-                world::HudOverlayConfigLoader().loadFromFile(
-                        core::assetPath(core::kLightingFile));
-        const world::MapIdSet unlitMaps = world::MapIdSetLoader().loadFromFile(
-                core::assetPath(core::kLightingFile), world::kKeyUnlitMaps);
-        // La fuente de texto y el prompt del popup: datos puros cuya
-        // traducción vive en su constructor (mismo ConfigError del
-        // catch único de este borde).
-        const world::FontCatalog font(core::assetPath(core::kTextFile));
-        const world::PromptLayout prompt(core::assetPath(core::kTextFile));
-        const world::ChatLayout chat =
-                world::ChatConfigLoader().loadFromFile(core::assetPath(core::kChatFile));
-        const world::NoticeLayout notice(core::assetPath(core::kNoticeFile));
-        const world::NameplateLayout nameplate(core::assetPath(core::kTextFile));
-        const world::SettingsLayout settings(core::assetPath(core::kSettingsFile));
-        const world::WorldMapConfig worldMap(core::assetPath(core::kWorldMapFile));
-        const world::VictoryConfig victory(core::assetPath(core::kVictoryFile));
-        const world::AmbienceCatalog ambience =
-                world::AmbienceConfigLoader().loadFromFile(core::assetPath(core::kAmbienceFile));
-        const world::ObtainedSoundCatalog obtainedSounds =
-                world::ObtainedSoundConfigLoader().loadFromFile(
-                        core::assetPath(core::kObtainedSoundsFile));
+        const ClientAssets assets = ClientAssetsLoader().load(loadPalettes());
         const int toolUseDuration =
-                characters.dataFor(world::CreatureKind::Player).toolUseDurationTicks();
+                assets.characters.dataFor(world::CreatureKind::Player).toolUseDurationTicks();
         std::unique_ptr<game::NetworkGameClient> gameClient =
-                createGameClient(std::move(*session.connection), characters, toolUseDuration,
-                                 session.personaje);
+                createGameClient(std::move(*session.connection), assets.characters,
+                                 assets.farm.crops(), toolUseDuration, session.personaje);
         const std::string worldName = gameClient->worldName().empty()
                                              ? session.worldName
                                              : gameClient->worldName();
@@ -227,17 +180,8 @@ std::optional<int> Application::runGame(SessionConfig session) {
         world::SceneDescription scene = world::MapSceneAdapter(overlay).adapt(world, initialMap);
         world::Scenario scenario(config_, std::move(scene));
         sdl::MusicPlayer music;
-        PlaySession playSession(config_, scenario, *gameClient, characters, npcs, market,
-                                community, inventory,
-                                toolOverlay, resources, banner, digits, cursors, dialogs, font,
-                                prompt, chat, notice, nameplate, settings, worldMap, victory,
-                                // Sin envoltura MockWorldClient: los enemigos
-                                // ahora los manda el server por red, y este
-                                // puntero apagado deja los disparadores de
-                                // prueba (teclas de test) inertes.
-                                hudOverlays, lighting, unlitMaps, palettes, ambience,
-                                obtainedSounds, music, nullptr,
-                                worldPath, initialMap, minimapDir);
+        PlaySession playSession(config_, scenario, *gameClient, assets, music, worldPath,
+                                initialMap, minimapDir);
         if (playSession.run()) {
             return std::nullopt;
         }
@@ -269,9 +213,10 @@ QString Application::configErrorMessage(const world::ConfigError& error) const {
 
 std::unique_ptr<game::NetworkGameClient> Application::createGameClient(
         Socket&& socket, const world::CharacterCatalog& characters,
-        int toolUseDurationTicks, const std::string& characterName) const {
+        const world::CropCatalog& crops, int toolUseDurationTicks,
+        const std::string& characterName) const {
     return std::make_unique<game::NetworkGameClient>(std::move(socket), toolUseDurationTicks,
-                                                     characters, characterName);
+                                                     characters, crops, characterName);
 }
 
 }  // namespace core

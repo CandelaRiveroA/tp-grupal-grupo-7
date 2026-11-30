@@ -6,6 +6,7 @@
 #include <string>
 
 #include "sdl/context/SdlConstants.h"
+#include "world/Color.h"
 
 namespace core {
 class WindowConfig;
@@ -23,6 +24,10 @@ public:
 
 	void clear(const SDL2pp::Color& color);
 	void fillRect(const SDL2pp::Rect& rect, const SDL2pp::Color& color);
+
+	// world::Color (enteros 0..255) -> SDL2pp::Color. Única conversión
+	// del cliente: los painters no la repiten.
+	SDL2pp::Color toSdlColor(const world::Color& color) const;
 
 	// Rellena multiplicando lo ya dibujado por el color (SDL_BLENDMODE_MOD):
 	// el negro sigue negro, el resto se tiñe. Restaura la mezcla normal.

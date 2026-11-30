@@ -1,5 +1,8 @@
 #include "game/StructureSelection.h"
 
+#include "game/LocalReach.h"
+#include "world/TopmostHit.h"
+
 #include "game/AreaProximity.h"
 #include "game/GameConstants.h"
 #include "world/ElementLayout.h"
@@ -40,37 +43,25 @@ StructureClick StructureSelection::clickAt(
 	}
 	click.hit = true;
 	click.structure = &entry->structure;
-	click.inRange = near(*entry, view);
+	click.inRange = LocalReach().near(view, entry->structure.at, entry->structure.span);
 	return click;
 }
 
 bool StructureSelection::hits(const world::PixelPoint& worldPoint,
 			      const LocalWorldView& view) const {
 	const Entry* entry = entryAt(worldPoint);
-	return entry != nullptr && near(*entry, view);
+	return entry != nullptr && LocalReach().near(view, entry->structure.at, entry->structure.span);
 }
 
 const StructureSelection::Entry* StructureSelection::entryAt(
 	const world::PixelPoint& worldPoint) const {
-	for (std::size_t i = entries_.size(); i > 0; --i) {
-		const world::PixelRect& box = entries_[i - 1].bounds;
-		if (worldPoint.x >= box.x && worldPoint.x < box.x + box.width &&
-		    worldPoint.y >= box.y && worldPoint.y < box.y + box.height) {
-			return &entries_[i - 1];
-		}
-	}
-	return nullptr;
+	const std::optional<std::size_t> index = world::TopmostHit().find(
+		entries_, worldPoint,
+		[](const Entry& entry, std::size_t) -> std::optional<world::PixelRect> {
+			return entry.bounds;
+		});
+	return index.has_value() ? &entries_[*index] : nullptr;
 }
 
-bool StructureSelection::near(const Entry& entry,
-			      const LocalWorldView& view) const {
-	if (view.entities.empty()) {
-		return false;
-	}
-	const ViewEntity& local = view.entities[kLocalPlayerIndex];
-	return AreaProximity(kInteractRing)
-		.around(entry.structure.at, entry.structure.span, local.cellX,
-			local.cellY);
-}
 
 }

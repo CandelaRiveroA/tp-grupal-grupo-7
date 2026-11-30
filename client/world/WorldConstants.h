@@ -33,6 +33,11 @@ constexpr const char* kDefaultFontFace = "default";
 constexpr const char* kPromptCancelButton = "cancel";
 constexpr const char* kPromptOkButton = "ok";
 
+// Contenido (contentId de npcs.toml / inventory.toml) con comportamiento
+// propio en el cliente: el único mueble transitable y el contenedor.
+constexpr const char* kBedContentId = "bed";
+constexpr const char* kChestContentId = "cofre";
+
 // Rango del volumen que elige el jugador (porcentaje entero).
 constexpr int kMinVolumePercent = 0;
 constexpr int kMaxVolumePercent = 100;

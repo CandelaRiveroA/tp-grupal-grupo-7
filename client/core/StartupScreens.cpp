@@ -18,42 +18,40 @@ StartupScreens::StartupScreens(sdl::SdlContext& context,
 	, audio_(audio)
 	, scenario_(scenario)
 	, viewport_(viewport)
-	, introBackground_(0, 0, 0, 255) {}
+	, introBackground_(0, 0, 0, 255)
+	, phaseDrawers_{
+		  {GamePhase::Intro, &StartupScreens::drawIntro},
+		  {GamePhase::FadeIn, &StartupScreens::drawFadeIn},
+	  } {}
 
 bool StartupScreens::draw(GamePhase phase, int it,
 			  const game::LocalWorldView& state,
 			  const game::ViewMotion& motion,
 			  const game::ActionResolver& actionResolver,
-			  const world::TimeOfDay timeOfDay) const {
-	switch (phase) {
-	case GamePhase::Intro:
-		drawIntro(it);
-		return true;
-	case GamePhase::FadeIn:
-		drawFadeIn(it, state, motion, actionResolver, timeOfDay);
-		return true;
-	case GamePhase::Playing:
-		break;
+			  const world::TimeOfDay timeOfDay,
+			  const world::NpcCells& npcCells) const {
+	const auto drawer = phaseDrawers_.find(phase);
+	if (drawer == phaseDrawers_.end()) {
+		return false;
 	}
-	return false;
+	(this->*(drawer->second))(
+		StartupFrame{it, state, motion, actionResolver, timeOfDay, npcCells});
+	return true;
 }
 
-void StartupScreens::drawIntro(int it) const {
-	if (it == kFirstIteration) {
+void StartupScreens::drawIntro(const StartupFrame& frame) const {
+	if (frame.it == kFirstIteration) {
 		audio_.play(sdl::SoundId::RoosterCrow);
 	}
 	context_.clear(introBackground_);
 	context_.present();
 }
 
-void StartupScreens::drawFadeIn(
-	int it, const game::LocalWorldView& state,
-	const game::ViewMotion& motion,
-	const game::ActionResolver& actionResolver,
-	const world::TimeOfDay timeOfDay) const {
-	renderer_.drawWorld(scenario_.scene(), state, motion,
-			    actionResolver, it, viewport_, timeOfDay);
-	const int alpha = fadeOutAlphaFor(it);
+void StartupScreens::drawFadeIn(const StartupFrame& frame) const {
+	renderer_.drawWorld(scenario_.scene(), frame.state, frame.motion,
+			    frame.actionResolver, frame.it, viewport_,
+			    frame.timeOfDay, frame.npcCells);
+	const int alpha = fadeOutAlphaFor(frame.it);
 	context_.fillRect(
 		SDL2pp::Rect(0, 0, context_.width(), context_.height()),
 		SDL2pp::Color(0, 0, 0, static_cast<Uint8>(alpha)));

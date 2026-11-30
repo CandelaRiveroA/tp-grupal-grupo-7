@@ -5,28 +5,31 @@
 
 #include "core/Constants.h"
 #include "sdl/context/SdlContext.h"
+#include "sdl/render/SheetCache.h"
 #include "sdl/render/TextRenderer.h"
 #include "world/DigitCatalog.h"
 #include "world/WorldConstants.h"
 
 namespace sdl {
 
-SettingsPainter::SettingsPainter(SdlContext& context, TextRenderer& text,
-				 ButtonPainter& buttons, DigitPainter& digits,
+SettingsPainter::SettingsPainter(SdlContext& context, SheetCache& sheets,
+				 TextRenderer& text, ButtonPainter& buttons,
+				 DigitPainter& digits,
 				 const world::SettingsLayout& layout)
 	: context_(context)
 	, text_(text)
 	, buttons_(buttons)
 	, digits_(digits)
 	, layout_(layout)
-	, tabSheet_(context, core::assetPath(layout.tab.sheet),
-		    layout.tab.cell.width, layout.tab.cell.height)
-	, knobSheet_(context, core::assetPath(layout.knobImage),
-		     layout.slider.knob.width, layout.slider.knob.height)
-	, iconSheet_(context, core::assetPath(layout.icon.image),
-		     layout.icon.cell.width, layout.icon.cell.height)
-	, mutedIconSheet_(context, core::assetPath(layout.icon.mutedImage),
-			  layout.icon.cell.width, layout.icon.cell.height) {}
+	, tabSheet_(sheets.sheetOf(layout.tab.sheet, layout.tab.cell.width,
+				   layout.tab.cell.height))
+	, knobSheet_(sheets.sheetOf(layout.knobImage, layout.slider.knob.width,
+				    layout.slider.knob.height))
+	, iconSheet_(sheets.sheetOf(layout.icon.image, layout.icon.cell.width,
+				    layout.icon.cell.height))
+	, mutedIconSheet_(sheets.sheetOf(layout.icon.mutedImage,
+					 layout.icon.cell.width,
+					 layout.icon.cell.height)) {}
 
 void SettingsPainter::draw(const game::SettingsState& state,
 			   const world::PixelBox& panel) {
@@ -63,7 +66,10 @@ void SettingsPainter::drawMultiplayer(const game::SettingsState& state,
 		text_.drawLeft(state.qrCode(), boxes.qrArea, ink,
 			       layout_.labelSize);
 	}
-	buttons_.draw(world::kPromptOkButton, boxes.qrButton);
+	// El botón que pide el código desaparece cuando el código ya se ve.
+	if (!state.codeShown()) {
+		buttons_.draw(world::kPromptOkButton, boxes.qrButton);
+	}
 }
 
 void SettingsPainter::drawVolumeRow(const game::SettingsState& state,
@@ -78,10 +84,7 @@ void SettingsPainter::drawVolumeRow(const game::SettingsState& state,
 	const world::Color& lineColor = layout_.slider.lineColor;
 	context_.fillRect(
 		SDL2pp::Rect(line.x, line.y, line.width, line.height),
-		SDL2pp::Color(static_cast<Uint8>(lineColor.r),
-			      static_cast<Uint8>(lineColor.g),
-			      static_cast<Uint8>(lineColor.b),
-			      static_cast<Uint8>(lineColor.a)));
+		context_.toSdlColor(lineColor));
 	const world::PixelBox knob = layout_.slider.knobBox(boxes.track, volume);
 	knobSheet_.draw(0, 0,
 			SDL2pp::Rect(knob.x, knob.y, knob.width, knob.height));

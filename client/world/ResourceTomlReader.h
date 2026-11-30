@@ -3,6 +3,7 @@
 #include <map>
 #include <string>
 
+#include "world/TomlPath.h"
 #include "toml/TomlDocument.h"
 #include "world/ResourceCatalog.h"
 
@@ -20,8 +21,6 @@ public:
 	ResourceCatalog read() const;
 
 private:
-	std::string join(const std::string& base,
-			 const std::string& key) const;
 
 	std::map<std::string, ResourceState> stateNames() const;
 
@@ -34,6 +33,8 @@ private:
 			  ResourceCatalog& catalog) const;
 
 	const tomlcfg::TomlDocument& doc_;
+	// Paths de clave y validación de enteros (compartido por los readers).
+	TomlPath path_;
 };
 
 }

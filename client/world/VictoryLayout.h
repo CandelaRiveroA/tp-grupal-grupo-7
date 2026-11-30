@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <functional>
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -107,6 +108,21 @@ struct VictoryConfettiSpec {
 	std::vector<Color> palette;
 };
 
+// Caja de una estadística (días, oro): el ícono a la izquierda y el texto
+// en el resto.
+struct VictoryStatBoxes {
+	PixelBox icon{};
+	PixelBox text{};
+};
+
+// Un destello del trofeo: la cruz (barra horizontal y vertical, doradas) y
+// su centro (crema).
+struct VictorySparkleBars {
+	PixelBox horizontal{};
+	PixelBox vertical{};
+	PixelBox core{};
+};
+
 struct VictoryHeroArrangement {
 	PixelBox trophy{};
 	std::vector<PixelBox> players;
@@ -146,7 +162,21 @@ public:
 
 	bool hitsContinue(int x, int y) const;
 
+	VictoryStatBoxes statBoxes(const PixelBox& box, const PixelSize& iconSize) const;
+
+	// Cuánto salta el jugador `index` en este tick (px, siempre >= 0).
+	int heroBounce(int animationTick, std::size_t index) const;
+
+	// El destello `index` en este tick: late entre nada y su tamaño
+	// pleno (nullopt cuando no se ve).
+	std::optional<VictorySparkleBars> sparkleBars(const PixelPoint& center, std::size_t index,
+						      int animationTick) const;
+
+	// La caja de un papelito: el ancho "aletea" con su fase.
+	PixelBox confettiBox(int x, int y, int size, double phase) const;
+
 private:
+	const VictoryConfig& config_;
 	ModalShellLayout shell_;
 	PixelBox titleBox_{};
 	PixelBox subtitleBox_{};

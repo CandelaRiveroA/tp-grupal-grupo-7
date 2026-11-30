@@ -213,7 +213,6 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/world/SceneSources.cpp
         client/world/TileLayerLayout.cpp
         client/world/OverlayTomlReader.cpp
-        client/world/OverlayLoader.cpp
         client/world/OverlayAudit.cpp
         client/world/DepthOrder.cpp
         client/world/FurnitureLayout.cpp
@@ -226,11 +225,11 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/world/CharacterPaletteLoader.cpp
         client/world/CreatureCatalog.cpp
         client/world/CharacterTomlReader.cpp
+        client/world/CharacterAppearanceTomlReader.cpp
         client/world/ActionNames.cpp
         client/world/ContentIds.cpp
         client/world/CharacterLayout.cpp
         client/world/InventoryTomlReader.cpp
-        client/world/InventoryConfigLoader.cpp
         client/world/InventoryLayout.cpp
         client/world/NpcCatalog.cpp
         client/world/NpcVisuals.cpp
@@ -246,26 +245,20 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/world/MarketOfferResolver.cpp
         client/world/ContentCatalog.cpp
         client/world/CursorCatalog.cpp
-        client/world/CursorConfigLoader.cpp
         client/world/CursorTomlReader.cpp
         client/world/DialogCatalog.cpp
-        client/world/DialogConfigLoader.cpp
         client/world/DialogTomlReader.cpp
         client/world/DialogLayout.cpp
         client/world/DroppedItemLayout.cpp
         client/world/SpriteVisual.cpp
         client/world/DigitCatalog.cpp
-        client/world/DigitConfigLoader.cpp
         client/world/DigitTomlReader.cpp
         client/world/ToolOverlay.cpp
         client/world/ToolOverlayLayout.cpp
-        client/world/ToolOverlayLoader.cpp
         client/world/ToolOverlayTomlReader.cpp
         client/world/ResourceCatalog.cpp
-        client/world/ResourceConfigLoader.cpp
         client/world/ResourceTomlReader.cpp
         client/world/ObtainedBannerCatalog.cpp
-        client/world/ObtainedBannerConfigLoader.cpp
         client/world/ObtainedBannerTomlReader.cpp
         client/world/ObtainedBannerLayout.cpp
         client/world/AnchorLayout.cpp
@@ -274,12 +267,11 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
 
         # Chatbox: layout como datos y geometría de las cajas.
         client/world/ChatTomlReader.cpp
-        client/world/ChatConfigLoader.cpp
+        client/world/ChatLayout.cpp
         client/world/ChatPanel.cpp
 
         client/world/HudFillLayout.cpp
         client/world/HudSlotLayout.cpp
-        client/world/HudOverlayConfigLoader.cpp
         client/world/ScenePixelMapper.cpp
         client/world/ElementLayout.cpp
         client/world/ChunkGrid.cpp
@@ -291,12 +283,13 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/game/ValueChangeCue.cpp
         client/game/ObtainedBannerQueue.cpp
         client/game/LocalWorldView.cpp
+        client/game/GameClient.cpp
         client/game/FloorItems.cpp
         client/game/InteractionSession.cpp
         client/game/ObjectPicker.cpp
         client/game/DialogAnimator.cpp
         client/game/SoundCue.cpp
-        client/game/SoundGate.cpp
+        client/game/AmbientSoundScheduler.cpp
         client/game/MoveCommand.cpp
         client/game/PlayerController.cpp
         client/game/ViewMotion.cpp
@@ -307,7 +300,6 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/game/CommunityBoardResolver.cpp
         client/game/CommunityPopupState.cpp
         client/game/PagedModalState.cpp
-        client/game/MarketSetCycle.cpp
         client/game/PropAnimator.cpp
         client/game/FurnitureKey.cpp
         client/game/SlotStacker.cpp
@@ -317,14 +309,11 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/world/ContentTraits.cpp
         client/world/CropCatalog.cpp
         client/world/CropTomlReader.cpp
-        client/world/CropConfigLoader.cpp
         client/world/GroundCatalog.cpp
         client/world/GroundTomlReader.cpp
-        client/world/GroundConfigLoader.cpp
         client/world/CellPatch.cpp
         client/world/BuildPlaceCatalog.cpp
         client/world/BuildPlaceTomlReader.cpp
-        client/world/BuildPlaceConfigLoader.cpp
         client/world/BuildPlaceLayout.cpp
         client/world/HeldItemLayout.cpp
         client/world/Grid.cpp
@@ -333,6 +322,7 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/game/FarmSelection.cpp
         client/game/EnterSelection.cpp
         client/game/AreaProximity.cpp
+        client/game/LocalReach.cpp
         client/game/StructureSelection.cpp
         client/game/PopupState.cpp
         client/game/GiftThanks.cpp
@@ -347,6 +337,10 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/game/NoticeQueue.cpp
         client/world/PromptLayout.cpp
         client/world/SettingsLayout.cpp
+        client/world/SoundCategoryNames.cpp
+        client/world/TomlPath.cpp
+        client/world/SoundTomlReader.cpp
+        client/world/DayStageTomlReader.cpp
         client/world/SliderLayout.cpp
         client/game/SettingsState.cpp
         client/world/WorldMapConfig.cpp
@@ -355,6 +349,8 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/game/VictoryPopupState.cpp
         client/world/PagedModal.cpp
         client/world/PixelBox.cpp
+        client/world/NineSliceBoxes.cpp
+        client/world/WireDirections.cpp
         client/world/TomlConfigReader.cpp
         client/world/CreatureKindNames.cpp
         client/game/ToolUseCue.cpp
@@ -466,6 +462,7 @@ if(TALLER_TILE_INSPECTOR)
         client/core/Constants.cpp
         client/core/WindowConfig.cpp
         client/sdl/context/SdlContext.cpp
+        client/sdl/log/Logger.cpp
         client/sdl/render/SpriteSheet.cpp)
 
     add_dependencies(taller_tile_inspector taller_common SDL2pp::SDL2pp)

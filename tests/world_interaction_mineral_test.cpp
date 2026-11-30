@@ -2,6 +2,7 @@
 
 #include <gtest/gtest.h>
 
+#include "test_helpers.h"
 #include "../common/common_constants.h"
 #include "../server/domain/entities/player.h"
 #include "../server/domain/inventory/item_types.h"
@@ -32,6 +33,7 @@ TEST(WorldInteractionTest, MoversePicarYLevantarCarbonAutomaticamente) {
     auto player = std::make_unique<Player>(1, 1, 1);
     const Player* p_ref = player.get();
     world.add_player(1, std::move(player));
+    give_starter_seeds(world.get_player(1));
 
     world.set_entity_at(2, 1, std::make_unique<CoalRock>(2, 1));
 

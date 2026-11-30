@@ -5,6 +5,7 @@
 #include <string>
 
 #include "world/AnchorLayout.h"
+#include "world/NineSliceBoxes.h"
 #include "world/WorldConstants.h"
 
 namespace world {
@@ -41,17 +42,13 @@ int InventoryLayout::slotsWidth() const {
 	return count * slotDrawWidth() + (count - 1) * gapPx();
 }
 
-int InventoryLayout::slotInset() const { return borderThickness(); }
-
 int InventoryLayout::totalWidth() const {
-	return slotsWidth() + 2 * slotInset();
+	return slotsWidth() + 2 * borderThickness();
 }
 
 int InventoryLayout::totalHeight() const {
-	return slotDrawHeight() + 2 * slotInset();
+	return slotDrawHeight() + 2 * borderThickness();
 }
-
-int InventoryLayout::barWidth() const { return slotsWidth(); }
 
 PixelBox InventoryLayout::outerBox(int windowWidth, int windowHeight) const {
 	// La barra se ancla abajo-centro (el loader del inventario solo
@@ -79,7 +76,7 @@ std::vector<PixelBox> InventoryLayout::slotBoxes(const PixelBox& outer,
 	if (columns <= 0 || rows <= 0) {
 		return boxes;
 	}
-	const int off = slotInset();
+	const int off = borderThickness();
 	const int w = slotDrawWidth();
 	const int h = slotDrawHeight();
 	const int g = gapPx();
@@ -119,8 +116,7 @@ int InventoryLayout::indexAt(const std::vector<PixelBox>& boxes,
 
 bool InventoryLayout::contains(const PixelBox& box,
 			       const PixelPoint& point) const {
-	return point.x >= box.x && point.x < box.x + box.width &&
-	       point.y >= box.y && point.y < box.y + box.height;
+	return box.contains(point.x, point.y);
 }
 
 PixelBox InventoryLayout::trashBox(const int windowWidth,
@@ -133,20 +129,13 @@ PixelBox InventoryLayout::trashBox(const int windowWidth,
 
 PixelBox InventoryLayout::trashInnerBox(const int windowWidth,
 					const int windowHeight) const {
-	return shrink(trashBox(windowWidth, windowHeight), borderThickness());
+	return trashBox(windowWidth, windowHeight).inset(borderThickness());
 }
 
 PixelBox InventoryLayout::trashIconBox(const int windowWidth,
 				       const int windowHeight) const {
-	return shrink(trashInnerBox(windowWidth, windowHeight),
-		      scaled(trash.iconPad));
-}
-
-PixelBox InventoryLayout::shrink(const PixelBox& box, const int pad) const {
-	const int width = box.width - 2 * pad;
-	const int height = box.height - 2 * pad;
-	return PixelBox{box.x + pad, box.y + pad, width > 0 ? width : 0,
-			height > 0 ? height : 0};
+	return trashInnerBox(windowWidth, windowHeight)
+		.inset(scaled(trash.iconPad));
 }
 
 bool InventoryLayout::isOverTrash(const int windowWidth,
@@ -154,11 +143,6 @@ bool InventoryLayout::isOverTrash(const int windowWidth,
 				  const PixelPoint& point) const {
 	return trash.enabled &&
 	       contains(trashBox(windowWidth, windowHeight), point);
-}
-
-std::vector<PixelBox> InventoryLayout::slotBoxesNatural(
-	int windowWidth, int windowHeight) const {
-	return slotBoxes(windowWidth, windowHeight);
 }
 
 FrameLayout InventoryLayout::frameLayout(int windowWidth,
@@ -186,9 +170,9 @@ PixelBox InventoryLayout::gridBox(const int columns, const int rows) const {
 	// separaciones y el inset del marco.
 	PixelBox box;
 	box.width = columns * slotDrawWidth() + (columns - 1) * gapPx() +
-		    2 * slotInset();
+		    2 * borderThickness();
 	box.height = rows * slotDrawHeight() + (rows - 1) * gapPx() +
-		     2 * slotInset();
+		     2 * borderThickness();
 	return box;
 }
 
@@ -201,56 +185,27 @@ int InventoryLayout::rowsFitting(const int heightPx) const {
 }
 
 FrameLayout InventoryLayout::frameLayout(const PixelBox& box) const {
-	FrameLayout fl{};
-	const int t = borderThickness();
-	const int n = frame.borderCells;
-
-	const PixelBox fb{box.x, box.y, box.width, box.height};
-	const int tb = t + overlapPx();
-
-	fl.corners[0] = {frame.topLeft, n, n, {fb.x, fb.y, tb, tb}, false};
-	fl.corners[1] = {frame.topRight, n, n,
-			 {fb.x + fb.width - tb, fb.y, tb, tb}, false};
-	fl.corners[2] = {frame.bottomLeft, n, n,
-			 {fb.x, fb.y + fb.height - tb, tb, tb}, false};
-	fl.corners[3] = {frame.bottomRight, n, n,
-			 {fb.x + fb.width - tb, fb.y + fb.height - tb, tb, tb},
-			 false};
-
-	const int innerW = fb.width - 2 * tb;
-	const int innerH = fb.height - 2 * tb;
-	fl.edges[0] = {frame.top, 1, n, {fb.x + tb, fb.y, innerW, tb}, false};
-	fl.edges[1] = {frame.bottom, 1, n,
-		       {fb.x + tb, fb.y + fb.height - tb, innerW, tb}, false};
-	fl.edges[2] = {frame.left, n, 1, {fb.x, fb.y + tb, tb, innerH}, false};
-	fl.edges[3] = {frame.right, n, 1,
-		       {fb.x + fb.width - tb, fb.y + tb, tb, innerH}, false};
-	return fl;
+	// Mismo 9-slice que los marcos de los slots; solo cambia el grosor
+	// de las esquinas (el marco se superpone `overlapPx()` hacia adentro)
+	// y que los bordes no se repiten en mosaico.
+	return nineSliceInside(box, borderThickness() + overlapPx(),
+			       frame.borderCells, frame, false);
 }
 
 FrameLayout InventoryLayout::nineSliceInside(const PixelBox& box, int t,
 					     int cells, const FrameCells& f,
 					     bool tileEdges) const {
-	FrameLayout fl{};
+	const NineSliceBoxes b = NineSliceLayout().boxes(box, t);
 	const int n = cells;
-	fl.corners[0] = {f.topLeft, n, n, {box.x, box.y, t, t}, false};
-	fl.corners[1] = {f.topRight, n, n,
-			 {box.x + box.width - t, box.y, t, t}, false};
-	fl.corners[2] = {f.bottomLeft, n, n,
-			 {box.x, box.y + box.height - t, t, t}, false};
-	fl.corners[3] = {f.bottomRight, n, n,
-			 {box.x + box.width - t, box.y + box.height - t, t, t},
-			 false};
-	const int innerW = box.width - 2 * t;
-	const int innerH = box.height - 2 * t;
-	fl.edges[0] = {f.top, 1, n, {box.x + t, box.y, innerW, t}, tileEdges};
-	fl.edges[1] = {f.bottom, 1, n,
-		       {box.x + t, box.y + box.height - t, innerW, t},
-		       tileEdges};
-	fl.edges[2] = {f.left, n, 1, {box.x, box.y + t, t, innerH}, tileEdges};
-	fl.edges[3] = {f.right, n, 1,
-		       {box.x + box.width - t, box.y + t, t, innerH},
-		       tileEdges};
+	FrameLayout fl{};
+	fl.corners[0] = {f.topLeft, n, n, b.corners[0], false};
+	fl.corners[1] = {f.topRight, n, n, b.corners[1], false};
+	fl.corners[2] = {f.bottomLeft, n, n, b.corners[2], false};
+	fl.corners[3] = {f.bottomRight, n, n, b.corners[3], false};
+	fl.edges[0] = {f.top, 1, n, b.edges[0], tileEdges};
+	fl.edges[1] = {f.bottom, 1, n, b.edges[1], tileEdges};
+	fl.edges[2] = {f.left, n, 1, b.edges[2], tileEdges};
+	fl.edges[3] = {f.right, n, 1, b.edges[3], tileEdges};
 	return fl;
 }
 
@@ -264,6 +219,26 @@ FrameLayout InventoryLayout::activeSlotFrameLayout(const PixelBox& slot) const {
 	const int t = scaled(activeSlotFrame.thickness);
 	return nineSliceInside(slot, t, activeSlotFrame.borderCells,
 			       activeSlotFrame, false);
+}
+
+PixelBox InventoryLayout::itemBox(const PixelBox& slot, const std::string& contentId,
+				  const SpriteVisual& visual) const {
+	const PixelBox icon = iconBox(slot);
+	int drawW = 0;
+	int drawH = 0;
+	const auto slotIt = slotDrawn.find(contentId);
+	if (slotIt != slotDrawn.end()) {
+		drawW = slotIt->second.width;
+		drawH = slotIt->second.height;
+	} else if (visual.drawnWidth > 0 && visual.drawnHeight > 0) {
+		drawW = visual.displayWidth();
+		drawH = visual.displayHeight();
+	}
+	if (drawW <= 0 || drawH <= 0) {
+		return visual.fitIn(icon);
+	}
+	return PixelBox{icon.x + (icon.width - drawW) / 2, icon.y + (icon.height - drawH) / 2, drawW,
+			drawH};
 }
 
 PixelBox InventoryLayout::iconBox(const PixelBox& slot) const {

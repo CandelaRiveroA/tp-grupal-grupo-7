@@ -18,8 +18,9 @@
   Todo método con cuerpo (cálculos, loops, `return` con lógica) va al `.cpp`.
 - **Única excepción:** los **templates** deben vivir en el header (es una
   restricción de C++, no una elección). Ej: `TomlDocument::getIntArray<N>`.
-- **Constantes `inline constexpr`** (datos, sin lógica) SÍ pueden estar en
-  el header; no son lógica. Ej: `core/Constants.h`, `world/SceneKeys.h`.
+- **Constantes `constexpr`** (datos, sin lógica) SÍ pueden estar en el
+  header; no son lógica. Van sin `static` ni `inline` (ver §9). Ej:
+  `core/Constants.h`, `world/SceneKeys.h`.
   Esto NO aplica a funciones con cuerpo (esas van al cpp aunque sean de una
   línea, ej. `assetPath`/`soundPath` -> `Constants.cpp`).
 - **Headers chicos y enfocados.** Si un header crece mucho (orientativo:
@@ -164,6 +165,10 @@
   (`RenderConstants.h`, `WorldConstants.h`, `GameConstants.h`, ...) como
   `constexpr` de namespace. No usar `static` ni `inline` para constantes
   propias. Los datos grandes, como catálogos o arrays, se definen en `.cpp`.
+  Excepción de nombre: las claves de los TOML (los strings que se buscan en
+  el archivo) viven en `*Keys.h` por archivo de datos (`SceneKeys.h`,
+  `OverlayKeys.h`, `HudKeys.h`, ...), con la misma regla: `constexpr` de
+  namespace, sin `static` ni `inline`.
 - **Respetar los principios:**
   - **POLA** (menor asombro): la interfaz hace lo que su nombre sugiere;
     nada de efectos ocultos ni sorpresas.

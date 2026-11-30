@@ -1,5 +1,7 @@
 #pragma once
 
+#include "world/AnchorLayout.h"
+
 namespace world {
 
 // Caja en píxeles (misma forma que world::PixelBox pero local a esta capa
@@ -42,6 +44,10 @@ private:
     int iconMargin_;
     int iconOffsetX_;
     int iconOffsetY_;
+    // Ancla del panel dentro de la ventana. La pila va anclada a la
+    // izquierda y centrada en vertical: un CenterLeft de AnchorLayout (la
+    // misma fórmula de anclaje que overlays e inventario, §9).
+    Anchor panelAnchor_;
 };
 
 }  // namespace world

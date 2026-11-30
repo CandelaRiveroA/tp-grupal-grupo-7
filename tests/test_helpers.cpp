@@ -1,5 +1,9 @@
 #include "test_helpers.h"
 
+#include <memory>
+
+#include "../server/domain/inventory/product.h"
+
 #include <vector>
 
 bool has_item(const Player& player, ItemID id) {
@@ -38,4 +42,11 @@ bool cell_has_furniture(const World& world, uint16_t x, uint16_t y) {
         }
     }
     return false;
+}
+
+void give_starter_seeds(Player& player) {
+    for (const ItemID seed: {ItemID::STRAWBERRY_SEED, ItemID::ONION_SEED, ItemID::POTATO_SEED,
+                             ItemID::PUMPKIN_SEED}) {
+        player.pick_up_item(std::make_unique<Product>(seed, 20, Quality::BASE));
+    }
 }

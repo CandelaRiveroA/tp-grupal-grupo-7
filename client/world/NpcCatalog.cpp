@@ -1,3 +1,4 @@
+#include "world/TopmostHit.h"
 #include "world/NpcCatalog.h"
 
 #include <algorithm>
@@ -14,11 +15,11 @@
 namespace world {
 
 bool NpcDef::hasPopup() const {
-	return !text.empty();
+	return kind == NpcKind::Popup;
 }
 
 bool NpcDef::isContainer() const {
-	return container.columns > 0 && container.rows > 0;
+	return kind == NpcKind::Container;
 }
 
 GridCell NpcDef::cellIn(const NpcCells& placed) const {
@@ -180,6 +181,9 @@ NpcDef NpcCatalog::readNpc(const tomlcfg::TomlDocument& doc,
 	if (doc.hasKey(base + "text")) {
 		npc.text = doc.getString(base + "text");
 	}
+	if (!npc.text.empty()) {
+		npc.kind = NpcKind::Popup;
+	}
 	if (npc.hasPopup()) {
 		const std::string stylePath = base + "style";
 		const std::string styleName = doc.hasKey(stylePath)
@@ -201,7 +205,13 @@ NpcDef NpcCatalog::readNpc(const tomlcfg::TomlDocument& doc,
 			throw ConfigError(ConfigErrorKind::InvalidValue,
 					  containerPath);
 		}
+		if (npc.hasPopup()) {
+			// Un NPC es popup O contenedor, no las dos cosas.
+			throw ConfigError(ConfigErrorKind::InvalidValue,
+					  containerPath);
+		}
 		npc.container = GridSpan{grid[0], grid[1]};
+		npc.kind = NpcKind::Container;
 	}
 
 	readFurniture(doc, base, npc);
@@ -348,19 +358,15 @@ const NpcDef* NpcCatalog::npcAt(const std::string& room,
 				const PixelPoint& point,
 				const int cellPixelSize,
 				const NpcCells& placed) const {
-	for (std::size_t i = npcs_.size(); i > 0; --i) {
-		const NpcDef& npc = npcs_[i - 1];
-		if (npc.room != room) {
-			continue;
-		}
-		const PixelRect box =
-			npc.body.box(cellPixelSize, npc.cellIn(placed));
-		if (point.x >= box.x && point.x < box.x + box.width &&
-		    point.y >= box.y && point.y < box.y + box.height) {
-			return &npc;
-		}
-	}
-	return nullptr;
+	const std::optional<std::size_t> index = TopmostHit().find(
+		npcs_, point,
+		[&](const NpcDef& npc, std::size_t) -> std::optional<PixelRect> {
+			if (npc.room != room) {
+				return std::nullopt;
+			}
+			return npc.body.box(cellPixelSize, npc.cellIn(placed));
+		});
+	return index.has_value() ? &npcs_[*index] : nullptr;
 }
 
 std::optional<PortraitFrame> NpcCatalog::readPortraitFrame(

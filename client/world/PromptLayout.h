@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <map>
 #include <string>
 #include <vector>
@@ -128,6 +129,16 @@ struct PromptLayout {
 		const std::string& name, const PixelBox& button) const;
 
 private:
+	// Popup -> clave de su sección [prompt.copy.<clave>]. Sumar un popup =
+	// un valor en PromptId + una fila en el constructor + su sección en
+	// ui/text.toml.
+	struct PromptBinding {
+		PromptId id;
+		const char* tableKey;
+	};
+
+	std::array<PromptBinding, 6> bindings_;
+
 	// Traduce y valida una pieza del 9-slice (`[col, row, cols, rows]`);
 	// lanza ConfigError con el path completo de la clave.
 	ButtonPiece readPiece(const tomlcfg::TomlDocument& doc,

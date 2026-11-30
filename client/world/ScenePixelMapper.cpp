@@ -1,8 +1,13 @@
 #include "world/ScenePixelMapper.h"
 
+#include "world/PixelBox.h"
 #include "world/WorldConstants.h"
 
 namespace world {
+
+bool PixelRect::contains(const int px, const int py) const {
+	return PixelBox{x, y, width, height}.contains(px, py);
+}
 
 ScenePixelMapper::ScenePixelMapper(int cellPixelSize)
 	: cellPixelSize_(cellPixelSize) {}

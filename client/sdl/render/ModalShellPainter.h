@@ -8,7 +8,7 @@
 
 namespace sdl {
 
-class InventoryHud;
+class PanelPainter;
 class SdlContext;
 
 // Dibuja la carcasa común de los modales centrados (fondo oscurecido,
@@ -16,7 +16,7 @@ class SdlContext;
 // Compartido entre PagedModalPainter y VictoryPopupPainter.
 class ModalShellPainter {
 public:
-	ModalShellPainter(SdlContext& context, InventoryHud& inventoryHud,
+	ModalShellPainter(SdlContext& context, PanelPainter& panel,
 			  const world::ModalShellSpec& spec);
 
 	void drawShell(const world::ModalShellLayout& layout, int screenW,
@@ -31,10 +31,9 @@ public:
 
 private:
 	SDL2pp::Rect toSdlRect(const world::PixelBox& box) const;
-	SDL2pp::Color toSdlColor(const world::Color& color) const;
 
 	SdlContext& context_;
-	InventoryHud& inventoryHud_;
+	PanelPainter& panel_;
 	world::ModalShellSpec spec_;
 };
 

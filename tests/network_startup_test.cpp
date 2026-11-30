@@ -10,6 +10,7 @@
 #include <unistd.h>
 
 #include "game/NetworkGameClient.h"
+#include "world/CropCatalog.h"
 #include "world/ConfigError.h"
 
 namespace {
@@ -74,7 +75,8 @@ private:
 TEST(NetworkStartupTest, UsaLaCabanaAsignadaSinPerderElEventoDeFinDeDia) {
     StartupServer server("cabin_2", true);
     const world::CharacterCatalog characters;
-    game::NetworkGameClient client(Socket("127.0.0.1", server.port()), 1, characters, "");
+    const world::CropCatalog crops;
+    game::NetworkGameClient client(Socket("127.0.0.1", server.port()), 1, characters, crops, "");
     EXPECT_EQ(client.initialMapId(), "cabin_2");
     EXPECT_EQ(client.worldName(), "ad");
     client.update(0);
@@ -87,14 +89,16 @@ TEST(NetworkStartupTest, UsaLaCabanaAsignadaSinPerderElEventoDeFinDeDia) {
 TEST(NetworkStartupTest, PrimerLoteSinMapaFallaAntesDeIniciarLosHilos) {
     StartupServer server("");
     const world::CharacterCatalog characters;
-    EXPECT_THROW(game::NetworkGameClient(Socket("127.0.0.1", server.port()), 1, characters, ""),
+    const world::CropCatalog crops;
+    EXPECT_THROW(game::NetworkGameClient(Socket("127.0.0.1", server.port()), 1, characters, crops, ""),
                  world::ConfigError);
 }
 
 TEST(NetworkStartupTest, NuevoDiaSeEntregaConElLoteDeLaCabana) {
     StartupServer server("cabin_3", false, true);
     const world::CharacterCatalog characters;
-    game::NetworkGameClient client(Socket("127.0.0.1", server.port()), 1, characters, "");
+    const world::CropCatalog crops;
+    game::NetworkGameClient client(Socket("127.0.0.1", server.port()), 1, characters, crops, "");
     client.update(0);
     EXPECT_TRUE(client.worldState().dayChanged);
     EXPECT_EQ(client.worldState().mapId, "cabin_3");

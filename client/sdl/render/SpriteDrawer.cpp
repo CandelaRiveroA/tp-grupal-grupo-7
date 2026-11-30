@@ -24,7 +24,7 @@ void SpriteDrawer::drawFitted(const world::SpriteVisual& visual,
 
 void SpriteDrawer::drawRegion(const std::string& sheet, const world::PixelSize& cell,
 			      const world::SheetRegion& region, const world::PixelBox& box) {
-	sheets_.sheet(sheet, core::assetPath(sheet), cell.width, cell.height)
+	sheets_.sheetOf(sheet, cell.width, cell.height)
 		.drawBlock(region.at.col, region.at.row, region.cols, region.rows,
 			   SDL2pp::Rect(box.x, box.y, box.width, box.height));
 }

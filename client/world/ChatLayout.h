@@ -41,7 +41,10 @@ struct ChatLayout {
 	int previewAlpha;
 	int previewRows;
 
-	int lineHeight() const { return fontSize + textPad; }
+	// Firma de los mensajes del servidor en el historial.
+	std::string systemName;
+
+	int lineHeight() const;
 };
 
 }

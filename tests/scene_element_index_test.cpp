@@ -89,4 +89,20 @@ TEST(DepthOrderTest, NpcsDrawAboveEntitiesBehindOrOnSameRowAndBelowThoseInFront)
 	EXPECT_EQ(items[3].index, 2u);
 }
 
+// Sin elementos, muebles ni NPCs en la escena, las entidades igual tienen
+// que ordenarse por fila: el jugador local se agrega primero y, si no se
+// ordenara, los animales y enemigos se dibujarían siempre encima de él.
+TEST(DepthOrderTest, EntitiesSortByRowWithoutElements) {
+	world::DepthOrder order;
+	order.addEntity(8, 0);  // jugador local
+	order.addEntity(7, 1);  // animal arriba
+	order.addEntity(9, 2);  // enemigo abajo
+
+	const std::vector<world::DepthItem>& items = order.sorted();
+	ASSERT_EQ(items.size(), 3u);
+	EXPECT_EQ(items[0].index, 1u);
+	EXPECT_EQ(items[1].index, 0u);
+	EXPECT_EQ(items[2].index, 2u);
+}
+
 }  // namespace

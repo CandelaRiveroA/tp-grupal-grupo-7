@@ -123,9 +123,6 @@ floor_color = [0, 0, 0, 255]
 # servidor.
 grid        = [40, 60]
 scale       = 2
-# Cues audibles en el jardín: los animales viven ACÁ (no en el
-# dormitorio). Si mañana aparece el granero, estos cues pasan a su sala.
-sounds      = ["chicken_cluck", "cow_moo"]
 
   # Qué puebla la sala la fuente de estado (datos puros, sin SDL): el
   # mock —y mañana el servidor— lee esto de la escena activa y solo

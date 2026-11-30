@@ -23,8 +23,6 @@ constexpr int kFirstIteration = 0;
 constexpr int kFadeDurationMs = 1000;
 constexpr int kFadeTicks = kFadeDurationMs * kTargetFps / 1000;
 
-constexpr int kFadeOpaqueAlpha = 255;
-
 // Lo que tarda la luz en ir de día pleno a noche plena (y a la inversa).
 constexpr int kLightTransitionMs = 3000;
 constexpr int kLightTransitionTicks = kLightTransitionMs * kTargetFps / 1000;
@@ -47,11 +45,6 @@ constexpr const char* kWorldsDir = TALLER_WORLDS_DIR;
 // Datos propios del cliente que completan el mundo del editor (escala,
 // variantes de noche, decoraciones iniciales). Opcional.
 constexpr const char* kOverlayFile = "overlay.toml";
-constexpr const char* kInitialRoom = "bedroom";
-constexpr const char* kMarketRoom = "market";
-// DEMO (tecla B): comerciante cuyo catálogo abre la tecla, en cualquier
-// escena. Se borra junto con la tecla cuando el server mande la oferta.
-constexpr const char* kDemoCatalogMerchant = "pierre";
 constexpr const char* kNpcsFile = "npcs.toml";
 constexpr const char* kMarketFile = "market.toml";
 constexpr const char* kNpcIdCommunityCenter = "community_center";
@@ -95,6 +88,10 @@ constexpr const char* kAmbienceFile = "audio/ambience.toml";
 
 constexpr const char* kObtainedSoundsFile = "audio/obtained.toml";
 
+constexpr const char* kSoundsFile = "audio/sounds.toml";
+
+constexpr const char* kActionSoundsFile = "audio/actions.toml";
+
 // ==== Chat ====
 
 // Ticks del parpadeo del cursor en la línea de tipeo.
@@ -106,10 +103,6 @@ constexpr std::size_t kChatMaxLength = kMaxChatLength;
 // Cuánto se queda el preview del chat cerrado después de un mensaje.
 constexpr int kChatPreviewMs = 3000;
 constexpr int kChatPreviewTicks = kChatPreviewMs * kTargetFps / 1000;
-
-// Cantidad de slots del inventario ocupados por el mock (pico, pala,
-// regadera, espada). Las teclas 1..kInventorySlots seleccionan cada uno.
-constexpr int kInventorySlots = 4;
 
 constexpr const char* kServerHost = "127.0.0.1";
 constexpr const char* kServerPort = "8080";

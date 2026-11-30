@@ -15,7 +15,7 @@
 namespace sdl {
 
 CommunityPopupPainter::CommunityPopupPainter(
-	SdlContext& context, InventoryHud& inventoryHud, TextRenderer& text,
+	SdlContext& context, PanelPainter& panel, TextRenderer& text,
 	SheetCache& sheets, const world::ContentCatalog& content,
 	const world::CropCatalog& crops,
 	const world::CharacterCatalog& characters,
@@ -26,7 +26,7 @@ CommunityPopupPainter::CommunityPopupPainter(
 	, crops_(crops)
 	, characters_(characters)
 	, catalog_(catalog)
-	, modalPainter_(context, inventoryHud, text, catalog.style().modal)
+	, modalPainter_(context, panel, text, catalog.style().modal)
 	, sprites_(sheets)
 	, qualitySlots_(modalPainter_, sprites_)
 	, visualDrawers_{
@@ -43,14 +43,6 @@ CommunityPopupPainter::CommunityPopupPainter(
 		  core::assetPath(catalog.style().footer.donateButtonSheet)))
 	, helpButtonTex_(context.tryLoadTexture(
 		  core::assetPath(catalog.style().help.buttonSheet))) {}
-
-bool CommunityPopupPainter::hitsHelpButton(
-	const world::CommunityPopupLayout& layout, const std::string& setTitle,
-	const int x, const int y) {
-	const int titleWidth = text_.textWidth(
-		setTitle, catalog_.style().header.titleSize, true);
-	return layout.hitsHelpButton(titleWidth, x, y);
-}
 
 void CommunityPopupPainter::draw(
 	const std::vector<world::CommunitySection>& sections,
@@ -246,8 +238,7 @@ void CommunityPopupPainter::drawCreature(const world::CreatureKind kind,
 	const SDL2pp::Rect drawBox(fit.x, fit.y, fit.width, fit.height);
 
 	SpriteSheet& sheet =
-		sheets_.sheet(spec.file, core::assetPath(spec.file),
-			      spec.cellWidth, spec.cellHeight);
+		sheets_.sheetOf(spec.file, spec.cellWidth, spec.cellHeight);
 	CharacterSprite sprite(sheet, fit.width, fit.height, spec.frameCols,
 			       spec.frameRows);
 	const Flip flip =

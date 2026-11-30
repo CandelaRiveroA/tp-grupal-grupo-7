@@ -4,54 +4,19 @@
 
 #include "world/ConfigError.h"
 #include "world/SpriteVisual.h"
+#include "world/DialogKeys.h"
 
 namespace world {
 
-namespace {
-
 using tomlcfg::TomlDocument;
 
-// Claves del TOML.
-constexpr const char* kAnimation = "animation";
-constexpr const char* kFrames = "frames";
-constexpr const char* kFrameTicks = "frame_ticks";
-constexpr const char* kLoops = "loops";
-constexpr const char* kHideAtEnd = "hide_at_end";
-constexpr const char* kContent = "content";
-constexpr const char* kAnchorOffset = "anchor_offset";
-constexpr const char* kContentOffset = "offset";
-constexpr const char* kAt = "at";
-
-// Indicación -> tabla del TOML que la describe. Sumar una indicación =
-// una fila acá + su entrada en dialogs.toml; el dibujo no cambia.
-struct IndicationBinding {
-	Indication kind;
-	const char* tableKey;
-	// Las indicaciones nuevas son opcionales: un TOML viejo sigue
-	// cargando. Las históricas son obligatorias.
-	bool required;
-};
-
-constexpr std::array<IndicationBinding, 4> kIndicationBindings = {{
-	{Indication::ReadyToMilk, "ready_to_milk", true},
-	{Indication::ReadyToWater, "ready_to_water", true},
-	{Indication::NoEnergy, "no_energy", true},
-	{Indication::GiftThanks, "gift_thanks", false},
-}};
-
-}
-
-DialogTomlReader::DialogTomlReader(const TomlDocument& doc): doc_(doc) {}
-
-std::string DialogTomlReader::join(const std::string& base,
-				   const std::string& key) const {
-	return base + "." + key;
-}
-
-std::string DialogTomlReader::idx(const std::string& base,
-				  std::size_t i) const {
-	return base + "[" + std::to_string(i) + "]";
-}
+DialogTomlReader::DialogTomlReader(const TomlDocument& doc): doc_(doc)
+	, indicationBindings_{{
+		{Indication::ReadyToMilk, "ready_to_milk", true},
+		{Indication::ReadyToWater, "ready_to_water", true},
+		{Indication::NoEnergy, "no_energy", true},
+		{Indication::GiftThanks, "gift_thanks", false},
+	  }} {}
 
 DialogAnimation DialogTomlReader::readAnimation(
 	const std::string& base) const {
@@ -61,45 +26,45 @@ DialogAnimation DialogTomlReader::readAnimation(
 	// celda de cada frame está en `frames`, no en `at`).
 	animation.sprite = SpriteVisual(doc_, base);
 
-	const std::string framesPath = join(base, kFrames);
+	const std::string framesPath = path_.join(base, kDialogFrames);
 	const std::size_t count = doc_.arraySize(framesPath);
 	if (count == 0) {
 		throw ConfigError(ConfigErrorKind::InvalidValue, framesPath);
 	}
 	for (std::size_t i = 0; i < count; ++i) {
 		animation.frames.push_back(
-			SheetCell(doc_, idx(framesPath, i)));
+			SheetCell(doc_, path_.index(framesPath, i)));
 	}
 
-	const std::string ticksPath = join(base, kFrameTicks);
+	const std::string ticksPath = path_.join(base, kDialogFrameTicks);
 	animation.frameTicks = doc_.getInt(ticksPath);
 	if (animation.frameTicks <= 0) {
 		throw ConfigError(ConfigErrorKind::InvalidValue, ticksPath);
 	}
 
-	const std::string loopsPath = join(base, kLoops);
+	const std::string loopsPath = path_.join(base, kDialogLoops);
 	animation.loops = doc_.hasKey(loopsPath) && doc_.getBool(loopsPath);
 
 	// Opcional: desaparecer al terminar (las Z del desmayo). Default
 	// false: el aviso se queda informando.
-	const std::string hidePath = join(base, kHideAtEnd);
+	const std::string hidePath = path_.join(base, kDialogHideAtEnd);
 	animation.hideAtEnd = doc_.hasKey(hidePath) && doc_.getBool(hidePath);
 	return animation;
 }
 
 DialogData DialogTomlReader::readDialog(const std::string& base) const {
 	DialogData data;
-	data.animation = readAnimation(join(base, kAnimation));
-	data.anchorOffset = readOffset(join(base, kAnchorOffset));
+	data.animation = readAnimation(path_.join(base, kDialogAnimation));
+	data.anchorOffset = readOffset(path_.join(base, kDialogAnchorOffset));
 
 	// Contenido adentro: OPCIONAL (hay diálogos cuyo elemento ya
 	// viene en el último frame de la animación). Con contenido, su
 	// corrección también es opcional (default: centrado).
-	const std::string contentPath = join(base, kContent);
+	const std::string contentPath = path_.join(base, kDialogContent);
 	if (doc_.hasKey(contentPath)) {
-		data.content = SpriteVisual(doc_, contentPath, kAt);
+		data.content = SpriteVisual(doc_, contentPath, kDialogAt);
 		const std::string contentOffsetPath =
-			join(contentPath, kContentOffset);
+			path_.join(contentPath, kDialogContentOffset);
 		if (doc_.hasKey(contentOffsetPath)) {
 			data.contentOffset = readOffset(contentOffsetPath);
 		}
@@ -115,7 +80,7 @@ PixelPoint DialogTomlReader::readOffset(const std::string& key) const {
 
 DialogCatalog DialogTomlReader::read() const {
 	DialogCatalog catalog;
-	for (const IndicationBinding& binding : kIndicationBindings) {
+	for (const IndicationBinding& binding : indicationBindings_) {
 		if (!binding.required && !doc_.hasKey(binding.tableKey)) {
 			continue;
 		}

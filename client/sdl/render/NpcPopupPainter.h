@@ -5,7 +5,7 @@
 #include "world/PixelBox.h"
 
 namespace sdl {
-class InventoryHud;
+class PanelPainter;
 class SdlContext;
 class TextRenderer;
 }
@@ -14,7 +14,7 @@ namespace sdl {
 
 class NpcPopupPainter {
 public:
-	NpcPopupPainter(SdlContext& context, InventoryHud& inventoryHud,
+	NpcPopupPainter(SdlContext& context, PanelPainter& panel,
 			TextRenderer& text, SheetCache& sheets);
 
 	void draw(const world::NpcDef& npc, int screenW, int screenH);
@@ -24,7 +24,7 @@ private:
 			  const world::PixelBox& box);
 
 	SdlContext& context_;
-	InventoryHud& inventoryHud_;
+	PanelPainter& panel_;
 	TextRenderer& text_;
 	SpriteDrawer sprites_;
 };

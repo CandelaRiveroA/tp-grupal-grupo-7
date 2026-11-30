@@ -15,6 +15,7 @@
 #include "common/common_protocol_receiver.h"
 #include "common/common_protocol_sender.h"
 #include "game/NetworkGameClient.h"
+#include "world/CropCatalog.h"
 #include "game/CarrySelection.h"
 #include "protocol/mock_socket.h"
 
@@ -163,7 +164,8 @@ TEST(BroadcastNetworkTest, ClienteAplicaElObjetoRemotoYElEventoDeRegaloUnaSolaVe
     packets.snapshot("strawberry_seeds");
     BroadcastPeer peer(packets.bytes);
     const world::CharacterCatalog characters;
-    game::NetworkGameClient client(Socket("127.0.0.1", peer.port()), 1, characters, "");
+    const world::CropCatalog crops;
+    game::NetworkGameClient client(Socket("127.0.0.1", peer.port()), 1, characters, crops, "");
     client.update(0);
     const auto& view = client.worldState();
     ASSERT_EQ(view.entities.size(), 2u);
@@ -202,7 +204,8 @@ TEST(BroadcastNetworkTest, ContenidoVacioEnElSnapshotDejaLasManosRemotasLibres) 
     packets.snapshot("");
     BroadcastPeer peer(packets.bytes);
     const world::CharacterCatalog characters;
-    game::NetworkGameClient client(Socket("127.0.0.1", peer.port()), 1, characters, "");
+    const world::CropCatalog crops;
+    game::NetworkGameClient client(Socket("127.0.0.1", peer.port()), 1, characters, crops, "");
     client.update(0);
     ASSERT_EQ(client.worldState().entities.size(), 2u);
     EXPECT_FALSE(client.worldState().entities[1].carriedContent.has_value());
@@ -228,7 +231,8 @@ TEST(BroadcastNetworkTest, NombresPublicosYAvisoRealLleganALaVista) {
     packets.bytes.push_back(static_cast<uint8_t>(ServerMessageType::SyncEnd));
     BroadcastPeer peer(packets.bytes);
     const world::CharacterCatalog characters;
-    game::NetworkGameClient client(Socket("127.0.0.1", peer.port()), 1, characters, "Ana");
+    const world::CropCatalog crops;
+    game::NetworkGameClient client(Socket("127.0.0.1", peer.port()), 1, characters, crops, "Ana");
     client.update(0);
     const auto& view = client.worldState();
     ASSERT_EQ(view.entities.size(), 2u);
@@ -261,7 +265,8 @@ std::vector<uint8_t> containerSnapshotBytes() {
 TEST(BroadcastNetworkTest, ClienteDeRedLlenaElCofrePrivadoYElMapaGlobal) {
     BroadcastPeer peer(containerSnapshotBytes());
     const world::CharacterCatalog characters;
-    game::NetworkGameClient client(Socket("127.0.0.1", peer.port()), 1, characters, "Ana");
+    const world::CropCatalog crops;
+    game::NetworkGameClient client(Socket("127.0.0.1", peer.port()), 1, characters, crops, "Ana");
     client.update(0);
     const auto& state = client.worldState();
     ASSERT_TRUE(state.openContainer.has_value());
@@ -295,7 +300,8 @@ TEST(BroadcastNetworkTest, IntencionesSDLSeEncolanComoMensajesDelProtocolo) {
     };
     BroadcastPeer peer(containerSnapshotBytes(), {}, expected);
     const world::CharacterCatalog characters;
-    game::NetworkGameClient client(Socket("127.0.0.1", peer.port()), 1, characters, "Ana");
+    const world::CropCatalog crops;
+    game::NetworkGameClient client(Socket("127.0.0.1", peer.port()), 1, characters, crops, "Ana");
     client.update(0);
     client.requestDiscard({4, 1});
     client.requestPlace({{3, 4}, 8, world::FurnitureFacing::Back});
@@ -323,7 +329,8 @@ TEST(BroadcastNetworkTest, CentroSincronizaProgresoYEnviaLaDonacionDelLote) {
     sender.send_server_message(ServerWorldPlayers{{{1, "town", 11, 13, {}}}});
     BroadcastPeer peer(wire.sent_bytes(), {}, {16, 3});
     const world::CharacterCatalog characters;
-    game::NetworkGameClient client(Socket("127.0.0.1", peer.port()), 1, characters, "Ana");
+    const world::CropCatalog crops;
+    game::NetworkGameClient client(Socket("127.0.0.1", peer.port()), 1, characters, crops, "Ana");
     client.update(0);
     const auto& sets = client.worldState().communitySets;
     ASSERT_EQ(sets.size(), 2u);
@@ -362,7 +369,8 @@ TEST(BroadcastNetworkTest, CodigoCooperativoUsaCapacidadAunqueSoloHayaUnJugador)
     sender.send_server_message(ServerSyncEnd{});
     BroadcastPeer peer(wire.sent_bytes(), {}, {15, 0, 2, 0, 3});
     const world::CharacterCatalog characters;
-    game::NetworkGameClient client(Socket("127.0.0.1", peer.port()), 1, characters, "Ana");
+    const world::CropCatalog crops;
+    game::NetworkGameClient client(Socket("127.0.0.1", peer.port()), 1, characters, crops, "Ana");
     client.update(0);
     const auto& view = client.worldState();
     EXPECT_EQ(view.matchCapacity, 2);
@@ -387,7 +395,8 @@ TEST(BroadcastNetworkTest, MundoIndividualNoExponeCodigoEnLaVista) {
     sender.send_server_message(ServerSyncEnd{});
     BroadcastPeer peer(wire.sent_bytes());
     const world::CharacterCatalog characters;
-    game::NetworkGameClient client(Socket("127.0.0.1", peer.port()), 1, characters, "Ana");
+    const world::CropCatalog crops;
+    game::NetworkGameClient client(Socket("127.0.0.1", peer.port()), 1, characters, crops, "Ana");
     client.update(0);
     EXPECT_EQ(client.worldState().matchCapacity, 1);
     EXPECT_TRUE(client.worldState().joinCode.empty());
@@ -411,7 +420,8 @@ TEST(BroadcastNetworkTest, HuellaLateralLlegaAlInventarioContenedorYMuebleColoca
     sender.send_server_message(ServerSyncEnd{});
     BroadcastPeer peer(wire.sent_bytes());
     const world::CharacterCatalog characters;
-    game::NetworkGameClient client(Socket("127.0.0.1", peer.port()), 1, characters, "Ana");
+    const world::CropCatalog crops;
+    game::NetworkGameClient client(Socket("127.0.0.1", peer.port()), 1, characters, crops, "Ana");
     client.update(0);
     const auto& view = client.worldState();
     ASSERT_EQ(view.inventory.size(), 1u);
@@ -443,7 +453,8 @@ TEST(BroadcastNetworkTest, ClienteDesconectaSiLaPresentacionNoConsumeLaCola) {
     for (int i = 0; i < 9000; ++i) sender.send_server_message(ServerGold{1});
     BroadcastPeer peer(bytes.sent_bytes());
     const world::CharacterCatalog characters;
-    game::NetworkGameClient client(Socket("127.0.0.1", peer.port()), 1, characters, "");
+    const world::CropCatalog crops;
+    game::NetworkGameClient client(Socket("127.0.0.1", peer.port()), 1, characters, crops, "");
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
     while (client.connected() && std::chrono::steady_clock::now() < deadline) std::this_thread::yield();
     EXPECT_FALSE(client.connected());
@@ -459,7 +470,8 @@ TEST(BroadcastNetworkTest, EstadoInicialDemasiadoGrandeFallaSinEsperarUnConsumid
     sender.send_server_message(ServerSyncEnd{});
     BroadcastPeer peer(bytes.sent_bytes());
     const world::CharacterCatalog characters;
-    EXPECT_THROW(game::NetworkGameClient(Socket("127.0.0.1", peer.port()), 1, characters, ""),
+    const world::CropCatalog crops;
+    EXPECT_THROW(game::NetworkGameClient(Socket("127.0.0.1", peer.port()), 1, characters, crops, ""),
                  std::runtime_error);
 }
 

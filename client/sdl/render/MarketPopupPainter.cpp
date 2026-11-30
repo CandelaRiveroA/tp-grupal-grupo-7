@@ -7,7 +7,7 @@
 
 namespace sdl {
 
-MarketPopupPainter::MarketPopupPainter(SdlContext& context, InventoryHud& inventoryHud,
+MarketPopupPainter::MarketPopupPainter(SdlContext& context, PanelPainter& panel,
 				       TextRenderer& text, SheetCache& sheets,
 				       const world::ContentCatalog& content,
 				       const world::CropCatalog& crops,
@@ -16,7 +16,7 @@ MarketPopupPainter::MarketPopupPainter(SdlContext& context, InventoryHud& invent
 	  content_(content),
 	  crops_(crops),
 	  style_(style),
-	  modalPainter_(context, inventoryHud, text, style.modal),
+	  modalPainter_(context, panel, text, style.modal),
 	  sprites_(sheets),
 	  qualitySlots_(modalPainter_, sprites_) {}
 

@@ -4,37 +4,34 @@
 
 namespace world {
 
-namespace {
+ChatPanelLayout::ChatPanelLayout(const ChatLayout& layout) : layout_(layout) {}
 
-int inputTop(const int windowHeight, const ChatLayout& layout) {
+int ChatPanelLayout::inputTop(const int windowHeight) const {
 	return static_cast<int>(static_cast<double>(windowHeight) *
-				layout.inputFraction);
+				layout_.inputFraction);
 }
 
-}
-
-int chatBoxWidth(const int windowWidth, const ChatLayout& layout) {
-	const int maxWidth = std::max(0, windowWidth - 2 * layout.marginX);
-	const int fraction = static_cast<int>(static_cast<double>(windowWidth) * layout.widthFraction);
+int ChatPanelLayout::boxWidth(const int windowWidth) const {
+	const int maxWidth = std::max(0, windowWidth - 2 * layout_.marginX);
+	const int fraction = static_cast<int>(static_cast<double>(windowWidth) * layout_.widthFraction);
 	return std::min(fraction, maxWidth);
 }
 
-ChatPanel chatPanels(const int windowWidth, const int windowHeight,
-		     const int inputSurfaceHeight,
-		     const std::vector<int>& historySurfaceHeights,
-		     const ChatLayout& layout) {
-	const int pad = layout.textPad;
-	const int boxWidth = chatBoxWidth(windowWidth, layout);
-	const int typingTop = inputTop(windowHeight, layout);
+ChatPanel ChatPanelLayout::panels(const int windowWidth, const int windowHeight,
+				  const int inputSurfaceHeight,
+				  const std::vector<int>& historySurfaceHeights) const {
+	const int pad = layout_.textPad;
+	const int boxWidth = this->boxWidth(windowWidth);
+	const int typingTop = inputTop(windowHeight);
 
 	// Crece hacia abajo el inputBox
 	PixelBox input;
 	if (inputSurfaceHeight > 0) {
 		const int room =
-			windowHeight - layout.marginBottom - typingTop;
+			windowHeight - layout_.marginBottom - typingTop;
 		const int height =
 			std::min(inputSurfaceHeight + 2 * pad, room);
-		input = PixelBox{layout.marginX, typingTop, boxWidth, height};
+		input = PixelBox{layout_.marginX, typingTop, boxWidth, height};
 	}
 
 	// El history crece hacia arriba
@@ -45,7 +42,7 @@ ChatPanel chatPanels(const int windowWidth, const int windowHeight,
 	}
 	if (used > 0) {
 		const int height = std::min(used + 2 * pad, typingTop);
-		history = PixelBox{layout.marginX, typingTop - height,
+		history = PixelBox{layout_.marginX, typingTop - height,
 				   boxWidth, height};
 	}
 

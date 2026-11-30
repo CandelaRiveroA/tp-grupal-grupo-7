@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "world/TomlPath.h"
 #include "toml/TomlDocument.h"
 #include "world/ActionNames.h"
 #include "world/CharacterAppearance.h"
@@ -32,10 +33,6 @@ public:
 	void mergeInto(CharacterCatalog& catalog) const;
 
 private:
-	std::string join(const std::string& base,
-			 const std::string& key) const;
-
-	std::string idx(const std::string& base, std::size_t i) const;
 
 	LayerFrame readLayer(const std::string& posePath,
 			     std::size_t layerIdx) const;
@@ -73,34 +70,15 @@ private:
 	// sin ella quedan los defaults: pegado a la cabeza, escala 1).
 	HoldPresentation readHold(const std::string& base) const;
 
-	// Apariencia personalizable del jugador (tabla opcional `appearance`).
-	// Sin tabla devuelve `present = false` (animales).
-	AppearanceData readAppearance(const std::string& base) const;
-
-	SkinAppearanceData readSkinAppearance(const std::string& base) const;
-
-	AppearanceLayerData readAppearanceLayer(const std::string& base) const;
-
-	AppearanceOption readAppearanceOption(
-		const std::string& optionPath) const;
-
-	// Array plano [col,row,cols,rows, ...] -> lista de regiones.
-	std::vector<SheetRegion> readAppearanceRegions(
-		const std::string& path) const;
-
-	std::vector<int> readInts(const std::string& path) const;
-
 	std::array<DirectionAppearance, 4> readDirections(
 		const std::string& base, const MoveCadence& cadence) const;
-
-	void requirePositive(int value, const std::string& path) const;
-
-	void requireNonNegative(int value, const std::string& path) const;
 
 	const tomlcfg::TomlDocument& doc_;
 	// Vocabulario compartido de nombres de acción y criaturas.
 	ActionNames actionNames_;
 	CreatureKindNames creatureNames_;
+	// Paths de clave y validación de enteros (compartido por los readers).
+	TomlPath path_;
 };
 
 }

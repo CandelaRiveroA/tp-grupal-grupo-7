@@ -7,35 +7,23 @@
 
 namespace game {
 
-DayPhase::DayPhase(const int transitionTicks)
+DayPhase::DayPhase(const int transitionTicks, const world::DayStageTable& stages)
 	: phase_(world::TimeOfDay::Day)
 	, level_(0.0)
 	, step_(1.0 / std::max(1, transitionTicks))
-	, nightFactors_{
-		  {world::TimeOfDay::Day, 0.0},
-		  {world::TimeOfDay::Dusk, 0.35},
-		  {world::TimeOfDay::Evening, 0.7},
-		  {world::TimeOfDay::Night, 1.0},
-	  }
-	, lookPhases_{
-		  {world::TimeOfDay::Day, world::TimeOfDay::Day},
-		  {world::TimeOfDay::Dusk, world::TimeOfDay::Day},
-		  {world::TimeOfDay::Evening, world::TimeOfDay::Night},
-		  {world::TimeOfDay::Night, world::TimeOfDay::Night},
-	  }
-	, stageFromHour_{
-		  {kClockStartHour, world::TimeOfDay::Day},
-		  {18, world::TimeOfDay::Dusk},
-		  {20, world::TimeOfDay::Evening},
-		  {22, world::TimeOfDay::Night},
-	  }
 	, clockStage_(std::nullopt)
 	, clockValues_{
 		  {kClockWeekdayKey, 0},
 		  {kClockDayKey, kFirstDayNumber},
 		  {kClockHourKey, kClockStartHour},
 		  {kClockMinuteKey, 0},
-	  } {}
+	  } {
+	for (const world::DayStage& stage : stages.stages) {
+		nightFactors_[stage.stage] = stage.nightFactor;
+		lookPhases_[stage.stage] = stage.look;
+		stageFromHour_[stage.fromHour] = stage.stage;
+	}
+}
 
 void DayPhase::setClock(const int dayNumber, const int minutesSinceStart) {
 	const int hour = kClockStartHour + minutesSinceStart / kMinutesPerHour;

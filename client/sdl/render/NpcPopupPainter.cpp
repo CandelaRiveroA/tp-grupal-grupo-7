@@ -7,10 +7,10 @@
 namespace sdl {
 
 NpcPopupPainter::NpcPopupPainter(SdlContext& context,
-				 InventoryHud& inventoryHud,
+				 PanelPainter& panel,
 				 TextRenderer& text, SheetCache& sheets)
 	: context_(context),
-	  inventoryHud_(inventoryHud),
+	  panel_(panel),
 	  text_(text),
 	  sprites_(sheets) {}
 
@@ -20,7 +20,7 @@ void NpcPopupPainter::draw(const world::NpcDef& npc, const int screenW,
 	const int textHeight = text_.wrappedHeight(
 		npc.text, style.textSize, style.textWidth, style.lineGap);
 	const world::NpcPopupLayout layout(screenW, screenH, style, textHeight);
-	ModalShellPainter(context_, inventoryHud_, style.shell)
+	ModalShellPainter(context_, panel_, style.shell)
 		.drawShell(layout.shell(), screenW, screenH);
 	drawPortrait(npc.portrait, layout.portraitBox());
 	text_.drawLeftWrapped(npc.text, layout.textBox(), style.textColor,

@@ -70,20 +70,6 @@ std::vector<MarketEntry> MarketCatalog::defaultEntries(
 	return entries;
 }
 
-int MarketCatalog::defaultSetCount(const std::string& npcId) const {
-	int count = 1;
-	const auto found = defaults_.find(npcId);
-	if (found == defaults_.end()) {
-		return count;
-	}
-	for (const DefaultEntry& candidate : found->second) {
-		for (const int set : candidate.sets) {
-			count = std::max(count, set + 1);
-		}
-	}
-	return count;
-}
-
 void MarketCatalog::readStyle(const tomlcfg::TomlDocument& doc) {
 	style_.modal = PagedModalSpec(doc);
 	const TomlConfigReader popup = TomlConfigReader(doc).subtable(kMarketPopup);

@@ -3,6 +3,7 @@
 #include <map>
 #include <string>
 
+#include "world/TomlPath.h"
 #include "toml/TomlDocument.h"
 #include "world/SceneDescription.h"
 
@@ -72,11 +73,6 @@ private:
 	TimeOfDay parseTimeOfDay(const std::string& name,
 				 const std::string& context) const;
 
-	std::string join(const std::string& base,
-			 const std::string& key) const;
-
-	std::string idx(const std::string& base, std::size_t i) const;
-
 	// Nombres de dirección del TOML -> Direction (diccionario, no
 	// switch): se consulta con find, nunca con .at() sobre dato crudo.
 	std::map<std::string, Direction> directionsByName_;
@@ -86,6 +82,8 @@ private:
 	std::map<std::string, TimeOfDay> timeOfDayByName_;
 
 	const tomlcfg::TomlDocument& doc_;
+	// Paths de clave y validación de enteros (compartido por los readers).
+	TomlPath path_;
 };
 
 }

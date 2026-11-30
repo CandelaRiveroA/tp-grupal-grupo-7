@@ -24,6 +24,12 @@ target_sources(taller_tests
     merchant_interaction_test.cpp
     network_startup_test.cpp
     ../client/game/NetworkGameClient.cpp
+    ../client/game/InteractionStarter.cpp
+    ../client/game/ServerCommands.cpp
+    ../client/game/ServerConnection.cpp
+    ../client/game/ServerStateMirror.cpp
+    ../client/game/ViewAssembler.cpp
+    ../client/game/WireTranslator.cpp
     ../client/client_sender.cpp
     ../client/client_receiver.cpp
     inventory_test.cpp
@@ -125,6 +131,8 @@ target_sources(taller_tests
     prefab_catalog_test.cpp
     world_map_loader_test.cpp
     map_scene_adapter_test.cpp
+    scene_element_index_test.cpp
+    ambient_sound_scheduler_test.cpp
     structure_selection_test.cpp
     real_overlay_assets_test.cpp
     real_editor_world_test.cpp

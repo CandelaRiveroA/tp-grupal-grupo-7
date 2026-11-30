@@ -57,10 +57,6 @@ public:
 	std::vector<MarketEntry> defaultEntries(const std::string& npcId,
 						int set) const;
 
-	// Cantidad de estilos rotativos del comerciante: 1 + el mayor `sets`
-	// declarado (mínimo 1; 1 si no tiene catálogo).
-	int defaultSetCount(const std::string& npcId) const;
-
 private:
 	// Entrada de la oferta por defecto y los estilos en que aparece
 	// (vacío = en todos).

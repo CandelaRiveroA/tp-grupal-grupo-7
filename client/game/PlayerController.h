@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <functional>
 #include <optional>
 #include <unordered_map>
@@ -68,7 +69,6 @@ public:
 private:
     void stepWalk();
     void handleUseTool(const std::optional<world::Direction>& pressed);
-    void handleCollect(const std::optional<world::Direction>& pressed);
     void handleSelectSlot(const game::InputCommand& command);
 
     // Usa la herramienta activa (el slot seleccionado) hacia una
@@ -91,6 +91,14 @@ private:
             std::function<void(const game::InputCommand&,
                                const std::optional<world::Direction>&)>;
 
+    // Celda alrededor del jugador -> dirección que la enfrenta. Tabla, no
+    // switch (convención §4): lo que no está acá está fuera de alcance.
+    struct FacingOffset {
+        int dx;
+        int dy;
+        world::Direction direction;
+    };
+
     // Despacho por tabla, inicializada en el ctor y consultada con .at():
     // agregar un caso nuevo es sumar una entrada, no tocar el despacho.
     // .at() lanza si llega un valor desconocido.
@@ -106,6 +114,8 @@ private:
 
     // Destino de la auto-caminata (walkTo); vacío = caminata manual.
     std::optional<world::GridCell> walkTarget_;
+
+    std::array<FacingOffset, 4> facingOffsets_;
 };
 
 }  // namespace game

@@ -31,14 +31,11 @@ void HudOverlayPainter::fillVeil(const world::HudOverlay& overlay,
 
 void HudOverlayPainter::fillAlpha(const world::HudOverlay& overlay,
 				  const double intensity) {
-	const world::Color& color = *overlay.color;
+	world::Color shown = *overlay.color;
+	shown.a = catalog_.alphaFor(overlay, intensity);
 	context_.fillRect(
 		SDL2pp::Rect(0, 0, context_.width(), context_.height()),
-		SDL2pp::Color(static_cast<Uint8>(color.r),
-			      static_cast<Uint8>(color.g),
-			      static_cast<Uint8>(color.b),
-			      static_cast<Uint8>(
-				      catalog_.alphaFor(overlay, intensity))));
+		context_.toSdlColor(shown));
 }
 
 void HudOverlayPainter::fillMultiply(const world::HudOverlay& overlay,
@@ -47,10 +44,7 @@ void HudOverlayPainter::fillMultiply(const world::HudOverlay& overlay,
 		catalog_.multiplyColorFor(overlay, intensity);
 	context_.fillRectMultiply(
 		SDL2pp::Rect(0, 0, context_.width(), context_.height()),
-		SDL2pp::Color(static_cast<Uint8>(color.r),
-			      static_cast<Uint8>(color.g),
-			      static_cast<Uint8>(color.b),
-			      static_cast<Uint8>(color.a)));
+		context_.toSdlColor(color));
 }
 
 void HudOverlayPainter::drawLabels(const std::map<std::string, int>& values) {
@@ -102,9 +96,7 @@ void HudOverlayPainter::draw(const std::map<std::string, double>& fillValues,
 			overlay.anchor, overlay.marginX, overlay.marginY, width,
 			height, windowWidth, windowHeight);
 
-		SpriteSheet& sheet = sheets_.sheet(
-			overlay.sheetImage,
-			core::assetPath(overlay.sheetImage), overlay.cellWidth,
+		SpriteSheet& sheet = sheets_.sheetOf(overlay.sheetImage, overlay.cellWidth,
 			overlay.cellHeight);
 		sheet.drawBlock(overlay.region.at.col, overlay.region.at.row,
 				overlay.region.cols, overlay.region.rows,
@@ -132,9 +124,7 @@ void HudOverlayPainter::drawFill(
 		return;
 	}
 
-	SpriteSheet& sheet = sheets_.sheet(
-		fill.sheetImage, core::assetPath(fill.sheetImage),
-		fill.cellWidth, fill.cellHeight);
+	SpriteSheet& sheet = sheets_.sheetOf(fill.sheetImage, fill.cellWidth, fill.cellHeight);
 	sheet.drawContentStretched(fill.region.at.col, fill.region.at.row,
 				   SDL2pp::Rect(box.x, box.y, box.width,
 						box.height));

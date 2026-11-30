@@ -32,31 +32,27 @@ SceneDescription SceneTomlReader::readRoom(
 
 	readTileSets(scene);
 
-	const std::string roomBase = join(kKeyRooms, roomName);
+	const std::string roomBase = path_.join(kKeyRooms, roomName);
 	if (!doc_.hasKey(roomBase)) {
 		throw ConfigError(ConfigErrorKind::MissingStructure, roomBase);
 	}
 
 	const std::array<int, 4> floor =
-		doc_.getIntArray<4>(join(roomBase, kKeyFloorColor));
+		doc_.getIntArray<4>(path_.join(roomBase, kKeyFloorColor));
 	scene.floorColor = {floor[0], floor[1], floor[2], floor[3]};
 
 	const std::array<int, 2> grid =
-		doc_.getIntArray<2>(join(roomBase, kKeyGrid));
+		doc_.getIntArray<2>(path_.join(roomBase, kKeyGrid));
 	scene.grid = {grid[0], grid[1]};
 
-	const int defaultScale = doc_.getInt(join(roomBase, kKeyScale));
+	const int defaultScale = doc_.getInt(path_.join(roomBase, kKeyScale));
 	if (defaultScale <= 0) {
 		throw ConfigError(ConfigErrorKind::InvalidValue,
-				  join(roomBase, kKeyScale));
+				  path_.join(roomBase, kKeyScale));
 	}
 
-	// Cues de sonido de la sala (OPCIONAL, sin la key la sala es
-	// muda)
-	if (doc_.hasKey(join(roomBase, kKeySounds))) {
-		scene.soundCues =
-			doc_.getStringArray(join(roomBase, kKeySounds));
-	}
+	// Cues de sonido de la sala (campo obsoleto; los cues los emite
+	// AmbientSoundScheduler del cliente según las entidades visibles).
 
 	readSpawns(roomBase, scene);
 
@@ -73,11 +69,11 @@ void SceneTomlReader::readTileSetEntries(SceneDescription& scene) const {
 	const std::vector<std::string> names =
 		doc_.subtableKeys(kKeyTilesets);
 	for (const std::string& name : names) {
-		const std::string base = join(kKeyTilesets, name);
+		const std::string base = path_.join(kKeyTilesets, name);
 		const std::array<int, 2> cell =
-			doc_.getIntArray<2>(join(base, kKeyCell));
+			doc_.getIntArray<2>(path_.join(base, kKeyCell));
 		TileSetDef def;
-		def.image = doc_.getString(join(base, kKeyImage));
+		def.image = doc_.getString(path_.join(base, kKeyImage));
 		def.cellWidth = cell[0];
 		def.cellHeight = cell[1];
 		scene.tilesets.emplace(name, def);
@@ -94,7 +90,7 @@ void SceneTomlReader::readExtraTileSets(SceneDescription& scene) const {
 void SceneTomlReader::readExtraElements(const std::string& base,
 					int defaultScale,
 					SceneDescription& scene) const {
-	if (!doc_.hasKey(join(base, kKeyElements))) {
+	if (!doc_.hasKey(path_.join(base, kKeyElements))) {
 		return;
 	}
 	readElements(base, defaultScale, scene);
@@ -113,15 +109,15 @@ void SceneTomlReader::readSpawns(const std::string& roomBase,
 	// Poblaciones de la sala (OPCIONAL, cada bandera OPCIONAL): sin la
 	// subtabla la sala no puebla nada (el caso del dormitorio). El dato
 	// vive donde el servidor lo mandará mañana; el dibujo no lo mira.
-	const std::string base = join(roomBase, kKeySpawns);
+	const std::string base = path_.join(roomBase, kKeySpawns);
 	if (!doc_.hasKey(base)) {
 		return;
 	}
-	const std::string animals = join(base, kKeySpawnAnimals);
+	const std::string animals = path_.join(base, kKeySpawnAnimals);
 	if (doc_.hasKey(animals)) {
 		scene.spawns.animals = doc_.getBool(animals);
 	}
-	const std::string minerals = join(base, kKeySpawnMinerals);
+	const std::string minerals = path_.join(base, kKeySpawnMinerals);
 	if (doc_.hasKey(minerals)) {
 		scene.spawns.minerals = doc_.getBool(minerals);
 	}
@@ -130,7 +126,7 @@ void SceneTomlReader::readSpawns(const std::string& roomBase,
 void SceneTomlReader::readElements(const std::string& roomBase,
 				   int defaultScale,
 				   SceneDescription& scene) const {
-	const std::string elementsPath = join(roomBase, kKeyElements);
+	const std::string elementsPath = path_.join(roomBase, kKeyElements);
 	const std::vector<tomlcfg::TomlDocument> elements =
 		doc_.getTableArray(elementsPath);
 	if (elements.empty()) {
@@ -149,7 +145,7 @@ void SceneTomlReader::readElements(const std::string& roomBase,
 		if (scene.tilesets.find(placement.tileset) ==
 		    scene.tilesets.end()) {
 			throw ConfigError(ConfigErrorKind::InvalidValue,
-					  join(context, kKeyTileset));
+					  path_.join(context, kKeyTileset));
 		}
 
 		readPiece(element, context, placement);
@@ -189,7 +185,7 @@ void SceneTomlReader::readPiece(const tomlcfg::TomlDocument& element,
 	if (hasRegion == hasCells) {
 		// ni una forma ni la otra (o las dos a la vez): error
 		throw ConfigError(ConfigErrorKind::MissingStructure,
-				  join(context, kKeyRegion));
+				  path_.join(context, kKeyRegion));
 	}
 
 	if (hasCells) {
@@ -197,17 +193,17 @@ void SceneTomlReader::readPiece(const tomlcfg::TomlDocument& element,
 			element.getIntArray<2>(kKeyPiece);
 		if (piece[0] <= 0 || piece[1] <= 0) {
 			throw ConfigError(ConfigErrorKind::InvalidValue,
-					  join(context, kKeyPiece));
+					  path_.join(context, kKeyPiece));
 		}
 		placement.pieceSize = {piece[0], piece[1]};
 		const std::size_t count = element.arraySize(kKeyCells);
 		if (count !=
 		    static_cast<std::size_t>(piece[0] * piece[1])) {
 			throw ConfigError(ConfigErrorKind::InvalidValue,
-					  join(context, kKeyCells));
+					  path_.join(context, kKeyCells));
 		}
 		for (std::size_t i = 0; i < count; ++i) {
-			const SheetCell cell(element, idx(kKeyCells, i));
+			const SheetCell cell(element, path_.index(kKeyCells, i));
 			placement.pieceCells.push_back(
 				{cell.col, cell.row});
 		}
@@ -219,7 +215,7 @@ void SceneTomlReader::readPiece(const tomlcfg::TomlDocument& element,
 	if (region[0] < 0 || region[1] < 0 || region[2] <= 0 ||
 	    region[3] <= 0) {
 		throw ConfigError(ConfigErrorKind::InvalidValue,
-				  join(context, kKeyRegion));
+				  path_.join(context, kKeyRegion));
 	}
 	placement.pieceSize = {region[2], region[3]};
 	for (int row = 0; row < region[3]; ++row) {
@@ -235,7 +231,7 @@ DrawSpec SceneTomlReader::readDrawSpec(const tomlcfg::TomlDocument& draw,
 				       const std::string& context) const {
 	DrawSpec spec;
 	spec.mode = parseDrawMode(draw.getString(kKeyMode),
-				  join(context, kKeyDraw));
+				  path_.join(context, kKeyDraw));
 	const int base = draw.hasKey(kKeyScale) ? draw.getInt(kKeyScale)
 						: defaultScale;
 	spec.scaleX =
@@ -257,7 +253,7 @@ DrawMode SceneTomlReader::parseDrawMode(
 		return DrawMode::HorizontalStrip;
 	}
 	throw ConfigError(ConfigErrorKind::InvalidValue,
-			  join(context, kKeyMode));
+			  path_.join(context, kKeyMode));
 }
 
 void SceneTomlReader::readEnter(const tomlcfg::TomlDocument& element,
@@ -271,7 +267,7 @@ void SceneTomlReader::readEnter(const tomlcfg::TomlDocument& element,
 	if (!element.hasKey(kKeyEnter)) {
 		return;
 	}
-	const std::string enterPath = join(context, kKeyEnter);
+	const std::string enterPath = path_.join(context, kKeyEnter);
 	const tomlcfg::TomlDocument enter = element.getSubtable(kKeyEnter);
 
 	const std::array<int, 2> rows =
@@ -279,7 +275,7 @@ void SceneTomlReader::readEnter(const tomlcfg::TomlDocument& element,
 	if (rows[0] < 0 || rows[1] < rows[0] ||
 	    rows[1] >= placement.pieceSize.rows) {
 		throw ConfigError(ConfigErrorKind::InvalidValue,
-				  join(enterPath, kKeyEnterRows));
+				  path_.join(enterPath, kKeyEnterRows));
 	}
 
 	// La celda donde se mete el jugador está dentro del área que
@@ -290,7 +286,7 @@ void SceneTomlReader::readEnter(const tomlcfg::TomlDocument& element,
 	    lie[1] < placement.at.row ||
 	    lie[1] >= placement.at.row + placement.span.rows) {
 		throw ConfigError(ConfigErrorKind::InvalidValue,
-				  join(enterPath, kKeyEnterLie));
+				  path_.join(enterPath, kKeyEnterLie));
 	}
 
 	placement.enter =
@@ -305,7 +301,7 @@ Direction SceneTomlReader::parseFacing(const std::string& name,
 		directionsByName_.find(name);
 	if (found == directionsByName_.end()) {
 		throw ConfigError(ConfigErrorKind::InvalidValue,
-				  join(context, kKeyEnterFacing));
+				  path_.join(context, kKeyEnterFacing));
 	}
 	return found->second;
 }
@@ -321,7 +317,7 @@ void SceneTomlReader::readWhen(const tomlcfg::TomlDocument& element,
 	}
 	placement.when =
 		parseTimeOfDay(element.getString(kKeyWhen),
-			       join(context, kKeyWhen));
+			       path_.join(context, kKeyWhen));
 }
 
 TimeOfDay SceneTomlReader::parseTimeOfDay(const std::string& name,
@@ -332,16 +328,6 @@ TimeOfDay SceneTomlReader::parseTimeOfDay(const std::string& name,
 		throw ConfigError(ConfigErrorKind::InvalidValue, context);
 	}
 	return found->second;
-}
-
-std::string SceneTomlReader::join(const std::string& base,
-				  const std::string& key) const {
-	return base + "." + key;
-}
-
-std::string SceneTomlReader::idx(const std::string& base,
-				 const std::size_t i) const {
-	return base + "[" + std::to_string(i) + "]";
 }
 
 }

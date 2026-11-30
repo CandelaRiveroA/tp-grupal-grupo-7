@@ -7,7 +7,6 @@
 
 #include "common/model/draft/CharacterAppearance.h"
 #include "game/GameConstants.h"
-#include "game/SoundCue.h"
 #include "world/FurnitureFacing.h"
 #include "world/CreatureCatalog.h"
 #include "world/CropCatalog.h"
@@ -161,11 +160,16 @@ struct ViewResourceHit {
     bool destroyed;
 };
 
+// Quién escribió una línea del chat: un jugador o el propio servidor
+// (avisos). Cómo se firma cada uno lo decide el que dibuja.
+enum class ChatSender { Player, System };
+
 struct ViewChatLine {
     // Si el nombre está vacío, el que dibuja usa el id.
     std::uint8_t playerId;
     std::string characterName;
     std::string text;
+    ChatSender sender = ChatSender::Player;
 };
 
 // Consecuencia aplicada al terreno de una celda (tierra tratada, mañana
@@ -338,9 +342,6 @@ struct LocalWorldView {
     // Posición global de cada jugador conectado para el mapa del mundo (tecla M).
     // La llena la fuente de estado (servidor o mock) en cada tick.
     std::vector<ViewMapPlayer> worldMapPlayers;
-    // Cues que emitieron entidades este tick (p. ej. la gallina cacarea).
-    // Se limpian cada tick; la presentación los reproduce y los apaga.
-    std::vector<ViewSoundEvent> soundEvents;
     ViewSleep sleep;
     // Día de juego (1 a 28) y hora: minutos desde las 6:00 (0 a 1200).
     // La hora cambia de a 10 min.
@@ -407,6 +408,10 @@ struct LocalWorldView {
 
     // ¿Está libre el slot en esta vista?
     bool inventorySlotFree(int slotIndex) const;
+
+    // Jugador local: entities[kLocalPlayerIndex]. Nullptr si la lista está
+    // vacía (aún no llegó el primer estado del servidor).
+    const ViewEntity* localPlayer() const;
 };
 
 }  // namespace game

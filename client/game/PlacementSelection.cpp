@@ -1,5 +1,7 @@
 #include "game/PlacementSelection.h"
 
+#include "game/LocalReach.h"
+
 #include "game/GameConstants.h"
 #include "world/FurnitureFootprint.h"
 
@@ -17,14 +19,14 @@ void PlacementSelection::observe(const LocalWorldView& view,
 	if (!carry.held().has_value() || !carry.heldFootprint().has_value()) {
 		return;
 	}
-	if (!isReachable(view, hovered)) {
+	if (!LocalReach().touchesNeighbor(view, hovered)) {
 		return;
 	}
 	PlacementSpot spot;
 	spot.contentId = *carry.held();
 	spot.base = hovered;
 	spot.source = furniture_.sourceOf(spot.contentId, hovered);
-	const ViewEntity& player = view.entities[kLocalPlayerIndex];
+	const ViewEntity& player = *view.localPlayer();
 	spot.toward = world::GridCell{hovered.column - player.cellX,
 				      hovered.row - player.cellY};
 	spot.facing = facing;
@@ -37,18 +39,6 @@ void PlacementSelection::observe(const LocalWorldView& view,
 
 const std::optional<PlacementSpot>& PlacementSelection::spot() const {
 	return spot_;
-}
-
-bool PlacementSelection::isReachable(const LocalWorldView& view,
-				     const world::GridCell& hovered) const {
-	if (view.entities.empty()) {
-		return false;
-	}
-	const ViewEntity& player = view.entities[kLocalPlayerIndex];
-	const int dx = hovered.column - player.cellX;
-	const int dy = hovered.row - player.cellY;
-	return (dx == 0 && (dy == 1 || dy == -1)) ||
-	       (dy == 0 && (dx == 1 || dx == -1));
 }
 
 std::set<PlacementSelection::CellKey> PlacementSelection::occupiedCells(

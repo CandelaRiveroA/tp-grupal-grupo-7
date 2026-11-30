@@ -35,9 +35,7 @@ void DialogPainter::draw(const world::DialogCatalog& catalog,
 		animation.frames[static_cast<std::size_t>(frameIndex)];
 	const world::SpriteVisual& sprite = animation.sprite;
 
-	SpriteSheet& sheet = sheets_.sheet(
-		sprite.sheetImage, core::assetPath(sprite.sheetImage),
-		sprite.cellWidth, sprite.cellHeight);
+	SpriteSheet& sheet = sheets_.sheetOf(sprite.sheetImage, sprite.cellWidth, sprite.cellHeight);
 	// El globo en MUNDO; a pantalla una sola vez para dibujarlo. El
 	// contenido se centra respecto del globo EN MUNDO y pasa por
 	// toScreen también una sola vez: así globo y contenido comparten el
@@ -60,9 +58,7 @@ void DialogPainter::draw(const world::DialogCatalog& catalog,
 	}
 
 	const world::SpriteVisual& content = *data->content;
-	SpriteSheet& contentSheet = sheets_.sheet(
-		content.sheetImage, core::assetPath(content.sheetImage),
-		content.cellWidth, content.cellHeight);
+	SpriteSheet& contentSheet = sheets_.sheetOf(content.sheetImage, content.cellWidth, content.cellHeight);
 	const world::PixelRect box =
 		viewport.toScreen(layout.contentRect(dialogWorld));
 	contentSheet.draw(content.col, content.row,

@@ -4,14 +4,11 @@
 
 #include "core/Constants.h"
 #include "sdl/context/SdlContext.h"
+#include "sdl/render/RenderConstants.h"
+#include "world/NineSliceBoxes.h"
 #include "world/ObtainedBannerLayout.h"
 
 namespace sdl {
-
-namespace {
-// Separación del panel respecto del borde izquierdo de la ventana (px).
-constexpr int kMarginX = 12;
-}  // namespace
 
 ObtainedBannerHud::ObtainedBannerHud(SdlContext& context,
                                      const world::ObtainedBannerCatalog& catalog,
@@ -46,28 +43,30 @@ void ObtainedBannerHud::drawCell(const world::SheetCell& cell, int dx, int dy, i
 void ObtainedBannerHud::drawPanel(int x, int y, int side) {
     const world::BannerFrame& f = catalog_.frame;
     const int t = std::min(borderThickness(), side / 2);
-    const int innerW = side - 2 * t;
-    const int innerH = side - 2 * t;
-    const int rightX = x + side - t;
-    const int bottomY = y + side - t;
+    const world::NineSliceBoxes b =
+            world::NineSliceLayout().boxes(world::PixelBox{x, y, side, side}, t);
 
     // Relleno (fondo) primero, para que los bordes queden encima.
-    drawCell(f.fill, x + t, y + t, innerW, innerH);
+    drawBox(f.fill, b.center);
 
-    drawCell(f.top, x + t, y, innerW, t);
-    drawCell(f.bottom, x + t, bottomY, innerW, t);
-    drawCell(f.left, x, y + t, t, innerH);
-    drawCell(f.right, rightX, y + t, t, innerH);
+    drawBox(f.top, b.edges[0]);
+    drawBox(f.bottom, b.edges[1]);
+    drawBox(f.left, b.edges[2]);
+    drawBox(f.right, b.edges[3]);
 
-    drawCell(f.topLeft, x, y, t, t);
-    drawCell(f.topRight, rightX, y, t, t);
-    drawCell(f.bottomLeft, x, bottomY, t, t);
-    drawCell(f.bottomRight, rightX, bottomY, t, t);
+    drawBox(f.topLeft, b.corners[0]);
+    drawBox(f.topRight, b.corners[1]);
+    drawBox(f.bottomLeft, b.corners[2]);
+    drawBox(f.bottomRight, b.corners[3]);
+}
+
+void ObtainedBannerHud::drawBox(const world::SheetCell& cell, const world::PixelBox& box) {
+    drawCell(cell, box.x, box.y, box.width, box.height);
 }
 
 void ObtainedBannerHud::draw(const std::vector<game::ActiveBanner>& banners) {
     const int side = panelSide();
-    const world::ObtainedBannerLayout layout(context_.width(), context_.height(), side, kMarginX,
+    const world::ObtainedBannerLayout layout(context_.width(), context_.height(), side, render::kObtainedBannerMarginX,
                                              catalog_.stackGap, catalog_.iconMargin,
                                              catalog_.iconOffsetX, catalog_.iconOffsetY);
 
@@ -81,9 +80,7 @@ void ObtainedBannerHud::draw(const std::vector<game::ActiveBanner>& banners) {
 
         const world::BannerBox icon = layout.iconBox(panel);
         SpriteSheet& iconSheet =
-                iconSheets_.sheet(iconVisual->sheetImage,
-                                  core::assetPath(iconVisual->sheetImage),
-                                  iconVisual->cellWidth, iconVisual->cellHeight);
+                iconSheets_.sheetOf(iconVisual->sheetImage, iconVisual->cellWidth, iconVisual->cellHeight);
         // Si el icono declara `drawn` se dibuja a ese tamaño, centrado en
         // la caja; si no, llena la caja entera (los minerales, por
         // ejemplo, se estiran a ella).

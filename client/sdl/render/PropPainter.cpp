@@ -27,9 +27,7 @@ void PropPainter::draw(const world::NpcDef& def, const int cellPixelSize,
 	if (!viewport.intersects(screenBody) || def.body.span.rows <= 0) {
 		return;
 	}
-	SpriteSheet& sheet = sheets_.sheet(
-		def.body.sheet, core::assetPath(def.body.sheet),
-		def.body.cellWidth, def.body.cellHeight);
+	SpriteSheet& sheet = sheets_.sheetOf(def.body.sheet, def.body.cellWidth, def.body.cellHeight);
 	const int lastRow = how.lastRow < 0 ? def.body.span.rows - 1 : how.lastRow;
 	const int pieceHeight = whole.height / def.body.span.rows;
 	sheet.setAlphaMod(static_cast<std::uint8_t>(how.alpha));

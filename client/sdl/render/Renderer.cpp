@@ -86,10 +86,10 @@ void Renderer::drawWorld(const world::SceneDescription& scene,
 			 const game::ActionResolver& actionResolver,
 			 const int animationTick,
 			 const Viewport& viewport,
-			 const world::TimeOfDay timeOfDay) {
+			 const world::TimeOfDay timeOfDay,
+			 const world::NpcCells& npcCells) {
 	const world::Color& background = scene.floorColor;
-	context_.clear(SDL2pp::Color(background.r, background.g,
-				     background.b, background.a));
+	context_.clear(context_.toSdlColor(background));
 
 	if (!sceneIndexReady_) {
 		prepareScene(scene);
@@ -157,7 +157,6 @@ void Renderer::drawWorld(const world::SceneDescription& scene,
 
 	// Entidades, NPCs y elementos de pie, en orden de profundidad: quien
 	// está detrás de la base de un árbol o comerciante queda tapado.
-	const world::NpcCells npcCells = npcPlacements_.cellsFrom(view, scene);
 	for (std::size_t i = 0; i < npcRenderer_.count(); ++i) {
 		if (const std::optional<int> row =
 			    npcRenderer_.baseRow(i, npcCells)) {
@@ -279,10 +278,7 @@ void Renderer::drawResource(const game::ViewResource& resource,
 		return;
 	}
 
-	SpriteSheet& sheet = sheetCache_.sheet(
-		visual.sprite.sheetImage,
-		core::assetPath(visual.sprite.sheetImage),
-		visual.sprite.cellWidth, visual.sprite.cellHeight);
+	SpriteSheet& sheet = sheetCache_.sheetOf(visual.sprite.sheetImage, visual.sprite.cellWidth, visual.sprite.cellHeight);
 
 	sheet.drawBlock(visual.sprite.col, visual.sprite.row, visual.cols,
 			visual.rows,
@@ -322,9 +318,7 @@ void Renderer::drawFurniture(const game::ViewFurniture& furniture,
 	if (visual == nullptr || !viewport.intersects(onScreen)) {
 		return;
 	}
-	SpriteSheet& sheet = sheetCache_.sheet(
-		visual->sheetImage, core::assetPath(visual->sheetImage),
-		visual->cellWidth, visual->cellHeight);
+	SpriteSheet& sheet = sheetCache_.sheetOf(visual->sheetImage, visual->cellWidth, visual->cellHeight);
 	sheet.drawBlock(visual->col, visual->row, visual->cols, visual->rows,
 			SDL2pp::Rect(onScreen.x, onScreen.y, onScreen.width,
 				     onScreen.height),
@@ -357,9 +351,7 @@ void Renderer::drawDroppedItem(const game::ViewDroppedItem& item,
 		return;
 	}
 
-	SpriteSheet& sheet = sheetCache_.sheet(
-		visual.sheetImage, core::assetPath(visual.sheetImage),
-		visual.cellWidth, visual.cellHeight);
+	SpriteSheet& sheet = sheetCache_.sheetOf(visual.sheetImage, visual.cellWidth, visual.cellHeight);
 
 	sheet.draw(visual.col, visual.row,
 		   SDL2pp::Rect(drawRect.x, drawRect.y, drawRect.width,

@@ -21,6 +21,16 @@ public:
     GiftScenario(): world(6, 6) {
         world.add_player(1, std::make_unique<Player>(1, 1, 1));
         world.add_player(2, std::make_unique<Player>(2, 2, 1));
+        // Los jugadores empiezan solo con herramientas: el escenario les da
+        // una tanda de cada semilla (slots 4..7), así los dos tienen 8 slots
+        // ocupados y el 1 regala semillas.
+        for (const uint8_t id: {uint8_t{1}, uint8_t{2}}) {
+            for (const ItemID seed: {ItemID::STRAWBERRY_SEED, ItemID::ONION_SEED,
+                                     ItemID::POTATO_SEED, ItemID::PUMPKIN_SEED}) {
+                world.get_player(id).pick_up_item(
+                        std::make_unique<Product>(seed, 20, Quality::BASE));
+            }
+        }
         world.select_slot(1, 4);
     }
     void offer() {
@@ -144,18 +154,18 @@ TEST(VisualBroadcastTest, CorazonSeAplicaAlReceptorLocalORemotoPeroNoAlAnimalCon
     game::GiftThanks thanks;
     thanks.update({2}, 2);
     auto drawn = base;
-    thanks.apply(drawn);
+    thanks.decorate(drawn);
     EXPECT_FALSE(drawn.entities[0].indication.has_value());
     EXPECT_EQ(drawn.entities[1].indication, world::Indication::GiftThanks);
     EXPECT_FALSE(drawn.entities[2].indication.has_value());
     std::swap(base.entities[0], base.entities[1]);
     drawn = base;
-    thanks.apply(drawn);
+    thanks.decorate(drawn);
     EXPECT_EQ(drawn.entities[0].indication, world::Indication::GiftThanks);
     thanks.update({}, 2);
     thanks.update({}, 2);
     drawn = base;
-    thanks.apply(drawn);
+    thanks.decorate(drawn);
     EXPECT_FALSE(drawn.entities[0].indication.has_value());
 }
 

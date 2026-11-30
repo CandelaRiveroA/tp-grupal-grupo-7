@@ -12,8 +12,36 @@ target_sources(taller_client
     client_sender.cpp
     client_receiver.cpp
     game/NetworkGameClient.cpp
+    game/InteractionStarter.cpp
+    game/ServerCommands.cpp
+    game/ServerConnection.cpp
+    game/ServerStateMirror.cpp
+    game/ViewAssembler.cpp
+    game/WireTranslator.cpp
     core/Application.cpp
     core/PlaySession.cpp
+    core/ActionSoundTomlReader.cpp
+    core/ChatController.cpp
+    core/ClientAssetsLoader.cpp
+    core/SessionAudio.cpp
+    core/SleepFlow.cpp
+    core/HudComposer.cpp
+    core/DialogLayer.cpp
+    core/WorldTargeting.cpp
+    core/WorldClickRouter.cpp
+    core/StructureRunner.cpp
+    core/PropInteraction.cpp
+    core/CursorResolver.cpp
+    core/modal/CommunityModal.cpp
+    core/modal/ControlModal.cpp
+    core/modal/ContainerModal.cpp
+    core/modal/MarketModal.cpp
+    core/modal/NpcModal.cpp
+    core/modal/ModalPopup.cpp
+    core/modal/PopupStack.cpp
+    core/modal/SettingsModal.cpp
+    core/modal/VictoryModal.cpp
+    core/modal/WorldMapModal.cpp
     core/Constants.cpp
     core/StartupScreens.cpp
     core/WindowConfig.cpp
@@ -76,6 +104,7 @@ target_sources(taller_client
     sdl/render/FurnitureGhostPainter.cpp
     sdl/render/PropPainter.cpp
     sdl/render/InventoryHud.cpp
+    sdl/render/PanelPainter.cpp
     sdl/render/ObtainedBannerHud.cpp
     sdl/render/NoticePainter.cpp
     sdl/render/NameplatePainter.cpp
@@ -100,6 +129,10 @@ target_sources(taller_client
     sdl/render/VictoryPopupPainter.cpp
     sdl/render/ChatPainter.cpp
     sdl/input/InputManager.cpp
+    sdl/audio/AudioCatalog.cpp
+    sdl/audio/SoundIdNames.cpp
+    sdl/audio/MixerDevice.cpp
+    sdl/audio/MixResources.cpp
     sdl/audio/AudioPlayer.cpp
     sdl/audio/AudioMixer.cpp
     sdl/audio/MusicPlayer.cpp
@@ -112,11 +145,37 @@ target_sources(taller_client
     core/MusicTrack.h
     core/SessionConfig.h
     core/PlaySession.h
+    core/ChatController.h
+    core/ClientAssets.h
+    core/ClientAssetsLoader.h
+    core/SessionAudio.h
+    core/SleepFlow.h
+    core/HudComposer.h
+    core/DialogLayer.h
+    core/WorldTargeting.h
+    core/WorldClickRouter.h
+    core/StructureRunner.h
+    core/PropInteraction.h
+    core/CursorResolver.h
+    core/modal/CommunityModal.h
+    core/modal/ControlModal.h
+    core/modal/ContainerModal.h
+    core/modal/MarketModal.h
+    core/modal/NpcModal.h
+    core/modal/ModalPopup.h
+    core/modal/PopupStack.h
+    core/modal/SettingsModal.h
+    core/modal/VictoryModal.h
+    core/modal/WorldMapModal.h
     core/FarmConstants.h
     core/ToolUseSounds.h
     core/ObtainedSounds.h
     core/SessionSounds.h
     core/AmbienceMusic.h
+    core/ActionSoundConfigLoader.h
+    core/ActionSoundKeys.h
+    core/ActionSoundTable.h
+    core/ActionSoundTomlReader.h
     core/ActionSounds.h
     core/StartupSequence.h
     core/StartupScreens.h
@@ -178,12 +237,29 @@ target_sources(taller_client
     world/SettingsLayout.h
     world/SliderLayout.h
     world/SoundCategory.h
+    world/TopmostHit.h
+    world/TomlPath.h
+    world/DayStageTable.h
+    world/DayStageTomlReader.h
+    world/DayStageConfigLoader.h
+    world/LightingKeys.h
+    world/SoundFileCatalog.h
+    world/SoundConfigLoader.h
+    world/SoundTomlReader.h
     game/GameClient.h
+    game/ViewDecorator.h
     game/GameConstants.h
     game/InputCommand.h
     game/FractionStat.h
     game/LocalWorldView.h
     game/NetworkGameClient.h
+    game/RemoteWorld.h
+    game/InteractionStarter.h
+    game/ServerCommands.h
+    game/ServerConnection.h
+    game/ServerStateMirror.h
+    game/ViewAssembler.h
+    game/WireTranslator.h
     game/MoveCommand.h
     game/Interactor.h
     game/FloorItems.h
@@ -201,7 +277,6 @@ target_sources(taller_client
     game/SettingsState.h
     game/WorldMapState.h
     game/VictoryPopupState.h
-    game/MarketSetCycle.h
     game/PropAnimator.h
     game/SlotStacker.h
     game/ContainerSession.h
@@ -225,6 +300,7 @@ target_sources(taller_client
     world/CharacterLayout.h
     world/WorldConstants.h
     world/CharacterTomlReader.h
+    world/CharacterAppearanceTomlReader.h
     world/Color.h
     world/ConfigError.h
     world/ContentIds.h
@@ -234,6 +310,8 @@ target_sources(taller_client
     world/Scenario.h
     world/InventoryLayout.h
     world/InventoryTomlReader.h
+    world/ConfigLoader.h
+    world/SoundCategoryNames.h
     world/InventoryConfigLoader.h
     world/ItemKind.h
     world/SpriteVisual.h
@@ -281,6 +359,23 @@ target_sources(taller_client
     world/HudOverlayConfigLoader.h
     world/SceneDescription.h
     world/SceneKeys.h
+    world/BuildPlaceKeys.h
+    world/CharacterKeys.h
+    world/ChatKeys.h
+    world/CropKeys.h
+    world/CursorKeys.h
+    world/DialogKeys.h
+    world/DigitKeys.h
+    world/GroundKeys.h
+    world/InventoryKeys.h
+    world/NameplateKeys.h
+    world/ObtainedBannerKeys.h
+    world/PaletteKeys.h
+    world/PromptKeys.h
+    world/NineSliceBoxes.h
+    world/ResourceKeys.h
+    world/ToolOverlayKeys.h
+    world/WireDirections.h
     world/ScenePixelMapper.h
     world/SceneTomlReader.h
     world/ElementLayout.h
@@ -311,6 +406,7 @@ target_sources(taller_client
     sdl/render/BuildPlacePainter.h
     sdl/render/FurnitureGhostPainter.h
     sdl/render/InventoryHud.h
+    sdl/render/PanelPainter.h
     sdl/render/ObtainedBannerHud.h
     sdl/render/NoticePainter.h
     sdl/render/NameplatePainter.h
@@ -330,6 +426,10 @@ target_sources(taller_client
     sdl/render/ChatPainter.h
     sdl/input/InputManager.h
     sdl/audio/AudioCatalog.h
+    sdl/audio/AudioConstants.h
+    sdl/audio/SoundIdNames.h
+    sdl/audio/MixerDevice.h
+    sdl/audio/MixResources.h
     sdl/audio/AudioConfig.h
     sdl/audio/AudioPlayer.h
     sdl/audio/AudioMixer.h

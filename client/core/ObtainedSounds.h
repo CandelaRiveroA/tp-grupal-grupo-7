@@ -1,10 +1,10 @@
 #pragma once
 
-#include <map>
 #include <optional>
 #include <string>
 
 #include "sdl/audio/AudioCatalog.h"
+#include "sdl/audio/SoundIdNames.h"
 #include "world/ObtainedSoundCatalog.h"
 
 namespace core {
@@ -19,7 +19,7 @@ private:
 	void requireKnownNames() const;
 
 	const world::ObtainedSoundCatalog& catalog_;
-	std::map<std::string, sdl::SoundId> names_;
+	sdl::SoundIdNames names_;
 };
 
 }

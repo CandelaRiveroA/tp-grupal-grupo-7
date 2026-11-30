@@ -23,7 +23,7 @@ class CropCatalog;
 
 namespace sdl {
 
-class InventoryHud;
+class PanelPainter;
 class SdlContext;
 class SheetCache;
 class TextRenderer;
@@ -32,15 +32,12 @@ class TextRenderer;
 // reutilizando PagedModalPainter y el SheetCache compartido del Renderer.
 class CommunityPopupPainter {
 public:
-	CommunityPopupPainter(SdlContext& context, InventoryHud& inventoryHud,
+	CommunityPopupPainter(SdlContext& context, PanelPainter& panel,
 			      TextRenderer& text, SheetCache& sheets,
 			      const world::ContentCatalog& content,
 			      const world::CropCatalog& crops,
 			      const world::CharacterCatalog& characters,
 			      const world::CommunityCatalog& catalog);
-
-	bool hitsHelpButton(const world::CommunityPopupLayout& layout,
-			    const std::string& setTitle, int x, int y);
 
 	void draw(const std::vector<world::CommunitySection>& sections,
 		  std::size_t pageIndex, bool helpOpen, int iteration,

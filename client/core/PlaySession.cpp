@@ -203,7 +203,8 @@ void PlaySession::tick(int iteration) {
     }
 
     const GamePhase phase = phaseForIteration(iteration);
-    if (screens_.draw(phase, iteration, presentation, motion_, actionResolver_, dayPhase_.phase())) {
+    if (screens_.draw(phase, iteration, presentation, motion_, actionResolver_, dayPhase_.phase(),
+                      targeting_.npcCells(presentation))) {
         return;
     }
 
@@ -248,7 +249,8 @@ void PlaySession::tick(int iteration) {
             sleep_.holdNextDay(clicks);
         } else {
             renderer_.drawWorld(scene(), presentation, motion_, actionResolver_, iteration,
-                                camera_.viewport(), dayPhase_.phase());
+                                camera_.viewport(), dayPhase_.phase(),
+                                targeting_.npcCells(presentation));
             drawNightLight();
             drawNameplates(presentation, iteration);
         }
@@ -354,7 +356,7 @@ void PlaySession::tick(int iteration) {
                        orientation_.facing());
     // Dónde está cada NPC lo manda la fuente de estado (vista); sin eso,
     // valen las celdas por defecto de npcs.toml.
-    const world::NpcCells npcCells = npcPlacements_.cellsFrom(state, scene());
+    const world::NpcCells npcCells = targeting_.npcCells(state);
 
     // Pasos, herramienta, acciones, impactos y ambientales: todo lo que
     // suena por lo que dice la vista.
@@ -365,8 +367,10 @@ void PlaySession::tick(int iteration) {
     // El mundo se dibuja con la vista "puesta": si el jugador está
     // metido en un elemento, en su pose (presentación local; ver
     // EnterSelection). Encima, la capa frontal que lo tapa.
+    // El dibujo usa la vista de presentación (la de la escena actual);
+    // el click, la del estado.
     renderer_.drawWorld(scene(), presentation, motion_, actionResolver_, iteration,
-                        camera_.viewport(), dayPhase_.phase());
+                        camera_.viewport(), dayPhase_.phase(), targeting_.npcCells(presentation));
     drawEnteredFront(presentation, cells);
     drawPlantingMarker(cells);
     drawPlacementGhost(cells);

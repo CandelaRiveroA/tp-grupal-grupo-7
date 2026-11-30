@@ -5,6 +5,7 @@
 #include <map>
 
 #include "core/StartupSequence.h"
+#include "world/NpcCatalog.h"
 #include "world/SceneDescription.h"
 
 namespace game {
@@ -38,7 +39,7 @@ public:
 		  const game::LocalWorldView& state,
 		  const game::ViewMotion& motion,
 		  const game::ActionResolver& actionResolver,
-		  world::TimeOfDay timeOfDay) const;
+		  world::TimeOfDay timeOfDay, const world::NpcCells& npcCells) const;
 
 private:
 	// Lo que necesita cada pantalla de inicio para dibujarse.
@@ -48,6 +49,7 @@ private:
 		const game::ViewMotion& motion;
 		const game::ActionResolver& actionResolver;
 		world::TimeOfDay timeOfDay;
+		const world::NpcCells& npcCells;
 	};
 
 	using PhaseDrawer = void (StartupScreens::*)(const StartupFrame&) const;

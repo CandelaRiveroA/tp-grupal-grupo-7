@@ -86,7 +86,8 @@ void Renderer::drawWorld(const world::SceneDescription& scene,
 			 const game::ActionResolver& actionResolver,
 			 const int animationTick,
 			 const Viewport& viewport,
-			 const world::TimeOfDay timeOfDay) {
+			 const world::TimeOfDay timeOfDay,
+			 const world::NpcCells& npcCells) {
 	const world::Color& background = scene.floorColor;
 	context_.clear(context_.toSdlColor(background));
 
@@ -156,7 +157,6 @@ void Renderer::drawWorld(const world::SceneDescription& scene,
 
 	// Entidades, NPCs y elementos de pie, en orden de profundidad: quien
 	// está detrás de la base de un árbol o comerciante queda tapado.
-	const world::NpcCells npcCells = npcPlacements_.cellsFrom(view, scene);
 	for (std::size_t i = 0; i < npcRenderer_.count(); ++i) {
 		if (const std::optional<int> row =
 			    npcRenderer_.baseRow(i, npcCells)) {

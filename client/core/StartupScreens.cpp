@@ -28,13 +28,14 @@ bool StartupScreens::draw(GamePhase phase, int it,
 			  const game::LocalWorldView& state,
 			  const game::ViewMotion& motion,
 			  const game::ActionResolver& actionResolver,
-			  const world::TimeOfDay timeOfDay) const {
+			  const world::TimeOfDay timeOfDay,
+			  const world::NpcCells& npcCells) const {
 	const auto drawer = phaseDrawers_.find(phase);
 	if (drawer == phaseDrawers_.end()) {
 		return false;
 	}
 	(this->*(drawer->second))(
-		StartupFrame{it, state, motion, actionResolver, timeOfDay});
+		StartupFrame{it, state, motion, actionResolver, timeOfDay, npcCells});
 	return true;
 }
 
@@ -49,7 +50,7 @@ void StartupScreens::drawIntro(const StartupFrame& frame) const {
 void StartupScreens::drawFadeIn(const StartupFrame& frame) const {
 	renderer_.drawWorld(scenario_.scene(), frame.state, frame.motion,
 			    frame.actionResolver, frame.it, viewport_,
-			    frame.timeOfDay);
+			    frame.timeOfDay, frame.npcCells);
 	const int alpha = fadeOutAlphaFor(frame.it);
 	context_.fillRect(
 		SDL2pp::Rect(0, 0, context_.width(), context_.height()),

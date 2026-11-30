@@ -14,11 +14,11 @@
 namespace world {
 
 bool NpcDef::hasPopup() const {
-	return !text.empty();
+	return kind == NpcKind::Popup;
 }
 
 bool NpcDef::isContainer() const {
-	return container.columns > 0 && container.rows > 0;
+	return kind == NpcKind::Container;
 }
 
 GridCell NpcDef::cellIn(const NpcCells& placed) const {
@@ -180,6 +180,9 @@ NpcDef NpcCatalog::readNpc(const tomlcfg::TomlDocument& doc,
 	if (doc.hasKey(base + "text")) {
 		npc.text = doc.getString(base + "text");
 	}
+	if (!npc.text.empty()) {
+		npc.kind = NpcKind::Popup;
+	}
 	if (npc.hasPopup()) {
 		const std::string stylePath = base + "style";
 		const std::string styleName = doc.hasKey(stylePath)
@@ -201,7 +204,13 @@ NpcDef NpcCatalog::readNpc(const tomlcfg::TomlDocument& doc,
 			throw ConfigError(ConfigErrorKind::InvalidValue,
 					  containerPath);
 		}
+		if (npc.hasPopup()) {
+			// Un NPC es popup O contenedor, no las dos cosas.
+			throw ConfigError(ConfigErrorKind::InvalidValue,
+					  containerPath);
+		}
 		npc.container = GridSpan{grid[0], grid[1]};
+		npc.kind = NpcKind::Container;
 	}
 
 	readFurniture(doc, base, npc);

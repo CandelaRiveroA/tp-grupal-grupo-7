@@ -27,6 +27,7 @@ world::NpcDef pierre() {
     npc.id = "pierre";
     npc.room = "general_store";
     npc.text = "Hola";
+    npc.kind = world::NpcKind::Popup;
     npc.body.at = {4, 4};
     npc.body.span = {1, 2};
     npc.body.cells = {{0, 0}, {0, 1}};

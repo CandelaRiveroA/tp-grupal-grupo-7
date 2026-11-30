@@ -18,7 +18,21 @@ namespace world {
 // Un NPC que no está acá usa la celda por defecto de su npcs.toml.
 using NpcCells = std::map<std::string, GridCell>;
 
+// Qué clase de entrada de npcs.toml es. Se decide UNA vez al leer el TOML
+// (no se deduce de campos centinela en cada consulta):
+//  - Popup: tiene `text`; al tocarlo abre su popup (comerciantes, centro
+//    comunitario).
+//  - Container: objeto sin popup con `[npcs.container]` (el cofre).
+//  - Prop: objeto sin popup ni grilla (la cama, muebles por piezas).
+enum class NpcKind {
+	Popup,
+	Container,
+	Prop,
+};
+
 struct NpcDef {
+	NpcKind kind = NpcKind::Prop;
+
 	std::string id;
 	std::string room;
 	NpcBody body;

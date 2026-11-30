@@ -2,29 +2,32 @@
 
 #include <string>
 
-#include <QDialog>
-#include <QLabel>
-#include <QLineEdit>
-#include <QPushButton>
+#include "FramedDialog.h"
 
-#include "world_model/MapRules.h"
-#include "world_model/WorldRepository.h"
+class EditorUiConfig;
+class QLineEdit;
+class QString;
 
-// Dialogo para crear un mundo nuevo
-class NewWorldDialog : public QDialog {
-	Q_OBJECT
+namespace worldmodel {
+class MapRules;
+class WorldRepository;
+}  // namespace worldmodel
+
+// Dialogo para crear un mundo nuevo.
+class NewWorldDialog: public FramedDialog {
+    Q_OBJECT
+
 public:
-	NewWorldDialog(const worldmodel::WorldRepository& worlds,
-		       QWidget* parent = nullptr);
+    NewWorldDialog(const worldmodel::WorldRepository& worlds, const worldmodel::MapRules& rules,
+                   const EditorUiConfig& uiConfig, QWidget* parent = nullptr);
 
-	std::string worldName() const;
+    std::string worldName() const;
 
 private:
-	void refreshValid();
+    void refreshValid();
+    QString hintFor(const std::string& name) const;
 
-	const worldmodel::WorldRepository& worlds_;
-	worldmodel::MapRules rules_;
-	QLineEdit* nameEdit_ = nullptr;
-	QLabel* validityLabel_ = nullptr;
-	QPushButton* createButton_ = nullptr;
+    const worldmodel::WorldRepository& worlds_;
+    const worldmodel::MapRules& rules_;
+    QLineEdit* nameEdit_ = nullptr;
 };

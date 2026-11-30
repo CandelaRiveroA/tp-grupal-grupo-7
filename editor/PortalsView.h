@@ -2,14 +2,12 @@
 
 #include <QIcon>
 #include <QPixmap>
-#include <QWidget>
-#include <vector>
 
-#include "PortalPrefabs.h"
 #include "world_model/Portal.h"
 
-class PaletteListWidget;
-class QComboBox;
+#include "ComboPalettePanel.h"
+
+class EditorUiConfig;
 class TilesetCache;
 
 namespace worldmodel {
@@ -17,40 +15,22 @@ class PrefabCatalog;
 }
 
 // Panel lateral para elegir un tipo de portal y su tamano de celdas.
-class PortalsView : public QWidget {
-	Q_OBJECT
+class PortalsView: public ComboPalettePanel {
+    Q_OBJECT
 
 public:
-	PortalsView(const worldmodel::PrefabCatalog& catalog,
-		    const TilesetCache& tilesets, QWidget* parent = nullptr);
-
-	void clearSelection();
+    PortalsView(const worldmodel::PrefabCatalog& catalog, const TilesetCache& tilesets,
+                const EditorUiConfig& uiConfig, QWidget* parent = nullptr);
 
 signals:
-	void portalPicked(worldmodel::PortalKind kind, int width, int height);
+    void portalPicked(worldmodel::PortalKind kind, int width, int height);
 
 private:
-	struct SizeOption {
-		const char* label;
-		int width;
-		int height;
-	};
+    void populatePortals();
+    QIcon portalPreviewIcon(int width, int height) const;
 
-	struct PortalEntry {
-		worldmodel::PortalKind kind;
-		const char* label;
-	};
-
-	const worldmodel::PrefabCatalog& catalog_;
-	const TilesetCache& tilesets_;
-	PortalPrefabs portalPrefabs_;
-	QComboBox* sizeCombo_ = nullptr;
-	PaletteListWidget* list_ = nullptr;
-	QPixmap rune_;
-	std::vector<SizeOption> sizeOptions_;
-	std::vector<PortalEntry> portalEntries_;
-
-	void populatePortals();
-	SizeOption currentSizeOption() const;
-	QIcon portalPreviewIcon(int width, int height) const;
+    const worldmodel::PrefabCatalog& catalog_;
+    const TilesetCache& tilesets_;
+    const EditorUiConfig& uiConfig_;
+    QPixmap rune_;
 };

@@ -1,24 +1,29 @@
 #include "MarkerSprites.h"
 
-#include "Constants.h"
+#include <QString>
+#include <map>
 
-MarkerSprites::MarkerSprites()
-	: defaultSprite_(editor::kDefaultMarkerSpritePath) {
-	const QPixmap windows(editor::kWindowsMarkersSpritePath);
-	sprites_.emplace(worldmodel::MarkerKind::Bed,
-			 QPixmap(editor::kBedMarkerSpritePath));
-	sprites_.emplace(worldmodel::MarkerKind::GeneralWindow,
-			 windows.copy(editor::kGeneralWindowSpriteRect));
-	sprites_.emplace(worldmodel::MarkerKind::CoopWindow,
-			 windows.copy(editor::kCoopWindowSpriteRect));
-	sprites_.emplace(worldmodel::MarkerKind::SmallWindow,
-			 windows.copy(editor::kSmallWindowSpriteRect));
+#include "EditorUiConfig.h"
+
+MarkerSprites::MarkerSprites(const EditorUiConfig& uiConfig):
+        defaultSprite_(uiConfig.defaultMarkerSpritePath()) {
+    std::map<QString, QPixmap> sheetCache;
+    for (const EditorUiConfig::MarkerEntry& entry: uiConfig.markers()) {
+        auto sheetIt = sheetCache.find(entry.spritePath);
+        if (sheetIt == sheetCache.end()) {
+            sheetIt = sheetCache.emplace(entry.spritePath, QPixmap(entry.spritePath)).first;
+        }
+        const QPixmap pixmap = entry.spriteRect.has_value() ?
+                                       sheetIt->second.copy(*entry.spriteRect) :
+                                       sheetIt->second;
+        sprites_.emplace(entry.kind, pixmap);
+    }
 }
 
 const QPixmap& MarkerSprites::sprite(worldmodel::MarkerKind kind) const {
-	const auto it = sprites_.find(kind);
-	if (it != sprites_.end()) {
-		return it->second;
-	}
-	return defaultSprite_;
+    const auto it = sprites_.find(kind);
+    if (it != sprites_.end()) {
+        return it->second;
+    }
+    return defaultSprite_;
 }

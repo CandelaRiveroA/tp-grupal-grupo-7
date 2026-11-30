@@ -8,38 +8,28 @@
 namespace sdl {
 
 AudioPlayer::AudioPlayer()
-	: chunks_{},
-	  cueSounds_{{ {game::CueKind::ChickenCluck, SoundId::ChickenCluck},
-		       {game::CueKind::CowMoo, SoundId::CowMoo} }} {
-	if (Mix_OpenAudio(AUDIO_FREQUENCY, MIX_DEFAULT_FORMAT, AUDIO_CHANNELS,
-			  AUDIO_CHUNK_SIZE) < 0) {
-		throw SDL2pp::Exception("Mix_OpenAudio");
-	}
+	: device_(),
+	  sounds_(),
+	  chunks_{},
+	  cueSounds_{{game::CueKind::ChickenCluck, SoundId::ChickenCluck},
+		     {game::CueKind::CowMoo, SoundId::CowMoo}} {
 	Mix_AllocateChannels(AUDIO_MIX_CHANNELS);
+	loadEffects();
+}
 
+void AudioPlayer::loadEffects() {
 	for (int i = 0; i < kSoundCount; ++i) {
 		const SoundSpec& spec = sounds_.spec(static_cast<SoundId>(i));
 		if (spec.category != SoundCategory::Sfx) {
 			continue;
 		}
-		const std::string path = core::soundPath(spec.file);
-		Mix_Chunk* chunk = Mix_LoadWAV(path.c_str());
-		if (chunk == nullptr) {
-			Mix_CloseAudio();
+		ChunkPtr chunk(Mix_LoadWAV(core::soundPath(spec.file).c_str()));
+		if (!chunk) {
+			// Los efectos ya cargados y el dispositivo se liberan solos.
 			throw SDL2pp::Exception("Mix_LoadWAV");
 		}
-		chunks_[static_cast<std::size_t>(i)] = chunk;
+		chunks_[static_cast<std::size_t>(i)] = std::move(chunk);
 	}
-}
-
-AudioPlayer::~AudioPlayer() {
-	for (Mix_Chunk* chunk : chunks_) {
-		Mix_FreeChunk(chunk);
-	}
-	for (const auto& entry : loopChunks_) {
-		Mix_FreeChunk(entry.second);
-	}
-	Mix_CloseAudio();
 }
 
 void AudioPlayer::playLoop(const std::string& file) {
@@ -48,17 +38,17 @@ void AudioPlayer::playLoop(const std::string& file) {
 	}
 	auto found = loopChunks_.find(file);
 	if (found == loopChunks_.end()) {
-		Mix_Chunk* loaded = Mix_LoadWAV(core::soundPath(file).c_str());
-		if (loaded == nullptr) {
+		ChunkPtr loaded(Mix_LoadWAV(core::soundPath(file).c_str()));
+		if (!loaded) {
 			logger_.warning(AUDIO_LOOP_LOAD_FAILED);
 			logger_.warning(Mix_GetError());
 		}
-		found = loopChunks_.emplace(file, loaded).first;
+		found = loopChunks_.emplace(file, std::move(loaded)).first;
 	}
-	if (found->second == nullptr) {
+	if (!found->second) {
 		return;
 	}
-	const int channel = Mix_PlayChannel(-1, found->second, -1);
+	const int channel = Mix_PlayChannel(-1, found->second.get(), -1);
 	if (channel < 0) {
 		logger_.warning(AUDIO_LOOP_NO_CHANNEL);
 		logger_.warning(Mix_GetError());
@@ -77,21 +67,20 @@ void AudioPlayer::stopLoop(const std::string& file) {
 }
 
 void AudioPlayer::play(SoundId id) {
-	Mix_Chunk* chunk = chunks_[static_cast<std::size_t>(id)];
-	if (chunk == nullptr) {
+	const ChunkPtr& chunk = chunks_[static_cast<std::size_t>(id)];
+	if (!chunk) {
 		return;
 	}
-	Mix_PlayChannel(-1, chunk, 0);
+	Mix_PlayChannel(-1, chunk.get(), 0);
 }
 
 void AudioPlayer::playCue(game::CueKind cue) {
-	for (const auto& [mapsCue, sound] : cueSounds_) {
-		if (mapsCue == cue) {
-			play(sound);
-			return;
-		}
+	const auto sound = cueSounds_.find(cue);
+	if (sound == cueSounds_.end()) {
+		// Cue sin mapeo: se ignora.
+		return;
 	}
-	// Cue sin mapeo: se ignora.
+	play(sound->second);
 }
 
 }

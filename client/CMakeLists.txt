@@ -100,6 +100,8 @@ target_sources(taller_client
     sdl/render/ChatPainter.cpp
     sdl/input/InputManager.cpp
     sdl/audio/AudioCatalog.cpp
+    sdl/audio/MixerDevice.cpp
+    sdl/audio/MixResources.cpp
     sdl/audio/AudioPlayer.cpp
     sdl/audio/AudioMixer.cpp
     sdl/audio/MusicPlayer.cpp
@@ -346,6 +348,8 @@ target_sources(taller_client
     sdl/render/ChatPainter.h
     sdl/input/InputManager.h
     sdl/audio/AudioCatalog.h
+    sdl/audio/MixerDevice.h
+    sdl/audio/MixResources.h
     sdl/audio/AudioConfig.h
     sdl/audio/AudioPlayer.h
     sdl/audio/AudioMixer.h

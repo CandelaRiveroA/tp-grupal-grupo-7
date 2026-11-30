@@ -5,19 +5,20 @@
 #include <array>
 #include <map>
 #include <string>
-#include <utility>
-#include <vector>
 
 #include "game/SoundCue.h"
 #include "sdl/audio/AudioCatalog.h"
+#include "sdl/audio/MixResources.h"
+#include "sdl/audio/MixerDevice.h"
 #include "sdl/log/Logger.h"
 
 namespace sdl {
 
+// Reproduce los efectos de sonido del juego. Todo lo que abre SDL_mixer
+// (dispositivo y efectos) tiene dueño RAII: no hay destructor manual.
 class AudioPlayer {
 public:
 	AudioPlayer();
-	~AudioPlayer();
 
 	AudioPlayer(const AudioPlayer&) = delete;
 	AudioPlayer& operator=(const AudioPlayer&) = delete;
@@ -31,13 +32,21 @@ public:
 	void stopLoop(const std::string& file);
 
 private:
+	// Cada efecto que se carga al arrancar; los no-Sfx quedan en nullptr.
+	void loadEffects();
+
+	// OJO con el orden: el dispositivo se declara PRIMERO para que se
+	// cierre ÚLTIMO, después de liberar los efectos.
+	MixerDevice device_;
 	SoundCatalog sounds_;
 
-	std::array<Mix_Chunk*, kSoundCount> chunks_;
+	std::array<ChunkPtr, kSoundCount> chunks_;
 
-	std::vector<std::pair<game::CueKind, SoundId>> cueSounds_;
+	// Qué sonido corresponde a cada cue (convención §4: tabla, no cadena).
+	std::map<game::CueKind, SoundId> cueSounds_;
 
-	std::map<std::string, Mix_Chunk*> loopChunks_;
+	// Un archivo que no carga queda como nullptr para no reintentarlo.
+	std::map<std::string, ChunkPtr> loopChunks_;
 	std::map<std::string, int> loopChannels_;
 	Logger logger_;
 };

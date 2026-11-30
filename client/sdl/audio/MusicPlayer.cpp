@@ -1,5 +1,7 @@
 #include "sdl/audio/MusicPlayer.h"
 
+#include <SDL2pp/SDL2pp.hh>
+
 #include <map>
 #include <string>
 
@@ -8,68 +10,66 @@
 
 namespace sdl {
 
-MusicPlayer::MusicPlayer() : tracks_{}, current_(nullptr), opened_(false) {
-	if (Mix_OpenAudio(AUDIO_FREQUENCY, MIX_DEFAULT_FORMAT, AUDIO_CHANNELS,
-			  AUDIO_CHUNK_SIZE) < 0) {
+MusicPlayer::MusicPlayer() : device_(), tracks_{}, files_{}, current_(nullptr) {
+	try {
+		device_.emplace();
+	} catch (const SDL2pp::Exception&) {
 		logger_.warning(MUSIC_OPEN_FAILED);
 		logger_.warning(Mix_GetError());
 		return;
 	}
-	opened_ = true;
 	Mix_VolumeMusic(MUSIC_VOLUME);
+	loadTracks();
+}
 
+void MusicPlayer::loadTracks() {
 	const std::map<core::MusicTrack, std::string> files = {
 		{core::MusicTrack::MenuTheme, MUSIC_MENU_THEME_FILE},
 		{core::MusicTrack::CharacterSelect, MUSIC_CHARACTER_SELECT_FILE},
 	};
 	for (const auto& entry : files) {
-		Mix_Music* music = Mix_LoadMUS(core::soundPath(entry.second).c_str());
-		if (music == nullptr) {
+		MusicPtr music(Mix_LoadMUS(core::soundPath(entry.second).c_str()));
+		if (!music) {
 			logger_.warning(MUSIC_TRACK_LOAD_FAILED);
 			logger_.warning(Mix_GetError());
 			continue;
 		}
-		tracks_[entry.first] = music;
+		tracks_[entry.first] = std::move(music);
 	}
 }
 
 MusicPlayer::~MusicPlayer() {
-	if (!opened_) {
-		return;
+	// Cortar la música ANTES de que los miembros liberen las pistas.
+	if (opened()) {
+		Mix_HaltMusic();
 	}
-	Mix_HaltMusic();
-	for (const auto& entry : tracks_) {
-		Mix_FreeMusic(entry.second);
-	}
-	for (const auto& entry : files_) {
-		Mix_FreeMusic(entry.second);
-	}
-	Mix_CloseAudio();
 }
+
+bool MusicPlayer::opened() const { return device_.has_value(); }
 
 void MusicPlayer::play(core::MusicTrack track) {
 	const auto found = tracks_.find(track);
-	if (!opened_ || found == tracks_.end()) {
+	if (!opened() || found == tracks_.end()) {
 		return;
 	}
-	start(found->second);
+	start(found->second.get());
 }
 
 void MusicPlayer::playFile(const std::string& file) {
-	if (!opened_) {
+	if (!opened()) {
 		return;
 	}
 	auto found = files_.find(file);
 	if (found == files_.end()) {
-		Mix_Music* loaded = Mix_LoadMUS(core::soundPath(file).c_str());
-		if (loaded == nullptr) {
+		MusicPtr loaded(Mix_LoadMUS(core::soundPath(file).c_str()));
+		if (!loaded) {
 			logger_.warning(MUSIC_AMBIENCE_LOAD_FAILED);
 			logger_.warning(Mix_GetError());
 		}
-		found = files_.emplace(file, loaded).first;
+		found = files_.emplace(file, std::move(loaded)).first;
 	}
-	if (found->second != nullptr) {
-		start(found->second);
+	if (found->second) {
+		start(found->second.get());
 	}
 }
 
@@ -93,7 +93,7 @@ void MusicPlayer::start(Mix_Music* music) {
 }
 
 void MusicPlayer::stop() {
-	if (!opened_) {
+	if (!opened()) {
 		return;
 	}
 	Mix_FadeOutMusic(MUSIC_FADE_OUT_MS);

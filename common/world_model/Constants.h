@@ -11,4 +11,8 @@ constexpr int kMaxPlayers = 4;
 constexpr int kDungeonLevels = 10;
 constexpr TilePos kDefaultCabinBedCell{2, 7};
 
+// Ids canonicos de los exteriores fijos.
+constexpr const char* kFarmMapId = "farm";
+constexpr const char* kTownMapId = "town";
+
 }  // namespace worldmodel

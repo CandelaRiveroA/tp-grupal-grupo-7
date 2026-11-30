@@ -86,4 +86,6 @@ void SessionAudio::onCommand(const game::InputCommand& command) {
 
 void SessionAudio::play(const sdl::SoundId sound) { audio_.play(sound); }
 
+void SessionAudio::stop(const sdl::SoundId sound) { audio_.stop(sound); }
+
 }  // namespace core

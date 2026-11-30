@@ -4,6 +4,7 @@
 
 #include "core/Constants.h"
 #include "sdl/audio/AudioConfig.h"
+#include "sdl/audio/AudioConstants.h"
 
 namespace sdl {
 
@@ -11,8 +12,10 @@ AudioPlayer::AudioPlayer(const SoundCatalog& sounds)
 	: device_(),
 	  sounds_(sounds),
 	  chunks_{},
+	  channels_{},
 	  cueSounds_{{game::CueKind::ChickenCluck, SoundId::ChickenCluck},
 		     {game::CueKind::CowMoo, SoundId::CowMoo}} {
+	channels_.fill(kNoChannel);
 	Mix_AllocateChannels(AUDIO_MIX_CHANNELS);
 	loadEffects();
 }
@@ -71,7 +74,20 @@ void AudioPlayer::play(SoundId id) {
 	if (!chunk) {
 		return;
 	}
-	Mix_PlayChannel(-1, chunk.get(), 0);
+	channels_[static_cast<std::size_t>(id)] = Mix_PlayChannel(kNoChannel, chunk.get(), 0);
+}
+
+void AudioPlayer::stop(const SoundId id) {
+	const std::size_t index = static_cast<std::size_t>(id);
+	const int channel = channels_[index];
+	const ChunkPtr& chunk = chunks_[index];
+	if (channel == kNoChannel || !chunk) {
+		return;
+	}
+	if (Mix_Playing(channel) != 0 && Mix_GetChunk(channel) == chunk.get()) {
+		Mix_HaltChannel(channel);
+	}
+	channels_[index] = kNoChannel;
 }
 
 void AudioPlayer::playCue(game::CueKind cue) {

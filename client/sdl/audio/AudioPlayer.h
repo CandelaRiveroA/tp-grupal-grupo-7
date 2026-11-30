@@ -25,6 +25,10 @@ public:
 
 	void play(SoundId id);
 
+	// Corta el sonido si sigue sonando en el canal donde se reprodujo por
+	// última vez; si el canal ya pasó a otro efecto, no hace nada.
+	void stop(SoundId id);
+
 	void playCue(game::CueKind cue);
 
 	void playLoop(const std::string& file);
@@ -41,6 +45,8 @@ private:
 	SoundCatalog sounds_;
 
 	std::array<ChunkPtr, kSoundCount> chunks_;
+	// Canal del último play de cada sonido (kNoChannel = sin canal).
+	std::array<int, kSoundCount> channels_;
 
 	// Qué sonido corresponde a cada cue (convención §4: tabla, no cadena).
 	std::map<game::CueKind, SoundId> cueSounds_;

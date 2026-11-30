@@ -23,10 +23,12 @@ public:
 		     const world::VictoryConfig& config, SessionAudio& audio);
 
 	// Mira el evento de victoria del estado. Devuelve true solo en el tick
-	// en que se abre: quien orquesta cierra lo demás.
+	// en que se abre (y en ese tick suena la música de victoria): quien
+	// orquesta cierra lo demás.
 	bool observe(const game::LocalWorldView& state);
 
 	bool isOpen() const override;
+	// Cierra y corta la música de victoria si sigue sonando.
 	void close() override;
 	void onClick(const game::PointerClick& click, const ModalFrame& frame) override;
 	bool overControl(const world::PixelPoint& point, const ModalFrame& frame) const override;

@@ -178,7 +178,6 @@ void PlaySession::tick(int iteration) {
     if (victory_.observe(state)) {
         chat_.closeIfOpen();
         popups_.closeAllExcept(victory_);
-        audio_.play(sdl::SoundId::VictoryWon);
     }
     ambience_.silenceMusic(victory_.isOpen());
     const ModalFrame modalFrame{state, iteration};

@@ -48,6 +48,9 @@ public:
 	// Un sonido suelto, para quien lo decide por su cuenta.
 	void play(sdl::SoundId sound);
 
+	// Corta un sonido suelto que sigue sonando.
+	void stop(sdl::SoundId sound);
+
 private:
 	void observeLocalPlayer(const game::LocalWorldView& state,
 				const game::ViewMotion& motion, int iteration);

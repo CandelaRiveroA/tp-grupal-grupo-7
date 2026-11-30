@@ -424,6 +424,7 @@ target_sources(taller_client
     sdl/render/ChatPainter.h
     sdl/input/InputManager.h
     sdl/audio/AudioCatalog.h
+    sdl/audio/AudioConstants.h
     sdl/audio/SoundIdNames.h
     sdl/audio/MixerDevice.h
     sdl/audio/MixResources.h

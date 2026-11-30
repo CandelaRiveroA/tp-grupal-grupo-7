@@ -16,12 +16,23 @@ VictoryModal::VictoryModal(sdl::SdlContext& context, sdl::PanelPainter& panel,
 	  painter_(context, panel, text, appearance, config) {}
 
 bool VictoryModal::observe(const game::LocalWorldView& state) {
-	return state_.observe(state, context_.width(), context_.height(), config_.confetti);
+	const bool opened =
+		state_.observe(state, context_.width(), context_.height(), config_.confetti);
+	if (opened) {
+		audio_.play(sdl::SoundId::VictoryWon);
+	}
+	return opened;
 }
 
 bool VictoryModal::isOpen() const { return state_.isOpen(); }
 
-void VictoryModal::close() { state_.close(); }
+void VictoryModal::close() {
+	// closeAll pasa por acá con la victoria ya cerrada: ahí no hay nada que cortar.
+	if (state_.isOpen()) {
+		audio_.stop(sdl::SoundId::VictoryWon);
+	}
+	state_.close();
+}
 
 bool VictoryModal::hitsContinue(const int x, const int y) const {
 	return world::VictoryLayout(context_.width(), context_.height(), config_)
@@ -31,7 +42,7 @@ bool VictoryModal::hitsContinue(const int x, const int y) const {
 void VictoryModal::onClick(const game::PointerClick& click, const ModalFrame& /*frame*/) {
 	if (hitsContinue(click.x, click.y)) {
 		audio_.play(sdl::SoundId::Cancel);
-		state_.close();
+		close();
 	}
 }
 

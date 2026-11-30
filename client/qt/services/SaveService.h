@@ -19,6 +19,8 @@ public:
     virtual void requestSaves(const std::string& username) = 0;
     virtual void deleteSave(std::uint32_t saveId) = 0;
     virtual void cancelPending() = 0;
+    // Falso si el servidor no permite borrar: la pantalla oculta el botón.
+    virtual bool canDelete() const { return true; }
 
 signals:
     void savesReady(std::vector<SaveSummary> saves);

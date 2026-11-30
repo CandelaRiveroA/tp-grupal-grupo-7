@@ -255,3 +255,121 @@ TEST(ProtocolMockTest, OfertaDelMercadoConservaLaCalidadYRechazaValoresInvalidos
     socket.set_input(bytes);
     EXPECT_THROW(receiver.receive_server_message(), std::invalid_argument);
 }
+
+TEST(ProtocolMockTest, ListadoDeGuardadosConPersonajeLocalYCapacidad) {
+    MockSocket socket;
+    ProtocolSender sender(socket);
+    ProtocolReceiver receiver(socket);
+    sender.send_match_request(MatchRequest{MatchRequestType::ListSaves, "", "",
+                                          "awitah", "", CharacterAppearance{}});
+    socket.set_input(socket.sent_bytes());
+    const auto request = receiver.receive_match_request();
+    EXPECT_EQ(request.type, MatchRequestType::ListSaves);
+    EXPECT_EQ(request.username, "awitah");
+
+    MockSocket reply;
+    ProtocolSender response(reply);
+    ProtocolReceiver read(reply);
+    SaveSummary save;
+    save.codeMatch = "ABC123";
+    save.worldName = "ad";
+    save.inGameDate = "Día 3";
+    save.gold = 1234;
+    save.maxPlayers = 4;
+    save.connectedPlayers = 1;
+    CharacterAppearance appearance;
+    appearance.hair = 7;
+    save.players.push_back({"Diego", appearance});
+    response.send_save_list({save});
+    reply.set_input(reply.sent_bytes());
+    const auto saves = read.receive_save_list();
+    ASSERT_EQ(saves.size(), 1u);
+    EXPECT_EQ(saves.front().codeMatch, "ABC123");
+    EXPECT_EQ(saves.front().worldName, "ad");
+    EXPECT_EQ(saves.front().inGameDate, "Día 3");
+    EXPECT_EQ(saves.front().gold, 1234u);
+    EXPECT_EQ(saves.front().maxPlayers, 4u);
+    EXPECT_EQ(saves.front().connectedPlayers, 1u);
+    EXPECT_TRUE(saves.front().multiplayer);
+    ASSERT_EQ(saves.front().players.size(), 1u);
+    EXPECT_EQ(saves.front().players.front().name, "Diego");
+    EXPECT_EQ(saves.front().players.front().appearance.hair, 7);
+}
+
+TEST(ProtocolMockTest, ObjetivosComunitariosAceptan255YRechazan256SinEscribir) {
+    MockSocket socket;
+    ProtocolSender sender(socket);
+    ProtocolReceiver receiver(socket);
+    ServerCommunityProgress progress{1, false, {}};
+    progress.goals.resize(255, {"goal", 1, 3, false});
+    sender.send_server_message(progress);
+    socket.set_input(socket.sent_bytes());
+    const auto message = receiver.receive_server_message();
+    EXPECT_EQ(std::get<ServerCommunityProgress>(message).goals.size(), 255u);
+    const auto size = socket.sent_bytes().size();
+    progress.goals.push_back({"overflow", 0, 1, false});
+    EXPECT_THROW(sender.send_server_message(progress), std::length_error);
+    EXPECT_EQ(socket.sent_bytes().size(), size);
+}
+
+TEST(ProtocolMockTest, LobbySinNameMatchConservaLosLimitesDelMensaje) {
+    MockSocket socket;
+    ProtocolSender sender(socket);
+    ProtocolReceiver receiver(socket);
+    sender.send_match_request(MatchRequest{MatchRequestType::Create, "ABC", "ad", "usuario",
+                                          "personaje", CharacterAppearance{}});
+    sender.send_lobby_status(LobbyStatus::Full);
+    socket.set_input(socket.sent_bytes());
+    const auto request = receiver.receive_match_request();
+    EXPECT_EQ(request.type, MatchRequestType::Create);
+    EXPECT_EQ(request.codeMatch, "ABC");
+    EXPECT_EQ(request.worldName, "ad");
+    EXPECT_EQ(request.username, "usuario");
+    EXPECT_EQ(request.characterName, "personaje");
+    EXPECT_EQ(receiver.receive_lobby_status(), LobbyStatus::Full);
+}
+
+TEST(ProtocolMockTest, LimiteDeJugadoresDormidosSeValidaAntesDelEncabezado) {
+    MockSocket socket;
+    ProtocolSender sender(socket);
+    ProtocolReceiver receiver(socket);
+    ServerSleepingPlayers sleepers;
+    sleepers.players.resize(255, 1);
+    sender.send_server_message(sleepers);
+    socket.set_input(socket.sent_bytes());
+    EXPECT_EQ(std::get<ServerSleepingPlayers>(receiver.receive_server_message()).players.size(), 255u);
+    const auto size = socket.sent_bytes().size();
+    sleepers.players.push_back(2);
+    EXPECT_THROW(sender.send_server_message(sleepers), std::length_error);
+    EXPECT_EQ(socket.sent_bytes().size(), size);
+}
+
+TEST(ProtocolMockTest, MercadoRechaza65536EntradasSinEscribir) {
+    MockSocket socket;
+    ProtocolSender sender(socket);
+    ServerMarketOffer offer;
+    offer.entries.resize(65536);
+    EXPECT_THROW(sender.send_server_message(offer), std::length_error);
+    EXPECT_TRUE(socket.sent_bytes().empty());
+}
+
+TEST(ProtocolMockTest, GuardadosRechazanJugadoresYNumerosFueraDeRangoSinEscribir) {
+    MockSocket socket;
+    ProtocolSender sender(socket);
+    SaveSummary save;
+    save.players.resize(256);
+    EXPECT_THROW(sender.send_save_list({save}), std::length_error);
+    EXPECT_TRUE(socket.sent_bytes().empty());
+    save.players.clear();
+    save.gold = 65536;
+    EXPECT_THROW(sender.send_save_list({save}), std::length_error);
+    EXPECT_TRUE(socket.sent_bytes().empty());
+    save.gold = 1;
+    save.maxPlayers = 65536;
+    EXPECT_THROW(sender.send_save_list({save}), std::length_error);
+    EXPECT_TRUE(socket.sent_bytes().empty());
+    save.maxPlayers = 4;
+    save.connectedPlayers = 65536;
+    EXPECT_THROW(sender.send_save_list({save}), std::length_error);
+    EXPECT_TRUE(socket.sent_bytes().empty());
+}

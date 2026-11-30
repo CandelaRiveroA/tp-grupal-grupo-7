@@ -12,9 +12,11 @@ private:
     ProtocolReceiver& protocol;
     Queue<MatchEvent>& events;
     uint8_t player_id;
+    Queue<ServerMessage>& statuses;
 
 public:
-    ServerReceiver(ProtocolReceiver& protocol, Queue<MatchEvent>& events, uint8_t player_id);
+    ServerReceiver(ProtocolReceiver& protocol, Queue<MatchEvent>& events, uint8_t player_id,
+                   Queue<ServerMessage>& statuses);
 
 protected:
     void execute() override;

@@ -16,9 +16,9 @@
 #include "qt/screens/SaveListScreen.h"
 #include "qt/screens/UsernameScreen.h"
 #include "qt/services/CharacterSpriteComposer.h"
+#include "qt/services/NetworkSaveService.h"
 #include "qt/services/NetworkSessionService.h"
 #include "qt/services/NetworkWorldService.h"
-#include "qt/services/fakes/FakeSaveService.h"
 #include "qt_theme/GameCursor.h"
 #include "qt_theme/TitleSpriteRects.h"
 
@@ -62,7 +62,7 @@ LobbyWindow::LobbyWindow(const core::WindowConfig& config,
     registerScreen(ScreenId::JoinCode, joins);
     connect(joins, &JoinCodeScreen::joinAccepted, this, &LobbyWindow::onJoinAccepted);
 
-    auto* saveService = new FakeSaveService(std::nullopt, this);
+    auto* saveService = new NetworkSaveService(this);
     auto* saves = new SaveListScreen(assets_, saveService, sessions_, *composer, stack_);
     registerScreen(ScreenId::SaveList, saves);
     connect(saves, &SaveListScreen::saveLoaded, this, &LobbyWindow::onSaveLoaded);
@@ -170,8 +170,7 @@ void LobbyWindow::onCharacterConfirmed(CharacterSelection selection) {
 }
 
 void LobbyWindow::onSaveLoaded(SaveSummary save) {
-    // El jugador local al retomar es el primero de la partida guardada.
-    // TODO con protocolo: confirmar cómo se identifica quién pide la carga.
+    // El servidor ordena primero el personaje del username solicitado.
     const std::string character = save.players.empty() ? std::string() : save.players.front().name;
     core::SessionConfig session;
     session.partida = save.gameName;

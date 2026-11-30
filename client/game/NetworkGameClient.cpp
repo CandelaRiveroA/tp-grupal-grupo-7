@@ -86,7 +86,9 @@ void NetworkGameClient::receiveInitialState() {
         const bool complete = inBatch && std::holds_alternative<ServerSyncEnd>(message);
         // El primer update aplica también los eventos previos al lote
         // (por ejemplo DayEnd al unirse durante el despertar).
-        messages_.push(std::move(message));
+        if (!messages_.try_push(std::move(message))) {
+            throw std::runtime_error("Estado inicial demasiado grande.");
+        }
         if (complete) {
             if (initialMapId_.empty()) {
                 throw world::ConfigError(world::ConfigErrorKind::MissingStructure, "mapId");
@@ -97,10 +99,7 @@ void NetworkGameClient::receiveInitialState() {
 }
 
 NetworkGameClient::~NetworkGameClient() {
-    commands_.close();
-    try {
-        socket_.shutdown(SHUT_RDWR);
-    } catch (const std::exception&) {}
+    disconnect();
     clientSender_.join();
     clientReceiver_.join();
 }
@@ -121,14 +120,28 @@ std::optional<world::CreatureKind> NetworkGameClient::creatureKindFor(
                                       : std::nullopt;
 }
 
+void NetworkGameClient::disconnect() {
+    disconnected_ = true;
+    clientSender_.stop();
+    clientReceiver_.stop();
+    commands_.close();
+    messages_.close();
+    try { socket_.shutdown(SHUT_RDWR); } catch (const std::exception&) {}
+}
+
 void NetworkGameClient::sendCommand(const protocol::ClientMessage& message) {
-    commands_.push(message);
+    if (disconnected_) return;
+    try {
+        if (!commands_.try_push(message)) disconnect();
+    } catch (const ClosedQueue&) {
+        disconnect();
+    }
 }
 
 void NetworkGameClient::sendChat(const std::string& text) {
     // El servidor reparte el mensaje (broadcast o privado) y lo devuelve en un
     // ServerChat: no hacemos eco local para no verlo dos veces.
-    commands_.push(protocol::ChatMessage{text});
+    sendCommand(protocol::ChatMessage{text});
 }
 
 void NetworkGameClient::receiveChat(const std::uint8_t playerId,
@@ -266,6 +279,11 @@ void NetworkGameClient::apply(const ServerMessage& message) {
         return;
     }
     if (!batch_.empty()) {
+        if (batch_.size() >= kMaxPendingMessages) {
+            batch_.clear();
+            disconnect();
+            return;
+        }
         batch_.push_back(message);
         return;
     }
@@ -379,7 +397,7 @@ void NetworkGameClient::applyNow(const ServerMessage& message) {
         view.interactive = crop->interactive;
         // Calidad 1..5 (BASE..PERFECT) del decoder -> el orden de
         // world::CropQuality (0..4); es el mismo que qualities de crops.toml.
-        view.quality = static_cast<world::CropQuality>(crop->quality - 1);
+        view.quality = qualityFor(crop->quality);
         crops_.push_back(view);
         return;
     }
@@ -653,7 +671,10 @@ void NetworkGameClient::update(int) {
     }
 
     ServerMessage message = ServerLeave{0};
-    while (messages_.try_pop(message)) {
+    for (std::size_t processed = 0; processed < kMessagesPerUpdate; ++processed) {
+        try {
+            if (!messages_.try_pop(message)) break;
+        } catch (const ClosedQueue&) { break; }
         apply(message);
     }
 
@@ -763,29 +784,29 @@ const std::string& NetworkGameClient::worldName() const { return worldName_; }
 const std::string& NetworkGameClient::initialMapId() const { return initialMapId_; }
 
 bool NetworkGameClient::connected() const {
-    return !clientSender_.failed() && !clientReceiver_.failed();
+    return !disconnected_ && !clientSender_.failed() && !clientReceiver_.failed();
 }
 
 
 void NetworkGameClient::donateToCommunityCenter(uint8_t setId) {
-    commands_.push(protocol::DonateCommunityMessage{setId});
+    sendCommand(protocol::DonateCommunityMessage{setId});
 }
 
 void NetworkGameClient::requestDiscard(const InventoryDiscard& discard) {
     if (discard.slot < 0 || discard.slot > 255 || discard.amount <= 0 || discard.amount > 255) return;
-    commands_.push(protocol::DiscardMessage{static_cast<uint8_t>(discard.slot),
+    sendCommand(protocol::DiscardMessage{static_cast<uint8_t>(discard.slot),
                                             static_cast<uint8_t>(discard.amount)});
 }
 void NetworkGameClient::requestPlace(const FurniturePlacement& placement) {
     if (placement.slot < 0 || placement.slot > 255 || placement.cell.column < 0 ||
         placement.cell.column > 65535 || placement.cell.row < 0 || placement.cell.row > 65535) return;
-    commands_.push(protocol::PlaceFurnitureMessage{
+    sendCommand(protocol::PlaceFurnitureMessage{
             static_cast<uint16_t>(placement.cell.column), static_cast<uint16_t>(placement.cell.row),
             static_cast<uint8_t>(placement.slot), static_cast<uint8_t>(placement.facing)});
 }
 void NetworkGameClient::requestGrab(const FurnitureGrab& grab) {
     if (grab.cell.column < 0 || grab.cell.column > 65535 || grab.cell.row < 0 || grab.cell.row > 65535) return;
-    commands_.push(protocol::GrabFurnitureMessage{static_cast<uint16_t>(grab.cell.column),
+    sendCommand(protocol::GrabFurnitureMessage{static_cast<uint16_t>(grab.cell.column),
                                                  static_cast<uint16_t>(grab.cell.row)});
 }
 void NetworkGameClient::requestTransfer(const ContainerTransfer& transfer) {
@@ -794,7 +815,7 @@ void NetworkGameClient::requestTransfer(const ContainerTransfer& transfer) {
     const auto cell = *view_.openContainer;
     const std::string key = FurnitureKey().of(ViewFurniture{"cofre", cell.column, cell.row});
     if (transfer.containerId != key) return;
-    commands_.push(protocol::ContainerTransferMessage{
+    sendCommand(protocol::ContainerTransferMessage{
             static_cast<uint16_t>(cell.column), static_cast<uint16_t>(cell.row),
             transfer.direction == TransferDirection::ToContainer ?
                 protocol::ContainerDirection::ToContainer : protocol::ContainerDirection::ToInventory,

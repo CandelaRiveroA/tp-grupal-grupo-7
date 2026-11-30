@@ -222,6 +222,10 @@ void SaveListScreen::clearRows() {
 
 QWidget* SaveListScreen::makeRow(const SaveSummary& save, int index) {
     auto* row = new SaveRowButton(save, index + 1, source_, assets_, rowsHost_);
+    // El servidor todavía no borra guardados: sin botón en lugar de uno que siempre falla.
+    if (!saveService_->canDelete()) {
+        row->findChild<QAbstractButton*>("deleteSaveButton")->hide();
+    }
     group_->addButton(row, index);
     connect(row, &SaveRowButton::deleteRequested, this,
             [this, saveId = save.id]() { onDeleteClicked(saveId); });
@@ -235,7 +239,7 @@ void SaveListScreen::onRowClicked(int index) {
     selectedSave_ = index;
     pending_ = Pending::Selecting;
     showState(ScreenState::Loading, "Cargando partida...");
-    sessionService_->loadGame(saves_[index].id);
+    sessionService_->loadGame(saves_[index], username());
 }
 
 void SaveListScreen::onGameLoaded() {

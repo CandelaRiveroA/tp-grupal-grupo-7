@@ -59,3 +59,7 @@ bool Cow::try_hand_action(Player& p, World& w) {
     this->interact(p, ToolType::HAND, w);
     return true;
 }
+
+bool Cow::get_ready_to_milk() const { return is_ready_to_milk; }
+
+void Cow::set_ready_to_milk(bool ready) { is_ready_to_milk = ready; }

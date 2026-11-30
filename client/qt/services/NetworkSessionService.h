@@ -21,9 +21,9 @@ public:
     void createGame(const GameSelection& selection) override;
     void joinGame(const std::string& code, const std::string& username,
                   const std::string& characterName, const CharacterAppearance& appearance) override;
-    void loadGame(std::uint32_t saveId) override;
+    void loadGame(const SaveSummary& save, const std::string& username) override;
 
-    // Socket ya unido a la partida. Solo válido después de gameCreated/gameJoined.
+    // Socket ya unido a la partida. Solo válido después de gameCreated/gameJoined/gameLoaded.
     std::optional<Socket> takeConnection();
     // Corta el pedido en vuelo y cierra la conexión guardada si el jugador
     // vuelve sin entrar a jugar. No espera al servidor.
@@ -36,7 +36,8 @@ private:
     // Último miembro: se destruye primero y corta el hilo antes que el resto.
     LobbyRequest request_;
 
-    void sendRequest(const MatchRequest& request);
-    void runRequest(const MatchRequest& request);
-    ServiceError errorFor(LobbyStatus status) const;
+    // loading: el pedido retoma una partida guardada y responde con gameLoaded().
+    void sendRequest(const MatchRequest& request, bool loading = false);
+    void runRequest(const MatchRequest& request, bool loading);
+    ServiceError errorFor(LobbyStatus status, bool loading) const;
 };

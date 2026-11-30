@@ -140,7 +140,7 @@ endif()
 # pinned (no rango abierto) para builds reproducibles. Lo necesitan el
 # cliente (lo dibuja) y los tests (prueban el loader), así que se trae
 # siempre que alguno de los dos esté habilitado.
-if(TALLER_CLIENT OR TALLER_EDITOR OR TALLER_TESTS OR TALLER_QT_HARNESS)
+if(TALLER_CLIENT OR TALLER_EDITOR OR TALLER_SERVER OR TALLER_TESTS OR TALLER_QT_HARNESS)
     include(FetchContent)
     FetchContent_Declare(
         tomlplusplus

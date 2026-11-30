@@ -1,6 +1,5 @@
 #include "NetworkSessionService.h"
 
-#include <QTimer>
 #include <exception>
 #include <string>
 #include <utility>
@@ -17,22 +16,26 @@ NetworkSessionService::NetworkSessionService(QObject* parent):
                       {LobbyStatus::CharacterNameTaken, ServiceError::CharacterNameTaken}}) {}
 
 void NetworkSessionService::createGame(const GameSelection& selection) {
-    sendRequest(MatchRequest{MatchRequestType::Create, selection.gameName, selection.gameName,
-                             selection.worldName, selection.username, selection.characterName,
-                             selection.appearance});
+    sendRequest(MatchRequest{MatchRequestType::Create, selection.gameName, selection.worldName,
+                             selection.username, selection.characterName, selection.appearance});
 }
 
 void NetworkSessionService::joinGame(const std::string& code, const std::string& username,
                                      const std::string& characterName,
                                      const CharacterAppearance& appearance) {
-    sendRequest(MatchRequest{MatchRequestType::Join, code, "", "", username, characterName,
-                             appearance});
+    sendRequest(
+            MatchRequest{MatchRequestType::Join, code, "", username, characterName, appearance});
 }
 
-void NetworkSessionService::loadGame(std::uint32_t) {
-    // shortcut: el servidor no guarda partidas todavía, así que cargar siempre
-    // falla; subir cuando el protocolo tenga guardados.
-    QTimer::singleShot(0, this, [this]() { emit sessionFailed(ServiceError::SaveNotFound); });
+void NetworkSessionService::loadGame(const SaveSummary& save, const std::string& username) {
+    if (save.players.empty() || save.codeMatch.empty()) {
+        emit sessionFailed(ServiceError::SaveNotFound);
+        return;
+    }
+    const auto& player = save.players.front();
+    sendRequest(MatchRequest{MatchRequestType::Join, save.codeMatch, "", username, player.name,
+                             player.appearance},
+                true);
 }
 
 std::optional<Socket> NetworkSessionService::takeConnection() {
@@ -46,12 +49,12 @@ void NetworkSessionService::discardConnection() {
     connection_.reset();
 }
 
-void NetworkSessionService::sendRequest(const MatchRequest& request) {
+void NetworkSessionService::sendRequest(const MatchRequest& request, bool loading) {
     discardConnection();
-    request_.start([this, request]() { runRequest(request); });
+    request_.start([this, request, loading]() { runRequest(request, loading); });
 }
 
-void NetworkSessionService::runRequest(const MatchRequest& request) {
+void NetworkSessionService::runRequest(const MatchRequest& request, bool loading) {
     try {
         Socket socket(core::kServerHost, core::kServerPort);
         LobbyStatus status = LobbyStatus::Ok;
@@ -64,7 +67,7 @@ void NetworkSessionService::runRequest(const MatchRequest& request) {
             status = receiver.receive_lobby_status();
         }
         if (status != LobbyStatus::Ok) {
-            const ServiceError error = errorFor(status);
+            const ServiceError error = errorFor(status, loading);
             request_.reply(this, [this, error]() { emit sessionFailed(error); });
             return;
         }
@@ -75,7 +78,9 @@ void NetworkSessionService::runRequest(const MatchRequest& request) {
         return;
     }
 
-    if (request.type == MatchRequestType::Create) {
+    if (loading) {
+        request_.reply(this, [this]() { emit gameLoaded(); });
+    } else if (request.type == MatchRequestType::Create) {
         request_.reply(this, [this]() { emit gameCreated(); });
     } else {
         // El worldName real llega en ServerWelcome (leído por NetworkGameClient
@@ -85,7 +90,11 @@ void NetworkSessionService::runRequest(const MatchRequest& request) {
     }
 }
 
-ServiceError NetworkSessionService::errorFor(LobbyStatus status) const {
+ServiceError NetworkSessionService::errorFor(LobbyStatus status, bool loading) const {
+    // Al retomar, un código desconocido significa que la partida ya no existe.
+    if (loading && status == LobbyStatus::NotFound) {
+        return ServiceError::SaveNotFound;
+    }
     const auto error = lobbyErrors_.find(status);
     return error != lobbyErrors_.end() ? error->second : ServiceError::InvalidCode;
 }

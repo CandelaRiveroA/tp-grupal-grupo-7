@@ -33,8 +33,8 @@ target_sources(taller_client
     qt/services/LobbyRequest.cpp
     qt/services/NetworkSessionService.cpp
     qt/services/NetworkWorldService.cpp
+    qt/services/NetworkSaveService.cpp
     qt/services/ServiceErrorMessages.cpp
-    qt/services/fakes/FakeSaveService.cpp
     qt/theme/CharacterSheets.cpp
     qt/theme/LobbyAssets.cpp
     qt/util/CharacterLayers.cpp
@@ -132,8 +132,7 @@ target_sources(taller_client
     qt/services/LobbyRequest.h
     qt/services/NetworkSessionService.h
     qt/services/NetworkWorldService.h
-    qt/services/fakes/FakeLatency.h
-    qt/services/fakes/FakeSaveService.h
+    qt/services/NetworkSaveService.h
     qt/theme/CharacterRects.h
     qt/theme/JoinCodeRects.h
     qt/theme/PromptRects.h

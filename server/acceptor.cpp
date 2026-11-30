@@ -40,16 +40,19 @@ void Acceptor::run() {
         } catch (const LibError& error) {
             if (should_keep_running()) {
                 output.printError("Error aceptando conexion: ", error.what());
+                continue;
             }
             break;
         } catch (const std::exception& error) {
             if (should_keep_running()) {
                 output.printError("Error inesperado en acceptor: ", error.what());
+                continue;
             }
             break;
         } catch (...) {
             if (should_keep_running()) {
                 output.printError("Error inesperado en acceptor: ", "<Desconocido>");
+                continue;
             }
             break;
         }

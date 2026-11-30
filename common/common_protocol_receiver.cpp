@@ -100,8 +100,9 @@ uint16_t ProtocolReceiver::receive_uint16() {
     return ntohs(network_value);
 }
 
-std::string ProtocolReceiver::receive_string() {
+std::string ProtocolReceiver::receive_string(uint16_t max_size) {
     const uint16_t size = receive_uint16();
+    if (size > max_size) throw std::length_error("Cadena recibida demasiado larga.");
     std::vector<char> value(size);
     if (size > 0 && socket.recvall(value.data(), size) != static_cast<int>(size)) {
         throw std::runtime_error("La conexion se cerro al recibir una cadena.");
@@ -164,7 +165,7 @@ protocol::ClientMessage ProtocolReceiver::receive_sleep_message() {
 protocol::ClientMessage ProtocolReceiver::receive_wake_message() { return protocol::WakeMessage{}; }
 
 protocol::ClientMessage ProtocolReceiver::receive_chat_message() {
-    return protocol::ChatMessage{receive_string()};
+    return protocol::ChatMessage{receive_string(kMaxChatLength)};
 }
 
 protocol::ClientMessage ProtocolReceiver::receive_toggle_walking_message() {
@@ -460,21 +461,21 @@ ServerWelcome ProtocolReceiver::receive_welcome() {
 MatchRequest ProtocolReceiver::receive_match_request() {
     const uint8_t type = receive_uint8();
     if (type == static_cast<uint8_t>(MatchRequestType::ListWorlds)) {
-        return MatchRequest{MatchRequestType::ListWorlds, {}, {}, {}, {}, {},
+        return MatchRequest{MatchRequestType::ListWorlds, {}, {}, {}, {},
                             CharacterAppearance{}};
     }
     if (type != static_cast<uint8_t>(MatchRequestType::Create) &&
-        type != static_cast<uint8_t>(MatchRequestType::Join)) {
+        type != static_cast<uint8_t>(MatchRequestType::Join) &&
+        type != static_cast<uint8_t>(MatchRequestType::ListSaves)) {
         throw std::invalid_argument("El tipo de pedido del lobby no es valido.");
     }
     std::string codeMatch = receive_string();
-    std::string nameMatch = receive_string();
     std::string worldName = receive_string();
     std::string username = receive_string();
     std::string characterName = receive_string();
     const CharacterAppearance appearance = receive_appearance();
     return MatchRequest{static_cast<MatchRequestType>(type), std::move(codeMatch),
-                        std::move(nameMatch), std::move(worldName), std::move(username),
+                        std::move(worldName), std::move(username),
                         std::move(characterName), appearance};
 }
 
@@ -615,4 +616,28 @@ ServerMessage ProtocolReceiver::receive_community_progress_message() {
 ServerMessage ProtocolReceiver::receive_session_info_message() {
     const uint8_t capacity = receive_uint8();
     return ServerSessionInfo{capacity, receive_string()};
+}
+
+std::vector<SaveSummary> ProtocolReceiver::receive_save_list() {
+    const uint16_t count = receive_uint16();
+    std::vector<SaveSummary> saves;
+    for (uint16_t i = 0; i < count; ++i) {
+        SaveSummary save;
+        save.id = i;
+        save.codeMatch = receive_string();
+        save.gameName = save.codeMatch;
+        save.worldName = receive_string();
+        save.inGameDate = receive_string();
+        save.gold = receive_uint16();
+        save.maxPlayers = receive_uint16();
+        save.multiplayer = save.maxPlayers > 1;
+        save.connectedPlayers = receive_uint16();
+        const uint8_t players = receive_uint8();
+        for (uint8_t j = 0; j < players; ++j) {
+            const std::string name = receive_string();
+            save.players.push_back({name, receive_appearance()});
+        }
+        saves.push_back(std::move(save));
+    }
+    return saves;
 }

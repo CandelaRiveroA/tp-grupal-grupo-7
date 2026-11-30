@@ -456,6 +456,7 @@ if(TALLER_TILE_INSPECTOR)
         client/core/Constants.cpp
         client/core/WindowConfig.cpp
         client/sdl/context/SdlContext.cpp
+        client/sdl/log/Logger.cpp
         client/sdl/render/SpriteSheet.cpp)
 
     add_dependencies(taller_tile_inspector taller_common SDL2pp::SDL2pp)

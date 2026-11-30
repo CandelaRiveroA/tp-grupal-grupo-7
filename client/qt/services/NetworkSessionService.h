@@ -1,12 +1,13 @@
 #pragma once
 
 #include <cstdint>
+#include <map>
 #include <optional>
 #include <string>
-#include <thread>
 
 #include "common/common_match_request.h"
 #include "common/common_socket.h"
+#include "qt/services/LobbyRequest.h"
 #include "qt/services/SessionService.h"
 
 // Pedidos del lobby contra el servidor. Cada pedido usa su propia conexión:
@@ -16,7 +17,6 @@ class NetworkSessionService: public SessionService {
 
 public:
     explicit NetworkSessionService(QObject* parent = nullptr);
-    ~NetworkSessionService() override;
 
     void createGame(const GameSelection& selection) override;
     void joinGame(const std::string& code, const std::string& username,
@@ -25,13 +25,18 @@ public:
 
     // Socket ya unido a la partida. Solo válido después de gameCreated/gameJoined.
     std::optional<Socket> takeConnection();
-    // Cierra la conexión guardada si el jugador vuelve sin entrar a jugar.
+    // Corta el pedido en vuelo y cierra la conexión guardada si el jugador
+    // vuelve sin entrar a jugar. No espera al servidor.
     void discardConnection();
 
 private:
-    std::thread worker_;
+    // Rechazos del servidor; un estado sin fila es un código inválido.
+    std::map<LobbyStatus, ServiceError> lobbyErrors_;
     std::optional<Socket> connection_;
+    // Último miembro: se destruye primero y corta el hilo antes que el resto.
+    LobbyRequest request_;
 
     void sendRequest(const MatchRequest& request);
     void runRequest(const MatchRequest& request);
+    ServiceError errorFor(LobbyStatus status) const;
 };

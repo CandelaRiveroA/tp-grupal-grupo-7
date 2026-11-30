@@ -30,6 +30,7 @@ target_sources(taller_client
     qt/services/SaveService.cpp
     qt/services/SessionService.cpp
     qt/services/CharacterSpriteComposer.cpp
+    qt/services/LobbyRequest.cpp
     qt/services/NetworkSessionService.cpp
     qt/services/NetworkWorldService.cpp
     qt/services/ServiceErrorMessages.cpp
@@ -128,6 +129,7 @@ target_sources(taller_client
     qt/services/ServiceError.h
     qt/services/ServiceErrorMessages.h
     qt/services/SessionService.h
+    qt/services/LobbyRequest.h
     qt/services/NetworkSessionService.h
     qt/services/NetworkWorldService.h
     qt/services/fakes/FakeLatency.h

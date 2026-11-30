@@ -113,6 +113,8 @@ constexpr int kInventorySlots = 4;
 
 constexpr const char* kServerHost = "127.0.0.1";
 constexpr const char* kServerPort = "8080";
+// Espera máxima de una respuesta del lobby (mundos, crear o unirse).
+constexpr int kLobbyTimeoutSeconds = 60;
 
 std::string assetPath(const std::string& file);
 

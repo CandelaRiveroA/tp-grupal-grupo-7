@@ -3,41 +3,18 @@
 #include <QTimer>
 #include <exception>
 #include <string>
-#include <unordered_map>
 #include <utility>
 
 #include "common/common_protocol_receiver.h"
 #include "common/common_protocol_sender.h"
 #include "core/Constants.h"
 
-namespace {
-
-constexpr int kLobbyTimeoutSeconds = 60;
-
-ServiceError serviceErrorFor(LobbyStatus status) {
-    static const std::unordered_map<LobbyStatus, ServiceError> statusToError = {
-            {LobbyStatus::NameTaken, ServiceError::GameNameTaken},
-            {LobbyStatus::Full, ServiceError::GameFull},
-            {LobbyStatus::UsernameTaken, ServiceError::UsernameTaken},
-            {LobbyStatus::CharacterNameTaken, ServiceError::CharacterNameTaken}};
-
-    auto it = statusToError.find(status);
-    if (it != statusToError.end()) {
-        return it->second;
-    }
-
-    return ServiceError::InvalidCode;
-}
-
-}  // namespace
-
-NetworkSessionService::NetworkSessionService(QObject* parent): SessionService(parent) {}
-
-NetworkSessionService::~NetworkSessionService() {
-    if (worker_.joinable()) {
-        worker_.join();
-    }
-}
+NetworkSessionService::NetworkSessionService(QObject* parent):
+        SessionService(parent),
+        lobbyErrors_({{LobbyStatus::NameTaken, ServiceError::GameNameTaken},
+                      {LobbyStatus::Full, ServiceError::GameFull},
+                      {LobbyStatus::UsernameTaken, ServiceError::UsernameTaken},
+                      {LobbyStatus::CharacterNameTaken, ServiceError::CharacterNameTaken}}) {}
 
 void NetworkSessionService::createGame(const GameSelection& selection) {
     sendRequest(MatchRequest{MatchRequestType::Create, selection.gameName, selection.gameName,
@@ -65,41 +42,50 @@ std::optional<Socket> NetworkSessionService::takeConnection() {
 }
 
 void NetworkSessionService::discardConnection() {
-    if (worker_.joinable()) {
-        worker_.join();
-    }
+    request_.cancel();
     connection_.reset();
 }
 
 void NetworkSessionService::sendRequest(const MatchRequest& request) {
     discardConnection();
-    worker_ = std::thread([this, request]() { runRequest(request); });
+    request_.start([this, request]() { runRequest(request); });
 }
 
 void NetworkSessionService::runRequest(const MatchRequest& request) {
     try {
         Socket socket(core::kServerHost, core::kServerPort);
-        socket.set_receive_timeout(kLobbyTimeoutSeconds);
-        ProtocolSender sender(socket);
-        ProtocolReceiver receiver(socket);
-        sender.send_match_request(request);
-        const LobbyStatus status = receiver.receive_lobby_status();
+        LobbyStatus status = LobbyStatus::Ok;
+        {
+            const LobbyRequest::Tracking tracking(request_, socket);
+            socket.set_receive_timeout(core::kLobbyTimeoutSeconds);
+            ProtocolSender sender(socket);
+            ProtocolReceiver receiver(socket);
+            sender.send_match_request(request);
+            status = receiver.receive_lobby_status();
+        }
         if (status != LobbyStatus::Ok) {
-            emit sessionFailed(serviceErrorFor(status));
+            const ServiceError error = errorFor(status);
+            request_.reply(this, [this, error]() { emit sessionFailed(error); });
             return;
         }
         socket.set_receive_timeout(0);
         connection_.emplace(std::move(socket));
     } catch (const std::exception&) {
-        emit sessionFailed(ServiceError::Network);
+        request_.reply(this, [this]() { emit sessionFailed(ServiceError::Network); });
         return;
     }
 
     if (request.type == MatchRequestType::Create) {
-        emit gameCreated();
+        request_.reply(this, [this]() { emit gameCreated(); });
     } else {
         // El worldName real llega en ServerWelcome (leído por NetworkGameClient
         // al crear el cliente); Application::runGame lo prefiere al de session.
-        emit gameJoined(request.codeMatch, "");
+        const std::string code = request.codeMatch;
+        request_.reply(this, [this, code]() { emit gameJoined(code, ""); });
     }
+}
+
+ServiceError NetworkSessionService::errorFor(LobbyStatus status) const {
+    const auto error = lobbyErrors_.find(status);
+    return error != lobbyErrors_.end() ? error->second : ServiceError::InvalidCode;
 }

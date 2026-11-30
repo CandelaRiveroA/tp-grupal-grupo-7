@@ -1,11 +1,10 @@
 #pragma once
 
 #include <QObject>
-#include <mutex>
-#include <thread>
 #include <vector>
 
 #include "common/model/draft/WorldSummary.h"
+#include "qt/services/LobbyRequest.h"
 #include "qt/services/ServiceError.h"
 
 // Mundos disponibles. El pedido es asíncrono: requestWorlds() dispara y el
@@ -15,19 +14,17 @@ class NetworkWorldService: public QObject {
 
 public:
     explicit NetworkWorldService(QObject* parent = nullptr);
-    ~NetworkWorldService() override;
 
     void requestWorlds();
-    std::vector<WorldSummary> worlds() const;
+    // Corta el pedido en vuelo sin esperar al servidor; no responde.
+    void cancel();
 
 signals:
     void worldsReady(std::vector<WorldSummary> worlds);
     void worldsFailed(ServiceError error);
 
 private:
-    mutable std::mutex worldsMutex_;
-    std::vector<WorldSummary> worlds_;
-    std::thread worker_;
+    LobbyRequest request_;
 
     void fetchWorlds();
 };

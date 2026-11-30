@@ -11,16 +11,9 @@ WireTranslator::WireTranslator():
         groundConsequences_{{GroundEffect::Watered, world::GroundConsequence::Watered},
                             {GroundEffect::Blood, world::GroundConsequence::Blood},
                             {GroundEffect::Dug, world::GroundConsequence::Dug}},
-        creatureKinds_{{"chicken", world::CreatureKind::Chicken},
-                       {"cow", world::CreatureKind::Cow},
-                       {"skeleton", world::CreatureKind::Skeleton},
-                       {"orc", world::CreatureKind::Orc},
-                       {"vampire", world::CreatureKind::Vampire},
-                       // La vampira no tiene hoja propia: se dibuja como el vampiro.
-                       {"vampiress", world::CreatureKind::Vampire},
-                       {"skull", world::CreatureKind::Skull},
-                       {"skull_fire", world::CreatureKind::SkullFire},
-                       {"skull_fire_green", world::CreatureKind::SkullFireGreen}},
+        // Alias del protocolo sobre el vocabulario común de criaturas: el
+        // server distingue a la vampira, que se dibuja como el vampiro.
+        creatureAliases_{{"vampiress", world::CreatureKind::Vampire}},
         marketSides_{{ServerMarketSide::Sells, world::MarketSide::Sells},
                      {ServerMarketSide::Buys, world::MarketSide::Buys}},
         enemyActions_{{EnemyAction::Idle, world::ActionKind::Idle},
@@ -57,9 +50,11 @@ std::optional<world::ItemKind> WireTranslator::toolKind(const std::string& conte
 }
 
 std::optional<world::CreatureKind> WireTranslator::creatureKind(const std::string& kind) const {
-    const auto it = creatureKinds_.find(kind);
-    return it != creatureKinds_.end() ? std::optional<world::CreatureKind>(it->second)
-                                      : std::nullopt;
+    const auto alias = creatureAliases_.find(kind);
+    if (alias != creatureAliases_.end()) {
+        return alias->second;
+    }
+    return creatureNames_.find(kind);
 }
 
 world::Direction WireTranslator::direction(const ::Direction wire) const {

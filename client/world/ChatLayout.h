@@ -41,6 +41,9 @@ struct ChatLayout {
 	int previewAlpha;
 	int previewRows;
 
+	// Firma de los mensajes del servidor en el historial.
+	std::string systemName;
+
 	int lineHeight() const;
 };
 

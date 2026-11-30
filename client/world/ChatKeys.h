@@ -17,5 +17,6 @@ constexpr const char* kChatFont = "font";
 constexpr const char* kChatColor = "color";
 constexpr const char* kChatPreviewAlpha = "preview_alpha";
 constexpr const char* kChatPreviewRows = "preview_rows";
+constexpr const char* kChatSystemName = "system_name";
 
 }  // namespace world

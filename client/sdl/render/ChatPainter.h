@@ -1,5 +1,6 @@
 #pragma once
 
+#include <map>
 #include <memory>
 #include <string>
 #include <vector>
@@ -45,8 +46,14 @@ private:
 
 	void drawBox(const world::PixelBox& box);
 
-	// Firma del historial: el nombre del personaje o, si no llegó, el id.
+	// "firma: texto" según quién escribió la línea (tabla senderNames_).
 	std::string withSender(const game::ViewChatLine& line) const;
+
+	// Firma de un jugador: su nombre de personaje o, si no llegó, el id.
+	std::string playerName(const game::ViewChatLine& line) const;
+
+	// Firma del servidor: la de ui/chatbox.toml.
+	std::string systemName(const game::ViewChatLine& line) const;
 
 	// Margen del texto desde el borde de la caja (incluye el marco).
 	int textInset() const;
@@ -58,6 +65,9 @@ private:
 	world::ChatLayout layout_;
 	world::ChatPanelLayout panelLayout_;
 	SpriteSheet sheet_;
+	// Quién escribió -> cómo se firma (tabla, no if).
+	std::map<game::ChatSender, std::string (ChatPainter::*)(const game::ViewChatLine&) const>
+		senderNames_;
 
 	std::vector<std::unique_ptr<SDL2pp::Texture>> history_;
 	std::vector<std::string> historyKey_;

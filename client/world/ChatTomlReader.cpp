@@ -77,6 +77,11 @@ ChatLayout ChatTomlReader::read() const {
 		throw ConfigError(Kind::InvalidValue, kChatPreviewRows);
 	}
 
+	layout.systemName = chat.getString(kChatSystemName);
+	if (layout.systemName.empty()) {
+		throw ConfigError(Kind::InvalidValue, kChatSystemName);
+	}
+
 	return layout;
 }
 

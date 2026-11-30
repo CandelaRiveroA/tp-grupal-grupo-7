@@ -160,11 +160,16 @@ struct ViewResourceHit {
     bool destroyed;
 };
 
+// Quién escribió una línea del chat: un jugador o el propio servidor
+// (avisos). Cómo se firma cada uno lo decide el que dibuja.
+enum class ChatSender { Player, System };
+
 struct ViewChatLine {
     // Si el nombre está vacío, el que dibuja usa el id.
     std::uint8_t playerId;
     std::string characterName;
     std::string text;
+    ChatSender sender = ChatSender::Player;
 };
 
 // Consecuencia aplicada al terreno de una celda (tierra tratada, mañana

@@ -104,8 +104,8 @@ bool ServerStateMirror::immediate(const ServerSessionInfo& info) {
 bool ServerStateMirror::immediate(const ServerChat& chat) {
     // El chat es un evento, no estado: se aplica ya (fuera del lote).
     view_.addChatLine(ViewChatLine{
-            chat.player_id, chat.system ? std::string("Servidor") : chat.characterName,
-            chat.text});
+            chat.player_id, chat.system ? std::string{} : chat.characterName, chat.text,
+            chat.system ? ChatSender::System : ChatSender::Player});
     if (isIncomingChat(chat)) {
         ++view_.incomingChatVersion;
     }

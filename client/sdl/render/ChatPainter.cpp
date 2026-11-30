@@ -16,7 +16,11 @@ ChatPainter::ChatPainter(SdlContext& context, TextRenderer& text,
 	, layout_(layout)
 	, panelLayout_(layout)
 	, sheet_(context, core::assetPath(layout.sheetImage),
-		 layout.sheetCellWidth, layout.sheetCellHeight) {}
+		 layout.sheetCellWidth, layout.sheetCellHeight)
+	, senderNames_{
+		  {game::ChatSender::Player, &ChatPainter::playerName},
+		  {game::ChatSender::System, &ChatPainter::systemName},
+	  } {}
 
 int ChatPainter::textInset() const {
 	// Incluye el marco: el texto no se escribe encima del borde.
@@ -24,10 +28,16 @@ int ChatPainter::textInset() const {
 }
 
 std::string ChatPainter::withSender(const game::ViewChatLine& line) const {
-	const std::string sender = line.characterName.empty()
-					   ? "P" + std::to_string(line.playerId)
-					   : line.characterName;
-	return sender + ": " + line.text;
+	return (this->*senderNames_.at(line.sender))(line) + ": " + line.text;
+}
+
+std::string ChatPainter::playerName(const game::ViewChatLine& line) const {
+	return line.characterName.empty() ? "P" + std::to_string(line.playerId)
+					  : line.characterName;
+}
+
+std::string ChatPainter::systemName(const game::ViewChatLine& /*line*/) const {
+	return layout_.systemName;
 }
 
 int ChatPainter::contentWidth() const {

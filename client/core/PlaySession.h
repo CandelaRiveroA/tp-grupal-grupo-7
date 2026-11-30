@@ -9,6 +9,7 @@
 #include "core/ActionSounds.h"
 #include "core/ToolUseSounds.h"
 #include "core/AmbienceMusic.h"
+#include "core/ChatController.h"
 #include "core/SessionSounds.h"
 #include "core/WindowConfig.h"
 #include "game/ActionResolver.h"
@@ -52,7 +53,6 @@
 #include "sdl/render/BuildPlacePainter.h"
 #include "sdl/render/ButtonPainter.h"
 #include "sdl/render/Camera.h"
-#include "sdl/render/ChatPainter.h"
 #include "sdl/render/CommunityPopupPainter.h"
 #include "sdl/render/CursorPainter.h"
 #include "sdl/render/DialogPainter.h"
@@ -276,12 +276,6 @@ private:
     // Fija el volumen de la categoría desde la x del mouse y lo aplica.
     void setVolumeFromPointer(world::SoundCategory category, int x);
 
-    // Cierra el chat (ESC): descarta lo tipeado y suelta el teclado.
-    void closeChat();
-
-    // Borra el último caracter UTF-8 escrito
-    void eraseLastCodepoint(std::string& text);
-
     // Corre la acción de un edificio tocado (tabla structureActions_).
     void runStructureAction(const world::SceneStructure& structure);
 
@@ -411,12 +405,6 @@ private:
     // Entre ServerDayEnd y ServerDay: el día terminó y se espera el OK de
     // todos. El sueño ya no cuenta (el popup de espera no puede reabrirse).
     bool dayEnding_ = false;
-    // Texto tipeado; al Enter sale por gameClient_.sendChat.
-    std::string chatInput_;
-    // Última versión vista del historial: al cambiar, llegó un mensaje y
-    // el preview se muestra hasta chatPreviewUntilTick_.
-    int seenChatVersion_ = 0;
-    int chatPreviewUntilTick_ = -1;
     game::SceneTransition sceneTransition_;
     // El momento del día (filtra los elementos `when` y gradúa la luz) y
     // el reloj del HUD. Entrada: el reloj del server (setClock en cada
@@ -463,7 +451,7 @@ private:
     // Objetos animados clickeables (cofre): abierto/cerrado por id.
     game::PropAnimator props_;
     game::ContainerSession containerSession_;
-    sdl::ChatPainter chatPainter_;
+    ChatController chat_;
     game::WorldMapState worldMap_;
     // Configuración del mapa del mundo: el clic sobre la flecha de cambio se
     // resuelve con su layout (geometría), no con el painter.

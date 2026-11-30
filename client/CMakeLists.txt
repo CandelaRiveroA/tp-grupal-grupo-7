@@ -14,6 +14,7 @@ target_sources(taller_client
     game/NetworkGameClient.cpp
     core/Application.cpp
     core/PlaySession.cpp
+    core/ChatController.cpp
     core/Constants.cpp
     core/StartupScreens.cpp
     core/WindowConfig.cpp
@@ -114,6 +115,7 @@ target_sources(taller_client
     core/MusicTrack.h
     core/SessionConfig.h
     core/PlaySession.h
+    core/ChatController.h
     core/FarmConstants.h
     core/ToolUseSounds.h
     core/ObtainedSounds.h

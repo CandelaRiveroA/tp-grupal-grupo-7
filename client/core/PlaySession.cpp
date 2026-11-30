@@ -5,7 +5,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
-#include <utf8.h>
 #include <vector>
 
 #include "core/Constants.h"
@@ -135,7 +134,7 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
                 {CommunityControl::Donate, &PlaySession::donateToCommunity},
         },
         containerSession_(inventory_),
-        chatPainter_(sdlContext_, textRenderer_, chat),
+        chat_(input_, sdlContext_, textRenderer_, gameClient, chat),
         worldMapConfig_(worldMap),
         worldMapPainter_(sdlContext_, inventoryHud_, textRenderer_, renderer_.appearancePainter(),
                          worldMap, minimapDir),
@@ -230,9 +229,7 @@ void PlaySession::tick(int iteration) {
 
     if (victoryPopup_.observe(state, sdlContext_.width(), sdlContext_.height(),
                               victoryConfig_.confetti)) {
-        if (input_.chatOpen()) {
-            closeChat();
-        }
+        chat_.closeIfOpen();
         npcPopup_ = nullptr;
         dropContainer();
         marketPopup_.close();
@@ -321,9 +318,7 @@ void PlaySession::tick(int iteration) {
         victoryPopup_.close();
         // El amanecer manda: con el chat abierto el OK queda intocable
         // (los comandos se drenan y el modo texto come los clicks).
-        if (input_.chatOpen()) {
-            closeChat();
-        }
+        chat_.closeIfOpen();
         const std::vector<game::PointerClick> clicks = input_.takeClicks();
         input_.takeGrabs();
         const bool holding = sceneTransition_.holding();
@@ -422,23 +417,8 @@ void PlaySession::tick(int iteration) {
         popupState_.hide();
     }
 
-    // Lo tipeado y los backspaces del frame entran al buffer.
-    if (input_.chatOpen()) {
-        chatInput_ += input_.takeText();
-        // Tope del texto tipeado: un paste largo encarece el wrap.
-        while (chatInput_.size() > core::kChatMaxLength) {
-            eraseLastCodepoint(chatInput_);
-        }
-        for (int i = input_.takeBackspaces(); i > 0; --i) {
-            eraseLastCodepoint(chatInput_);
-        }
-    }
-
-    // Llegó un mensaje: el preview arranca su cuenta desde acá.
-    if (state.chatVersion != seenChatVersion_) {
-        seenChatVersion_ = state.chatVersion;
-        chatPreviewUntilTick_ = iteration + core::kChatPreviewTicks;
-    }
+    // Lo tipeado, los backspaces y el preview de mensajes nuevos.
+    chat_.observe(state, iteration);
 
     openMarketFromView(state);
     const std::vector<game::InputCommand> commands = input_.takeCommands();
@@ -453,19 +433,8 @@ void PlaySession::tick(int iteration) {
         if (commandSound != commandSounds_.end()) {
             audio_.play(commandSound->second);
         }
-        // Enter con texto manda y deja el chat ABIERTO; Enter con la línea
-        // vacía lo cierra, igual que ESC. Pasan aunque el popup sea modal.
-        if (command.kind == game::InputCommand::Kind::ChatSubmit) {
-            if (chatInput_.empty()) {
-                closeChat();
-            } else {
-                gameClient_.sendChat(chatInput_);
-                chatInput_.clear();
-            }
-            continue;
-        }
-        if (command.kind == game::InputCommand::Kind::ChatCancel) {
-            closeChat();
+        // Abrir, enviar y cancelar el chat pasan aunque el popup sea modal.
+        if (chat_.handle(command)) {
             continue;
         }
         if (command.kind == game::InputCommand::Kind::RotateFurniture) {
@@ -473,11 +442,6 @@ void PlaySession::tick(int iteration) {
             if (!popupState_.modal() && !isWorldBlocked()) {
                 orientation_.rotate(furnitureGeometry_.views());
             }
-            continue;
-        }
-        if (command.kind == game::InputCommand::Kind::OpenChat) {
-            input_.setTextMode(true);
-            sdlContext_.startTextInput();
             continue;
         }
         if (command.kind == game::InputCommand::Kind::ToggleSettings) {
@@ -664,14 +628,7 @@ void PlaySession::tick(int iteration) {
     std::map<std::string, int> hudValues = dayPhase_.clockValues();
     hudValues[game::kHudGoldKey] = state.gold;
     hudOverlayPainter_.drawLabels(hudValues);
-    // Abierto: historial + tipeo (el cursor parpadea con el tick).
-    // Cerrado: el preview atenuado, que se apaga solo.
-    if (input_.chatOpen()) {
-        chatPainter_.drawOpen(chatInput_, state.chatLog,
-                              (iteration / core::kChatBlinkTicks) % 2 == 0);
-    } else if (iteration < chatPreviewUntilTick_) {
-        chatPainter_.drawPreview(state.chatLog);
-    }
+    chat_.draw(state, iteration);
     observeContainer(state, iteration);
     drawPopup(popupBox);
     drawNpcPopup();
@@ -794,7 +751,7 @@ void PlaySession::tick(int iteration) {
             }
         }
 
-        if (popupState_.modal() || input_.chatOpen()) {
+        if (popupState_.modal() || chat_.isOpen()) {
             continue;
         }
         if (inventory_.isOverTrash(sdlContext_.width(), sdlContext_.height(), screenClick)) {
@@ -1190,21 +1147,6 @@ void PlaySession::setVolumeFromPointer(const world::SoundCategory category, cons
         }
     }
     audioMixer_.apply(settings_.volumes());
-}
-
-void PlaySession::closeChat() {
-    chatInput_.clear();
-    input_.setTextMode(false);
-    sdlContext_.stopTextInput();
-}
-
-void PlaySession::eraseLastCodepoint(std::string& text) {
-    if (text.empty()) {
-        return;
-    }
-    auto it = text.end();
-    utf8::unchecked::prior(it);
-    text.erase(it, text.end());
 }
 
 void PlaySession::drawNpcPopup() {

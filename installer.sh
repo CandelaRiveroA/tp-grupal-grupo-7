@@ -133,8 +133,11 @@ fi
 
 # La copia local debe estar junto al instalador. Validar antes de instalar
 # dependencias o eliminar una instalacion existente.
-if [[ $LOCAL -eq 1 && ! -f "${SRC_DIR}/CMakeLists.txt" ]]; then
-    fail "No se encontro CMakeLists.txt en ${SRC_DIR}. Coloca el instalador en la raiz del proyecto para usar --local."
+if [[ $LOCAL -eq 1 ]]; then
+    info "Usando copia local del proyecto: ${SRC_DIR}"
+
+    [[ -f "${SRC_DIR}/CMakeLists.txt" ]] ||
+        fail "Coloca el instalador junto a CMakeLists.txt para usar --local."
 fi
 
 # ---------- Instalacion ----------
@@ -166,8 +169,6 @@ if [[ $LOCAL -eq 0 ]]; then
     git clone --depth 1 --branch develop "$REPO_URL" "$TMP_SRC"
     SRC_DIR="$TMP_SRC"
     ok "Repositorio clonado"
-else
-    info "Usando copia local del proyecto: ${SRC_DIR}"
 fi
 
 [[ -f "${SRC_DIR}/CMakeLists.txt" ]] || fail "No se encontro CMakeLists.txt en ${SRC_DIR}."

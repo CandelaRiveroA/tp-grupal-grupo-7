@@ -13,11 +13,6 @@ using Kind = ConfigErrorKind;
 DigitTomlReader::DigitTomlReader(const tomlcfg::TomlDocument& doc)
 	: doc_(doc) {}
 
-std::string DigitTomlReader::join(const std::string& base,
-				  const std::string& key) const {
-	return base + "." + key;
-}
-
 DigitCatalog DigitTomlReader::read() const {
 	DigitCatalog catalog;
 
@@ -35,9 +30,9 @@ DigitCatalog DigitTomlReader::read() const {
 
 	// Cada dígito 0..9 es una subtabla [digit.<n>] con at = [col, row].
 	for (int d = 0; d <= 9; ++d) {
-		const std::string base = join(kDigit, std::to_string(d));
+		const std::string base = path_.join(kDigit, std::to_string(d));
 		catalog.digits[static_cast<std::size_t>(d)] =
-			SheetCell(doc_, join(base, kDigitAt));
+			SheetCell(doc_, path_.join(base, kDigitAt));
 	}
 
 	return catalog;

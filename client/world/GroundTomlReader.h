@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <string>
 
+#include "world/TomlPath.h"
 #include "toml/TomlDocument.h"
 #include "world/GroundCatalog.h"
 
@@ -20,9 +21,6 @@ public:
 	GroundCatalog read() const;
 
 private:
-	std::string join(const std::string& base, const std::string& key) const;
-
-	std::string idx(const std::string& base, std::size_t i) const;
 
 	// Nombre de tabla del TOML -> consecuencia (tabla, no switch §4).
 	// nullptr si el nombre no es una consecuencia conocida.
@@ -71,6 +69,8 @@ private:
 	std::array<GroundBinding, 3> groundBindings_;
 
 	std::array<PieceBinding, 16> pieceBindings_;
+	// Paths de clave y validación de enteros (compartido por los readers).
+	TomlPath path_;
 };
 
 }

@@ -12,16 +12,6 @@ using Kind = ConfigErrorKind;
 CropTomlReader::CropTomlReader(const tomlcfg::TomlDocument& doc)
 	: doc_(doc) {}
 
-std::string CropTomlReader::join(const std::string& base,
-				 const std::string& key) const {
-	return base + "." + key;
-}
-
-std::string CropTomlReader::idx(const std::string& base,
-				std::size_t i) const {
-	return base + "[" + std::to_string(i) + "]";
-}
-
 std::array<CropQuality, 5> CropTomlReader::qualityOrder() const {
 	return {CropQuality::Base, CropQuality::Good, CropQuality::Excellent,
 		CropQuality::Incredible, CropQuality::Perfect};
@@ -50,7 +40,7 @@ std::vector<SpriteVisual> CropTomlReader::readStages(
 	std::vector<SpriteVisual> stages;
 	for (std::size_t i = 0; i < count; ++i) {
 		stages.push_back(
-			readSprite(sheet, cellWidth, cellHeight, idx(path, i)));
+			readSprite(sheet, cellWidth, cellHeight, path_.index(path, i)));
 	}
 	return stages;
 }
@@ -60,21 +50,21 @@ CropDefinition CropTomlReader::readCrop(const std::string& base,
 					int cellWidth,
 					int cellHeight) const {
 	CropDefinition definition;
-	const std::string sackIdPath = join(base, kCropSackId);
+	const std::string sackIdPath = path_.join(base, kCropSackId);
 	definition.sackId = doc_.getString(sackIdPath);
 	if (definition.sackId.empty()) {
 		throw ConfigError(Kind::InvalidValue, sackIdPath);
 	}
 	definition.sack = readSprite(sheet, cellWidth, cellHeight,
-				    join(base, kCropSack));
+				    path_.join(base, kCropSack));
 	definition.seed = readSprite(sheet, cellWidth, cellHeight,
-				    join(base, kCropSeed));
+				    path_.join(base, kCropSeed));
 	definition.growth = readStages(sheet, cellWidth, cellHeight,
-				      join(base, kCropGrowth));
+				      path_.join(base, kCropGrowth));
 
 	// Calidades: las 5 celdas en el orden fijo del ciclo (base ->
 	// perfecta) se indexan por la calidad que representan.
-	const std::string qualitiesPath = join(base, kCropQualities);
+	const std::string qualitiesPath = path_.join(base, kCropQualities);
 	const std::vector<SpriteVisual> cells = readStages(
 		sheet, cellWidth, cellHeight, qualitiesPath);
 	const std::array<CropQuality, 5> order = qualityOrder();
@@ -82,7 +72,7 @@ CropDefinition CropTomlReader::readCrop(const std::string& base,
 		definition.qualities.emplace(order[i], cells[i]);
 	}
 
-	const std::string droppablePath = join(base, kCropDroppable);
+	const std::string droppablePath = path_.join(base, kCropDroppable);
 	definition.droppable = doc_.hasKey(droppablePath) &&
 			       doc_.getBool(droppablePath);
 	return definition;
@@ -122,7 +112,7 @@ CropCatalog CropTomlReader::read() const {
 		// cosechado). No se traduce a ningún enum: el inventario es
 		// genérico.
 		catalog.setEntry(cropId,
-				 readCrop(join(kCrops, cropId), sheet, cell[0],
+				 readCrop(path_.join(kCrops, cropId), sheet, cell[0],
 					  cell[1]));
 	}
 	return catalog;

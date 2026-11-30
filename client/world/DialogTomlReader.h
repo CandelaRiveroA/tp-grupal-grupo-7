@@ -3,6 +3,7 @@
 #include <array>
 #include <string>
 
+#include "world/TomlPath.h"
 #include "toml/TomlDocument.h"
 #include "world/DialogCatalog.h"
 
@@ -19,8 +20,6 @@ public:
 	DialogCatalog read() const;
 
 private:
-	std::string join(const std::string& base, const std::string& key) const;
-	std::string idx(const std::string& base, std::size_t i) const;
 
 	DialogAnimation readAnimation(const std::string& base) const;
 	DialogData readDialog(const std::string& base) const;
@@ -39,6 +38,8 @@ private:
 	};
 
 	std::array<IndicationBinding, 4> indicationBindings_;
+	// Paths de clave y validación de enteros (compartido por los readers).
+	TomlPath path_;
 };
 
 }  // namespace world

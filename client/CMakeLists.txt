@@ -236,6 +236,7 @@ target_sources(taller_client
     world/SliderLayout.h
     world/SoundCategory.h
     world/TopmostHit.h
+    world/TomlPath.h
     world/DayStageTable.h
     world/DayStageTomlReader.h
     world/DayStageConfigLoader.h

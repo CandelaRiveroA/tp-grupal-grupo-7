@@ -3,6 +3,7 @@
 #include <array>
 #include <string>
 
+#include "world/TomlPath.h"
 #include "toml/TomlDocument.h"
 #include "world/CropCatalog.h"
 
@@ -19,10 +20,6 @@ public:
 	CropCatalog read() const;
 
 private:
-	std::string join(const std::string& base,
-			 const std::string& key) const;
-
-	std::string idx(const std::string& base, std::size_t i) const;
 
 	// Orden de las calidades en el array del TOML (base -> perfecta).
 	// Tabla, no switch (convención §4).
@@ -40,6 +37,8 @@ private:
 				int cellWidth, int cellHeight) const;
 
 	const tomlcfg::TomlDocument& doc_;
+	// Paths de clave y validación de enteros (compartido por los readers).
+	TomlPath path_;
 };
 
 }

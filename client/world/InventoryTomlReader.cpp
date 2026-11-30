@@ -118,7 +118,7 @@ InventoryLayout InventoryTomlReader::read() const {
 void InventoryTomlReader::readItems(world::InventoryLayout& layout) const {
 	const std::vector<std::string> names = doc_.subtableKeys(kInventoryItems);
 	for (const std::string& name : names) {
-		const std::string base = join(kInventoryItems, name);
+		const std::string base = path_.join(kInventoryItems, name);
 		// contentId = nombre de la subtabla. No se traduce a ningún
 		// enum: el inventario es genérico. El sprite se lee completo
 		// con el lector compartido (sheet/cell/at/drawn).
@@ -127,7 +127,7 @@ void InventoryTomlReader::readItems(world::InventoryLayout& layout) const {
 		// Vistas opcionales (costado, atrás): contenido propio
 		// `<id>_<vista>`, sin rasgos.
 		for (const char* view : kInventoryItemViews) {
-			const std::string viewBase = join(base, view);
+			const std::string viewBase = path_.join(base, view);
 			if (doc_.hasKey(viewBase)) {
 				layout.content.visuals.emplace(
 					name + "_" + view,
@@ -138,14 +138,14 @@ void InventoryTomlReader::readItems(world::InventoryLayout& layout) const {
 		// droppable (opcional, default false): rasgo del contenido
 		// (¿se puede soltar del inventario?). Vive en la tabla de
 		// rasgos, no en la apariencia.
-		const std::string droppablePath = join(base, kInventoryDroppable);
+		const std::string droppablePath = path_.join(base, kInventoryDroppable);
 		layout.traits.set(name,
 				  world::ContentTrait{doc_.hasKey(droppablePath) &&
 						      doc_.getBool(
 							      droppablePath)});
 		// slot_drawn (opcional): el tamaño en la celda del
 		// inventario, que puede diferir del `drawn` del mapa.
-		const std::string slotPath = join(base, kInventorySlotDrawn);
+		const std::string slotPath = path_.join(base, kInventorySlotDrawn);
 		if (doc_.hasKey(slotPath)) {
 			const std::array<int, 2> size =
 				doc_.getIntArray<2>(slotPath);
@@ -226,44 +226,39 @@ void InventoryTomlReader::readFrame(const std::string& section,
 				    world::FrameCells& frame) const {
 	frame.enabled = true;
 
-	frame.borderCells = doc_.getInt(join(section, kInventoryBorderCells));
+	frame.borderCells = doc_.getInt(path_.join(section, kInventoryBorderCells));
 	if (frame.borderCells <= 0) {
 		throw ConfigError(Kind::InvalidValue,
-				  join(section, kInventoryBorderCells));
+				  path_.join(section, kInventoryBorderCells));
 	}
 
-	frame.thickness = doc_.getInt(join(section, kInventoryThickness));
+	frame.thickness = doc_.getInt(path_.join(section, kInventoryThickness));
 	if (frame.thickness <= 0) {
 		throw ConfigError(Kind::InvalidValue,
-				  join(section, kInventoryThickness));
+				  path_.join(section, kInventoryThickness));
 	}
 
-	const std::string insetKey = join(section, kInventoryInset);
+	const std::string insetKey = path_.join(section, kInventoryInset);
 	frame.inset = doc_.hasKey(insetKey) ? doc_.getInt(insetKey) : 0;
 	if (frame.inset < 0) {
 		throw ConfigError(Kind::InvalidValue, insetKey);
 	}
 
-	const std::string cornersKey = join(section, kInventoryCornersOnly);
+	const std::string cornersKey = path_.join(section, kInventoryCornersOnly);
 	frame.cornersOnly =
 		doc_.hasKey(cornersKey) ? doc_.getBool(cornersKey) : false;
 
-	frame.topLeft = readCell(join(section, kInventoryTopLeft));
-	frame.topRight = readCell(join(section, kInventoryTopRight));
-	frame.bottomLeft = readCell(join(section, kInventoryBottomLeft));
-	frame.bottomRight = readCell(join(section, kInventoryBottomRight));
+	frame.topLeft = readCell(path_.join(section, kInventoryTopLeft));
+	frame.topRight = readCell(path_.join(section, kInventoryTopRight));
+	frame.bottomLeft = readCell(path_.join(section, kInventoryBottomLeft));
+	frame.bottomRight = readCell(path_.join(section, kInventoryBottomRight));
 
 	if (!frame.cornersOnly) {
-		frame.top = readCell(join(section, kInventoryTop));
-		frame.bottom = readCell(join(section, kInventoryBottom));
-		frame.left = readCell(join(section, kInventoryLeft));
-		frame.right = readCell(join(section, kInventoryRight));
+		frame.top = readCell(path_.join(section, kInventoryTop));
+		frame.bottom = readCell(path_.join(section, kInventoryBottom));
+		frame.left = readCell(path_.join(section, kInventoryLeft));
+		frame.right = readCell(path_.join(section, kInventoryRight));
 	}
-}
-
-std::string InventoryTomlReader::join(const std::string& section,
-				      const std::string& key) const {
-	return section + "." + key;
 }
 
 SheetCell InventoryTomlReader::readCell(const std::string& key) const {

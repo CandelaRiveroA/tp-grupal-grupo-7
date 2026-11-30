@@ -13,11 +13,6 @@ using Kind = ConfigErrorKind;
 
 ResourceTomlReader::ResourceTomlReader(const TomlDocument& doc) : doc_(doc) {}
 
-std::string ResourceTomlReader::join(const std::string& base,
-				     const std::string& key) const {
-	return base + "." + key;
-}
-
 std::map<std::string, ResourceState> ResourceTomlReader::stateNames() const {
 	return {
 		{kResourceIntact, ResourceState::Intact},
@@ -30,7 +25,7 @@ ResourceVisual ResourceTomlReader::readVisual(const std::string& base,
 					      const std::string& sheet,
 					      int cellWidth, int cellHeight,
 					      const std::string& statePath) const {
-	const std::string path = join(base, statePath);
+	const std::string path = path_.join(base, statePath);
 	const std::array<int, 4> block = doc_.getIntArray<4>(path);
 	if (block[0] < 0 || block[1] < 0 || block[2] <= 0 || block[3] <= 0) {
 		throw ConfigError(Kind::InvalidValue, path);
@@ -49,13 +44,13 @@ ResourceVisual ResourceTomlReader::readVisual(const std::string& base,
 void ResourceTomlReader::readResource(const std::string& contentId,
 				      const std::string& base,
 				      ResourceCatalog& catalog) const {
-	const std::string sheetPath = join(base, kResourceSheet);
+	const std::string sheetPath = path_.join(base, kResourceSheet);
 	const std::string sheet = doc_.getString(sheetPath);
 	if (sheet.empty()) {
 		throw ConfigError(Kind::InvalidValue, sheetPath);
 	}
 
-	const std::string cellPath = join(base, kResourceCell);
+	const std::string cellPath = path_.join(base, kResourceCell);
 	const std::array<int, 2> cell = doc_.getIntArray<2>(cellPath);
 	if (cell[0] <= 0 || cell[1] <= 0) {
 		throw ConfigError(Kind::InvalidValue, cellPath);
@@ -81,7 +76,7 @@ ResourceCatalog ResourceTomlReader::read() const {
 	// recurso. Agregar uno = una sección en el TOML, sin tocar código.
 	if (doc_.hasKey(kResources)) {
 		for (const std::string& contentId : doc_.subtableKeys(kResources)) {
-			readResource(contentId, join(kResources, contentId),
+			readResource(contentId, path_.join(kResources, contentId),
 				     catalog);
 		}
 	}

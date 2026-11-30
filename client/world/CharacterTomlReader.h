@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "world/TomlPath.h"
 #include "toml/TomlDocument.h"
 #include "world/ActionNames.h"
 #include "world/CharacterAppearance.h"
@@ -32,10 +33,6 @@ public:
 	void mergeInto(CharacterCatalog& catalog) const;
 
 private:
-	std::string join(const std::string& base,
-			 const std::string& key) const;
-
-	std::string idx(const std::string& base, std::size_t i) const;
 
 	LayerFrame readLayer(const std::string& posePath,
 			     std::size_t layerIdx) const;
@@ -93,14 +90,12 @@ private:
 	std::array<DirectionAppearance, 4> readDirections(
 		const std::string& base, const MoveCadence& cadence) const;
 
-	void requirePositive(int value, const std::string& path) const;
-
-	void requireNonNegative(int value, const std::string& path) const;
-
 	const tomlcfg::TomlDocument& doc_;
 	// Vocabulario compartido de nombres de acción y criaturas.
 	ActionNames actionNames_;
 	CreatureKindNames creatureNames_;
+	// Paths de clave y validación de enteros (compartido por los readers).
+	TomlPath path_;
 };
 
 }

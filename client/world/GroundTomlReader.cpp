@@ -38,16 +38,6 @@ GroundTomlReader::GroundTomlReader(const tomlcfg::TomlDocument& doc)
 			kNeighborWest},
 	  }} {}
 
-std::string GroundTomlReader::join(const std::string& base,
-				   const std::string& key) const {
-	return base + "." + key;
-}
-
-std::string GroundTomlReader::idx(const std::string& base,
-				  const std::size_t i) const {
-	return base + "[" + std::to_string(i) + "]";
-}
-
 const GroundConsequence* GroundTomlReader::consequenceFor(
 	const std::string& name) const {
 	for (const GroundBinding& binding : groundBindings_) {
@@ -85,7 +75,7 @@ void GroundTomlReader::readSpriteExtras(const std::string& base,
 	// block = [cols, rows]: el sprite es un BLOQUE de celdas (la
 	// salpicadura de la sangre arma sus gotas en una región 4x3).
 	// Opcional; sin la clave, una celda.
-	const std::string blockPath = join(base, kGroundBlock);
+	const std::string blockPath = path_.join(base, kGroundBlock);
 	if (doc_.hasKey(blockPath)) {
 		const std::array<int, 2> block =
 			doc_.getIntArray<2>(blockPath);
@@ -97,7 +87,7 @@ void GroundTomlReader::readSpriteExtras(const std::string& base,
 	}
 	// tint = [r, g, b]: recoloreo del sprite (los blancos de la hoja
 	// de la sangre salen bordó). Opcional.
-	const std::string tintPath = join(base, kGroundTint);
+	const std::string tintPath = path_.join(base, kGroundTint);
 	if (doc_.hasKey(tintPath)) {
 		const std::array<int, 3> tint = doc_.getIntArray<3>(tintPath);
 		if (tint[0] < 0 || tint[0] > 255 || tint[1] < 0 ||
@@ -108,7 +98,7 @@ void GroundTomlReader::readSpriteExtras(const std::string& base,
 	}
 	// drawn = [w, h]: tamaño en el mapa (sin la clave, el sprite cubre
 	// la celda entera). Opcional.
-	const std::string drawnPath = join(base, kGroundDrawn);
+	const std::string drawnPath = path_.join(base, kGroundDrawn);
 	if (doc_.hasKey(drawnPath)) {
 		const std::array<int, 2> drawn =
 			doc_.getIntArray<2>(drawnPath);
@@ -132,7 +122,7 @@ void GroundTomlReader::readPieces(const std::string& tilesPath,
 	// Cada valor es la lista de sus variantes dibujadas (1 o más).
 	for (const std::string& role : doc_.subtableKeys(tilesPath)) {
 		const std::uint8_t* mask = maskFor(role);
-		const std::string rolePath = join(tilesPath, role);
+		const std::string rolePath = path_.join(tilesPath, role);
 		if (mask == nullptr) {
 			throw ConfigError(Kind::InvalidValue, rolePath);
 		}
@@ -143,7 +133,7 @@ void GroundTomlReader::readPieces(const std::string& tilesPath,
 		std::vector<SpriteVisual> variants;
 		for (std::size_t i = 0; i < count; ++i) {
 			variants.push_back(readSprite(sheet, cellWidth, cellHeight,
-						     idx(rolePath, i)));
+						     path_.index(rolePath, i)));
 		}
 		visual.pieces.emplace(*mask, std::move(variants));
 	}
@@ -169,22 +159,22 @@ GroundCatalog GroundTomlReader::read() const {
 	for (const std::string& name : doc_.subtableKeys(kGround)) {
 		const GroundConsequence* consequence = consequenceFor(name);
 		if (consequence == nullptr) {
-			throw ConfigError(Kind::InvalidValue, join(kGround, name));
+			throw ConfigError(Kind::InvalidValue, path_.join(kGround, name));
 		}
-		const std::string base = join(kGround, name);
+		const std::string base = path_.join(kGround, name);
 		// Hoja propia OPCIONAL de la consecuencia (la sangre vive en
 		// Animations.png, no en hoeDirt): `image` + `cell` la
 		// declaran; sin ellas se usa la hoja global.
 		std::string consequenceSheet = sheet;
 		int cellWidth = cell[0];
 		int cellHeight = cell[1];
-		const std::string imagePath = join(base, kGroundImage);
+		const std::string imagePath = path_.join(base, kGroundImage);
 		if (doc_.hasKey(imagePath)) {
 			consequenceSheet = doc_.getString(imagePath);
 			if (consequenceSheet.empty()) {
 				throw ConfigError(Kind::InvalidValue, imagePath);
 			}
-			const std::string cellPath = join(base, kGroundCell);
+			const std::string cellPath = path_.join(base, kGroundCell);
 			const std::array<int, 2> ownCell =
 				doc_.getIntArray<2>(cellPath);
 			if (ownCell[0] <= 0 || ownCell[1] <= 0) {
@@ -195,9 +185,9 @@ GroundCatalog GroundTomlReader::read() const {
 		}
 		GroundVisual visual;
 		visual.sprite = readSprite(consequenceSheet, cellWidth,
-					   cellHeight, join(base, kGroundSprite));
+					   cellHeight, path_.join(base, kGroundSprite));
 		readSpriteExtras(base, visual.sprite);
-		readPieces(join(base, kGroundTiles), consequenceSheet, cellWidth,
+		readPieces(path_.join(base, kGroundTiles), consequenceSheet, cellWidth,
 			   cellHeight, visual);
 		catalog.setConsequence(*consequence, std::move(visual));
 	}

@@ -12,25 +12,21 @@ using Kind = ConfigErrorKind;
 
 ObtainedBannerTomlReader::ObtainedBannerTomlReader(const TomlDocument& doc): doc_(doc) {}
 
-std::string ObtainedBannerTomlReader::join(const std::string& base, const std::string& key) const {
-    return base + "." + key;
-}
-
 SheetCell ObtainedBannerTomlReader::readCell(const std::string& base,
                                               const std::string& key) const {
-    return SheetCell(doc_, join(base, key));
+    return SheetCell(doc_, path_.join(base, key));
 }
 
 BannerFrame ObtainedBannerTomlReader::readFrame() const {
     BannerFrame frame;
 
-    const std::string sheetPath = join(kBannerFrame, kBannerSheet);
+    const std::string sheetPath = path_.join(kBannerFrame, kBannerSheet);
     frame.sheetImage = doc_.getString(sheetPath);
     if (frame.sheetImage.empty()) {
         throw ConfigError(Kind::InvalidValue, sheetPath);
     }
 
-    const std::string cellPath = join(kBannerFrame, kBannerCell);
+    const std::string cellPath = path_.join(kBannerFrame, kBannerCell);
     const std::array<int, 2> cell = doc_.getIntArray<2>(cellPath);
     if (cell[0] <= 0 || cell[1] <= 0) {
         throw ConfigError(Kind::InvalidValue, cellPath);
@@ -103,7 +99,7 @@ ObtainedBannerCatalog ObtainedBannerTomlReader::read() const {
     // ningún icono (igual que los items del inventario).
     if (doc_.hasKey(kBannerIcons)) {
         for (const std::string& name : doc_.subtableKeys(kBannerIcons)) {
-            catalog.icons.emplace(name, readIcon(join(kBannerIcons, name)));
+            catalog.icons.emplace(name, readIcon(path_.join(kBannerIcons, name)));
         }
     }
     return catalog;

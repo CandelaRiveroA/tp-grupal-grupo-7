@@ -3,6 +3,7 @@
 #include <array>
 #include <string>
 
+#include "world/TomlPath.h"
 #include "toml/TomlDocument.h"
 #include "world/BuildPlaceCatalog.h"
 
@@ -17,7 +18,6 @@ public:
 	BuildPlaceCatalog read() const;
 
 private:
-	std::string join(const std::string& base, const std::string& key) const;
 
 	// Nombre de tabla del TOML -> estado (tabla, no switch §4).
 	// nullptr si el nombre no es un estado conocido.
@@ -36,6 +36,8 @@ private:
 	};
 
 	std::array<StateBinding, 2> stateBindings_;
+	// Paths de clave y validación de enteros (compartido por los readers).
+	TomlPath path_;
 };
 
 }

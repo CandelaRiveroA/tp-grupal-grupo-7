@@ -16,11 +16,6 @@ BuildPlaceTomlReader::BuildPlaceTomlReader(const tomlcfg::TomlDocument& doc)
 		{BuildPlaceState::Placed, "placed"},
 	  }} {}
 
-std::string BuildPlaceTomlReader::join(const std::string& base,
-				       const std::string& key) const {
-	return base + "." + key;
-}
-
 const BuildPlaceState* BuildPlaceTomlReader::stateFor(
 	const std::string& name) const {
 	for (const StateBinding& binding : stateBindings_) {
@@ -37,7 +32,7 @@ BuildPlaceVisual BuildPlaceTomlReader::readVisual(const std::string& sheet,
 						  const std::string& base) const {
 	// Bloque [col, row, cols, rows] en celdas de la hoja: el cuadrado
 	// completo (composición fija), con su esquina sup-izq en sprite.
-	const std::string blockPath = join(base, kBuildPlaceBlock);
+	const std::string blockPath = path_.join(base, kBuildPlaceBlock);
 	const std::array<int, 4> block = doc_.getIntArray<4>(blockPath);
 	if (block[0] < 0 || block[1] < 0 || block[2] <= 0 || block[3] <= 0) {
 		throw ConfigError(Kind::InvalidValue, blockPath);
@@ -52,7 +47,7 @@ BuildPlaceVisual BuildPlaceTomlReader::readVisual(const std::string& sheet,
 	visual.cols = block[2];
 	visual.rows = block[3];
 
-	const std::string scalePath = join(base, kBuildPlaceScale);
+	const std::string scalePath = path_.join(base, kBuildPlaceScale);
 	if (doc_.hasKey(scalePath)) {
 		visual.scale = doc_.getDouble(scalePath);
 		if (visual.scale <= 0.0) {
@@ -83,10 +78,10 @@ BuildPlaceCatalog BuildPlaceTomlReader::read() const {
 		const BuildPlaceState* state = stateFor(name);
 		if (state == nullptr) {
 			throw ConfigError(Kind::InvalidValue,
-					  join(kBuildPlaceStates, name));
+					  path_.join(kBuildPlaceStates, name));
 		}
 		catalog.setState(*state, readVisual(sheet, cell[0], cell[1],
-						   join(kBuildPlaceStates, name)));
+						   path_.join(kBuildPlaceStates, name)));
 	}
 	// Opacidad de la vista previa de un mueble (opcional; default del catálogo).
 	if (doc_.hasKey(kBuildPlaceGhostAlpha)) {

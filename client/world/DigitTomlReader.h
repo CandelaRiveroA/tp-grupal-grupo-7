@@ -2,6 +2,7 @@
 
 #include <string>
 
+#include "world/TomlPath.h"
 #include "toml/TomlDocument.h"
 #include "world/DigitCatalog.h"
 
@@ -17,10 +18,10 @@ public:
 	DigitCatalog read() const;
 
 private:
-	std::string join(const std::string& base,
-			 const std::string& key) const;
 
 	const tomlcfg::TomlDocument& doc_;
+	// Paths de clave y validación de enteros (compartido por los readers).
+	TomlPath path_;
 };
 
 }  // namespace world

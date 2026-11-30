@@ -20,7 +20,7 @@ void NetworkSaveService::requestSaves(const std::string& username) {
             socket.set_receive_timeout(60);
             ProtocolSender sender(socket);
             ProtocolReceiver receiver(socket);
-            sender.send_match_request(MatchRequest{MatchRequestType::ListSaves, "", "", "",
+            sender.send_match_request(MatchRequest{MatchRequestType::ListSaves, "", "",
                                                   username, "", CharacterAppearance{}});
             auto saves = receiver.receive_save_list();
             QMetaObject::invokeMethod(this, [this, saves = std::move(saves)]() mutable {

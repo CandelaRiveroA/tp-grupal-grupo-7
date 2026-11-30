@@ -31,7 +31,7 @@ World WorldFactory::makeDefault(const std::string& name, const ScenarioLibrary& 
 
     struct MandatorySlot {
         const char* mapId;
-        const std::string ScenarioChoice::* choiceField;
+        const std::string ScenarioChoice::*choiceField;
     };
     const MandatorySlot fixedSlots[] = {
             {"farm", &ScenarioChoice::farm},
@@ -110,6 +110,36 @@ void WorldFactory::addCabinMap(World& world, int index, const Scenario& scenario
     }
     addMandatoryMap(world, cabinId, scenario);
     wirePortals(world);
+}
+
+bool WorldFactory::removeCabinMap(World& world, int index) const {
+    if (index < kMinPlayers || index > kMaxPlayers) {
+        return false;
+    }
+    bool changed = world.maps.erase(rules_.cabinId(index)) > 0;
+    for (int k = index + 1; k <= kMaxPlayers; ++k) {
+        auto node = world.maps.extract(rules_.cabinId(k));
+        if (node.empty()) {
+            continue;
+        }
+        node.key() = rules_.cabinId(k - 1);
+        node.mapped().id = node.key();
+        world.maps.insert(std::move(node));
+        changed = true;
+    }
+    return changed;
+}
+
+bool WorldFactory::ensureCabinMaps(World& world, int cabinCount,
+                                   const Scenario& cabinScenario) const {
+    bool added = false;
+    for (int k = kMinPlayers; k <= std::min(cabinCount, kMaxPlayers); ++k) {
+        if (!world.maps.contains(rules_.cabinId(k))) {
+            addCabinMap(world, k, cabinScenario);
+            added = true;
+        }
+    }
+    return added;
 }
 
 void WorldFactory::addMandatoryMap(World& world, const std::string& mapId,

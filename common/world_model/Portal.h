@@ -23,6 +23,8 @@ struct Portal {
     TilePos targetCell;
     int width = 1;
     int height = 1;
+
+    TileRect footprint() const;
 };
 
 }  // namespace worldmodel

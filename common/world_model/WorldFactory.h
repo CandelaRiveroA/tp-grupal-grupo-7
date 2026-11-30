@@ -45,6 +45,12 @@ public:
     // Elimina un mapa extra existente
     void removeExtraMap(World& world, const std::string& mapId) const;
     void addCabinMap(World& world, int index, const Scenario& scenario) const;
+    // Borra cabin_<index> y renumera las siguientes una posicion hacia abajo.
+    // Devuelve si cambio la lista de mapas.
+    bool removeCabinMap(World& world, int index) const;
+    // Crea las cabanas 1..cabinCount (tope kMaxPlayers) que falten.
+    // Devuelve si agrego alguna.
+    bool ensureCabinMaps(World& world, int cabinCount, const Scenario& cabinScenario) const;
     // Recablea los portales InteriorExit segun las puertas unicas de cada mapa anfitrion.
     void wirePortals(World& world) const;
 

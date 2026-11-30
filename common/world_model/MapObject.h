@@ -32,6 +32,7 @@ struct MapObject {
     int doorWidth = 1;
 
     bool hitsDoor(TilePos pos) const;
+    TileRect footprint() const;
 };
 
 }  // namespace worldmodel

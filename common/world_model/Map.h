@@ -47,6 +47,9 @@ struct Map {
     std::size_t cellIndex(TilePos pos) const;
     bool isWalkable(TilePos pos) const;
     bool isAreaWalkable(TilePos origin, int rectWidth, int rectHeight) const;
+    int countObjects(ObjectRole role) const;
+    // Cantidad de objetos con `role` en objects[0, index).
+    int countObjectsBefore(ObjectRole role, std::size_t index) const;
     std::vector<bool> composeCollision() const;  // no muta
     void rebuildCollision();                     // collision = composeCollision()
 

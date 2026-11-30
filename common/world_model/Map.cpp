@@ -1,5 +1,7 @@
 #include "world_model/Map.h"
 
+#include <algorithm>
+#include <cstddef>
 #include <vector>
 
 namespace worldmodel {
@@ -82,6 +84,14 @@ void Map::applyObjectCollision(const MapObject& object, std::vector<bool>& compo
             }
         }
     }
+}
+
+int Map::countObjects(ObjectRole role) const { return countObjectsBefore(role, objects.size()); }
+
+int Map::countObjectsBefore(ObjectRole role, std::size_t index) const {
+    const auto end = objects.begin() + static_cast<std::ptrdiff_t>(std::min(index, objects.size()));
+    return static_cast<int>(std::count_if(
+            objects.begin(), end, [role](const MapObject& object) { return object.role == role; }));
 }
 
 std::vector<bool> Map::composeCollision() const {

@@ -59,6 +59,23 @@ private:
 	using Rgba = PixelComposer::Rgba;
 	using PixelRules = PixelComposer::PixelRules;
 
+	// Lo que comparten todas las capas de una composición: los datos de la
+	// apariencia, la cara, el lienzo y las anclas (coronilla y pies).
+	struct ComposeFrame {
+		const world::AppearanceData& appearance;
+		const CharacterAppearance& characterAppearance;
+		const world::Pose& pose;
+		SpriteSheet& baseSheet;
+		world::AppearanceSide side;
+		std::size_t sideIndex;
+		int cellHeight;
+		int canvasHeight;
+		int crownY;
+		int feetY;
+		world::ActionKind action;
+		int frameIndex;
+	};
+
 	const world::Pose* composeFrontIdle(
 		const CharacterAppearance& appearance) const;
 	void presentPose(world::CreatureKind kind, const world::Pose& pose,
@@ -68,6 +85,27 @@ private:
 		     const CharacterAppearance& characterAppearance,
 		     const world::Pose& pose, world::ActionKind action,
 		     int frameIndex) const;
+
+	// Cada capa de la composición, en el orden en que se pintan.
+	void drawBodyLayers(const ComposeFrame& frame, const PixelRules& skinRules) const;
+	void recolorEyes(const CharacterAppearance& characterAppearance) const;
+	void drawPants(const ComposeFrame& frame) const;
+	void drawShirt(const ComposeFrame& frame, const world::SheetRegion* shirtRegion) const;
+	void drawArms(const ComposeFrame& frame, const PixelRules& skinRules,
+		      const world::SheetRegion* shirtRegion) const;
+	void drawAccessory(const ComposeFrame& frame) const;
+	void drawHair(const ComposeFrame& frame) const;
+
+	// Una capa de apariencia en su posición (offset por cara y ancla).
+	void drawLayer(const ComposeFrame& frame, const world::AppearanceLayerData& layer,
+		       const world::SheetRegion& region, const PixelRules& rules) const;
+
+	// El color `index` de una paleta (limitado al rango). Precondición:
+	// la paleta no está vacía.
+	Rgba paletteColor(const std::vector<std::array<int, 3>>& palette, int index) const;
+
+	// Tinte con el color `index` de la paleta (sin tinte si está vacía).
+	PixelRules tintRules(const std::vector<std::array<int, 3>>& palette, int index) const;
 
 	const world::AppearanceOption* optionAt(
 		const std::vector<world::AppearanceOption>& options,

@@ -149,163 +149,170 @@ bool PlayerAppearancePainter::compose(
 
 	const world::AppearanceSide side =
 		sides_[static_cast<std::size_t>(facing)];
-	const std::size_t sideIndex = static_cast<std::size_t>(side);
-
 	SpriteSheet& baseSheet = sheets_.sheetOf(characters_.sheetFile(kind), cellWidth,
 		cellHeight);
 
 	// Coronilla y pies del frame (bordes del contenido del cuerpo): anclas
 	// para lo que va sobre la cabeza y sobre las piernas. Salen del
 	// contentRect de las celdas (cacheado).
-	const int crownY = baseSheet.contentTop(base.frame.col, base.frame.row,
-						base.cols, base.rows);
-	const int feetY = baseSheet.contentBottom(base.frame.col, base.frame.row,
-						  base.cols, base.rows);
+	const ComposeFrame frame{
+		appearance,
+		characterAppearance,
+		pose,
+		baseSheet,
+		side,
+		static_cast<std::size_t>(side),
+		cellHeight,
+		canvasHeight,
+		baseSheet.contentTop(base.frame.col, base.frame.row, base.cols, base.rows),
+		baseSheet.contentBottom(base.frame.col, base.frame.row, base.cols, base.rows),
+		action,
+		frameIndex,
+	};
 
 	PixelRules skinRules;
 	readSkinRules(appearance.skin, characterAppearance.skin, skinRules);
 
-	const world::AppearanceOption* shirtOption =
-		optionAt(appearance.shirt.options, characterAppearance.shirt);
-	const world::SheetRegion* shirtRegion = regionAt(shirtOption, side);
-	PixelRules sleeveRules;
-	if (shirtRegion != nullptr) {
-		SpriteSheet& shirtSheet = layerSheet(appearance.shirt);
-		readSleeveRules(shirtSheet, *shirtRegion, sleeveRules);
-	}
+	// El orden de las capas es el de Stardew: cuerpo, ojos, pantalón,
+	// camisa, brazos (encima de la ropa), accesorio y pelo arriba de todo.
+	drawBodyLayers(frame, skinRules);
+	recolorEyes(characterAppearance);
+	drawPants(frame);
+	const world::SheetRegion* shirtRegion =
+		regionAt(optionAt(appearance.shirt.options, characterAppearance.shirt), side);
+	drawShirt(frame, shirtRegion);
+	drawArms(frame, skinRules, shirtRegion);
+	drawAccessory(frame);
+	drawHair(frame);
+	return true;
+}
 
-	// Cuerpo: la piel se recolorea. Los brazos se dibujan MÁS ABAJO, ya
-	// con la ropa puesta, para que un brazo levantado en una acción no
-	// quede tapado por el parche fijo de la camisa.
-	for (const world::LayerFrame& layer : pose) {
+void PlayerAppearancePainter::drawBodyLayers(const ComposeFrame& frame,
+					     const PixelRules& skinRules) const {
+	// La piel se recolorea. Los brazos se dibujan después, ya con la ropa
+	// puesta, para que un brazo levantado en una acción no quede tapado
+	// por el parche fijo de la camisa.
+	for (const world::LayerFrame& layer : frame.pose) {
 		if (layer.layer != world::Layer::Body) {
 			continue;
 		}
-		const world::SheetRegion region(layer.frame, layer.cols,
-						layer.rows);
-		composer_.drawRegion(baseSheet, region, 0, 0, skinRules);
+		const world::SheetRegion region(layer.frame, layer.cols, layer.rows);
+		composer_.drawRegion(frame.baseSheet, region, 0, 0, skinRules);
 	}
+}
 
-	// Ojos: sólo las pupilas que ya trae el cuerpo, antes de que el pelo
-	// o los accesorios las tapen.
-	if (!palettes_.eyes.empty()) {
-		const int index = std::clamp(
-			static_cast<int>(characterAppearance.eyes), 0,
-			static_cast<int>(palettes_.eyes.size()) - 1);
-		const std::array<int, 3>& witness = palettes_.eyes.front();
-		const std::array<int, 3>& rgb = palettes_.eyes[index];
-		PixelRules rules;
-		rules.recolors.push_back(PixelComposer::Recolor{
-			Rgba{static_cast<std::uint8_t>(witness[0]),
-			     static_cast<std::uint8_t>(witness[1]),
-			     static_cast<std::uint8_t>(witness[2]), 255},
-			Rgba{static_cast<std::uint8_t>(rgb[0]),
-			     static_cast<std::uint8_t>(rgb[1]),
-			     static_cast<std::uint8_t>(rgb[2]), 255}});
-		composer_.recolorCanvas(rules);
+void PlayerAppearancePainter::recolorEyes(const CharacterAppearance& characterAppearance) const {
+	// Sólo las pupilas que ya trae el cuerpo, antes de que el pelo o los
+	// accesorios las tapen. El primer color de la paleta es el testigo.
+	if (palettes_.eyes.empty()) {
+		return;
 	}
+	PixelRules rules;
+	rules.recolors.push_back(PixelComposer::Recolor{
+		paletteColor(palettes_.eyes, 0),
+		paletteColor(palettes_.eyes, static_cast<int>(characterAppearance.eyes))});
+	composer_.recolorCanvas(rules);
+}
 
-	// Pantalón: la opción tiene tres cuadros por cara (idle + dos de
-	// caminata). Caminar usa los de piernas; el resto queda en el 0.
-	const world::AppearanceOption* pantsOption =
-		optionAt(appearance.pants.options, characterAppearance.pants);
-	if (pantsOption != nullptr) {
-		const std::vector<world::SheetRegion>& frames =
-			pantsOption->sides[static_cast<std::size_t>(side)];
-		if (!frames.empty()) {
-			int frame = 0;
-			if (action == world::ActionKind::Walk ||
-			    action == world::ActionKind::Run ||
-			    action == world::ActionKind::CarryWalk) {
-				frame = std::min(frameIndex + 1,
-						 static_cast<int>(frames.size()) - 1);
-			}
-			PixelRules rules;
-			if (!palettes_.pants.empty()) {
-				const int index = std::clamp(
-					static_cast<int>(
-						characterAppearance.pantsColor),
-					0,
-					static_cast<int>(palettes_.pants.size()) - 1);
-				const std::array<int, 3>& rgb =
-					palettes_.pants[index];
-				rules.tint = true;
-				rules.tintColor =
-					Rgba{static_cast<std::uint8_t>(rgb[0]),
-					     static_cast<std::uint8_t>(rgb[1]),
-					     static_cast<std::uint8_t>(rgb[2]), 255};
-			}
-			const std::array<int, 2> pantsPos =
-				placedAt(appearance.pants, sideIndex, crownY, feetY);
-			composer_.drawRegion(layerSheet(appearance.pants),
-					     frames[frame], pantsPos[0],
-					     pantsPos[1], rules);
-		}
+void PlayerAppearancePainter::drawPants(const ComposeFrame& frame) const {
+	// La opción tiene tres cuadros por cara (idle + dos de caminata).
+	// Caminar usa los de piernas; el resto queda en el 0.
+	const world::AppearanceLayerData& pants = frame.appearance.pants;
+	const world::AppearanceOption* option =
+		optionAt(pants.options, frame.characterAppearance.pants);
+	if (option == nullptr) {
+		return;
 	}
+	const std::vector<world::SheetRegion>& frames = option->sides[frame.sideIndex];
+	if (frames.empty()) {
+		return;
+	}
+	int index = 0;
+	if (frame.action == world::ActionKind::Walk || frame.action == world::ActionKind::Run ||
+	    frame.action == world::ActionKind::CarryWalk) {
+		index = std::min(frame.frameIndex + 1, static_cast<int>(frames.size()) - 1);
+	}
+	const std::array<int, 2> at = placedAt(pants, frame.sideIndex, frame.crownY, frame.feetY);
+	composer_.drawRegion(layerSheet(pants), frames[static_cast<std::size_t>(index)], at[0], at[1],
+			     tintRules(palettes_.pants,
+				       static_cast<int>(frame.characterAppearance.pantsColor)));
+}
 
-	// Camisa: torso de 8x8 en su offset (las mangas se pintan en los
-	// brazos, más abajo).
+void PlayerAppearancePainter::drawShirt(const ComposeFrame& frame,
+					const world::SheetRegion* shirtRegion) const {
+	// Torso de 8x8 en su offset (las mangas se pintan en los brazos).
+	if (shirtRegion == nullptr) {
+		return;
+	}
+	drawLayer(frame, frame.appearance.shirt, *shirtRegion, PixelRules{});
+}
+
+void PlayerAppearancePainter::drawArms(const ComposeFrame& frame, const PixelRules& skinRules,
+				       const world::SheetRegion* shirtRegion) const {
+	// Encima de la ropa: la piel se recolorea y las mangas testigo se
+	// reemplazan por los tonos de la camisa, así el brazo va al frente con
+	// su manga en vez de quedar detrás del parche fijo de la camisa.
+	PixelRules armsRules = skinRules;
 	if (shirtRegion != nullptr) {
-		const std::array<int, 2> shirtPos =
-			placedAt(appearance.shirt, sideIndex, crownY, feetY);
-		composer_.drawRegion(layerSheet(appearance.shirt), *shirtRegion,
-				     shirtPos[0], shirtPos[1], PixelRules{});
+		PixelRules sleeveRules;
+		readSleeveRules(layerSheet(frame.appearance.shirt), *shirtRegion, sleeveRules);
+		armsRules.merge(sleeveRules);
 	}
-
-	// Brazos: encima de la ropa (orden de Stardew). La piel se recolorea
-	// y las mangas testigo se reemplazan por los tonos de la camisa, así
-	// el brazo va al frente con su manga en vez de quedar detrás del
-	// parche fijo de la camisa.
-	for (const world::LayerFrame& layer : pose) {
+	for (const world::LayerFrame& layer : frame.pose) {
 		if (layer.layer != world::Layer::Arms) {
 			continue;
 		}
-		const world::SheetRegion region(layer.frame, layer.cols,
-						layer.rows);
-		PixelRules armsRules = skinRules;
-		armsRules.merge(sleeveRules);
-		const int y = canvasHeight - layer.rows * cellHeight;
-		composer_.drawRegion(baseSheet, region, 0, y, armsRules);
+		const world::SheetRegion region(layer.frame, layer.cols, layer.rows);
+		const int y = frame.canvasHeight - layer.rows * frame.cellHeight;
+		composer_.drawRegion(frame.baseSheet, region, 0, y, armsRules);
 	}
+}
 
-	// Accesorio: la opción 0 no tiene caras; espalda tampoco.
-	const world::AppearanceOption* accessoryOption =
-		optionAt(appearance.accessory.options,
-			 characterAppearance.accessory);
-	const world::SheetRegion* accessoryRegion =
-		regionAt(accessoryOption, side);
-	if (accessoryRegion != nullptr) {
-		const std::array<int, 2> accessoryPos =
-			placedAt(appearance.accessory, sideIndex, crownY, feetY);
-		composer_.drawRegion(layerSheet(appearance.accessory),
-				     *accessoryRegion, accessoryPos[0],
-				     accessoryPos[1], PixelRules{});
+void PlayerAppearancePainter::drawAccessory(const ComposeFrame& frame) const {
+	// La opción 0 no tiene caras; espalda tampoco.
+	const world::SheetRegion* region = regionAt(
+		optionAt(frame.appearance.accessory.options, frame.characterAppearance.accessory),
+		frame.side);
+	if (region != nullptr) {
+		drawLayer(frame, frame.appearance.accessory, *region, PixelRules{});
 	}
+}
 
-	// Pelo: va arriba de todo y se tiñe con el color elegido.
-	const world::AppearanceOption* hairOption =
-		optionAt(appearance.hair.options, characterAppearance.hair);
-	const world::SheetRegion* hairRegion = regionAt(hairOption, side);
-	if (hairRegion != nullptr) {
-		PixelRules rules;
-		if (!palettes_.hair.empty()) {
-			const int index = std::clamp(
-				static_cast<int>(characterAppearance.hairColor), 0,
-				static_cast<int>(palettes_.hair.size()) - 1);
-			const std::array<int, 3>& rgb = palettes_.hair[index];
-			rules.tint = true;
-			rules.tintColor =
-				Rgba{static_cast<std::uint8_t>(rgb[0]),
-				     static_cast<std::uint8_t>(rgb[1]),
-				     static_cast<std::uint8_t>(rgb[2]), 255};
-		}
-		const std::array<int, 2> hairPos =
-			placedAt(appearance.hair, sideIndex, crownY, feetY);
-		composer_.drawRegion(layerSheet(appearance.hair), *hairRegion,
-				     hairPos[0], hairPos[1], rules);
+void PlayerAppearancePainter::drawHair(const ComposeFrame& frame) const {
+	// Va arriba de todo y se tiñe con el color elegido.
+	const world::SheetRegion* region = regionAt(
+		optionAt(frame.appearance.hair.options, frame.characterAppearance.hair), frame.side);
+	if (region != nullptr) {
+		drawLayer(frame, frame.appearance.hair, *region,
+			  tintRules(palettes_.hair,
+				    static_cast<int>(frame.characterAppearance.hairColor)));
 	}
+}
 
-	return true;
+void PlayerAppearancePainter::drawLayer(const ComposeFrame& frame,
+					const world::AppearanceLayerData& layer,
+					const world::SheetRegion& region,
+					const PixelRules& rules) const {
+	const std::array<int, 2> at = placedAt(layer, frame.sideIndex, frame.crownY, frame.feetY);
+	composer_.drawRegion(layerSheet(layer), region, at[0], at[1], rules);
+}
+
+PlayerAppearancePainter::Rgba PlayerAppearancePainter::paletteColor(
+	const std::vector<std::array<int, 3>>& palette, const int index) const {
+	const int clamped = std::clamp(index, 0, static_cast<int>(palette.size()) - 1);
+	const std::array<int, 3>& rgb = palette[static_cast<std::size_t>(clamped)];
+	return Rgba{static_cast<std::uint8_t>(rgb[0]), static_cast<std::uint8_t>(rgb[1]),
+		    static_cast<std::uint8_t>(rgb[2]), 255};
+}
+
+PlayerAppearancePainter::PixelRules PlayerAppearancePainter::tintRules(
+	const std::vector<std::array<int, 3>>& palette, const int index) const {
+	PixelRules rules;
+	if (!palette.empty()) {
+		rules.tint = true;
+		rules.tintColor = paletteColor(palette, index);
+	}
+	return rules;
 }
 
 const world::AppearanceOption* PlayerAppearancePainter::optionAt(

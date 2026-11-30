@@ -2,6 +2,7 @@
 
 #include <utility>
 
+#include "core/ActionSoundConfigLoader.h"
 #include "core/Constants.h"
 #include "world/SoundConfigLoader.h"
 #include "world/AmbienceConfigLoader.h"
@@ -99,6 +100,9 @@ ClientAssets ClientAssetsLoader::load(world::CharacterPalettes palettes) const {
     world::SoundFileCatalog sounds =
             world::SoundConfigLoader().loadFromFile(core::assetPath(core::kSoundsFile));
 
+    ActionSoundTable actionSounds =
+            ActionSoundConfigLoader().loadFromFile(core::assetPath(core::kActionSoundsFile));
+
     return ClientAssets{
         std::move(characters),
         std::move(palettes),
@@ -125,7 +129,8 @@ ClientAssets ClientAssetsLoader::load(world::CharacterPalettes palettes) const {
         std::move(victory),
         std::move(ambience),
         std::move(obtainedSounds),
-        std::move(sounds)
+        std::move(sounds),
+        std::move(actionSounds)
     };
 }
 

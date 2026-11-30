@@ -7,10 +7,11 @@
 namespace core {
 
 SessionAudio::SessionAudio(sdl::AudioPlayer& audio, const world::CharacterCatalog& characters,
-			   const world::ObtainedSoundCatalog& obtainedSounds)
+			   const world::ObtainedSoundCatalog& obtainedSounds,
+			   const ActionSoundTable& actionSounds)
 	: audio_(audio),
 	  characters_(characters),
-	  actionSounds_(characters),
+	  actionSounds_(characters, actionSounds),
 	  sessionSounds_(obtainedSounds),
 	  resourceSounds_{
 		  {game::ResourceAudioEvent::Hit, sdl::SoundId::MineralHit},

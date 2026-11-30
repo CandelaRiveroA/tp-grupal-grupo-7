@@ -1,5 +1,6 @@
 #pragma once
 
+#include "core/ActionSoundTable.h"
 #include "world/AmbienceCatalog.h"
 #include "world/CharacterCatalog.h"
 #include "world/CharacterPalettes.h"
@@ -58,6 +59,7 @@ struct ClientAssets {
 	world::AmbienceCatalog ambience;
 	world::ObtainedSoundCatalog obtainedSounds;
 	world::SoundFileCatalog sounds;
+	ActionSoundTable actionSounds;
 };
 
 }  // namespace core

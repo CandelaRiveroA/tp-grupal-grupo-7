@@ -28,7 +28,8 @@ namespace core {
 class SessionAudio {
 public:
 	SessionAudio(sdl::AudioPlayer& audio, const world::CharacterCatalog& characters,
-		     const world::ObtainedSoundCatalog& obtainedSounds);
+		     const world::ObtainedSoundCatalog& obtainedSounds,
+		     const ActionSoundTable& actionSounds);
 
 	// Lo que suena con solo mirar el estado, esté o no el mundo a la vista
 	// (los avisos de lo obtenido).

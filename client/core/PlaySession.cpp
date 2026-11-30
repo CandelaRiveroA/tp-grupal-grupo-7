@@ -64,7 +64,7 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         screens_(sdlContext_, renderer_, audio_, scenario, camera_.viewport()),
         motion_(assets.characters),
         dialogs_(sdlContext_, assets.dialogs, motion_),
-        sessionAudio_(audio_, assets.characters, assets.obtainedSounds),
+        sessionAudio_(audio_, assets.characters, assets.obtainedSounds, assets.actionSounds),
         farmSelection_(inventory_.traits),
         enterSelection_(scenario.scene(), scenario.scene().cellPixelSize),
         enteredFronts_{{game::EnterSource::Element, &PlaySession::drawElementFront},

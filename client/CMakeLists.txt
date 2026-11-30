@@ -20,6 +20,7 @@ target_sources(taller_client
     game/WireTranslator.cpp
     core/Application.cpp
     core/PlaySession.cpp
+    core/ActionSoundTomlReader.cpp
     core/ChatController.cpp
     core/ClientAssetsLoader.cpp
     core/SessionAudio.cpp
@@ -169,6 +170,10 @@ target_sources(taller_client
     core/ObtainedSounds.h
     core/SessionSounds.h
     core/AmbienceMusic.h
+    core/ActionSoundConfigLoader.h
+    core/ActionSoundKeys.h
+    core/ActionSoundTable.h
+    core/ActionSoundTomlReader.h
     core/ActionSounds.h
     core/StartupSequence.h
     core/StartupScreens.h

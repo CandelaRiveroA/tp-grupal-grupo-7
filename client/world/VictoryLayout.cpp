@@ -172,7 +172,8 @@ std::string VictoryConfig::formatGold(const int gold) const {
 
 VictoryLayout::VictoryLayout(const int screenW, const int screenH,
 			     const VictoryConfig& config)
-	: shell_(screenW, screenH, config.shell)
+	: config_(config)
+	, shell_(screenW, screenH, config.shell)
 	, trophySize_(config.hero.trophySize)
 	, playerSize_(config.hero.playerSize)
 	, playerGap_(config.hero.playerGap)
@@ -290,6 +291,57 @@ const PixelBox& VictoryLayout::continueButtonBox() const {
 
 bool VictoryLayout::hitsContinue(const int x, const int y) const {
 	return continueButtonBox_.contains(x, y);
+}
+
+VictoryStatBoxes VictoryLayout::statBoxes(const PixelBox& box,
+					  const PixelSize& iconSize) const {
+	const VictoryStatsSpec& stats = config_.stats;
+	VictoryStatBoxes boxes;
+	boxes.icon = PixelBox{box.x + stats.padX, box.y + (box.height - iconSize.height) / 2,
+			      iconSize.width, iconSize.height};
+	const int textX = boxes.icon.x + iconSize.width + stats.iconGap;
+	const int textW = std::max(1, box.x + box.width - stats.padX - textX);
+	boxes.text = PixelBox{textX, box.y, textW, box.height};
+	return boxes;
+}
+
+int VictoryLayout::heroBounce(const int animationTick, const std::size_t index) const {
+	const VictoryHeroSpec& hero = config_.hero;
+	const double wave = std::sin(animationTick * hero.bounceSpeed +
+				     static_cast<double>(index) * hero.bouncePhaseStep);
+	return std::abs(static_cast<int>(std::lround(wave * hero.bounceAmplitude)));
+}
+
+std::optional<VictorySparkleBars> VictoryLayout::sparkleBars(const PixelPoint& center,
+							      const std::size_t index,
+							      const int animationTick) const {
+	const VictoryHeroSpec& hero = config_.hero;
+	const double pulse = 0.5 + 0.5 * std::sin(animationTick * hero.sparkleSpeed +
+						  static_cast<double>(index) * hero.sparklePhaseStep);
+	const int arm = static_cast<int>(std::lround(pulse * hero.sparkleSize));
+	if (arm <= 0) {
+		return std::nullopt;
+	}
+	const int thickness = hero.sparkleThickness;
+	VictorySparkleBars bars;
+	bars.horizontal = PixelBox{center.x - arm, center.y - thickness / 2, arm * 2 + thickness,
+				   thickness};
+	bars.vertical = PixelBox{center.x - thickness / 2, center.y - arm, thickness,
+				 arm * 2 + thickness};
+	bars.core = PixelBox{center.x - thickness / 2, center.y - thickness / 2, thickness,
+			     thickness};
+	return bars;
+}
+
+PixelBox VictoryLayout::confettiBox(const int x, const int y, const int size,
+				    const double phase) const {
+	const VictoryConfettiSpec& confetti = config_.confetti;
+	const double flutter =
+		confetti.flutterMin +
+		(1.0 - confetti.flutterMin) * std::abs(std::cos(phase * confetti.flutterSpeed));
+	const int width =
+		std::max(confetti.minDrawnWidth, static_cast<int>(std::lround(size * flutter)));
+	return PixelBox{x, y, width, size};
 }
 
 }  // namespace world

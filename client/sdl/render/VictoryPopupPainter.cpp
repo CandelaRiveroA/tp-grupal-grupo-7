@@ -43,14 +43,14 @@ void VictoryPopupPainter::draw(const game::VictoryPopupState& state,
 
 	drawHeroStage(layout, state);
 
-	drawStatBox(layout.daysBox(), daysIconTex_, config_.stats.daysIcon,
+	drawStatBox(layout, layout.daysBox(), daysIconTex_, config_.stats.daysIcon,
 		    config_.formatDays(view.dayNumber));
-	drawStatBox(layout.goldBox(), goldIconTex_, config_.stats.goldIcon,
+	drawStatBox(layout, layout.goldBox(), goldIconTex_, config_.stats.goldIcon,
 		    config_.formatGold(view.gold));
 
 	drawButton(layout.continueButtonBox(), config_.text.continueButton);
 
-	drawConfetti(state);
+	drawConfetti(layout, state);
 }
 
 void VictoryPopupPainter::drawHeroStage(const world::VictoryLayout& layout,
@@ -70,17 +70,11 @@ void VictoryPopupPainter::drawHeroStage(const world::VictoryLayout& layout,
 
 	for (std::size_t i = 0; i < players.size() && i < hero.players.size();
 	     ++i) {
-		const int bounce = static_cast<int>(std::lround(
-			std::sin(state.animationTick() *
-					 config_.hero.bounceSpeed +
-				 static_cast<double>(i) *
-					 config_.hero.bouncePhaseStep) *
-			config_.hero.bounceAmplitude));
+		const int bounce = layout.heroBounce(state.animationTick(), i);
 		const world::PixelBox& slot = hero.players[i];
 		appearancePainter_.drawBody(
 			players[i],
-			SDL2pp::Rect(slot.x, slot.y - std::abs(bounce),
-				     slot.width, slot.height));
+			SDL2pp::Rect(slot.x, slot.y - bounce, slot.width, slot.height));
 	}
 
 	if (trophyTex_.has_value()) {
@@ -94,59 +88,31 @@ void VictoryPopupPainter::drawSparkles(const world::VictoryLayout& layout,
 				       const int animationTick) {
 	const std::vector<world::PixelPoint> centers =
 		layout.sparkleCenters(anchor);
-	const world::Color& gold = config_.colors.sparkleGold;
-	const world::Color& cream = config_.colors.sparkleCream;
-	const int maxArm = config_.hero.sparkleSize;
-	const int thickness = config_.hero.sparkleThickness;
-
 	for (std::size_t i = 0; i < centers.size(); ++i) {
-		const double pulse =
-			0.5 +
-			0.5 * std::sin(animationTick *
-					       config_.hero.sparkleSpeed +
-				       static_cast<double>(i) *
-					       config_.hero.sparklePhaseStep);
-		const int arm = static_cast<int>(std::lround(pulse * maxArm));
-		if (arm <= 0) {
+		const std::optional<world::VictorySparkleBars> bars =
+			layout.sparkleBars(centers[i], i, animationTick);
+		if (!bars.has_value()) {
 			continue;
 		}
-		const int cx = centers[i].x;
-		const int cy = centers[i].y;
-		modalPainter_.fillRect(
-			world::PixelBox{cx - arm, cy - thickness / 2,
-					arm * 2 + thickness, thickness},
-			gold);
-		modalPainter_.fillRect(
-			world::PixelBox{cx - thickness / 2, cy - arm, thickness,
-					arm * 2 + thickness},
-			gold);
-		modalPainter_.fillRect(
-			world::PixelBox{cx - thickness / 2, cy - thickness / 2,
-					thickness, thickness},
-			cream);
+		modalPainter_.fillRect(bars->horizontal, config_.colors.sparkleGold);
+		modalPainter_.fillRect(bars->vertical, config_.colors.sparkleGold);
+		modalPainter_.fillRect(bars->core, config_.colors.sparkleCream);
 	}
 }
 
-void VictoryPopupPainter::drawStatBox(const world::PixelBox& box,
+void VictoryPopupPainter::drawStatBox(const world::VictoryLayout& layout,
+				      const world::PixelBox& box,
 				      std::optional<SDL2pp::Texture>& icon,
 				      const world::PixelSize& iconSize,
 				      const std::string& label) const {
 	modalPainter_.drawBorderedBox(box, config_.colors.statBg,
 				      config_.shell.woodBorderColor,
 				      config_.stats.border);
-	const int iconX = box.x + config_.stats.padX;
-	const int iconY = box.y + (box.height - iconSize.height) / 2;
+	const world::VictoryStatBoxes boxes = layout.statBoxes(box, iconSize);
 	if (icon.has_value()) {
-		modalPainter_.drawTexture(
-			*icon,
-			world::PixelBox{iconX, iconY, iconSize.width,
-					iconSize.height});
+		modalPainter_.drawTexture(*icon, boxes.icon);
 	}
-	const int textX = iconX + iconSize.width + config_.stats.iconGap;
-	const int textW = std::max(1, box.x + box.width - config_.stats.padX -
-					      textX);
-	text_.drawLeft(label, world::PixelBox{textX, box.y, textW, box.height},
-		       config_.shell.inkColor, config_.stats.textSize, true);
+	text_.drawLeft(label, boxes.text, config_.shell.inkColor, config_.stats.textSize, true);
 }
 
 void VictoryPopupPainter::drawButton(const world::PixelBox& box,
@@ -162,28 +128,17 @@ void VictoryPopupPainter::drawButton(const world::PixelBox& box,
 		   config_.buttons.textSize, false);
 }
 
-void VictoryPopupPainter::drawConfetti(
-	const game::VictoryPopupState& state) const {
+void VictoryPopupPainter::drawConfetti(const world::VictoryLayout& layout,
+				       const game::VictoryPopupState& state) const {
 	if (config_.confetti.palette.empty()) {
 		return;
 	}
-	const double flutterRange = 1.0 - config_.confetti.flutterMin;
 	for (const game::ConfettiParticle& particle : state.particles()) {
-		const double flutter =
-			config_.confetti.flutterMin +
-			flutterRange *
-				std::abs(std::cos(
-					particle.phase *
-					config_.confetti.flutterSpeed));
-		const int drawnW = std::max(
-			config_.confetti.minDrawnWidth,
-			static_cast<int>(std::lround(particle.size * flutter)));
 		const world::Color& color =
 			config_.confetti.palette[particle.colorIndex %
 						 config_.confetti.palette.size()];
 		modalPainter_.fillRect(
-			world::PixelBox{particle.x, particle.y, drawnW,
-					particle.size},
+			layout.confettiBox(particle.x, particle.y, particle.size, particle.phase),
 			color);
 	}
 }

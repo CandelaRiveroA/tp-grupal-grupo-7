@@ -9,6 +9,9 @@
 #include "core/AmbienceMusic.h"
 #include "core/ChatController.h"
 #include "core/SessionAudio.h"
+#include "core/modal/PopupStack.h"
+#include "core/modal/VictoryModal.h"
+#include "core/modal/WorldMapModal.h"
 #include "core/WindowConfig.h"
 #include "game/ActionResolver.h"
 #include "game/AmbienceDirector.h"
@@ -36,9 +39,7 @@
 #include "game/SettingsState.h"
 #include "game/SceneTransition.h"
 #include "game/SceneSnapshot.h"
-#include "game/VictoryPopupState.h"
 #include "game/ViewMotion.h"
-#include "game/WorldMapState.h"
 #include "sdl/audio/AudioCatalog.h"
 #include "sdl/audio/AmbienceAudio.h"
 #include "sdl/audio/AudioMixer.h"
@@ -66,9 +67,7 @@
 #include "sdl/render/Renderer.h"
 #include "sdl/render/SettingsPainter.h"
 #include "sdl/render/TextRenderer.h"
-#include "sdl/render/VictoryPopupPainter.h"
 #include "world/CommunityCatalog.h"
-#include "sdl/render/WorldMapPainter.h"
 #include "world/CursorCatalog.h"
 #include "world/AmbienceCatalog.h"
 #include "world/CreatureCatalog.h"
@@ -307,11 +306,6 @@ private:
     bool isGiftTarget(const game::PickTarget& target, const game::LocalWorldView& view) const;
     void toggleWorldMap();
     void closeWorldMap();
-    std::vector<std::string> worldMapExteriors(const world::WorldMapConfig& config) const;
-
-    // ¿El punto está sobre la flecha que cambia de exterior en el mapa?
-    bool overWorldMapArrow(int x, int y) const;
-    void handleVictoryClick(const game::PointerClick& click);
 
     // La escena actual: intercambiable al cambiar de escenario (la
     // ventana la sigue dando el Scenario). De dónde sale cada escena
@@ -442,11 +436,10 @@ private:
     game::PropAnimator props_;
     game::ContainerSession containerSession_;
     ChatController chat_;
-    game::WorldMapState worldMap_;
-    // Configuración del mapa del mundo: el clic sobre la flecha de cambio se
-    // resuelve con su layout (geometría), no con el painter.
-    const world::WorldMapConfig& worldMapConfig_;
-    sdl::WorldMapPainter worldMapPainter_;
+    // Modales bloqueantes con el contrato común de ModalPopup.
+    WorldMapModal worldMap_;
+    VictoryModal victory_;
+    PopupStack popups_;
     std::map<game::InputCommand::Kind, void (PlaySession::*)()> worldMapActions_;
     // Aviso en pantalla ("Inventario lleno"): la fuente lo pide, la cola
     // cuenta el tiempo y el painter dibuja.
@@ -459,9 +452,6 @@ private:
     world::SettingsLayout settingsLayout_;
     game::SettingsState settings_;
     sdl::SettingsPainter settingsPainter_;
-    const world::VictoryConfig& victoryConfig_;
-    game::VictoryPopupState victoryPopup_;
-    sdl::VictoryPopupPainter victoryPopupPainter_;
 
     // Sonido del cofre al abrirse y cerrarse. Es dato: se arma una vez en
     // el constructor, no por frame.

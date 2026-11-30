@@ -16,6 +16,10 @@ target_sources(taller_client
     core/PlaySession.cpp
     core/ChatController.cpp
     core/SessionAudio.cpp
+    core/modal/ModalPopup.cpp
+    core/modal/PopupStack.cpp
+    core/modal/VictoryModal.cpp
+    core/modal/WorldMapModal.cpp
     core/Constants.cpp
     core/StartupScreens.cpp
     core/WindowConfig.cpp
@@ -118,6 +122,10 @@ target_sources(taller_client
     core/PlaySession.h
     core/ChatController.h
     core/SessionAudio.h
+    core/modal/ModalPopup.h
+    core/modal/PopupStack.h
+    core/modal/VictoryModal.h
+    core/modal/WorldMapModal.h
     core/FarmConstants.h
     core/ToolUseSounds.h
     core/ObtainedSounds.h

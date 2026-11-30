@@ -1,6 +1,7 @@
 #pragma once
 
 #include "qt/theme/CharacterSheetRects.h"
+#include "qt/theme/LobbyConstants.h"
 #include "qt_theme/TitleSpriteRects.h"
 
 namespace SaveListRects {
@@ -43,13 +44,8 @@ constexpr int kCoopBadgeH = 43;
 
 constexpr int kDeleteSize = 24;
 
-// Layout raiz de la pantalla. El panel va centrado en la ventana del lobby y
-// "Volver" queda anclado abajo a la derecha; los stretch salen de esa geometria.
-constexpr int kRootMarginLeft = 48;
-constexpr int kRootMarginTop = 24;
-constexpr int kRootMarginRight = 28;
-constexpr int kRootMarginBottom = 12;
-
+// Layout raiz: panel centrado en la ventana y "Volver" abajo a la derecha
+// (margenes de LobbyConstants); los stretch salen de esa geometria.
 constexpr int kWindowX = (TITLE_SCREEN_W - kWindowW) / 2;
 constexpr int kWindowY = (TITLE_SCREEN_H - kWindowH) / 2;
 
@@ -60,25 +56,24 @@ constexpr int kBackScale = 2;
 constexpr int kBackH = ATLAS_BACK_H * kBackScale;
 
 // Factores de stretch que dejan el panel en (kWindowX, kWindowY).
-constexpr int kStretchTop = kWindowY - kRootMarginTop;
-constexpr int kStretchLeft = kWindowX - kRootMarginLeft;
-constexpr int kStretchRight = TITLE_SCREEN_W - kRootMarginLeft - kRootMarginRight - kStretchLeft -
-                              kWindowW - kArrowsGap - kScrollArrowW;
-constexpr int kStretchBottom = TITLE_SCREEN_H - kWindowY - kWindowH - kBackH - kRootMarginBottom;
+constexpr int kStretchTop = kWindowY - LobbyConstants::kScreenMarginTop;
+constexpr int kStretchLeft = kWindowX - LobbyConstants::kScreenMarginLeft;
+constexpr int kStretchRight = TITLE_SCREEN_W - LobbyConstants::kScreenMarginLeft -
+                              LobbyConstants::kScreenMarginRight - kStretchLeft - kWindowW -
+                              kArrowsGap - kScrollArrowW;
+constexpr int kStretchBottom =
+        TITLE_SCREEN_H - kWindowY - kWindowH - kBackH - LobbyConstants::kScreenMarginBottom;
 
 static_assert(kStretchTop > 0 && kStretchLeft > 0 && kStretchRight > 0 && kStretchBottom > 0,
               "el panel de partidas no entra en la ventana del lobby");
 
-// Tinte del hover: multiplica el relleno crema por (0.98, 0.92, 0.65) hacia
-// el trigo (224,180,81) de la referencia; los bordes oscuros quedan intactos.
+// Tinte del hover (porcentajes): el relleno crema se multiplica hacia el trigo
+// (224,180,81); los pixeles con promedio RGB menor a kHoverKeepMax (bordes) no cambian.
 constexpr int kHoverTintR = 98;
 constexpr int kHoverTintG = 92;
 constexpr int kHoverTintB = 65;
 constexpr int kHoverKeepMax = 100;
 constexpr int kHoverBright = 115;
-// Los tintes son porcentajes y el promedio es sobre los 3 canales RGB.
-constexpr int kPercent = 100;
-constexpr int kRgbChannels = 3;
 
 // Interior de la ranura (SaveRowButton): margenes y separaciones.
 constexpr int kRowMarginLeft = 18;
@@ -94,15 +89,5 @@ constexpr int kRowStatsGap = 16;  // entre el oro y el tiempo jugado
 constexpr int kPortraitScale = 2;
 constexpr int kPortraitW = CharacterSheetRects::kCanvasW * kPortraitScale;
 constexpr int kPortraitH = CharacterSheetRects::kCanvasH * kPortraitScale;
-
-// Ranura deshabilitada: misma opacidad que TitleButton.
-constexpr double kDisabledOpacity = 0.5;
-
-// Formato del oro ("404.316o") y del tiempo jugado ("54:40").
-constexpr int kGoldGroupDigits = 3;
-constexpr int kSecondsPerHour = 3600;
-constexpr int kSecondsPerMinute = 60;
-constexpr int kMinutesWidth = 2;
-constexpr int kDecimalBase = 10;
 
 }  // namespace SaveListRects

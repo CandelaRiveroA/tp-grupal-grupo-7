@@ -11,6 +11,7 @@ class LobbyAssets;
 class QButtonGroup;
 class QHBoxLayout;
 class QPaintEvent;
+class QVBoxLayout;
 
 class WorldSelectorWidget: public QWidget {
     Q_OBJECT
@@ -29,7 +30,8 @@ protected:
 
 private:
     void clearButtons();
-    QWidget* makeColumn();
+    // Columna nueva a la derecha; devuelve su layout (los botones van como hijos de ella).
+    QVBoxLayout* makeColumn();
 
     const LobbyAssets& assets_;
     QPixmap panel_;

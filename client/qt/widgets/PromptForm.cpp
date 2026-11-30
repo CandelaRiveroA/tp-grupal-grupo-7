@@ -6,14 +6,12 @@
 #include <QLineEdit>
 #include <QVBoxLayout>
 
-#include "qt/theme/JoinCodeRects.h"
 #include "qt/theme/LobbyAssets.h"
+#include "qt/theme/PromptRects.h"
 #include "qt/widgets/InputBox.h"
 #include "qt_theme/TitleButton.h"
 
-PromptForm::PromptForm(const LobbyAssets& assets, const QString& prompt,
-                       const QString& promptObjectName, const QString& inputObjectName,
-                       QWidget* parent):
+PromptForm::PromptForm(const LobbyAssets& assets, const QString& prompt, QWidget* parent):
         QWidget(parent), box_(nullptr), ok_(nullptr) {
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -21,27 +19,28 @@ PromptForm::PromptForm(const LobbyAssets& assets, const QString& prompt,
 
     auto* banner = new QLabel(this);
     banner->setObjectName("scrollBanner");
-    const QPixmap& scroll = assets.joinCode().scrollBanner;
+    const QPixmap& scroll = assets.prompt().scrollBanner;
     banner->setPixmap(scroll);
     banner->setFixedSize(scroll.size());
     auto* bannerLayout = new QVBoxLayout(banner);
-    bannerLayout->setContentsMargins(8, 2, 8, 2);
+    bannerLayout->setContentsMargins(PromptRects::kBannerPadX, PromptRects::kBannerPadY,
+                                     PromptRects::kBannerPadX, PromptRects::kBannerPadY);
     auto* promptLabel = new QLabel(prompt, banner);
-    promptLabel->setObjectName(promptObjectName);
+    promptLabel->setObjectName("promptLabel");
     promptLabel->setAlignment(Qt::AlignCenter);
     bannerLayout->addWidget(promptLabel);
     layout->addWidget(banner, 0, Qt::AlignHCenter);
-    layout->addSpacing(JoinCodeRects::kScrollRowGap);
+    layout->addSpacing(PromptRects::kScrollRowGap);
 
     auto* row = new QHBoxLayout();
-    row->setSpacing(JoinCodeRects::kInputOkGap);
-    box_ = new InputBox(assets.joinCode().inputBox,
-                        QMargins(JoinCodeRects::kInputPadLeft, JoinCodeRects::kInputPadTop,
-                                 JoinCodeRects::kInputPadRight, JoinCodeRects::kInputPadBottom),
+    row->setSpacing(PromptRects::kInputOkGap);
+    box_ = new InputBox(assets.prompt().inputBox,
+                        QMargins(PromptRects::kInputPadLeft, PromptRects::kInputPadTop,
+                                 PromptRects::kInputPadRight, PromptRects::kInputPadBottom),
                         this);
-    box_->edit()->setObjectName(inputObjectName);
+    box_->edit()->setObjectName("promptInput");
 
-    ok_ = new TitleButton(assets.joinCode().okButton, assets.joinCode().okButtonHover, "OK", this);
+    ok_ = new TitleButton(assets.prompt().okButton, assets.prompt().okButtonHover, "OK", this);
     ok_->setObjectName("okButton");
     ok_->setEnabled(false);
 

@@ -1,8 +1,5 @@
 #include "WorldButton.h"
 
-#include <QEnterEvent>
-#include <QEvent>
-#include <QPaintEvent>
 #include <QPainter>
 
 #include "qt/theme/LobbyAssets.h"
@@ -41,16 +38,6 @@ void WorldButton::paintEvent(QPaintEvent*) {
         painter.drawPixmap(WorldSpriteRects::kIconOffsetX, WorldSpriteRects::kIconOffsetY,
                            assets_.worldSelectedBorder());
     }
-}
-
-void WorldButton::enterEvent(QEnterEvent* event) {
-    QAbstractButton::enterEvent(event);
-    update();
-}
-
-void WorldButton::leaveEvent(QEvent* event) {
-    QAbstractButton::leaveEvent(event);
-    update();
 }
 
 QString WorldButton::makeToolTip() const {

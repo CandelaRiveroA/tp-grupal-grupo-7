@@ -1,5 +1,6 @@
 #include "AsyncStateView.h"
 
+#include <QWidget>
 #include <algorithm>
 
 AsyncStateView::AsyncStateView() = default;

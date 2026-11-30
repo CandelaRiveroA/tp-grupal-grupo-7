@@ -4,6 +4,7 @@
 #include <QVBoxLayout>
 
 #include "qt/theme/JoinCodeRects.h"
+#include "qt/theme/LobbyConstants.h"
 #include "qt/widgets/PromptForm.h"
 
 JoinCodeScreen::JoinCodeScreen(const LobbyAssets& assets, QWidget* parent):
@@ -12,7 +13,8 @@ JoinCodeScreen::JoinCodeScreen(const LobbyAssets& assets, QWidget* parent):
 
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(JoinCodeRects::kMarginLeft, JoinCodeRects::kMarginTop,
-                               JoinCodeRects::kMarginRight, JoinCodeRects::kMarginBottom);
+                               LobbyConstants::kScreenMarginRight,
+                               LobbyConstants::kScreenMarginBottom);
 
     auto* central = new QWidget(this);
     auto* centralLayout = new QVBoxLayout(central);
@@ -23,8 +25,7 @@ JoinCodeScreen::JoinCodeScreen(const LobbyAssets& assets, QWidget* parent):
 
     centralLayout->addSpacing(JoinCodeRects::kScrollTopY - JoinCodeRects::kMarginTop);
 
-    form_ = new PromptForm(assets, "Ingresá el código de invitación...", "codePrompt", "codeInput",
-                           central);
+    form_ = new PromptForm(assets, "Ingresá el código de invitación...", central);
     centralLayout->addWidget(form_);
     layout->addStretch();
 

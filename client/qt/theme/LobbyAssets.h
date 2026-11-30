@@ -11,6 +11,9 @@
 // recargas y reprocesamientos duplicados entre pantallas y widgets.
 class LobbyAssets {
 public:
+    // Botones del atlas del título, en su orden de izquierda a derecha.
+    enum class TitleSprite { NewGame, Load, Coop, Exit };
+
     struct TitleAssets {
         QPixmap logo;
         QPixmap nameplate;
@@ -20,7 +23,7 @@ public:
         QPixmap backHover;
     };
 
-    struct JoinCodeAssets {
+    struct PromptAssets {
         QPixmap scrollBanner;
         QPixmap inputBox;
         QPixmap okButton;
@@ -57,10 +60,10 @@ public:
     LobbyAssets();
 
     const TitleAssets& title() const;
-    const QPixmap& titleButton(int index) const;
-    const QPixmap& titleButtonHover(int index) const;
+    const QPixmap& titleButton(TitleSprite sprite) const;
+    const QPixmap& titleButtonHover(TitleSprite sprite) const;
 
-    const JoinCodeAssets& joinCode() const;
+    const PromptAssets& prompt() const;
     const CharacterAssets& character() const;
     const SaveListAssets& saveList() const;
 
@@ -70,9 +73,8 @@ public:
     const QPixmap& worldHoverIconFor(std::uint32_t worldId) const;
 
 private:
-    QPixmap nullPixmap_;
     TitleAssets title_;
-    JoinCodeAssets joinCode_;
+    PromptAssets prompt_;
     CharacterAssets character_;
     SaveListAssets saveList_;
 
@@ -82,12 +84,17 @@ private:
     std::map<std::uint32_t, QPixmap> worldHoverIcons_;
 
     void buildTitle();
-    void buildSharedAndForms(const QPixmap& inputBoxSource, const QPixmap& okSource);
+    void buildPrompt();
+    void buildCharacter();
+    void buildSaveList();
     void buildWorld();
 
     static QPixmap loadPixmap(const char* path);
     static QPixmap scaledNearest(const QPixmap& sprite, int width, int height);
     static QPixmap scaledTimesTwo(const QPixmap& sprite);
+    // 9-slice con el mismo borde de cada lado.
+    static QPixmap uniformNineSlice(const QPixmap& source, int slice, int width, int height,
+                                    int scale);
     static QPixmap brightenPercent(const QPixmap& sprite, int percent);
     static QPixmap assembleScroll(const QPixmap& scroll);
     static QPixmap characterInputBoxFrom(const QPixmap& source);

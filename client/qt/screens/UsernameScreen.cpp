@@ -17,7 +17,7 @@ UsernameScreen::UsernameScreen(const LobbyAssets& assets, QWidget* parent):
     addTitleLogo(layout, assets);
     layout->addSpacing(LobbyConstants::kUsernameLogoFormGap);
 
-    form_ = new PromptForm(assets, "Ingresá tu usuario", "usernamePrompt", "usernameInput", this);
+    form_ = new PromptForm(assets, "Ingresá tu usuario", this);
     form_->setObjectName("usernameForm");
     layout->addWidget(form_);
     layout->addStretch();
@@ -29,5 +29,3 @@ void UsernameScreen::onEnter() {
     form_->focusInput();
     Screen::onEnter();
 }
-
-std::optional<ScreenId> UsernameScreen::backTarget() const { return std::nullopt; }

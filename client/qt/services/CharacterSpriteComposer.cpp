@@ -28,7 +28,11 @@ struct CharacterSpriteComposer::BuildContext {
 CharacterSpriteComposer::CharacterSpriteComposer(const world::CharacterCatalog& characters,
                                                  const world::CharacterPalettes& palettes,
                                                  QObject* parent):
-        CharacterLayerSource(parent), layers_(), tintColors_() {
+        CharacterLayerSource(parent),
+        layers_(),
+        tintColors_(),
+        tints_({{CharacterLayer::Hair, CharacterLayer::HairColor},
+                {CharacterLayer::Pants, CharacterLayer::PantsColor}}) {
     build(characters, palettes);
 }
 
@@ -48,12 +52,19 @@ std::uint8_t CharacterSpriteComposer::count(CharacterLayer layer) const {
     return 0;
 }
 
-QPixmap CharacterSpriteComposer::pixmap(CharacterLayer layer, std::uint8_t index) const {
+QPixmap CharacterSpriteComposer::layerPixmap(CharacterLayer layer,
+                                             const CharacterAppearance& appearance) const {
     const auto found = layers_.find(layer);
+    const std::uint8_t index = fields_.value(appearance, layer);
     if (found == layers_.end() || index >= found->second.size()) {
-        return QPixmap::fromImage(blankCanvas());
+        return QPixmap();
     }
-    return found->second[index];
+    const QPixmap& sprite = found->second[index];
+    const auto tint = tints_.find(layer);
+    if (tint == tints_.end()) {
+        return sprite;
+    }
+    return tinted(sprite, tintColor(tint->second, fields_.value(appearance, tint->second)));
 }
 
 QColor CharacterSpriteComposer::tintColor(CharacterLayer layer, std::uint8_t index) const {
@@ -62,6 +73,28 @@ QColor CharacterSpriteComposer::tintColor(CharacterLayer layer, std::uint8_t ind
         return QColor();
     }
     return found->second[index];
+}
+
+// Multiplica cada pixel por el tinte: conserva el sombreado y el alfa.
+QPixmap CharacterSpriteComposer::tinted(const QPixmap& sprite, const QColor& color) const {
+    if (sprite.isNull() || !color.isValid()) {
+        return sprite;
+    }
+
+    QImage image = sprite.toImage().convertToFormat(QImage::Format_ARGB32);
+    for (int y = 0; y < image.height(); ++y) {
+        auto* row = reinterpret_cast<QRgb*>(image.scanLine(y));
+        for (int x = 0; x < image.width(); ++x) {
+            const QRgb pixel = row[x];
+            const int alpha = qAlpha(pixel);
+            if (alpha == 0) {
+                continue;
+            }
+            row[x] = qRgba(qRed(pixel) * color.red() / 255, qGreen(pixel) * color.green() / 255,
+                           qBlue(pixel) * color.blue() / 255, alpha);
+        }
+    }
+    return QPixmap::fromImage(image);
 }
 
 void CharacterSpriteComposer::build(const world::CharacterCatalog& characters,

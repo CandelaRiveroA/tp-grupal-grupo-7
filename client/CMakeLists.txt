@@ -136,6 +136,7 @@ target_sources(taller_client
     qt/services/fakes/FakeSaveService.h
     qt/theme/CharacterRects.h
     qt/theme/JoinCodeRects.h
+    qt/theme/PromptRects.h
     qt/theme/LobbyAssets.h
     qt/theme/LobbyConstants.h
     qt/theme/SaveListRects.h

@@ -2,9 +2,8 @@
 
 namespace CharacterRects {
 
-// Medidas de la pantalla de personalizar personaje.
-// Ventana de madera (join_input_box.png a x2). Ancho = retrato + hueco +
-// formulario + 2 rellenos.
+// Pantalla de personaje. Ventana de madera (join_input_box.png a x2):
+// ancho = retrato + hueco + formulario + 2 rellenos.
 constexpr int kWindowScale = 2;
 constexpr int kWindowSlice = 6;
 constexpr int kWindowLogicalW = 278;
@@ -12,9 +11,18 @@ constexpr int kWindowLogicalH = 280;
 constexpr int kWindowW = kWindowLogicalW * kWindowScale;
 constexpr int kWindowH = kWindowLogicalH * kWindowScale;
 constexpr int kWindowPad = 24;
+constexpr int kWindowPadBottom = kWindowPad - 4;
 constexpr int kPreviewColW = 216;
 constexpr int kColumnGap = 31;
 constexpr int kFormColW = 261;
+
+// Espaciados del layout de la pantalla.
+constexpr int kRootSpacing = 8;           // entre ventana, estado y "Volver"
+constexpr int kWindowSpacing = 16;        // entre las columnas y el botón OK
+constexpr int kFormSpacing = 12;          // entre filas del formulario
+constexpr int kWorldInfoSpacing = 4;      // entre nombre del mundo y jugadores
+constexpr int kSlidersGap = 8;            // del info del mundo a los sliders
+constexpr int kSliderColumnSpacing = 12;  // entre sliders
 
 // Retrato: canvas 32x48 del catalogo a x4.
 constexpr int kPreviewW = 128;

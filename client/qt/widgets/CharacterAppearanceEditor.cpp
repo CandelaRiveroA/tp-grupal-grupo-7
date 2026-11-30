@@ -1,6 +1,7 @@
 #include "CharacterAppearanceEditor.h"
 
 #include <QVBoxLayout>
+#include <QWidget>
 
 #include "qt/services/CharacterLayerSource.h"
 #include "qt/theme/CharacterRects.h"
@@ -10,11 +11,18 @@
 #include "qt/widgets/CycleRow.h"
 #include "qt/widgets/SliderRow.h"
 
-CharacterAppearanceEditor::CharacterAppearanceEditor(const CharacterLayerSource* source,
-                                                     const LobbyAssets& assets, QObject* parent):
-        QObject(parent), source_(source), assets_(assets) {}
+CharacterAppearanceEditor::CharacterAppearanceEditor(const CharacterLayerSource& source,
+                                                     const LobbyAssets& assets, QWidget* parent):
+        QObject(parent), source_(source), assets_(assets) {
+    previewColumn_ = makePreviewColumn(parent);
+    sliderColumn_ = makeSliderColumn(parent);
+}
 
-QWidget* CharacterAppearanceEditor::previewColumn(QWidget* parent) {
+QWidget* CharacterAppearanceEditor::previewColumn() const { return previewColumn_; }
+
+QWidget* CharacterAppearanceEditor::sliderColumn() const { return sliderColumn_; }
+
+QWidget* CharacterAppearanceEditor::makePreviewColumn(QWidget* parent) {
     auto* column = new QWidget(parent);
     column->setObjectName("previewColumn");
     column->setFixedWidth(CharacterRects::kPreviewColW);
@@ -42,11 +50,11 @@ QWidget* CharacterAppearanceEditor::previewColumn(QWidget* parent) {
     return column;
 }
 
-QWidget* CharacterAppearanceEditor::sliderColumn(QWidget* parent) {
+QWidget* CharacterAppearanceEditor::makeSliderColumn(QWidget* parent) {
     auto* column = new QWidget(parent);
     auto* layout = new QVBoxLayout(column);
     layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(12);
+    layout->setSpacing(CharacterRects::kSliderColumnSpacing);
 
     layout->addWidget(makeSlider(CharacterLayer::Eyes, "Color de ojos", "eyesSlider", column));
     layout->addWidget(
@@ -76,7 +84,7 @@ QWidget* CharacterAppearanceEditor::makeRow(CharacterLayer layer, const QString&
 
 QWidget* CharacterAppearanceEditor::makeSlider(CharacterLayer layer, const QString& name,
                                                const QString& objectName, QWidget* parent) {
-    const int total = source_->count(layer);
+    const int total = source_.count(layer);
     auto* row = new SliderRow(name, objectName, total > 0 ? total - 1 : 0, parent);
     connect(row, &SliderRow::valueChanged, this,
             [this, layer](int value) { setLayer(layer, static_cast<std::uint8_t>(value)); });
@@ -85,7 +93,7 @@ QWidget* CharacterAppearanceEditor::makeSlider(CharacterLayer layer, const QStri
 }
 
 void CharacterAppearanceEditor::cycleLayer(CharacterLayer layer, int direction) {
-    const std::uint8_t total = source_->count(layer);
+    const std::uint8_t total = source_.count(layer);
     if (total == 0) {
         return;
     }
@@ -97,7 +105,7 @@ void CharacterAppearanceEditor::cycleLayer(CharacterLayer layer, int direction) 
 }
 
 void CharacterAppearanceEditor::setLayer(CharacterLayer layer, std::uint8_t index) {
-    const std::uint8_t total = source_->count(layer);
+    const std::uint8_t total = source_.count(layer);
     if (total == 0) {
         return;
     }
@@ -110,9 +118,7 @@ void CharacterAppearanceEditor::setLayer(CharacterLayer layer, std::uint8_t inde
 }
 
 void CharacterAppearanceEditor::applyAppearance() {
-    if (preview_ != nullptr) {
-        preview_->setAppearance(appearance_);
-    }
+    preview_->setAppearance(appearance_);
 
     for (int layer = 0; layer < static_cast<int>(CharacterLayer::Count); ++layer) {
         const auto current = static_cast<CharacterLayer>(layer);

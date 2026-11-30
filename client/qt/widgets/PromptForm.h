@@ -6,16 +6,15 @@
 
 class InputBox;
 class LobbyAssets;
-class QLabel;
 class TitleButton;
 
 // Pergamino + caja de texto + OK con validación no vacía y señal de envío.
+// La QSS lo estila por #promptLabel y #promptInput.
 class PromptForm: public QWidget {
     Q_OBJECT
 
 public:
-    PromptForm(const LobbyAssets& assets, const QString& prompt, const QString& promptObjectName,
-               const QString& inputObjectName, QWidget* parent = nullptr);
+    PromptForm(const LobbyAssets& assets, const QString& prompt, QWidget* parent = nullptr);
 
     void focusInput();
 

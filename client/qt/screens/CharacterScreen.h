@@ -38,20 +38,19 @@ class CharacterScreen: public Screen {
 
 public:
     CharacterScreen(const LobbyAssets& assets, SessionService* session,
-                    const CharacterLayerSource* source, QWidget* parent = nullptr);
+                    const CharacterLayerSource& source, QWidget* parent = nullptr);
 
     // El shell llama antes de navegar: el selector muestra los mundos a la
     // derecha, el primero queda elegido y se limpia el borrador.
     void startNewGame(const std::vector<WorldSummary>& worlds);
 
-    // El shell llama antes de navegar: la partida y el mundo ya los definió
-    // el anfitrión; solo queda customizar el personaje. Volver lleva a la
-    // pantalla del código.
+    // El shell llama antes de navegar: la partida y el mundo ya los definió el
+    // anfitrión. Volver lleva a la pantalla del código.
     void startJoinGame(const std::string& inviteCode);
 
     void onEnter() override;
     void onExit() override;
-    std::optional<ScreenId> backTarget() const override;
+    ScreenId backTarget() const override;
 
 signals:
     void characterConfirmed(CharacterSelection selection);
@@ -66,23 +65,25 @@ private:
         QString submitText;
         QString loadingText;
         QString fallbackError;
-        bool showWorld = false;
+        bool choosesGameAndWorld = false;
+        // Pedido al servicio que dispara "Crear"/"Aceptar".
+        void (CharacterScreen::*send)() = nullptr;
     };
 
     const LobbyAssets& assets_;
     SessionService* session_;
 
-    CharacterAppearanceEditor* editor_;
+    CharacterAppearanceEditor* editor_ = nullptr;
 
-    QFrame* content_;
-    QLabel* worldLabel_;
-    QLabel* worldPlayersLabel_;
-    WorldSelectorWidget* worldSelector_;
-    QLineEdit* characterName_;
-    QLineEdit* gameName_;
-    TitleButton* create_;
-    TitleButton* backButton_;
-    QLabel* status_;
+    QFrame* content_ = nullptr;
+    QLabel* worldLabel_ = nullptr;
+    QLabel* worldPlayersLabel_ = nullptr;
+    WorldSelectorWidget* worldSelector_ = nullptr;
+    QLineEdit* characterName_ = nullptr;
+    QLineEdit* gameName_ = nullptr;
+    TitleButton* create_ = nullptr;
+    TitleButton* backButton_ = nullptr;
+    QLabel* status_ = nullptr;
     AsyncStateView states_;
     ServiceErrorMessages errorMessages_;
     std::map<Mode, ModeSpec> modeSpecs_;
@@ -102,6 +103,8 @@ private:
                             const QString& objectName, int maxLength);
     void updateValidation();
     void submit();
+    void sendCreate();
+    void sendJoin();
     void onCreated();
     void onJoined(const std::string& gameName, const std::string& worldName);
     void onSessionFailed(ServiceError error);

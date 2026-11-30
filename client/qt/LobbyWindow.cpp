@@ -2,7 +2,6 @@
 
 #include <QApplication>
 #include <QMessageBox>
-#include <QShortcut>
 #include <QStackedWidget>
 #include <QVBoxLayout>
 #include <string>
@@ -20,8 +19,8 @@
 #include "qt/services/NetworkSessionService.h"
 #include "qt/services/NetworkWorldService.h"
 #include "qt/services/fakes/FakeSaveService.h"
-#include "qt/theme/LobbyConstants.h"
 #include "qt_theme/GameCursor.h"
+#include "qt_theme/TitleSpriteRects.h"
 
 LobbyWindow::LobbyWindow(const core::WindowConfig& config,
                          const world::CharacterCatalog& characters,
@@ -33,18 +32,9 @@ LobbyWindow::LobbyWindow(const core::WindowConfig& config,
                       {ScreenId::MainMenu, core::MusicTrack::MenuTheme},
                       {ScreenId::SaveList, core::MusicTrack::MenuTheme},
                       {ScreenId::JoinCode, core::MusicTrack::MenuTheme},
-                      {ScreenId::Character, core::MusicTrack::CharacterSelect}}),
-        assets_(),
-        stack_(nullptr),
-        screens_(),
-        current_(nullptr),
-        character_(nullptr),
-        worldService_(nullptr),
-        worldRequestPending_(false),
-        sessions_(nullptr),
-        selection_(std::nullopt) {
+                      {ScreenId::Character, core::MusicTrack::CharacterSelect}}) {
     setWindowTitle(QString::fromStdString(config.title()));
-    setFixedSize(LobbyConstants::kWindowWidth, LobbyConstants::kWindowHeight);
+    setFixedSize(TITLE_SCREEN_W, TITLE_SCREEN_H);
     setCursor(GameCursor().cursor());
 
     stack_ = new QStackedWidget(this);
@@ -62,31 +52,10 @@ LobbyWindow::LobbyWindow(const core::WindowConfig& config,
     connect(menu, &MainMenuScreen::newGameRequested, this, &LobbyWindow::onNewGameRequested);
 
     worldService_ = new NetworkWorldService(this);
-    connect(worldService_, &NetworkWorldService::worldsReady, this,
-            [this](std::vector<WorldSummary> worlds) {
-                if (!worldRequestPending_) {
-                    return;
-                }
-                worldRequestPending_ = false;
-                if (worlds.empty()) {
-                    QMessageBox::information(this, "Mundos no disponibles",
-                                             "El servidor no ofrece mundos válidos.");
-                    return;
-                }
-                character_->startNewGame(worlds);
-                navigateTo(ScreenId::Character);
-            });
-    connect(worldService_, &NetworkWorldService::worldsFailed, this, [this](ServiceError) {
-        if (!worldRequestPending_) {
-            return;
-        }
-        worldRequestPending_ = false;
-        QMessageBox::warning(this, "Error de conexión",
-                             "No se pudo obtener la lista de mundos del servidor.");
-    });
+    connect(worldService_, &NetworkWorldService::worldsReady, this, &LobbyWindow::onWorldsReady);
+    connect(worldService_, &NetworkWorldService::worldsFailed, this, &LobbyWindow::onWorldsFailed);
 
     sessions_ = new NetworkSessionService(this);
-    auto* sessionService = sessions_;
     auto* composer = new CharacterSpriteComposer(characters, palettes, this);
 
     auto* joins = new JoinCodeScreen(assets_, stack_);
@@ -94,11 +63,11 @@ LobbyWindow::LobbyWindow(const core::WindowConfig& config,
     connect(joins, &JoinCodeScreen::joinAccepted, this, &LobbyWindow::onJoinAccepted);
 
     auto* saveService = new FakeSaveService(std::nullopt, this);
-    auto* saves = new SaveListScreen(assets_, saveService, sessionService, composer, stack_);
+    auto* saves = new SaveListScreen(assets_, saveService, sessions_, *composer, stack_);
     registerScreen(ScreenId::SaveList, saves);
     connect(saves, &SaveListScreen::saveLoaded, this, &LobbyWindow::onSaveLoaded);
 
-    character_ = new CharacterScreen(assets_, sessionService, composer, stack_);
+    character_ = new CharacterScreen(assets_, sessions_, *composer, stack_);
     registerScreen(ScreenId::Character, character_);
     connect(character_, &CharacterScreen::characterConfirmed, this,
             &LobbyWindow::onCharacterConfirmed);
@@ -107,9 +76,6 @@ LobbyWindow::LobbyWindow(const core::WindowConfig& config,
     stack_->setCurrentWidget(username);
     username->onEnter();
     playMusicFor(ScreenId::Username);
-
-    auto* back = new QShortcut(QKeySequence(Qt::Key_Escape), this);
-    connect(back, &QShortcut::activated, this, &LobbyWindow::goBack);
 }
 
 std::optional<core::SessionConfig> LobbyWindow::result() { return std::move(selection_); }
@@ -128,12 +94,12 @@ void LobbyWindow::registerScreen(ScreenId id, Screen* screen) {
     screens_[id] = screen;
     stack_->addWidget(screen);
     connect(screen, &Screen::requestNavigate, this, &LobbyWindow::navigateTo);
+    connect(screen, &Screen::backRequested, this, &LobbyWindow::goBack);
 }
 
 void LobbyWindow::navigateTo(ScreenId id) {
     auto it = screens_.find(id);
     if (it == screens_.end() || it->second == current_) {
-        // Destino todavía no implementado: no hay a dónde ir.
         return;
     }
 
@@ -146,13 +112,10 @@ void LobbyWindow::navigateTo(ScreenId id) {
 }
 
 void LobbyWindow::goBack() {
-    const std::optional<ScreenId> target = current_->backTarget();
-    if (!target.has_value()) {
-        return;
-    }
     sessions_->discardConnection();
+    worldService_->cancel();
     worldRequestPending_ = false;
-    navigateTo(*target);
+    navigateTo(current_->backTarget());
 }
 
 void LobbyWindow::onUsernameConfirmed(std::string username) {
@@ -175,6 +138,29 @@ void LobbyWindow::onNewGameRequested() {
     worldService_->requestWorlds();
 }
 
+void LobbyWindow::onWorldsReady(std::vector<WorldSummary> worlds) {
+    if (!worldRequestPending_) {
+        return;
+    }
+    worldRequestPending_ = false;
+    if (worlds.empty()) {
+        QMessageBox::information(this, "Mundos no disponibles",
+                                 "El servidor no ofrece mundos válidos.");
+        return;
+    }
+    character_->startNewGame(worlds);
+    navigateTo(ScreenId::Character);
+}
+
+void LobbyWindow::onWorldsFailed(ServiceError) {
+    if (!worldRequestPending_) {
+        return;
+    }
+    worldRequestPending_ = false;
+    QMessageBox::warning(this, "Error de conexión",
+                         "No se pudo obtener la lista de mundos del servidor.");
+}
+
 void LobbyWindow::onCharacterConfirmed(CharacterSelection selection) {
     core::SessionConfig session;
     session.partida = selection.gameName;
@@ -185,8 +171,7 @@ void LobbyWindow::onCharacterConfirmed(CharacterSelection selection) {
 
 void LobbyWindow::onSaveLoaded(SaveSummary save) {
     // El jugador local al retomar es el primero de la partida guardada.
-    // TODO con protocolo: confirmar cómo se identifica al jugador que
-    // pide la carga.
+    // TODO con protocolo: confirmar cómo se identifica quién pide la carga.
     const std::string character = save.players.empty() ? std::string() : save.players.front().name;
     core::SessionConfig session;
     session.partida = save.gameName;

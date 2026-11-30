@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "qt/services/CharacterLayerSource.h"
+#include "qt/util/CharacterLayers.h"
 
 namespace world {
 class CharacterCatalog;
@@ -26,8 +27,7 @@ public:
 
     QSize canvasSize() const override;
     std::uint8_t count(CharacterLayer layer) const override;
-    QPixmap pixmap(CharacterLayer layer, std::uint8_t index) const override;
-    QColor tintColor(CharacterLayer layer, std::uint8_t index) const override;
+    QPixmap layerPixmap(CharacterLayer layer, const CharacterAppearance& appearance) const override;
 
 private:
     struct SleevePixel {
@@ -39,7 +39,12 @@ private:
 
     std::map<CharacterLayer, std::vector<QPixmap>> layers_;
     std::map<CharacterLayer, std::vector<QColor>> tintColors_;
+    // Capa dibujable -> capa de color que la tiñe.
+    std::map<CharacterLayer, CharacterLayer> tints_;
+    CharacterLayers fields_;
 
+    QColor tintColor(CharacterLayer layer, std::uint8_t index) const;
+    QPixmap tinted(const QPixmap& sprite, const QColor& color) const;
     void readPose(const world::CharacterCatalog& characters, BuildContext& context) const;
     void readSleeve(BuildContext& context) const;
     void build(const world::CharacterCatalog& characters, const world::CharacterPalettes& palettes);

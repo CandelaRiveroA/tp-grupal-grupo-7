@@ -3,8 +3,8 @@
 #include <QString>
 
 #include "qt/screens/Screen.h"
+#include "qt/theme/LobbyAssets.h"
 
-class LobbyAssets;
 class TitleButton;
 class UsernamePlate;
 
@@ -14,7 +14,6 @@ class MainMenuScreen: public Screen {
 public:
     explicit MainMenuScreen(const LobbyAssets& assets, QWidget* parent = nullptr);
 
-    // Toma el foco al mostrarse; las nubes las maneja la base.
     void onEnter() override;
 
 signals:
@@ -24,9 +23,10 @@ signals:
     void newGameRequested();
 
 private:
-    TitleButton* makeButton(int spriteIndex, const QString& accessibleText, const QString& name);
-    TitleButton* makeNavButton(int spriteIndex, const QString& accessibleText, const QString& name,
-                               ScreenId target);
+    TitleButton* makeButton(LobbyAssets::TitleSprite sprite, const QString& accessibleText,
+                            const QString& name);
+    TitleButton* makeNavButton(LobbyAssets::TitleSprite sprite, const QString& accessibleText,
+                               const QString& name, ScreenId target);
 
     const LobbyAssets& assets_;
     UsernamePlate* plate_;

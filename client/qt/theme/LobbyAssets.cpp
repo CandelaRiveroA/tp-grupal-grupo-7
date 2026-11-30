@@ -9,38 +9,33 @@
 #include <map>
 
 #include "qt/theme/CharacterRects.h"
-#include "qt/theme/JoinCodeRects.h"
+#include "qt/theme/PromptRects.h"
 #include "qt/theme/SaveListRects.h"
 #include "qt/theme/WorldSpriteRects.h"
 #include "qt_theme/NineSlice.h"
 
+static_assert(static_cast<int>(LobbyAssets::TitleSprite::Exit) < ATLAS_BUTTON_COUNT,
+              "TitleSprite tiene más botones que el atlas");
+
 LobbyAssets::LobbyAssets() {
     buildTitle();
-    const QPixmap inputBoxSource = loadPixmap(":/ui/join/input_box.png");
-    const QPixmap okSource = loadPixmap(":/ui/join/ok.png");
-    buildSharedAndForms(inputBoxSource, okSource);
+    buildPrompt();
+    buildCharacter();
+    buildSaveList();
     buildWorld();
 }
 
 const LobbyAssets::TitleAssets& LobbyAssets::title() const { return title_; }
 
-const QPixmap& LobbyAssets::titleButton(int index) const {
-    if (index < 0 || index >= ATLAS_BUTTON_COUNT) {
-        qWarning("LobbyAssets: indice de boton fuera de rango (%d).", index);
-        return nullPixmap_;
-    }
-    return title_.buttons[index];
+const QPixmap& LobbyAssets::titleButton(TitleSprite sprite) const {
+    return title_.buttons[static_cast<int>(sprite)];
 }
 
-const QPixmap& LobbyAssets::titleButtonHover(int index) const {
-    if (index < 0 || index >= ATLAS_BUTTON_COUNT) {
-        qWarning("LobbyAssets: indice de boton fuera de rango (%d).", index);
-        return nullPixmap_;
-    }
-    return title_.buttonsHover[index];
+const QPixmap& LobbyAssets::titleButtonHover(TitleSprite sprite) const {
+    return title_.buttonsHover[static_cast<int>(sprite)];
 }
 
-const LobbyAssets::JoinCodeAssets& LobbyAssets::joinCode() const { return joinCode_; }
+const LobbyAssets::PromptAssets& LobbyAssets::prompt() const { return prompt_; }
 
 const LobbyAssets::CharacterAssets& LobbyAssets::character() const { return character_; }
 
@@ -50,10 +45,8 @@ QPixmap LobbyAssets::worldPanelFrame(int width, int height) const {
     if (worldFrameBlock_.isNull()) {
         return QPixmap();
     }
-    return NineSlice(worldFrameBlock_,
-                     QMargins(WorldSpriteRects::kFrameSlice, WorldSpriteRects::kFrameSlice,
-                              WorldSpriteRects::kFrameSlice, WorldSpriteRects::kFrameSlice))
-            .build(width, height, WorldSpriteRects::kFrameScale);
+    return uniformNineSlice(worldFrameBlock_, WorldSpriteRects::kFrameSlice, width, height,
+                            WorldSpriteRects::kFrameScale);
 }
 
 const QPixmap& LobbyAssets::worldSelectedBorder() const { return worldSelectedBorder_; }
@@ -94,41 +87,25 @@ void LobbyAssets::buildTitle() {
             atlas.copy(ATLAS_BACK_X, ATLAS_BACK_Y_HOVER, ATLAS_BACK_W, ATLAS_BACK_H));
 }
 
-void LobbyAssets::buildSharedAndForms(const QPixmap& inputBoxSource, const QPixmap& okSource) {
-    const QPixmap scroll = loadPixmap(":/ui/join/scroll.png");
-    if (!scroll.isNull()) {
-        joinCode_.scrollBanner = assembleScroll(scroll);
-    }
-    if (!inputBoxSource.isNull()) {
-        joinCode_.inputBox =
-                NineSlice(inputBoxSource,
-                          QMargins(JoinCodeRects::kInputSlice, JoinCodeRects::kInputSlice,
-                                   JoinCodeRects::kInputSlice, JoinCodeRects::kInputSlice))
-                        .build(JoinCodeRects::kInputLogicalW, JoinCodeRects::kInputLogicalH,
-                               JoinCodeRects::kInputScale);
-        character_.windowBox =
-                NineSlice(inputBoxSource,
-                          QMargins(CharacterRects::kWindowSlice, CharacterRects::kWindowSlice,
-                                   CharacterRects::kWindowSlice, CharacterRects::kWindowSlice))
-                        .build(CharacterRects::kWindowLogicalW, CharacterRects::kWindowLogicalH,
-                               CharacterRects::kWindowScale);
-        saveList_.windowBox =
-                NineSlice(inputBoxSource,
-                          QMargins(SaveListRects::kWindowSlice, SaveListRects::kWindowSlice,
-                                   SaveListRects::kWindowSlice, SaveListRects::kWindowSlice))
-                        .build(SaveListRects::kWindowLogicalW, SaveListRects::kWindowLogicalH,
-                               SaveListRects::kWindowScale);
-    }
-    if (!okSource.isNull()) {
-        joinCode_.okButton =
-                scaledNearest(okSource, JoinCodeRects::kOkSize, JoinCodeRects::kOkSize);
-        joinCode_.okButtonHover = brightenPercent(joinCode_.okButton, JoinCodeRects::kHoverBright);
+// Las rutas se cargan en cada build*: QPixmap cachea los recursos del qrc.
+void LobbyAssets::buildPrompt() {
+    prompt_.scrollBanner = assembleScroll(loadPixmap(":/ui/join/scroll.png"));
+    prompt_.inputBox = uniformNineSlice(loadPixmap(":/ui/join/input_box.png"),
+                                        PromptRects::kInputSlice, PromptRects::kInputLogicalW,
+                                        PromptRects::kInputLogicalH, PromptRects::kInputScale);
+    prompt_.okButton = scaledNearest(loadPixmap(":/ui/join/ok.png"), PromptRects::kOkSize,
+                                     PromptRects::kOkSize);
+    prompt_.okButtonHover = brightenPercent(prompt_.okButton, PromptRects::kHoverBright);
+}
 
-        character_.okButton =
-                scaledNearest(okSource, CharacterRects::kOkSize, CharacterRects::kOkSize);
-        character_.okButtonHover =
-                brightenPercent(character_.okButton, CharacterRects::kHoverBright);
-    }
+void LobbyAssets::buildCharacter() {
+    character_.windowBox =
+            uniformNineSlice(loadPixmap(":/ui/join/input_box.png"), CharacterRects::kWindowSlice,
+                             CharacterRects::kWindowLogicalW, CharacterRects::kWindowLogicalH,
+                             CharacterRects::kWindowScale);
+    character_.okButton = scaledNearest(loadPixmap(":/ui/join/ok.png"), CharacterRects::kOkSize,
+                                        CharacterRects::kOkSize);
+    character_.okButtonHover = brightenPercent(character_.okButton, CharacterRects::kHoverBright);
 
     // La hoja trae dos fondos lado a lado (diurno | nocturno); se usa el diurno.
     character_.portraitBackground =
@@ -142,12 +119,16 @@ void LobbyAssets::buildSharedAndForms(const QPixmap& inputBoxSource, const QPixm
     character_.rightArrowHover =
             brightenPercent(character_.rightArrow, CharacterRects::kHoverBright);
     character_.inputBox = characterInputBoxFrom(loadPixmap(":/ui/character/text_box.png"));
+}
 
-    saveList_.rowBox = NineSlice(loadPixmap(":/ui/character/recessed_box.png"),
-                                 QMargins(SaveListRects::kRowSlice, SaveListRects::kRowSlice,
-                                          SaveListRects::kRowSlice, SaveListRects::kRowSlice))
-                               .build(SaveListRects::kRowLogicalW, SaveListRects::kRowLogicalH,
-                                      SaveListRects::kRowScale);
+void LobbyAssets::buildSaveList() {
+    saveList_.windowBox =
+            uniformNineSlice(loadPixmap(":/ui/join/input_box.png"), SaveListRects::kWindowSlice,
+                             SaveListRects::kWindowLogicalW, SaveListRects::kWindowLogicalH,
+                             SaveListRects::kWindowScale);
+    saveList_.rowBox = uniformNineSlice(loadPixmap(":/ui/character/recessed_box.png"),
+                                        SaveListRects::kRowSlice, SaveListRects::kRowLogicalW,
+                                        SaveListRects::kRowLogicalH, SaveListRects::kRowScale);
     saveList_.rowBoxHover = tintSaveRowHover(saveList_.rowBox);
     saveList_.upArrow = scaledNearest(loadPixmap(":/ui/save/arrow_up.png"),
                                       SaveListRects::kScrollArrowW, SaveListRects::kScrollArrowH);
@@ -174,14 +155,12 @@ void LobbyAssets::buildWorld() {
                 QRect(WorldSpriteRects::kFrameNormalSourceX, WorldSpriteRects::kFrameNormalSourceY,
                       WorldSpriteRects::kFrameVisibleSize, WorldSpriteRects::kFrameVisibleSize));
         worldSelectedBorder_ =
-                NineSlice(menuTiles.copy(QRect(WorldSpriteRects::kFrameSelectedSourceX,
-                                               WorldSpriteRects::kFrameSelectedSourceY,
-                                               WorldSpriteRects::kFrameSourceSize,
-                                               WorldSpriteRects::kFrameSourceSize)),
-                          QMargins(WorldSpriteRects::kFrameSlice, WorldSpriteRects::kFrameSlice,
-                                   WorldSpriteRects::kFrameSlice, WorldSpriteRects::kFrameSlice))
-                        .build(WorldSpriteRects::kIconWidth, WorldSpriteRects::kIconHeight,
-                               WorldSpriteRects::kFrameScale);
+                uniformNineSlice(menuTiles.copy(QRect(WorldSpriteRects::kFrameSelectedSourceX,
+                                                      WorldSpriteRects::kFrameSelectedSourceY,
+                                                      WorldSpriteRects::kFrameSourceSize,
+                                                      WorldSpriteRects::kFrameSourceSize)),
+                                 WorldSpriteRects::kFrameSlice, WorldSpriteRects::kIconWidth,
+                                 WorldSpriteRects::kIconHeight, WorldSpriteRects::kFrameScale);
     }
 
     for (int index = 0; index < WorldSpriteRects::kIconCount; ++index) {
@@ -192,7 +171,7 @@ void LobbyAssets::buildWorld() {
                 scaledNearest(cell, WorldSpriteRects::kIconWidth, WorldSpriteRects::kIconHeight);
         const auto id = static_cast<std::uint32_t>(WorldSpriteRects::kFirstWorldId + index);
         worldIcons_.emplace(id, icon);
-        worldHoverIcons_.emplace(id, brightenPercent(icon, WorldSpriteRects::kHoverBrightPercent));
+        worldHoverIcons_.emplace(id, brightenPercent(icon, WorldSpriteRects::kHoverBright));
     }
 }
 
@@ -230,21 +209,21 @@ QPixmap LobbyAssets::brightenPercent(const QPixmap& sprite, int percent) {
 // Tres piezas: los rollos de los extremos se copian intactos y solo la
 // columna central de 1 px se estira, para no deformar los bordes del cartel.
 QPixmap LobbyAssets::assembleScroll(const QPixmap& scroll) {
-    const int leftW = JoinCodeRects::kScrollPieceW;
-    const int rightW = JoinCodeRects::kScrollPieceW;
-    const int midW = JoinCodeRects::kScrollLogicalW - leftW - rightW;
+    const int leftW = PromptRects::kScrollPieceW;
+    const int rightW = PromptRects::kScrollPieceW;
+    const int midW = PromptRects::kScrollLogicalW - leftW - rightW;
 
-    QPixmap banner(JoinCodeRects::kScrollLogicalW, JoinCodeRects::kScrollPieceH);
+    QPixmap banner(PromptRects::kScrollLogicalW, PromptRects::kScrollPieceH);
     banner.fill(Qt::transparent);
     QPainter painter(&banner);
-    painter.drawPixmap(0, 0, scroll.copy(0, 0, leftW, JoinCodeRects::kScrollPieceH));
-    painter.drawPixmap(leftW, 0,
-                       scaledNearest(scroll.copy(JoinCodeRects::kScrollMidX, 0, 1,
-                                                 JoinCodeRects::kScrollPieceH),
-                                     midW, JoinCodeRects::kScrollPieceH));
+    painter.drawPixmap(0, 0, scroll.copy(0, 0, leftW, PromptRects::kScrollPieceH));
+    painter.drawPixmap(
+            leftW, 0,
+            scaledNearest(scroll.copy(PromptRects::kScrollMidX, 0, 1, PromptRects::kScrollPieceH),
+                          midW, PromptRects::kScrollPieceH));
     painter.drawPixmap(
             leftW + midW, 0,
-            scroll.copy(JoinCodeRects::kScrollRightX, 0, rightW, JoinCodeRects::kScrollPieceH));
+            scroll.copy(PromptRects::kScrollRightX, 0, rightW, PromptRects::kScrollPieceH));
     painter.end();
 
     return scaledTimesTwo(banner);
@@ -272,14 +251,13 @@ QPixmap LobbyAssets::tintSaveRowHover(const QPixmap& row) {
             const int r = qRed(pixel);
             const int g = qGreen(pixel);
             const int b = qBlue(pixel);
-            const int average = (r + g + b) / SaveListRects::kRgbChannels;
+            const int average = (r + g + b) / 3;
             if (average < SaveListRects::kHoverKeepMax) {
                 continue;
             }
-            line[x] =
-                    qRgba(r * SaveListRects::kHoverTintR / SaveListRects::kPercent,
-                          g * SaveListRects::kHoverTintG / SaveListRects::kPercent,
-                          b * SaveListRects::kHoverTintB / SaveListRects::kPercent, qAlpha(pixel));
+            line[x] = qRgba(r * SaveListRects::kHoverTintR / 100,
+                            g * SaveListRects::kHoverTintG / 100,
+                            b * SaveListRects::kHoverTintB / 100, qAlpha(pixel));
         }
     }
     return QPixmap::fromImage(image);
@@ -292,4 +270,9 @@ const QPixmap& LobbyAssets::worldIconFrom(const std::map<std::uint32_t, QPixmap>
         return icon->second;
     }
     return icons.at(WorldSpriteRects::kDefaultWorldId);
+}
+
+QPixmap LobbyAssets::uniformNineSlice(const QPixmap& source, int slice, int width, int height,
+                                      int scale) {
+    return NineSlice(source, QMargins(slice, slice, slice, slice)).build(width, height, scale);
 }

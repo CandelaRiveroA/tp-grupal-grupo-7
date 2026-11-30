@@ -11,40 +11,28 @@
 #include <algorithm>
 #include <utility>
 
-#include "qt/screens/Screen.h"
 #include "qt/services/SaveService.h"
 #include "qt/services/SessionService.h"
 #include "qt/theme/LobbyAssets.h"
+#include "qt/theme/LobbyConstants.h"
 #include "qt/theme/SaveListRects.h"
 #include "qt/widgets/SaveRowButton.h"
 #include "qt_theme/TitleButton.h"
 
 SaveListScreen::SaveListScreen(const LobbyAssets& assets, SaveService* saves,
-                               SessionService* sessions, const CharacterLayerSource* source,
+                               SessionService* sessions, const CharacterLayerSource& source,
                                QWidget* parent):
         Screen(parent),
         assets_(assets),
         saveService_(saves),
         sessionService_(sessions),
-        source_(source),
-        scroll_(nullptr),
-        rowsHost_(nullptr),
-        rowsLayout_(nullptr),
-        group_(nullptr),
-        status_(nullptr),
-        retry_(nullptr),
-        window_(nullptr),
-        scrollUp_(nullptr),
-        scrollDown_(nullptr),
-        backButton_(nullptr),
-        states_(),
-        errorMessages_(),
-        selectedSave_(std::nullopt) {
+        source_(source) {
     setObjectName("saveList");
 
     auto* layout = new QVBoxLayout(this);
-    layout->setContentsMargins(SaveListRects::kRootMarginLeft, SaveListRects::kRootMarginTop,
-                               SaveListRects::kRootMarginRight, SaveListRects::kRootMarginBottom);
+    layout->setContentsMargins(LobbyConstants::kScreenMarginLeft, LobbyConstants::kScreenMarginTop,
+                               LobbyConstants::kScreenMarginRight,
+                               LobbyConstants::kScreenMarginBottom);
     layout->setSpacing(0);
 
     layout->addStretch(SaveListRects::kStretchTop);
@@ -86,12 +74,7 @@ SaveListScreen::SaveListScreen(const LobbyAssets& assets, SaveService* saves,
     group_ = new QButtonGroup(this);
     connect(group_, &QButtonGroup::idClicked, this, &SaveListScreen::onRowClicked);
 
-    status_ = new QLabel(window_);
-    status_->setObjectName("screenStatus");
-    status_->setAlignment(Qt::AlignCenter);
-    status_->setWordWrap(true);
-    status_->setVisible(false);
-    windowLayout->addWidget(status_);
+    status_ = addStatusLabel(windowLayout);
 
     retry_ = new QPushButton("Reintentar", window_);
     retry_->setObjectName("retryButton");
@@ -110,8 +93,8 @@ SaveListScreen::SaveListScreen(const LobbyAssets& assets, SaveService* saves,
                                   "Bajar", this);
     scrollDown_->setObjectName("scrollDownButton");
     scrollDown_->setFixedSize(SaveListRects::kScrollArrowW, SaveListRects::kScrollArrowH);
-    connect(scrollUp_, &QAbstractButton::clicked, this, &SaveListScreen::scrollUp);
-    connect(scrollDown_, &QAbstractButton::clicked, this, &SaveListScreen::scrollDown);
+    connect(scrollUp_, &QAbstractButton::clicked, this, [this]() { scrollBy(-1); });
+    connect(scrollDown_, &QAbstractButton::clicked, this, [this]() { scrollBy(1); });
 
     arrows->addSpacing(SaveListRects::kScrollArrowGapTop);
     arrows->addWidget(scrollUp_);
@@ -156,29 +139,31 @@ void SaveListScreen::onEnter() {
 
 void SaveListScreen::onExit() {
     saveService_->cancelPending();
-    loading_ = false;
-    selecting_ = false;
-    deleting_ = false;
+    pending_ = Pending::None;
     selectedSave_.reset();
     Screen::onExit();
     updateNavigation();
 }
 
 void SaveListScreen::requestSaves() {
-    if (loading_ || deleting_) {
+    if (pending_ != Pending::None) {
         return;
     }
-    loading_ = true;
+    pending_ = Pending::Loading;
     showState(ScreenState::Loading, "Buscando partidas...");
     saveService_->requestSaves(username());
 }
 
 void SaveListScreen::showSaves(std::vector<SaveSummary> saves) {
-    if (!loading_) {
+    if (pending_ != Pending::Loading) {
         return;
     }
-    loading_ = false;
+    pending_ = Pending::None;
     saves_ = std::move(saves);
+    renderRows();
+}
+
+void SaveListScreen::renderRows() {
     selectedSave_.reset();
     clearRows();
 
@@ -195,10 +180,10 @@ void SaveListScreen::showSaves(std::vector<SaveSummary> saves) {
 }
 
 void SaveListScreen::showError(ServiceError error) {
-    if (!loading_) {
+    if (pending_ != Pending::Loading) {
         return;
     }
-    loading_ = false;
+    pending_ = Pending::None;
     showState(ScreenState::Error,
               errorMessages_.textFor(error, "No se pudieron abrir las partidas."));
 }
@@ -212,25 +197,20 @@ void SaveListScreen::showState(ScreenState state, const QString& message) {
 }
 
 void SaveListScreen::updateNavigation() {
-    const bool busy = loading_ || selecting_ || deleting_;
+    const bool busy = pending_ != Pending::None;
     const bool scrollable = static_cast<int>(saves_.size()) > SaveListRects::kVisibleRows;
     QScrollBar* bar = scroll_->verticalScrollBar();
 
-    // Se pinta en gris un QLabel con pixmap disabled y apaga el panel.
+    // Ocupado: las filas se ven deshabilitadas y no se puede navegar.
     scroll_->setEnabled(!busy);
     backButton_->setEnabled(!busy);
     scrollUp_->setEnabled(!busy && scrollable && bar->value() > bar->minimum());
     scrollDown_->setEnabled(!busy && scrollable && bar->value() < bar->maximum());
 }
 
-void SaveListScreen::scrollUp() {
+void SaveListScreen::scrollBy(int rows) {
     QScrollBar* bar = scroll_->verticalScrollBar();
-    bar->setValue(bar->value() - SaveListRects::kRowH);
-}
-
-void SaveListScreen::scrollDown() {
-    QScrollBar* bar = scroll_->verticalScrollBar();
-    bar->setValue(bar->value() + SaveListRects::kRowH);
+    bar->setValue(bar->value() + rows * SaveListRects::kRowH);
 }
 
 void SaveListScreen::clearRows() {
@@ -249,36 +229,34 @@ QWidget* SaveListScreen::makeRow(const SaveSummary& save, int index) {
 }
 
 void SaveListScreen::onRowClicked(int index) {
-    if (selecting_ || deleting_ || index < 0 || index >= static_cast<int>(saves_.size())) {
+    if (pending_ != Pending::None || index < 0 || index >= static_cast<int>(saves_.size())) {
         return;
     }
     selectedSave_ = index;
-    selecting_ = true;
+    pending_ = Pending::Selecting;
     showState(ScreenState::Loading, "Cargando partida...");
-    sessionService_->loadGame(saves_[*selectedSave_].id);
+    sessionService_->loadGame(saves_[index].id);
 }
 
 void SaveListScreen::onGameLoaded() {
-    if (!selecting_ || !selectedSave_.has_value() || *selectedSave_ < 0 ||
-        *selectedSave_ >= static_cast<int>(saves_.size())) {
+    if (pending_ != Pending::Selecting) {
         return;
     }
-    selecting_ = false;
+    pending_ = Pending::None;
     emit saveLoaded(saves_[*selectedSave_]);
 }
 
 void SaveListScreen::onSessionFailed(ServiceError error) {
-    if (!selecting_) {
+    if (pending_ != Pending::Selecting) {
         return;
     }
+    pending_ = Pending::None;
     selectedSave_.reset();
-    selecting_ = false;
-    showState(ScreenState::Error,
-              errorMessages_.textFor(error, "No se pudieron abrir las partidas."));
+    showState(ScreenState::Error, errorMessages_.textFor(error, "No se pudo cargar la partida."));
 }
 
 void SaveListScreen::onDeleteClicked(std::uint32_t saveId) {
-    if (loading_ || selecting_ || deleting_) {
+    if (pending_ != Pending::None) {
         return;
     }
     const auto it = std::find_if(saves_.begin(), saves_.end(),
@@ -286,26 +264,24 @@ void SaveListScreen::onDeleteClicked(std::uint32_t saveId) {
     if (it == saves_.end()) {
         return;
     }
-    deleting_ = true;
+    pending_ = Pending::Deleting;
     showState(ScreenState::Loading, "Eliminando partida...");
     saveService_->deleteSave(saveId);
 }
 
 void SaveListScreen::onSaveDeleted(std::uint32_t saveId) {
-    if (!deleting_) {
-        return;  // respuesta tardia tras onExit()
+    if (pending_ != Pending::Deleting) {
+        return;  // respuesta tardía tras onExit()
     }
-    deleting_ = false;
+    pending_ = Pending::None;
     std::erase_if(saves_, [saveId](const SaveSummary& save) { return save.id == saveId; });
-    loading_ = true;
-    showSaves(std::move(saves_));
+    renderRows();
 }
 
 void SaveListScreen::onDeleteFailed(ServiceError error) {
-    if (!deleting_) {
+    if (pending_ != Pending::Deleting) {
         return;
     }
-    deleting_ = false;
-    showState(ScreenState::Error,
-              errorMessages_.textFor(error, "No se pudieron abrir las partidas."));
+    pending_ = Pending::None;
+    showState(ScreenState::Error, errorMessages_.textFor(error, "No se pudo eliminar la partida."));
 }

@@ -22,15 +22,14 @@ class QVBoxLayout;
 class SessionService;
 class TitleButton;
 
-// Pantalla "Reanudar partida". Pide la lista al SaveService en onEnter() y,
-// cuando el usuario elige una, carga con el SessionService; el shell arma el
-// SessionConfig y cierra.
+// Pantalla "Reanudar partida": lista las partidas (SaveService) y al elegir una la
+// carga con SessionService; el shell arma el SessionConfig y cierra.
 class SaveListScreen: public Screen {
     Q_OBJECT
 
 public:
     SaveListScreen(const LobbyAssets& assets, SaveService* saves, SessionService* sessions,
-                   const CharacterLayerSource* source, QWidget* parent = nullptr);
+                   const CharacterLayerSource& source, QWidget* parent = nullptr);
 
     void onEnter() override;
     void onExit() override;
@@ -40,38 +39,40 @@ signals:
     void saveLoaded(SaveSummary save);
 
 private:
+    // Pedido en vuelo; mientras haya uno, la lista no acepta otro.
+    enum class Pending { None, Loading, Selecting, Deleting };
+
     const LobbyAssets& assets_;
     SaveService* saveService_;
     SessionService* sessionService_;
-    const CharacterLayerSource* source_;
+    const CharacterLayerSource& source_;
 
-    QScrollArea* scroll_;
-    QWidget* rowsHost_;
-    QVBoxLayout* rowsLayout_;
-    QButtonGroup* group_;
-    QLabel* status_;
-    QPushButton* retry_;
-    QLabel* window_;
-    TitleButton* scrollUp_;
-    TitleButton* scrollDown_;
-    TitleButton* backButton_;
+    QScrollArea* scroll_ = nullptr;
+    QWidget* rowsHost_ = nullptr;
+    QVBoxLayout* rowsLayout_ = nullptr;
+    QButtonGroup* group_ = nullptr;
+    QLabel* status_ = nullptr;
+    QPushButton* retry_ = nullptr;
+    QLabel* window_ = nullptr;
+    TitleButton* scrollUp_ = nullptr;
+    TitleButton* scrollDown_ = nullptr;
+    TitleButton* backButton_ = nullptr;
 
     AsyncStateView states_;
     ServiceErrorMessages errorMessages_;
 
     std::vector<SaveSummary> saves_;
+    // Fila que se está cargando (solo con Pending::Selecting).
     std::optional<int> selectedSave_;
-    bool loading_ = false;
-    bool selecting_ = false;
-    bool deleting_ = false;
+    Pending pending_ = Pending::None;
 
     void requestSaves();
     void showSaves(std::vector<SaveSummary> saves);
+    void renderRows();
     void showError(ServiceError error);
     void showState(ScreenState state, const QString& message);
     void updateNavigation();
-    void scrollUp();
-    void scrollDown();
+    void scrollBy(int rows);
     void clearRows();
     QWidget* makeRow(const SaveSummary& save, int index);
     void onRowClicked(int index);

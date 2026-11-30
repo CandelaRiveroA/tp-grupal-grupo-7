@@ -1,6 +1,5 @@
 #pragma once
 
-#include <optional>
 #include <string>
 
 #include "qt/screens/Screen.h"
@@ -15,7 +14,6 @@ public:
     explicit UsernameScreen(const LobbyAssets& assets, QWidget* parent = nullptr);
 
     void onEnter() override;
-    std::optional<ScreenId> backTarget() const override;
 
 signals:
     void usernameConfirmed(std::string username);

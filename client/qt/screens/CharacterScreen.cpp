@@ -13,10 +13,10 @@
 #include <vector>
 
 #include "common/model/draft/GameSelection.h"
-#include "qt/services/CharacterLayerSource.h"
 #include "qt/services/SessionService.h"
 #include "qt/theme/CharacterRects.h"
 #include "qt/theme/LobbyAssets.h"
+#include "qt/theme/LobbyConstants.h"
 #include "qt/theme/WorldSpriteRects.h"
 #include "qt/widgets/CharacterAppearanceEditor.h"
 #include "qt/widgets/InputBox.h"
@@ -24,23 +24,8 @@
 #include "qt_theme/TitleButton.h"
 
 CharacterScreen::CharacterScreen(const LobbyAssets& assets, SessionService* session,
-                                 const CharacterLayerSource* source, QWidget* parent):
-        Screen(parent),
-        assets_(assets),
-        session_(session),
-        editor_(nullptr),
-        content_(nullptr),
-        worldLabel_(nullptr),
-        worldPlayersLabel_(nullptr),
-        worldSelector_(nullptr),
-        characterName_(nullptr),
-        gameName_(nullptr),
-        create_(nullptr),
-        backButton_(nullptr),
-        status_(nullptr),
-        states_(),
-        errorMessages_(),
-        modeSpecs_() {
+                                 const CharacterLayerSource& source, QWidget* parent):
+        Screen(parent), assets_(assets), session_(session) {
     buildModeSpecs();
     editor_ = new CharacterAppearanceEditor(source, assets_, this);
     connect(editor_, &CharacterAppearanceEditor::appearanceChanged, this,
@@ -62,10 +47,8 @@ void CharacterScreen::startNewGame(const std::vector<WorldSummary>& worlds) {
     resetDraft();
 }
 
+// Solo llega en nueva partida: al unirse el selector está oculto.
 void CharacterScreen::onWorldSelected(WorldSummary world) {
-    if (!modeSpecs_.at(mode_).showWorld) {
-        return;
-    }
     world_ = world;
     updateWorldInfo();
     updateValidation();
@@ -88,13 +71,16 @@ void CharacterScreen::onExit() {
     submitting_ = false;
 }
 
-std::optional<ScreenId> CharacterScreen::backTarget() const {
-    return modeSpecs_.at(mode_).backTarget;
-}
+ScreenId CharacterScreen::backTarget() const { return modeSpecs_.at(mode_).backTarget; }
 
 void CharacterScreen::buildModeSpecs() {
     modeSpecs_[Mode::NewGame] = ModeSpec{
-            ScreenId::MainMenu, "Crear", "Creando partida...", "No se pudo crear la partida.", true,
+            ScreenId::MainMenu,
+            "Crear",
+            "Creando partida...",
+            "No se pudo crear la partida.",
+            true,
+            &CharacterScreen::sendCreate,
     };
     modeSpecs_[Mode::JoinGame] = ModeSpec{
             ScreenId::JoinCode,
@@ -102,6 +88,7 @@ void CharacterScreen::buildModeSpecs() {
             "Uniéndose a la partida...",
             "No se pudo unir a la partida.",
             false,
+            &CharacterScreen::sendJoin,
     };
 }
 
@@ -109,11 +96,12 @@ void CharacterScreen::buildUi() {
     setObjectName("character");
 
     auto* root = new QVBoxLayout(this);
-    root->setContentsMargins(48, 24, 28, 12);
-    root->setSpacing(8);
+    root->setContentsMargins(LobbyConstants::kScreenMarginLeft, LobbyConstants::kScreenMarginTop,
+                             LobbyConstants::kScreenMarginRight,
+                             LobbyConstants::kScreenMarginBottom);
+    root->setSpacing(CharacterRects::kRootSpacing);
 
     // Ventana con toda la configuración, centrada sobre la pantalla.
-    // El panel de madera es un QLabel con el pixmap
     auto* frame = new QLabel(this);
     frame->setPixmap(assets_.character().windowBox);
     frame->setFixedSize(CharacterRects::kWindowW, CharacterRects::kWindowH);
@@ -121,12 +109,12 @@ void CharacterScreen::buildUi() {
     content_ = frame;
     auto* window = new QVBoxLayout(content_);
     window->setContentsMargins(CharacterRects::kWindowPad, CharacterRects::kWindowPad,
-                               CharacterRects::kWindowPad, CharacterRects::kWindowPad - 4);
-    window->setSpacing(16);
+                               CharacterRects::kWindowPad, CharacterRects::kWindowPadBottom);
+    window->setSpacing(CharacterRects::kWindowSpacing);
 
     auto* columns = new QHBoxLayout();
     columns->setSpacing(CharacterRects::kColumnGap);
-    columns->addWidget(editor_->previewColumn(this), 0, Qt::AlignTop);
+    columns->addWidget(editor_->previewColumn(), 0, Qt::AlignTop);
     columns->addWidget(makeFormColumn(), 0, Qt::AlignTop);
     window->addLayout(columns, 1);
 
@@ -154,12 +142,7 @@ void CharacterScreen::buildUi() {
     root->addLayout(centerRow);
     root->addStretch();
 
-    status_ = new QLabel(this);
-    status_->setObjectName("screenStatus");
-    status_->setAlignment(Qt::AlignCenter);
-    status_->setWordWrap(true);
-    status_->setVisible(false);
-    root->addWidget(status_);
+    status_ = addStatusLabel(root);
     states_.bind(ScreenState::Loading, status_);
     states_.bind(ScreenState::Error, status_);
 
@@ -190,7 +173,7 @@ QWidget* CharacterScreen::makeFormColumn() {
     column->setFixedWidth(CharacterRects::kFormColW);
     auto* layout = new QVBoxLayout(column);
     layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(12);
+    layout->setSpacing(CharacterRects::kFormSpacing);
 
     characterName_ = makeInputRow(layout, column, "Nombre", "characterInput",
                                   CharacterRects::kInputMaxChars);
@@ -199,7 +182,7 @@ QWidget* CharacterScreen::makeFormColumn() {
 
     auto* worldInfo = new QVBoxLayout();
     worldInfo->setContentsMargins(0, 0, 0, 0);
-    worldInfo->setSpacing(4);
+    worldInfo->setSpacing(CharacterRects::kWorldInfoSpacing);
 
     worldLabel_ = new QLabel(column);
     worldLabel_->setObjectName("worldLabel");
@@ -215,8 +198,8 @@ QWidget* CharacterScreen::makeFormColumn() {
 
     layout->addLayout(worldInfo);
 
-    layout->addSpacing(8);
-    layout->addWidget(editor_->sliderColumn(column));
+    layout->addSpacing(CharacterRects::kSlidersGap);
+    layout->addWidget(editor_->sliderColumn());
     layout->addStretch();
 
     connect(characterName_, &QLineEdit::textChanged, this, [this](const QString& text) {
@@ -238,25 +221,14 @@ void CharacterScreen::submit() {
     if (submitting_ || !canSubmit()) {
         return;
     }
-
     const ModeSpec& spec = modeSpecs_.at(mode_);
-    if (!spec.showWorld) {
-        submitting_ = true;
-        showState(ScreenState::Loading, spec.loadingText);
-        selection_.appearance = editor_->appearance();
-        session_->joinGame(inviteCode_, username(), selection_.characterName,
-                           selection_.appearance);
-        return;
-    }
-
-    if (!world_.has_value()) {
-        return;
-    }
-
     submitting_ = true;
     showState(ScreenState::Loading, spec.loadingText);
-
     selection_.appearance = editor_->appearance();
+    (this->*spec.send)();
+}
+
+void CharacterScreen::sendCreate() {
     selection_.worldName = world_->name;
 
     GameSelection game;
@@ -266,6 +238,10 @@ void CharacterScreen::submit() {
     game.worldName = world_->name;
     game.appearance = selection_.appearance;
     session_->createGame(game);
+}
+
+void CharacterScreen::sendJoin() {
+    session_->joinGame(inviteCode_, username(), selection_.characterName, selection_.appearance);
 }
 
 void CharacterScreen::onCreated() {
@@ -297,7 +273,7 @@ void CharacterScreen::onSessionFailed(ServiceError error) {
 }
 
 void CharacterScreen::updateWorldInfo() {
-    const bool showWorld = modeSpecs_.at(mode_).showWorld;
+    const bool showWorld = modeSpecs_.at(mode_).choosesGameAndWorld;
     worldLabel_->setVisible(showWorld);
     if (!showWorld || !world_.has_value()) {
         worldLabel_->clear();
@@ -331,11 +307,12 @@ void CharacterScreen::resetDraft() {
     characterName_->clear();
     gameName_->clear();
 
-    gameName_->setReadOnly(!spec.showWorld);
+    gameName_->setReadOnly(!spec.choosesGameAndWorld);
+    // Re-pule el estilo: la QSS no reevalúa :read-only por sí sola.
     gameName_->style()->unpolish(gameName_);
     gameName_->style()->polish(gameName_);
-    worldSelector_->setVisible(spec.showWorld);
-    if (!spec.showWorld) {
+    worldSelector_->setVisible(spec.choosesGameAndWorld);
+    if (!spec.choosesGameAndWorld) {
         const QSignalBlocker blocker(gameName_);
         gameName_->setText(QString::fromStdString(inviteCode_));
     }
@@ -364,9 +341,8 @@ void CharacterScreen::showState(ScreenState state, const QString& message) {
 }
 
 bool CharacterScreen::canSubmit() const {
-    if (!modeSpecs_.at(mode_).showWorld) {
-        // Solo el personaje: la partida y el mundo ya están definidos.
-        return !selection_.characterName.empty();
-    }
-    return world_.has_value() && !selection_.characterName.empty() && !selection_.gameName.empty();
+    // Al unirse, la partida y el mundo ya están definidos: solo falta el personaje.
+    const bool gameReady = !modeSpecs_.at(mode_).choosesGameAndWorld ||
+                           (world_.has_value() && !selection_.gameName.empty());
+    return gameReady && !selection_.characterName.empty();
 }

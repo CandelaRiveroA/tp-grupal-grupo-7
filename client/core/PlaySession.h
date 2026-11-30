@@ -10,6 +10,7 @@
 #include "core/ChatController.h"
 #include "core/SessionAudio.h"
 #include "core/modal/CommunityModal.h"
+#include "core/SleepFlow.h"
 #include "core/modal/ContainerModal.h"
 #include "core/modal/MarketModal.h"
 #include "core/modal/NpcModal.h"
@@ -36,7 +37,6 @@
 #include "game/ObtainedBannerQueue.h"
 #include "game/PlayerController.h"
 #include "game/PropAnimator.h"
-#include "game/PopupState.h"
 #include "game/GiftThanks.h"
 #include "game/SceneTransition.h"
 #include "game/SceneSnapshot.h"
@@ -59,7 +59,6 @@
 #include "sdl/render/NameplatePainter.h"
 #include "sdl/render/NoticePainter.h"
 #include "sdl/render/ObtainedBannerHud.h"
-#include "sdl/render/PromptPainter.h"
 #include "sdl/render/Renderer.h"
 #include "sdl/render/TextRenderer.h"
 #include "world/CommunityCatalog.h"
@@ -166,12 +165,6 @@ private:
                           const world::ScenePixelMapper& cells);
     void drawFurnitureFront(const game::LocalWorldView& view, const game::EnteredFront& front,
                             const world::ScenePixelMapper& cells);
-
-    // El popup del HUD con la figura vacía del inventario y su
-    // contenido (la pregunta o el avance). El cuándo lo dice
-    // PopupState, el dónde InventoryLayout y el cómo los painters;
-    // esto solo compone la llamada.
-    void drawPopup(const world::PixelBox& panel);
 
     // Los nombres bajo los pies de las entidades que traen displayName.
     void drawNameplates(const game::LocalWorldView& view, int iteration);
@@ -305,16 +298,6 @@ private:
     game::StructureSelection structureSelection_;
     std::map<world::StructureAction, void (PlaySession::*)(const std::string&)> structureActions_;
     std::map<std::string, void (PlaySession::*)()> structurePopups_;
-    game::PopupState popupState_;
-    // Sueño: último aviso recibido y si el jugador ya votó Sí en esta noche.
-    int lastSleeping_ = 0;
-    int lastTotal_ = 0;
-    bool voted_ = false;
-    // Día terminado: ya apretó OK y espera a que despierten los demás.
-    bool woke_ = false;
-    // Entre ServerDayEnd y ServerDay: el día terminó y se espera el OK de
-    // todos. El sueño ya no cuenta (el popup de espera no puede reabrirse).
-    bool dayEnding_ = false;
     game::SceneTransition sceneTransition_;
     // El momento del día (filtra los elementos `when` y gradúa la luz) y
     // el reloj del HUD. Entrada: el reloj del server (setClock en cada
@@ -331,7 +314,6 @@ private:
     // Pedido de regalo pendiente de respuesta: el emisor (senderId del
     // ServerGiftRequest que abrió el popup), que viaja en el
     // protocol::GiftResponseMessage. Sin pedido = nullopt.
-    std::optional<std::uint8_t> pendingGiftSenderId_;
     game::ActionResolver actionResolver_;
     game::PlayerController player_;
     game::ObjectPicker picker_;
@@ -344,7 +326,6 @@ private:
     sdl::DialogPainter dialogPainter_;
     world::PromptLayout promptLayout_;
     sdl::ButtonPainter buttonPainter_;
-    sdl::PromptPainter promptPainter_;
     // Objetos animados clickeables (cofre): abierto/cerrado por id.
     game::PropAnimator props_;
     ChatController chat_;
@@ -357,6 +338,7 @@ private:
     MarketModal market_;
     NpcModal npc_;
     PopupStack popups_;
+    SleepFlow sleep_;
     std::map<game::InputCommand::Kind, void (PlaySession::*)()> worldMapActions_;
     // Aviso en pantalla ("Inventario lleno"): la fuente lo pide, la cola
     // cuenta el tiempo y el painter dibuja.

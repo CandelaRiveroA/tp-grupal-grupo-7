@@ -93,7 +93,6 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         structureSelection_(scenario.scene(), scenario.scene().cellPixelSize),
         structureActions_{{world::StructureAction::Popup, &PlaySession::openStructurePopup}},
         structurePopups_{{core::kNpcIdCommunityCenter, &PlaySession::openCommunityPopup}},
-        popupState_(),
         sceneTransition_(core::kFadeTicks),
         dayPhase_(core::kLightTransitionTicks),
         stats_{
@@ -112,7 +111,6 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         dialogPainter_(sdlContext_),
         promptLayout_(prompt),
         buttonPainter_(sdlContext_, promptLayout_),
-        promptPainter_(textRenderer_, promptLayout_, buttonPainter_),
         chat_(input_, sdlContext_, textRenderer_, gameClient, chat),
         worldMap_(sdlContext_, inventoryHud_, textRenderer_, renderer_.appearancePainter(),
                   worldMap, minimapDir),
@@ -127,6 +125,8 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         market_(sdlContext_, inventoryHud_, textRenderer_, renderer_.sheets(), inventory_.content,
                 farm_.crops(), market),
         npc_(sdlContext_, inventoryHud_, textRenderer_, renderer_.sheets()),
+        sleep_(sdlContext_, inventoryHud_, textRenderer_, inventory_, promptLayout_, buttonPainter_,
+               input_, gameClient, player_, popups_),
         worldMapActions_{
                 {game::InputCommand::Kind::ToggleWorldMap, &PlaySession::toggleWorldMap},
                 {game::InputCommand::Kind::CancelOverlay, &PlaySession::closeWorldMap},
@@ -206,12 +206,7 @@ void PlaySession::tick(int iteration) {
 
     if (victory_.observe(state)) {
         chat_.closeIfOpen();
-        npc_.close();
-        container_.close();
-        market_.close();
-        community_.close();
-        worldMap_.close();
-        settings_.close();
+        popups_.closeAllExcept(victory_);
         audio_.play(sdl::SoundId::VictoryWon);
     }
     ambience_.silenceMusic(victory_.isOpen());
@@ -223,28 +218,13 @@ void PlaySession::tick(int iteration) {
     // Va ANTES de la secuencia de inicio: un jugador que se une durante el
     // popup recibe el evento mientras todavía está en la intro.
     if (state.dayEnded) {
-        voted_ = false;
-        woke_ = false;
-        dayEnding_ = true;
-        npc_.close();
-        container_.close();
-        market_.close();
-        community_.close();
-        worldMap_.close();
-        settings_.close();
-        victory_.close();
-        popupState_.hide();
+        sleep_.onDayEnded();
         sceneTransition_.changeTo(sceneSwitcher_.id(), true);
         // El cambio de escena lo decide el server (ServerMapChange) al
         // despertar; no se fuerza un mapa local acá.
     }
     if (state.dayChanged) {
-        dayEnding_ = false;
-        // Lo que cambió en el sueño durante el fin de día ya es historia:
-        // sin esto, el primer tick libre lo trataría como un cambio nuevo
-        // y reabriría "Esperando al resto de jugadores...".
-        lastSleeping_ = state.sleep.sleeping;
-        lastTotal_ = state.sleep.total;
+        sleep_.onDayChanged(state);
         audio_.play(sdl::SoundId::RoosterCrow);
         // Día nuevo: los stats simulados arrancan llenos (lo dirá el server).
         for (auto& entry : stats_) {
@@ -282,17 +262,10 @@ void PlaySession::tick(int iteration) {
         motion_.observe(presentation, iteration);
         updateCamera(presentation, motion_, iteration);
     }
-    // La caja del popup (figura del inventario centrada, en la grilla
-    // que digan sus datos): donde se dibuja y donde se tocan sus cosas.
-    const world::PixelBox popupBox =
-            inventory_.centeredBox(sdlContext_.width(), sdlContext_.height(),
-                                   promptLayout_.grid.columns, promptLayout_.grid.rows);
     if (sceneTransition_.active()) {
         input_.takeCommands();
         // Sin popups locales durante la transición.
-        community_.close();
-        settings_.close();
-        victory_.close();
+        popups_.closeAll();
         // El amanecer manda: con el chat abierto el OK queda intocable
         // (los comandos se drenan y el modo texto come los clicks).
         chat_.closeIfOpen();
@@ -302,21 +275,7 @@ void PlaySession::tick(int iteration) {
         if (holding) {
             // Sostenida en negro: el popup del nuevo día es lo único que
             // se puede tocar (como el de la cama, es modal). Sin cancelar.
-            if (!woke_) {
-                popupState_.showNextDay();
-            }
-            for (const game::PointerClick& click: clicks) {
-                if (woke_ || !promptLayout_.buttonAt(world::kPromptOkButton, popupBox,
-                                                     world::PixelPoint{click.x, click.y})) {
-                    continue;
-                }
-                // OK: el server espera a que despierten todos; el negro se
-                // suelta cuando llega ServerDay.
-                woke_ = true;
-                popupState_.hide();
-                gameClient_.sendCommand(protocol::WakeMessage{});
-                break;
-            }
+            sleep_.holdNextDay(clicks);
         } else {
             renderer_.drawWorld(scene(), presentation, motion_, actionResolver_, iteration,
                                 camera_.viewport(), dayPhase_.phase());
@@ -326,10 +285,10 @@ void PlaySession::tick(int iteration) {
         sdlContext_.fillRect(SDL2pp::Rect(0, 0, sdlContext_.width(), sdlContext_.height()),
                              SDL2pp::Color(0, 0, 0, static_cast<Uint8>(sceneTransition_.alpha())));
         if (holding) {
-            drawPopup(popupBox);
+            sleep_.draw();
             const world::PixelPoint mouse{input_.mousePosition().x, input_.mousePosition().y};
             cursorPainter_.draw(cursorCatalog_,
-                                promptLayout_.buttonAt(world::kPromptOkButton, popupBox, mouse) ?
+                                sleep_.overOk(mouse) ?
                                         world::CursorKind::Interactive :
                                         world::CursorKind::Normal,
                                 input_.mousePosition());
@@ -344,55 +303,7 @@ void PlaySession::tick(int iteration) {
     // por pulsación). Usar la herramienta y recoger del piso son
     // INTENCIONES (cliente dummy): la fuente decide si hay algo y, si lo
     // hay, emite el evento obtained que dispara el panel + sonido.
-    // Sueño: el server manda el aviso (ServerSleep) solo al cambiar, así
-    // que se reacciona a la transición y no a cada tick.
-    // Muerto (vida o energía): el server lo da por aceptado en la cama y
-    // no puede levantarse, así que espera sin pregunta y sin cancelar.
-    const bool localDied =
-            (state.playerMaxHealth > 0 && state.playerHealth == 0) ||
-            state.playerFainted;
-    popupState_.setWaitingCancelable(!localDied);
-    if (!dayEnding_ &&
-        (state.sleep.sleeping != lastSleeping_ || state.sleep.total != lastTotal_)) {
-        lastSleeping_ = state.sleep.sleeping;
-        lastTotal_ = state.sleep.total;
-        npc_.close();
-        container_.close();
-        market_.close();
-        community_.close();
-        worldMap_.close();
-        settings_.close();
-        victory_.close();
-        if (lastSleeping_ == 0) {
-            voted_ = false;
-        }
-        popupState_.showSleepState(lastSleeping_, lastTotal_, voted_, localDied);
-    }
-    // Murió con la pregunta abierta (sin flanco de sueño: el sleepers no
-    // cambió): la pregunta salta al avance, que es lo que el server ya
-    // registró.
-    if (localDied && popupState_.view() == game::PopupView::Question) {
-        voted_ = true;
-        popupState_.showWaiting(lastSleeping_, lastTotal_);
-    }
-
-    // Llegó un pedido de regalo (ServerGiftRequest): abre el popup del
-    // receptor con el nombre del emisor y guarda a quién se le contesta.
-    if (state.giftRequest.has_value()) {
-        community_.close();
-        worldMap_.close();
-        pendingGiftSenderId_ = state.giftRequest->senderId;
-        settings_.close();
-        victory_.close();
-        popupState_.showGiftReceived(state.giftRequest->senderName);
-    }
-
-    // El receptor contestó MI oferta (acepte o rechace): se cierra la
-    // espera. Solo si sigue abierta: la respuesta puede llegar tarde,
-    // después de cancelar a mano.
-    if (state.giftAnswered && popupState_.view() == game::PopupView::GiftWaiting) {
-        popupState_.hide();
-    }
+    sleep_.observe(state);
 
     // Lo tipeado, los backspaces y el preview de mensajes nuevos.
     chat_.observe(state, iteration);
@@ -413,7 +324,7 @@ void PlaySession::tick(int iteration) {
         }
         if (command.kind == game::InputCommand::Kind::RotateFurniture) {
             // Solo con el mundo libre; sin mueble en la mano no hace nada.
-            if (!popupState_.modal() && !isWorldBlocked()) {
+            if (!sleep_.modal() && !isWorldBlocked()) {
                 orientation_.rotate(furnitureGeometry_.views());
             }
             continue;
@@ -430,7 +341,7 @@ void PlaySession::tick(int iteration) {
         if (popups_.anyOpen()) {
             continue;
         }
-        if (popupState_.modal()) {
+        if (sleep_.modal()) {
             // El popup manda: el resto de las intenciones se descartan
             // (no se encolan para cuando cierre).
             continue;
@@ -455,7 +366,7 @@ void PlaySession::tick(int iteration) {
     // queda quieto hasta que se responda.
     const game::PlayerEvents events =
             player_.tick(iteration,
-                         popupState_.modal() || isWorldBlocked() ? std::nullopt : pressed,
+                         sleep_.modal() || isWorldBlocked() ? std::nullopt : pressed,
                          playerCommands);
     if (events.toolSwitched) {
         audio_.play(sdl::SoundId::ToolSwitch);
@@ -531,7 +442,7 @@ void PlaySession::tick(int iteration) {
     // nocturna, así no se oscurecen.
     drawNameplates(presentation, iteration);
     const bool trashHovered =
-            !popupState_.modal() && !isWorldBlocked() &&
+            !sleep_.modal() && !isWorldBlocked() &&
             inventory_.isOverTrash(
                     sdlContext_.width(), sdlContext_.height(),
                     world::PixelPoint{input_.mousePosition().x, input_.mousePosition().y});
@@ -563,7 +474,7 @@ void PlaySession::tick(int iteration) {
     hudValues[game::kHudGoldKey] = state.gold;
     hudOverlayPainter_.drawLabels(hudValues);
     chat_.draw(state, iteration);
-    drawPopup(popupBox);
+    sleep_.draw();
     popups_.update(modalFrame);
     popups_.draw(modalFrame);
 
@@ -584,65 +495,11 @@ void PlaySession::tick(int iteration) {
         const world::PixelPoint worldClick =
                 camera_.viewport().toWorld(world::PixelPoint{click.x, click.y});
         const world::PixelPoint screenClick{click.x, click.y};
-        const game::PopupView view = popupState_.view();
-        const world::PromptCopy& prompt = promptLayout_.prompt(popupState_.promptId());
-
-        // El botón de cancelar de los popups de espera (sueño y regalo)
-        // reutiliza el botón del layout. Cancelar el regalo solo cierra a
-        // nivel dibujo: la consecuencia la decidirá el server.
-        const bool cancelShown = view == game::PopupView::GiftWaiting ||
-                                 (view == game::PopupView::Waiting &&
-                                  popupState_.waitingCancelable());
-        if (cancelShown &&
-            !prompt.button.empty() &&
-            promptLayout_.buttonAt(prompt.button, popupBox, screenClick)) {
-            if (view == game::PopupView::Waiting) {
-                gameClient_.sendCommand(protocol::SleepMessage{false});
-                voted_ = false;
-            }
-            popupState_.hide();
+        if (sleep_.onClick(click)) {
             continue;
         }
 
-        // Las preguntas (sueño, ofrecer regalo, aceptar regalo) usan las
-        // MISMAS cajas que se dibujan.
-        if (view != game::PopupView::Hidden && !prompt.options.empty()) {
-            const int option = promptLayout_.optionAt(
-                    popupBox, screenClick, prompt);
-            if (option >= 0) {
-                if (view == game::PopupView::Question) {
-                    voted_ = option == 0;
-                    gameClient_.sendCommand(protocol::SleepMessage{voted_});
-                    if (voted_) {
-                        popupState_.showWaiting(lastSleeping_, lastTotal_);
-                    } else {
-                        popupState_.hide();
-                    }
-                } else if (view == game::PopupView::GiftOffer) {
-                    // Sí manda la intención (Take con la mano, igual que
-                    // cualquier interact): el server dispara el pedido de
-                    // regalo hacia el otro jugador. No: solo cierra.
-                    if (option == 0) {
-                        player_.interact();
-                        popupState_.showGiftWaiting();
-                    } else {
-                        popupState_.hide();
-                    }
-                } else if (view == game::PopupView::GiftReceived) {
-                    // La respuesta va al emisor del pedido (si el popup no
-                    // lo abrió la red, no hay a quién contestarle).
-                    popupState_.hide();
-                    if (pendingGiftSenderId_.has_value()) {
-                        gameClient_.sendCommand(protocol::GiftResponseMessage{
-                                *pendingGiftSenderId_, option == 0});
-                        pendingGiftSenderId_.reset();
-                    }
-                }
-                continue;
-            }
-        }
-
-        if (popupState_.modal() || chat_.isOpen()) {
+        if (sleep_.modal() || chat_.isOpen()) {
             continue;
         }
         if (inventory_.isOverTrash(sdlContext_.width(), sdlContext_.height(), screenClick)) {
@@ -739,7 +596,7 @@ void PlaySession::tick(int iteration) {
         // Otro jugador: ofrecer un regalo. El click no dispara la
         // herramienta ni la interacción.
         if (isGiftTarget(clicked, state)) {
-            popupState_.showGiftOffer();
+            sleep_.showGiftOffer();
             continue;
         }
         if (clicked.kind != game::PickTarget::Kind::None && isInteractive(clicked, state)) {
@@ -763,18 +620,9 @@ void PlaySession::tick(int iteration) {
     if (const ModalPopup* top = popups_.topOpen()) {
         cursorKind = top->overControl(mousePoint, modalFrame) ? world::CursorKind::Interactive
                                                                : world::CursorKind::Normal;
-    } else if (popupState_.modal()) {
-        const world::PromptCopy& prompt = promptLayout_.prompt(popupState_.promptId());
-        bool overPopup = false;
-        if (!prompt.options.empty()) {
-            overPopup = promptLayout_.optionAt(
-                    popupBox, mousePoint, prompt) >= 0;
-        } else if (!prompt.button.empty() &&
-                   (popupState_.view() != game::PopupView::Waiting ||
-                    popupState_.waitingCancelable())) {
-            overPopup = promptLayout_.buttonAt(prompt.button, popupBox, mousePoint);
-        }
-        cursorKind = overPopup ? world::CursorKind::Interactive : world::CursorKind::Normal;
+    } else if (sleep_.modal()) {
+        cursorKind = sleep_.overControl(mousePoint) ? world::CursorKind::Interactive
+                                                    : world::CursorKind::Normal;
     } else if (!worldBlocked &&
                inventory_.isOverTrash(sdlContext_.width(), sdlContext_.height(), mousePoint)) {
         cursorKind = activeSlotOccupied(state) ? world::CursorKind::Interactive
@@ -877,7 +725,7 @@ void PlaySession::openStructurePopup(const std::string& npcId) {
 }
 
 void PlaySession::openCommunityPopup() {
-    if (!isWorldBlocked() && !popupState_.modal()) {
+    if (!isWorldBlocked() && !sleep_.modal()) {
         community_.open();
     }
 }
@@ -920,27 +768,9 @@ void PlaySession::drawNameplates(const game::LocalWorldView& view, const int ite
     }
 }
 
-void PlaySession::drawPopup(const world::PixelBox& panel) {
-    // El popup: la figura del inventario (marco + cuadros) y, encima, el
-    // contenido que diga PopupState (la pregunta con sus opciones o el
-    // avance). La opción hovereada se resuelve con las MISMAS cajas que
-    // se dibujan (PromptLayout); el cuándo lo decide PopupState, el
-    // cómo lo pintan los painters.
-    if (popupState_.view() == game::PopupView::Hidden) {
-        return;
-    }
-    inventoryHud_.drawPanel(panel, promptLayout_.grid.columns, promptLayout_.grid.rows);
-    const world::PixelPoint mouse{input_.mousePosition().x, input_.mousePosition().y};
-    const world::PromptCopy& prompt = promptLayout_.prompt(popupState_.promptId());
-    const int hovered = prompt.options.empty()
-            ? -1
-            : promptLayout_.optionAt(panel, mouse, prompt);
-    promptPainter_.draw(popupState_, hovered, panel);
-}
-
 void PlaySession::toggleSettings() {
     // Cerrar siempre se puede; abrir no si otro popup ya bloquea el mundo.
-    const bool otherPopup = popupState_.modal() || popups_.anyOpen();
+    const bool otherPopup = sleep_.modal() || popups_.anyOpen();
     if (!settings_.isOpen() && otherPopup) {
         return;
     }
@@ -995,7 +825,7 @@ void PlaySession::openMarketFromView(const game::LocalWorldView& view) {
     // El catálogo que pide la fuente de estado. Abre el popup (cerrando el de
     // un NPC si lo hubiera) y reemplaza la oferta abierta si es de otro
     // comerciante. Se ignora con un popup modal, el mapa abierto o si no se puede interactuar con el mercader.
-    if (!view.marketOffer.has_value() || popupState_.modal() || worldMap_.isOpen() ||
+    if (!view.marketOffer.has_value() || sleep_.modal() || worldMap_.isOpen() ||
         community_.isOpen() || settings_.isOpen() || victory_.isOpen() ||
         !canInteractWithMerchant(view.marketOffer->merchantId, view)) {
         return;
@@ -1027,7 +857,7 @@ bool PlaySession::isGrabbable(const game::PickTarget& target,
 
 void PlaySession::handleGrabs(const game::LocalWorldView& view, const int iteration) {
     const std::vector<game::PointerClick> grabs = input_.takeGrabs();
-    if (popupState_.modal() || isWorldBlocked()) {
+    if (sleep_.modal() || isWorldBlocked()) {
         return;
     }
     for (const game::PointerClick& grab: grabs) {

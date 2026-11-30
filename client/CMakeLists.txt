@@ -20,6 +20,7 @@ target_sources(taller_client
     core/modal/MarketModal.cpp
     core/modal/ModalPopup.cpp
     core/modal/PopupStack.cpp
+    core/modal/SettingsModal.cpp
     core/modal/VictoryModal.cpp
     core/modal/WorldMapModal.cpp
     core/Constants.cpp
@@ -128,6 +129,7 @@ target_sources(taller_client
     core/modal/MarketModal.h
     core/modal/ModalPopup.h
     core/modal/PopupStack.h
+    core/modal/SettingsModal.h
     core/modal/VictoryModal.h
     core/modal/WorldMapModal.h
     core/FarmConstants.h

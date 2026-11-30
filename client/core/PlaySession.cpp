@@ -121,6 +121,8 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
                   worldMap, minimapDir),
         victory_(sdlContext_, inventoryHud_, textRenderer_, renderer_.appearancePainter(),
                  victory, sessionAudio_),
+        settings_(sdlContext_, inventoryHud_, renderer_.sheets(), textRenderer_, buttonPainter_,
+                  digitPainter_, settings, inventory_, audioMixer_, input_),
         community_(sdlContext_, inventoryHud_, textRenderer_, renderer_.sheets(), inventory_.content,
                    farm_.crops(), characters_, communityCatalog_, gameClient_),
         market_(sdlContext_, inventoryHud_, textRenderer_, renderer_.sheets(), inventory_.content,
@@ -132,10 +134,6 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         noticeQueue_(notice.durationTicks),
         noticePainter_(sdlContext_, textRenderer_, notice),
         nameplatePainter_(textRenderer_, nameplate),
-        settingsLayout_(settings),
-        settings_(settingsLayout_.defaultVolumes()),
-        settingsPainter_(sdlContext_, renderer_.sheets(), textRenderer_, buttonPainter_, digitPainter_,
-                         settingsLayout_),
         propSounds_{
                 {game::PropMotion::Opening, sdl::SoundId::ChestOpen},
                 {game::PropMotion::Closing, sdl::SoundId::ChestClose},
@@ -148,10 +146,9 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
     // Prioridad de los popups bloqueantes: el primero manda.
     popups_.add(victory_);
     popups_.add(worldMap_);
+    popups_.add(settings_);
     popups_.add(community_);
     popups_.add(market_);
-    // El volumen elegido de cada categoría rige desde el primer sonido.
-    audioMixer_.apply(settings_.volumes());
     renderer_.prepareScene(scene());
     renderer_.setNpcs(npcCatalog_.forRoom(sceneSwitcher_.id()));
     renderer_.setFurniture(furnitureGeometry_);
@@ -429,7 +426,7 @@ void PlaySession::tick(int iteration) {
         // Con un popup abierto (NPC, catálogo, metas, configuración, victoria o cofre) el
         // mundo está bloqueado: el resto de las intenciones se descartan.
         if (npcPopup_ != nullptr || market_.isOpen() || community_.isOpen() ||
-            settings_.modal() || victory_.isOpen() || openContainer_ != nullptr) {
+            settings_.isOpen() || victory_.isOpen() || openContainer_ != nullptr) {
             continue;
         }
         if (popupState_.modal()) {
@@ -569,8 +566,7 @@ void PlaySession::tick(int iteration) {
     drawPopup(popupBox);
     drawNpcPopup();
     drawContainerPopup(state, iteration);
-    dragSettingsSlider();
-    drawSettings();
+    popups_.update(modalFrame);
     popups_.draw(modalFrame);
 
     // El puntero: la variante la decide el estado de juego (si hay algo
@@ -585,11 +581,6 @@ void PlaySession::tick(int iteration) {
     // local) y se consume ahí.
     for (const game::PointerClick& click: input_.takeClicks()) {
         if (popups_.routeClick(click, modalFrame)) {
-            continue;
-        }
-        // Con la configuración o el mapa abiertos solo cuentan sus controles.
-        if (settings_.modal()) {
-            handleSettingsClick(click);
             continue;
         }
         // Con el popup del Centro Comunitario abierto solo cuentan sus controles.
@@ -784,9 +775,6 @@ void PlaySession::tick(int iteration) {
     if (const ModalPopup* top = popups_.topOpen()) {
         cursorKind = top->overControl(mousePoint, modalFrame) ? world::CursorKind::Interactive
                                                                : world::CursorKind::Normal;
-    } else if (settings_.modal()) {
-        cursorKind = overSettingsControl(mousePoint) ? world::CursorKind::Interactive :
-                                                       world::CursorKind::Normal;
     } else if (popupState_.modal()) {
         const world::PromptCopy& prompt = promptLayout_.prompt(popupState_.promptId());
         bool overPopup = false;
@@ -968,82 +956,16 @@ void PlaySession::drawPopup(const world::PixelBox& panel) {
 
 void PlaySession::toggleSettings() {
     // Cerrar siempre se puede; abrir no si otro popup ya bloquea el mundo.
-    const bool otherPopup = npcPopup_ != nullptr || market_.isOpen() ||
-                            popupState_.modal() || worldMap_.isOpen() ||
-                            community_.isOpen() || victory_.isOpen() ||
-                            openContainer_ != nullptr;
+    const bool otherPopup = npcPopup_ != nullptr || popupState_.modal() ||
+                            popups_.anyOpen() || openContainer_ != nullptr;
     if (!settings_.isOpen() && otherPopup) {
         return;
     }
     settings_.toggle();
 }
 
-world::PixelBox PlaySession::settingsPanel() const {
-    return inventory_.centeredBox(sdlContext_.width(), sdlContext_.height(),
-                                  settingsLayout_.grid.columns, settingsLayout_.grid.rows);
-}
-
-void PlaySession::drawSettings() {
-    if (!settings_.isOpen()) {
-        return;
-    }
-    const world::PixelBox panel = settingsPanel();
-    inventoryHud_.drawPanel(panel, settingsLayout_.grid.columns, settingsLayout_.grid.rows);
-    settingsPainter_.draw(settings_, panel);
-}
-
-bool PlaySession::overSettingsControl(const world::PixelPoint& point) const {
-    const world::SettingsBoxes boxes = settingsLayout_.boxes(settingsPanel(), settings_.isMultiplayer());
-    return settingsLayout_.onQrButton(boxes, point) ||
-           settingsLayout_.onLeaveButton(boxes, point) ||
-           settingsLayout_.sliderAt(boxes, point).has_value();
-}
-
-void PlaySession::handleSettingsClick(const game::PointerClick& click) {
-    const world::SettingsBoxes boxes = settingsLayout_.boxes(settingsPanel(), settings_.isMultiplayer());
-    const world::PixelPoint point{click.x, click.y};
-    if (settingsLayout_.onQrButton(boxes, point)) {
-        settings_.requestQr();
-        if (settings_.takeQrRequest()) {
-            settings_.setQrCode(gameClient_.worldState().joinCode);
-        }
-        return;
-    }
-    if (settingsLayout_.onLeaveButton(boxes, point)) {
-        settings_.requestLeave();
-        return;
-    }
-    if (const std::optional<world::SoundCategory> category =
-                settingsLayout_.sliderAt(boxes, point)) {
-        settings_.beginDrag(*category);
-        setVolumeFromPointer(*category, click.x);
-    }
-}
-
 void PlaySession::drawNightLight() {
     lightingPainter_.draw({}, nightLight_.intensityAt(sceneSwitcher_.id(), dayPhase_.nightFactor()));
-}
-
-void PlaySession::dragSettingsSlider() {
-    const std::optional<world::SoundCategory>& category = settings_.dragging();
-    if (!category.has_value()) {
-        return;
-    }
-    if (!input_.pointerHeld()) {
-        settings_.endDrag();
-        return;
-    }
-    setVolumeFromPointer(*category, input_.mousePosition().x);
-}
-
-void PlaySession::setVolumeFromPointer(const world::SoundCategory category, const int x) {
-    const world::SettingsBoxes boxes = settingsLayout_.boxes(settingsPanel(), settings_.isMultiplayer());
-    for (const world::VolumeRowBoxes& row: boxes.volume) {
-        if (row.category == category) {
-            settings_.setVolume(category, settingsLayout_.slider.percentAt(row.track, x));
-        }
-    }
-    audioMixer_.apply(settings_.volumes());
 }
 
 void PlaySession::drawNpcPopup() {
@@ -1193,7 +1115,7 @@ void PlaySession::openMarketFromView(const game::LocalWorldView& view) {
     // un NPC si lo hubiera) y reemplaza la oferta abierta si es de otro
     // comerciante. Se ignora con un popup modal, el mapa abierto o si no se puede interactuar con el mercader.
     if (!view.marketOffer.has_value() || popupState_.modal() || worldMap_.isOpen() ||
-        community_.isOpen() || settings_.modal() || victory_.isOpen() ||
+        community_.isOpen() || settings_.isOpen() || victory_.isOpen() ||
         !canInteractWithMerchant(view.marketOffer->merchantId, view)) {
         return;
     }
@@ -1203,7 +1125,7 @@ void PlaySession::openMarketFromView(const game::LocalWorldView& view) {
 
 bool PlaySession::isWorldBlocked() const {
     return npcPopup_ != nullptr || market_.isOpen() || community_.isOpen() ||
-           settings_.modal() || worldMap_.isOpen() || victory_.isOpen() ||
+           settings_.isOpen() || worldMap_.isOpen() || victory_.isOpen() ||
            openContainer_ != nullptr;
 }
 

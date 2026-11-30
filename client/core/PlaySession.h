@@ -12,6 +12,7 @@
 #include "core/modal/CommunityModal.h"
 #include "core/modal/MarketModal.h"
 #include "core/modal/PopupStack.h"
+#include "core/modal/SettingsModal.h"
 #include "core/modal/VictoryModal.h"
 #include "core/modal/WorldMapModal.h"
 #include "core/WindowConfig.h"
@@ -36,7 +37,6 @@
 #include "game/PropAnimator.h"
 #include "game/PopupState.h"
 #include "game/GiftThanks.h"
-#include "game/SettingsState.h"
 #include "game/SceneTransition.h"
 #include "game/SceneSnapshot.h"
 #include "game/ViewMotion.h"
@@ -62,7 +62,6 @@
 #include "sdl/render/ObtainedBannerHud.h"
 #include "sdl/render/PromptPainter.h"
 #include "sdl/render/Renderer.h"
-#include "sdl/render/SettingsPainter.h"
 #include "sdl/render/TextRenderer.h"
 #include "world/CommunityCatalog.h"
 #include "world/CursorCatalog.h"
@@ -80,7 +79,6 @@
 #include "world/PromptLayout.h"
 #include "world/SceneDescription.h"
 #include "world/SceneSwitcher.h"
-#include "world/SettingsLayout.h"
 #include "world/SceneSources.h"
 #include "world/VictoryLayout.h"
 
@@ -238,19 +236,7 @@ private:
     // comando, salvo que otro popup ya tenga el mundo bloqueado. QUÉ
     // contiene lo dicen SettingsLayout/SettingsState; esto solo compone.
     void toggleSettings();
-    // La caja del panel (la grilla que digan sus datos, centrada).
-    world::PixelBox settingsPanel() const;
-    void drawSettings();
-    bool overSettingsControl(const world::PixelPoint& point) const;
-    // Click con el popup abierto: el botón del QR o empezar a arrastrar
-    // un deslizador. El resto no hace nada (el mundo está bloqueado).
-    void handleSettingsClick(const game::PointerClick& click);
-    // Mientras el botón sigue apretado la perilla sigue al mouse; al
-    // soltarlo termina el arrastre y se aplica el volumen al mixer.
-    void dragSettingsSlider();
     void drawNightLight();
-    // Fija el volumen de la categoría desde la x del mouse y lo aplica.
-    void setVolumeFromPointer(world::SoundCategory category, int x);
 
     // Corre la acción de un edificio tocado (tabla structureActions_).
     void runStructureAction(const world::SceneStructure& structure);
@@ -410,6 +396,7 @@ private:
     // Modales bloqueantes con el contrato común de ModalPopup.
     WorldMapModal worldMap_;
     VictoryModal victory_;
+    SettingsModal settings_;
     CommunityModal community_;
     MarketModal market_;
     PopupStack popups_;
@@ -420,12 +407,6 @@ private:
     sdl::NoticePainter noticePainter_;
     // Nombre bajo los pies de cada jugador (ViewEntity::displayName).
     sdl::NameplatePainter nameplatePainter_;
-    // Popup de configuración (ESC): datos, estado (volúmenes incluidos) y
-    // dibujo. Se declaran después de los painters que comparte.
-    world::SettingsLayout settingsLayout_;
-    game::SettingsState settings_;
-    sdl::SettingsPainter settingsPainter_;
-
     // Sonido del cofre al abrirse y cerrarse. Es dato: se arma una vez en
     // el constructor, no por frame.
     std::map<game::PropMotion, sdl::SoundId> propSounds_;

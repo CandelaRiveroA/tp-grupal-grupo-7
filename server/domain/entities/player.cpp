@@ -3,7 +3,6 @@
 
 #include "i_movable.h"
 #include "../inventory/tool.h"
-#include "../inventory/product.h"
 #include "../map/world.h"
 
 // Vida máxima del jugador. La baja enemiga es 5-10 por golpe (kDamage de
@@ -33,12 +32,6 @@ Player::Player(uint8_t id, uint16_t x, uint16_t y, SceneId initial_scene,
     this->backpack.add_item(std::make_unique<Tool>(ItemID::SHOVEL));
     this->backpack.add_item(std::make_unique<Tool>(ItemID::WATERING_CAN));
     this->backpack.add_item(std::make_unique<Tool>(ItemID::SWORD));
-    // shortcut: una semilla de cada cultivo fija para probar el ciclo; subir = que
-    // se compren o se cosechen semillas (hoy no hay tienda).
-    this->backpack.add_item(std::make_unique<Product>(ItemID::STRAWBERRY_SEED, 20, Quality::BASE));
-    this->backpack.add_item(std::make_unique<Product>(ItemID::ONION_SEED, 20, Quality::BASE));
-    this->backpack.add_item(std::make_unique<Product>(ItemID::POTATO_SEED, 20, Quality::BASE));
-    this->backpack.add_item(std::make_unique<Product>(ItemID::PUMPKIN_SEED, 20, Quality::BASE));
     this->gold = std::rand() % 101;
 }
 uint8_t Player::get_id() const { return this->player_id; }

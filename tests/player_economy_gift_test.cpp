@@ -5,6 +5,7 @@
 #include "../server/domain/inventory/product.h"
 #include "../common/common_constants.h"
 #include "../server/domain/inventory/item_types.h"
+#include "test_helpers.h"
 
 // ---------------------------------------------------------
 // TEST 1: Transacciones de Oro
@@ -50,9 +51,11 @@ TEST(PlayerGiftTest, CannotGiftNonTradableItem) {
 TEST(PlayerGiftTest, SuccessfulGiftTransfersItem) {
     Player p1(1, 0, 0);
     Player p2(2, 0, 0);
+    give_starter_seeds(p1);
+    give_starter_seeds(p2);
 
     // Le damos al Jugador 1 un ítem transferible.
-    // Caerá en el slot 8 porque los slots 0 al 7 están ocupados por el constructor[cite: 1]
+    // Caerá en el slot 8: los slots 0 a 7 ya tienen herramientas y semillas.
     p1.pick_up_item(std::make_unique<Product>(ItemID::STRAWBERRY, 80, Quality::BASE));
     p1.select_slot(8); 
 
@@ -72,6 +75,8 @@ TEST(PlayerGiftTest, SuccessfulGiftTransfersItem) {
 TEST(PlayerGiftTest, GiftFailsIfReceiverInventoryIsFull) {
     Player p1(1, 0, 0);
     Player p2(2, 0, 0);
+    give_starter_seeds(p1);
+    give_starter_seeds(p2);
 
     // Llenamos el único slot libre (slot 8) del Jugador 2 con madera
     p2.pick_up_item(std::make_unique<Product>(ItemID::EGG, 80, Quality::BASE));

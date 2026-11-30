@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 #include <memory>
 
+#include "test_helpers.h"
 #include "../server/domain/map/world.h"
 #include "../server/domain/entities/player.h"
 #include "../server/domain/crops/crop.h"
@@ -99,6 +100,7 @@ TEST(FarmingTest, FrutillaRebrotaDespuesDeCosechar) {
     auto player = std::make_unique<Player>(1, 2, 2, "farm");
     Player* p_ref = player.get();
     world.add_player(1, std::move(player));
+    give_starter_seeds(world.get_player(1));
     
     world.set_player_facing(1, Direction::RIGHT);
 
@@ -168,6 +170,7 @@ TEST(FarmingTest, PlantarSemillaConsumeItemYCreaCultivo) {
     auto player = std::make_unique<Player>(1, 2, 2, "farm");
     Player* p_ref = player.get();
     world.add_player(1, std::move(player));
+    give_starter_seeds(world.get_player(1));
 
     world.set_player_facing(1, Direction::RIGHT);
 
@@ -176,7 +179,7 @@ TEST(FarmingTest, PlantarSemillaConsumeItemYCreaCultivo) {
     world.use_tool(1);
     EXPECT_TRUE(world.get_farm().get_cell(3, 2).is_soil_tilled());
 
-    // 2. La Semilla de Frutilla ya viene en el slot 4 del inventario inicial
+    // 2. La Semilla de Frutilla está en el slot 4 (give_starter_seeds)
     p_ref->select_slot(4); 
     ASSERT_FALSE(p_ref->get_inventory().is_slot_empty(4));
 

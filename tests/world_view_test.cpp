@@ -1,3 +1,4 @@
+#include "test_helpers.h"
 #include "world_view.h"
 
 #include <memory>
@@ -32,6 +33,7 @@ std::vector<T> only(const std::vector<ServerMessage>& messages) {
 // Jugador 1 en (1,1) mirando a la derecha, carbón en (2,1) (se rompe de un golpe).
 void populate(World& world) {
     world.add_player(1, std::make_unique<Player>(1, 1, 1));
+    give_starter_seeds(world.get_player(1));
     world.set_entity_at(2, 1, std::make_unique<CoalRock>(2, 1));
     world.set_player_facing(1, Direction::RIGHT);
 }
@@ -130,6 +132,7 @@ TEST(WorldViewTest, WalkingOntoTheDropFreesTheCellAndFillsTheSlot) {
     World world(5, 5);
     populate(world);
     world.add_player(2, std::make_unique<Player>(2, 4, 4));
+    give_starter_seeds(world.get_player(2));
     WorldView view;
 
     world.use_tool(1);
@@ -210,6 +213,7 @@ TEST(WorldViewTest, DroppedEggIsSentInteractive) {
 TEST(WorldViewTest, TheEggWaitsForTakeInsteadOfPickingItselfUp) {
     World world(5, 5);
     world.add_player(1, std::make_unique<Player>(1, 1, 1, "barn"));
+    give_starter_seeds(world.get_player(1));
     world.add_animal(std::make_unique<Chicken>(2, 1));
     WorldView view;
     world.tick_day();
@@ -233,6 +237,7 @@ TEST(WorldViewTest, TheEggWaitsForTakeInsteadOfPickingItselfUp) {
 TEST(WorldViewTest, TakeReachesAnEggInAnAdjacentCellButNotFartherOne) {
     World world(5, 5);
     world.add_player(1, std::make_unique<Player>(1, 1, 1, "barn"));
+    give_starter_seeds(world.get_player(1));
     world.add_animal(std::make_unique<Chicken>(3, 1));
     WorldView view;
     world.tick_day();
@@ -253,6 +258,7 @@ Player* populateWithStrawberrySeed(World& world) {
     auto player = std::make_unique<Player>(1, 1, 1, "farm");
     Player* ref = player.get();
     world.add_player(1, std::move(player));
+    give_starter_seeds(*ref);
     world.set_player_facing(1, Direction::RIGHT);
     world.get_farm().till_soil(2, 1);
     ref->select_slot(4);
@@ -307,6 +313,7 @@ TEST(WorldViewTest, CropGrowsDayByDayAndIsReadyToHarvestAfterItsDays) {
 TEST(WorldViewTest, TakeHarvestsAReadyCropInAnAdjacentCell) {
     World world(5, 5);
     world.add_player(1, std::make_unique<Player>(1, 1, 1, "farm"));
+    give_starter_seeds(world.get_player(1));
     // El test lleva su propia lista de cultivos: Farm solo hace update de los
     // que se plantan con try_plant_seed, así que el test actualiza el suyo.
     auto planted = std::make_unique<Potato>(2, 1);

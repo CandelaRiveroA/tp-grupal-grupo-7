@@ -5,6 +5,7 @@
 
 #include <gtest/gtest.h>
 
+#include "test_helpers.h"
 #include "../server/match.h"
 #include "../server/domain/entities/dropped_item.h"
 #include "../server/domain/inventory/product.h"
@@ -31,8 +32,9 @@ TEST(GameplayBugsTest, EnergiaAlDiezPorCientoReduceElPasoALaMitadYSeRecupera) {
 TEST(GameplayBugsTest, RecogidaLlenaConservaElHuevoYAvisaSoloAlJugador) {
     World world(6, 6);
     world.add_player(1, std::make_unique<Player>(1, 2, 2));
+    give_starter_seeds(world.get_player(1));
     auto& player = world.get_player(1);
-    // El inventario inicial tiene ocho slots ocupados. Llenar el noveno.
+    // Herramientas y semillas ocupan ocho slots. Llenar el noveno.
     ASSERT_TRUE(player.pick_up_item(std::make_unique<Product>(ItemID::GOLD_ORB, 10, Quality::BASE)));
     world.set_entity_at(3, 2, std::make_unique<DroppedItem>(
             std::make_unique<Product>(ItemID::EGG, 3, Quality::BASE), 3, 2));
@@ -54,6 +56,7 @@ TEST(GameplayBugsTest, RecogidaLlenaConservaElHuevoYAvisaSoloAlJugador) {
 TEST(GameplayBugsTest, AutoPickupLlenoNoBorraElObjetoDelPiso) {
     World world(8, 8);
     world.add_player(1, std::make_unique<Player>(1, 1, 1));
+    give_starter_seeds(world.get_player(1));
     ASSERT_TRUE(world.get_player(1).pick_up_item(std::make_unique<Product>(ItemID::GOLD_ORB, 10, Quality::BASE)));
     world.set_entity_at(2, 1, std::make_unique<DroppedItem>(
             std::make_unique<Product>(ItemID::COAL_ORB, 3, Quality::BASE), 2, 1));
@@ -229,6 +232,7 @@ TEST(GameplayBugsTest, PasoTerminalNaturalUsaElMismoCierreDeDia) {
 TEST(GameplayBugsTest, PilaParcialConservaElRestoYEmiteUnSoloAviso) {
     World world(6, 6);
     world.add_player(1, std::make_unique<Player>(1, 2, 2));
+    give_starter_seeds(world.get_player(1));
     auto& player = world.get_player(1);
     for (int i = 0; i < 49; ++i) {
         ASSERT_TRUE(player.pick_up_item(std::make_unique<Product>(ItemID::EGG, 3, Quality::BASE)));
@@ -327,7 +331,9 @@ TEST(GameplayBugsTest, RegaloFueraDelRadioNoSeOfrece) {
 TEST(GameplayBugsTest, RegaloConInventarioLlenoAvisaSinQuitarElItem) {
     World world(6, 6);
     world.add_player(1, std::make_unique<Player>(1, 2, 2));
+    give_starter_seeds(world.get_player(1));
     world.add_player(2, std::make_unique<Player>(2, 3, 2));
+    give_starter_seeds(world.get_player(2));
     world.select_slot(1, 4);
     llenarInventario(world.get_player(2));
     world.notify_gift_request(1, 2, ItemID::STRAWBERRY_SEED);
@@ -340,6 +346,7 @@ TEST(GameplayBugsTest, RegaloConInventarioLlenoAvisaSinQuitarElItem) {
 TEST(GameplayBugsTest, RecompensaDeCultivosLlenaSePagaEnOro) {
     World world(6, 6);
     world.add_player(1, std::make_unique<Player>(1, 2, 2));
+    give_starter_seeds(world.get_player(1));
     Player& player = world.get_player(1);
     llenarInventario(player);
     const uint16_t gold_before = player.get_gold();

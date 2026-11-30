@@ -7,6 +7,7 @@
 #include "../server/commands/chat_command.h"
 #include "../server/domain/animals/chicken.h"
 #include "../server/domain/animals/cow.h"
+#include "../server/domain/inventory/product.h"
 
 namespace {
 
@@ -78,6 +79,12 @@ TEST(CareCheatsTest, TodosLosCultivosPlantadosMaduranSinAvanzarDiaNiRecolectarlo
     World world(10, 10);
     world.add_player(1, std::make_unique<Player>(1, 1, 1, "farm"));
     auto& player = world.get_player(1);
+    // El jugador empieza solo con herramientas: las semillas van a los
+    // slots 4..7, en el orden de los cultivos.
+    for (const ItemID seed: {ItemID::STRAWBERRY_SEED, ItemID::ONION_SEED,
+                             ItemID::POTATO_SEED, ItemID::PUMPKIN_SEED}) {
+        player.pick_up_item(std::make_unique<Product>(seed, 20, Quality::BASE));
+    }
     for (uint8_t i = 0; i < 4; ++i) {
         world.get_farm().till_soil(3 + i, 4);
         player.select_slot(4 + i);
@@ -112,6 +119,7 @@ TEST(CareCheatsTest, ArgumentosInvalidosNoGeneranProduccionNiMaduranCultivos) {
     World world(10, 10);
     world.add_player(1, std::make_unique<Player>(1, 1, 1, "farm"));
     auto& player = world.get_player(1);
+    player.pick_up_item(std::make_unique<Product>(ItemID::STRAWBERRY_SEED, 20, Quality::BASE));
     world.get_farm().till_soil(6, 6);
     player.select_slot(4);
     ASSERT_TRUE(world.get_farm().try_plant_seed(player, 6, 6));

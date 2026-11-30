@@ -12,6 +12,12 @@ target_sources(taller_client
     client_sender.cpp
     client_receiver.cpp
     game/NetworkGameClient.cpp
+    game/InteractionStarter.cpp
+    game/ServerCommands.cpp
+    game/ServerConnection.cpp
+    game/ServerStateMirror.cpp
+    game/ViewAssembler.cpp
+    game/WireTranslator.cpp
     core/Application.cpp
     core/PlaySession.cpp
     core/ChatController.cpp
@@ -227,6 +233,13 @@ target_sources(taller_client
     game/FractionStat.h
     game/LocalWorldView.h
     game/NetworkGameClient.h
+    game/RemoteWorld.h
+    game/InteractionStarter.h
+    game/ServerCommands.h
+    game/ServerConnection.h
+    game/ServerStateMirror.h
+    game/ViewAssembler.h
+    game/WireTranslator.h
     game/MoveCommand.h
     game/Interactor.h
     game/FloorItems.h

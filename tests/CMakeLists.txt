@@ -19,6 +19,12 @@ target_sources(taller_tests
     merchant_interaction_test.cpp
     network_startup_test.cpp
     ../client/game/NetworkGameClient.cpp
+    ../client/game/InteractionStarter.cpp
+    ../client/game/ServerCommands.cpp
+    ../client/game/ServerConnection.cpp
+    ../client/game/ServerStateMirror.cpp
+    ../client/game/ViewAssembler.cpp
+    ../client/game/WireTranslator.cpp
     ../client/client_sender.cpp
     ../client/client_receiver.cpp
     inventory_test.cpp

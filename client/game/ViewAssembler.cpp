@@ -99,7 +99,7 @@ void ViewAssembler::assemble() {
     for (const auto& entry: world_.animals) {
         view_.entities.push_back(entry.second);
     }
-    // Después de los animales: el mismo orden que EnemyBot::appendEntities.
+    // Los enemigos van después de los animales (orden de dibujo).
     for (const auto& entry: world_.enemies) {
         view_.entities.push_back(entry.second.entity);
     }

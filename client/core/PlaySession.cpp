@@ -284,11 +284,6 @@ void PlaySession::tick(int iteration) {
     openMarketFromView(state);
     const std::vector<game::InputCommand> commands = input_.takeCommands();
     std::vector<game::InputCommand> playerCommands;
-    // ANDAMIAJE TEMPORAL (prueba): las teclas G/F/H/K disparan acciones
-    // de los enemigos en el mundo simulado (si hay), J/L mueven/borran
-    // sus proyectiles y V hace que el Skull ataque con el fuego verde.
-    // El server real pondrá la acción/posición directo en la vista y
-    // esto se saca.
     for (const game::InputCommand& command: commands) {
         sessionAudio_.onCommand(command);
         // Abrir, enviar y cancelar el chat pasan aunque el popup sea modal.
@@ -325,11 +320,6 @@ void PlaySession::tick(int iteration) {
             continue;
         }
         if (worldMap_.isOpen()) {
-            continue;
-        }
-        if (command.kind == game::InputCommand::Kind::CycleMap) {
-            // DEMO: escena siguiente (mapas del editor y salas).
-            sceneTransition_.changeTo(sceneSwitcher_.nextId());
             continue;
         }
         playerCommands.push_back(command);

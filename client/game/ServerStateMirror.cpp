@@ -280,7 +280,7 @@ void ServerStateMirror::handle(const ServerProjectile& projectile) {
         return;
     }
     // Sin IA ni ventana de acción: la celda y la dirección que fija el
-    // server, como en EnemyBot::appendEntities.
+    // server.
     ViewEntity entity{kind.value(), projectile.x, projectile.y,
                       wire_.direction(projectile.direction), false, world::ActionKind::Idle,
                       std::nullopt};

@@ -45,8 +45,6 @@ constexpr const char* kWorldsDir = TALLER_WORLDS_DIR;
 // Datos propios del cliente que completan el mundo del editor (escala,
 // variantes de noche, decoraciones iniciales). Opcional.
 constexpr const char* kOverlayFile = "overlay.toml";
-constexpr const char* kInitialRoom = "bedroom";
-constexpr const char* kMarketRoom = "market";
 constexpr const char* kNpcsFile = "npcs.toml";
 constexpr const char* kMarketFile = "market.toml";
 constexpr const char* kNpcIdCommunityCenter = "community_center";
@@ -105,10 +103,6 @@ constexpr std::size_t kChatMaxLength = kMaxChatLength;
 // Cuánto se queda el preview del chat cerrado después de un mensaje.
 constexpr int kChatPreviewMs = 3000;
 constexpr int kChatPreviewTicks = kChatPreviewMs * kTargetFps / 1000;
-
-// Cantidad de slots del inventario ocupados por el mock (pico, pala,
-// regadera, espada). Las teclas 1..kInventorySlots seleccionan cada uno.
-constexpr int kInventorySlots = 4;
 
 constexpr const char* kServerHost = "127.0.0.1";
 constexpr const char* kServerPort = "8080";

@@ -104,8 +104,6 @@ auto InputManager::defaultCommandBindings() const
     bindings.insert({SDLK_RETURN, game::InputCommand{Kind::Collect, 0}});
     // Mapa del mundo (tecla M). El cierre con ESC se resuelve vía ToggleSettings en PlaySession.
     bindings.insert({SDLK_m, game::InputCommand{Kind::ToggleWorldMap, 0}});
-    // DEMO: siguiente escena (lo reemplaza el mapa que mande el server).
-    bindings.insert({SDLK_o, game::InputCommand{Kind::CycleMap, 0}});
     bindings.insert({SDLK_c, game::InputCommand{Kind::OpenChat, 0}});
     bindings.insert({SDLK_r, game::InputCommand{Kind::RotateFurniture, 0}});
     bindings.insert({SDLK_LSHIFT, game::InputCommand{Kind::ToggleWalking, 0}});

@@ -22,10 +22,6 @@ struct InputCommand {
         // Cierra overlays transitorios (ESC con chat cerrado). Lo consume
         // PlaySession; NO viaja al GameClient.
         CancelOverlay,
-        // DEMO (tecla O): pasa a la escena siguiente (mapas del editor
-        // y salas de scenes.toml). Lo consume PlaySession; NO viaja al
-        // GameClient. Se borra cuando el server mande el mapa.
-        CycleMap,
         OpenChat,
         // Con el chat abierto: Enter manda y ESC descarta.
         ChatSubmit,

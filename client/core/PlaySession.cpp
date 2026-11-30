@@ -113,9 +113,6 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         promptLayout_(prompt),
         buttonPainter_(sdlContext_, promptLayout_),
         promptPainter_(textRenderer_, promptLayout_, buttonPainter_),
-        npcPopupPainter_(sdlContext_, inventoryHud_, textRenderer_, renderer_.sheets()),
-        closeButtonPainter_(sdlContext_),
-        containerSession_(inventory_),
         chat_(input_, sdlContext_, textRenderer_, gameClient, chat),
         worldMap_(sdlContext_, inventoryHud_, textRenderer_, renderer_.appearancePainter(),
                   worldMap, minimapDir),
@@ -125,8 +122,11 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
                   digitPainter_, settings, inventory_, audioMixer_, input_),
         community_(sdlContext_, inventoryHud_, textRenderer_, renderer_.sheets(), inventory_.content,
                    farm_.crops(), characters_, communityCatalog_, gameClient_),
+        container_(sdlContext_, inventoryHud_, inventory_, npcCatalog_, props_, gameClient_, input_,
+                   sessionAudio_),
         market_(sdlContext_, inventoryHud_, textRenderer_, renderer_.sheets(), inventory_.content,
                 farm_.crops(), market),
+        npc_(sdlContext_, inventoryHud_, textRenderer_, renderer_.sheets()),
         worldMapActions_{
                 {game::InputCommand::Kind::ToggleWorldMap, &PlaySession::toggleWorldMap},
                 {game::InputCommand::Kind::CancelOverlay, &PlaySession::closeWorldMap},
@@ -148,7 +148,9 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
     popups_.add(worldMap_);
     popups_.add(settings_);
     popups_.add(community_);
+    popups_.add(container_);
     popups_.add(market_);
+    popups_.add(npc_);
     renderer_.prepareScene(scene());
     renderer_.setNpcs(npcCatalog_.forRoom(sceneSwitcher_.id()));
     renderer_.setFurniture(furnitureGeometry_);
@@ -204,8 +206,8 @@ void PlaySession::tick(int iteration) {
 
     if (victory_.observe(state)) {
         chat_.closeIfOpen();
-        npcPopup_ = nullptr;
-        dropContainer();
+        npc_.close();
+        container_.close();
         market_.close();
         community_.close();
         worldMap_.close();
@@ -224,8 +226,8 @@ void PlaySession::tick(int iteration) {
         voted_ = false;
         woke_ = false;
         dayEnding_ = true;
-        npcPopup_ = nullptr;
-        dropContainer();
+        npc_.close();
+        container_.close();
         market_.close();
         community_.close();
         worldMap_.close();
@@ -354,8 +356,8 @@ void PlaySession::tick(int iteration) {
         (state.sleep.sleeping != lastSleeping_ || state.sleep.total != lastTotal_)) {
         lastSleeping_ = state.sleep.sleeping;
         lastTotal_ = state.sleep.total;
-        npcPopup_ = nullptr;
-        dropContainer();
+        npc_.close();
+        container_.close();
         market_.close();
         community_.close();
         worldMap_.close();
@@ -417,7 +419,7 @@ void PlaySession::tick(int iteration) {
             continue;
         }
         if (command.kind == game::InputCommand::Kind::ToggleSettings) {
-            if (popups_.dismiss(iteration) || closeOverlay(iteration)) {
+            if (popups_.dismiss(iteration)) {
                 continue;
             }
             toggleSettings();
@@ -425,8 +427,7 @@ void PlaySession::tick(int iteration) {
         }
         // Con un popup abierto (NPC, catálogo, metas, configuración, victoria o cofre) el
         // mundo está bloqueado: el resto de las intenciones se descartan.
-        if (npcPopup_ != nullptr || market_.isOpen() || community_.isOpen() ||
-            settings_.isOpen() || victory_.isOpen() || openContainer_ != nullptr) {
+        if (popups_.anyOpen()) {
             continue;
         }
         if (popupState_.modal()) {
@@ -562,10 +563,7 @@ void PlaySession::tick(int iteration) {
     hudValues[game::kHudGoldKey] = state.gold;
     hudOverlayPainter_.drawLabels(hudValues);
     chat_.draw(state, iteration);
-    observeContainer(state, iteration);
     drawPopup(popupBox);
-    drawNpcPopup();
-    drawContainerPopup(state, iteration);
     popups_.update(modalFrame);
     popups_.draw(modalFrame);
 
@@ -583,18 +581,8 @@ void PlaySession::tick(int iteration) {
         if (popups_.routeClick(click, modalFrame)) {
             continue;
         }
-        // Con el popup del Centro Comunitario abierto solo cuentan sus controles.
         const world::PixelPoint worldClick =
                 camera_.viewport().toWorld(world::PixelPoint{click.x, click.y});
-        // El contenedor abierto bloquea el mundo: solo su botón de cerrar
-        // responde (el resto de los clicks se descarta).
-        if (openContainer_ != nullptr) {
-            handleContainerClick(world::PixelPoint{click.x, click.y}, state, iteration);
-            continue;
-        }
-        if (npcPopup_ != nullptr) {
-            continue;
-        }
         const world::PixelPoint screenClick{click.x, click.y};
         const game::PopupView view = popupState_.view();
         const world::PromptCopy& prompt = promptLayout_.prompt(popupState_.promptId());
@@ -693,7 +681,7 @@ void PlaySession::tick(int iteration) {
                 }
                 continue;
             }
-            npcPopup_ = npc;
+            npc_.show(npc);
             if (marketCatalog_.hasMerchant(npc->id)) {
                 player_.interact();
             }
@@ -787,10 +775,6 @@ void PlaySession::tick(int iteration) {
             overPopup = promptLayout_.buttonAt(prompt.button, popupBox, mousePoint);
         }
         cursorKind = overPopup ? world::CursorKind::Interactive : world::CursorKind::Normal;
-    } else if (openContainer_ != nullptr) {
-        cursorKind = overContainerTarget(mousePoint, state, iteration)
-                ? world::CursorKind::Interactive
-                : world::CursorKind::Normal;
     } else if (!worldBlocked &&
                inventory_.isOverTrash(sdlContext_.width(), sdlContext_.height(), mousePoint)) {
         cursorKind = activeSlotOccupied(state) ? world::CursorKind::Interactive
@@ -889,7 +873,7 @@ void PlaySession::openStructurePopup(const std::string& npcId) {
         (this->*(special->second))();
         return;
     }
-    npcPopup_ = npcCatalog_.find(npcId);
+    npc_.show(npcCatalog_.find(npcId));
 }
 
 void PlaySession::openCommunityPopup() {
@@ -907,8 +891,8 @@ void PlaySession::changeScene(const std::string& room) {
     // el resultado a quienes la usan.
     sceneSwitcher_.switchTo(room);
     const world::SceneDescription& current = sceneSwitcher_.scene();
-    npcPopup_ = nullptr;
-    dropContainer();
+    npc_.close();
+    container_.close();
     props_.clear();
     market_.close();
     community_.close();
@@ -956,8 +940,7 @@ void PlaySession::drawPopup(const world::PixelBox& panel) {
 
 void PlaySession::toggleSettings() {
     // Cerrar siempre se puede; abrir no si otro popup ya bloquea el mundo.
-    const bool otherPopup = npcPopup_ != nullptr || popupState_.modal() ||
-                            popups_.anyOpen() || openContainer_ != nullptr;
+    const bool otherPopup = popupState_.modal() || popups_.anyOpen();
     if (!settings_.isOpen() && otherPopup) {
         return;
     }
@@ -966,26 +949,6 @@ void PlaySession::toggleSettings() {
 
 void PlaySession::drawNightLight() {
     lightingPainter_.draw({}, nightLight_.intensityAt(sceneSwitcher_.id(), dayPhase_.nightFactor()));
-}
-
-void PlaySession::drawNpcPopup() {
-    if (npcPopup_ == nullptr) {
-        return;
-    }
-    npcPopupPainter_.draw(*npcPopup_, sdlContext_.width(), sdlContext_.height());
-}
-
-void PlaySession::drawContainerPopup(const game::LocalWorldView& view, const int iteration) {
-    // Mismo panel que el inventario con la grilla del contenedor: aparece
-    // cuando el cofre terminó de abrirse. Los slots los manda la vista.
-    if (openContainer_ == nullptr || !props_.isOpen(containerKey_, iteration)) {
-        return;
-    }
-    const world::GridSpan grid = openContainer_->container;
-    const world::PixelBox panel = containerPanel();
-    inventoryHud_.drawGrid(panel, grid.columns, grid.rows, view.containerSlots,
-                            containerSession_.selected());
-    closeButtonPainter_.draw(npcCatalog_.closeButton(), panel);
 }
 
 void PlaySession::syncContainers(const game::LocalWorldView& view, const int iteration) {
@@ -998,70 +961,7 @@ void PlaySession::syncContainers(const game::LocalWorldView& view, const int ite
                 static_cast<int>(def->body.frames.size()), def->body.frameTicks, iteration);
         if (motion) audio_.play(propSounds_.at(*motion));
     }
-    if (!view.openContainer || (!view.mapId.empty() && view.mapId != sceneSwitcher_.id())) {
-        openContainer_ = nullptr;
-        containerSession_.close();
-        return;
-    }
-    const auto cell = *view.openContainer;
-    const game::ViewFurniture piece{"cofre", cell.column, cell.row};
-    const std::string key = game::FurnitureKey().of(piece);
-    if (openContainer_ != nullptr && containerKey_ == key) return;
-    const world::NpcDef* def = npcCatalog_.find("cofre");
-    if (def == nullptr || !def->isContainer()) return;
-    openContainer_ = def;
-    containerKey_ = key;
-    containerSession_.open(key);
-}
-
-void PlaySession::observeContainer(const game::LocalWorldView& view, const int iteration) {
-    if (openContainer_ == nullptr || !props_.isOpen(containerKey_, iteration)) {
-        return;
-    }
-    if (containerSession_.hover(
-                world::PixelPoint{input_.mousePosition().x, input_.mousePosition().y},
-                containerPanel(), openContainer_->container, view)) {
-        audio_.play(sdl::SoundId::ToolSwitch);
-    }
-}
-
-world::PixelBox PlaySession::containerPanel() const {
-    const world::GridSpan grid = openContainer_->container;
-    return inventory_.centeredBox(sdlContext_.width(), sdlContext_.height(), grid.columns,
-                                  grid.rows);
-}
-
-bool PlaySession::overContainerClose(const world::PixelPoint& point, const int iteration) const {
-    return openContainer_ != nullptr && props_.isOpen(containerKey_, iteration) &&
-           npcCatalog_.closeButton().contains(containerPanel(), point);
-}
-
-bool PlaySession::overContainerTarget(const world::PixelPoint& point,
-                                      const game::LocalWorldView& view,
-                                      const int iteration) const {
-    if (overContainerClose(point, iteration)) {
-        return true;
-    }
-    return openContainer_ != nullptr && props_.isOpen(containerKey_, iteration) &&
-           containerSession_.overItem(point, containerPanel(), openContainer_->container, view,
-                                      sdlContext_.width(), sdlContext_.height());
-}
-
-void PlaySession::handleContainerClick(const world::PixelPoint& point,
-                                       const game::LocalWorldView& view, const int iteration) {
-    if (overContainerClose(point, iteration)) {
-        closeContainer(iteration);
-        return;
-    }
-    if (!props_.isOpen(containerKey_, iteration)) {
-        return;
-    }
-    const std::optional<game::ContainerTransfer> transfer =
-            containerSession_.click(point, containerPanel(), openContainer_->container, view,
-                                    sdlContext_.width(), sdlContext_.height());
-    if (transfer.has_value()) {
-        gameClient_.requestTransfer(*transfer);
-    }
+    container_.sync(view, sceneSwitcher_.id());
 }
 
 bool PlaySession::openFurnitureContainer(const game::ViewFurniture& furniture,
@@ -1084,25 +984,6 @@ bool PlaySession::toggleProp(const std::string& key, const world::NpcDef& def,
     return true;
 }
 
-bool PlaySession::closeContainer(const int iteration) {
-    if (openContainer_ == nullptr || !props_.isOpen(containerKey_, iteration)) {
-        return false;
-    }
-    gameClient_.sendCommand(protocol::CloseContainerMessage{});
-    // El cierre visual espera la confirmación de la fuente, igual que la apertura.
-    return true;
-}
-
-void PlaySession::dropContainer() {
-    if (openContainer_ == nullptr) {
-        return;
-    }
-    gameClient_.sendCommand(protocol::CloseContainerMessage{});
-    props_.reset(containerKey_);
-    openContainer_ = nullptr;
-    containerSession_.close();
-}
-
 bool PlaySession::canInteractWithMerchant(const std::string& id,
                                          const game::LocalWorldView& view) const {
     const world::NpcDef* npc = npcCatalog_.find(id);
@@ -1119,15 +1000,11 @@ void PlaySession::openMarketFromView(const game::LocalWorldView& view) {
         !canInteractWithMerchant(view.marketOffer->merchantId, view)) {
         return;
     }
-    npcPopup_ = nullptr;
+    npc_.close();
     market_.open(*view.marketOffer);
 }
 
-bool PlaySession::isWorldBlocked() const {
-    return npcPopup_ != nullptr || market_.isOpen() || community_.isOpen() ||
-           settings_.isOpen() || worldMap_.isOpen() || victory_.isOpen() ||
-           openContainer_ != nullptr;
-}
+bool PlaySession::isWorldBlocked() const { return popups_.anyOpen(); }
 
 void PlaySession::updateCamera(const game::LocalWorldView& view, const game::ViewMotion& motion,
                                int iteration) {
@@ -1140,17 +1017,6 @@ void PlaySession::updateCamera(const game::LocalWorldView& view, const game::Vie
 
 bool PlaySession::activeSlotOccupied(const game::LocalWorldView& view) const {
     return game::SlotStacker().find(view.inventory, player_.activeSlot()) != nullptr;
-}
-
-bool PlaySession::closeOverlay(const int iteration) {
-    if (closeContainer(iteration)) {
-        return true;
-    }
-    if (npcPopup_ != nullptr) {
-        npcPopup_ = nullptr;
-        return true;
-    }
-    return false;
 }
 
 bool PlaySession::isGrabbable(const game::PickTarget& target,

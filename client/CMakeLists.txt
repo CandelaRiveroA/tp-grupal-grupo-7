@@ -17,7 +17,9 @@ target_sources(taller_client
     core/ChatController.cpp
     core/SessionAudio.cpp
     core/modal/CommunityModal.cpp
+    core/modal/ContainerModal.cpp
     core/modal/MarketModal.cpp
+    core/modal/NpcModal.cpp
     core/modal/ModalPopup.cpp
     core/modal/PopupStack.cpp
     core/modal/SettingsModal.cpp
@@ -126,7 +128,9 @@ target_sources(taller_client
     core/ChatController.h
     core/SessionAudio.h
     core/modal/CommunityModal.h
+    core/modal/ContainerModal.h
     core/modal/MarketModal.h
+    core/modal/NpcModal.h
     core/modal/ModalPopup.h
     core/modal/PopupStack.h
     core/modal/SettingsModal.h

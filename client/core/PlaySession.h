@@ -10,7 +10,9 @@
 #include "core/ChatController.h"
 #include "core/SessionAudio.h"
 #include "core/modal/CommunityModal.h"
+#include "core/modal/ContainerModal.h"
 #include "core/modal/MarketModal.h"
+#include "core/modal/NpcModal.h"
 #include "core/modal/PopupStack.h"
 #include "core/modal/SettingsModal.h"
 #include "core/modal/VictoryModal.h"
@@ -18,7 +20,6 @@
 #include "core/WindowConfig.h"
 #include "game/ActionResolver.h"
 #include "game/AmbienceDirector.h"
-#include "game/ContainerSession.h"
 #include "game/NightLight.h"
 #include "game/DayPhase.h"
 #include "game/DialogAnimator.h"
@@ -53,12 +54,10 @@
 #include "sdl/render/DialogPainter.h"
 #include "sdl/render/DigitPainter.h"
 #include "sdl/render/HudOverlayPainter.h"
-#include "sdl/render/CloseButtonPainter.h"
 #include "sdl/render/FurnitureGhostPainter.h"
 #include "sdl/render/InventoryHud.h"
 #include "sdl/render/NameplatePainter.h"
 #include "sdl/render/NoticePainter.h"
-#include "sdl/render/NpcPopupPainter.h"
 #include "sdl/render/ObtainedBannerHud.h"
 #include "sdl/render/PromptPainter.h"
 #include "sdl/render/Renderer.h"
@@ -177,30 +176,7 @@ private:
     // Los nombres bajo los pies de las entidades que traen displayName.
     void drawNameplates(const game::LocalWorldView& view, int iteration);
 
-    // El popup de un NPC: mismo panel que el resto y, adentro, el
-    // retrato y el texto que dicen sus datos.
-    void drawNpcPopup();
-
-    // Popup del contenedor abierto (cofre): la figura del inventario con
-    // la grilla que declara su NPC y los slots que manda la vista.
-    void drawContainerPopup(const game::LocalWorldView& view, int iteration);
-
-    void observeContainer(const game::LocalWorldView& view, int iteration);
     void syncContainers(const game::LocalWorldView& view, int iteration);
-
-    // Caja del panel del contenedor abierto (centrada, con su grilla):
-    // donde se dibuja y donde se toca su botón de cerrar.
-    // Precondición: openContainer_ != nullptr.
-    world::PixelBox containerPanel() const;
-
-    // ¿El punto cae sobre el botón de cerrar del contenedor abierto?
-    bool overContainerClose(const world::PixelPoint& point, int iteration) const;
-
-    bool overContainerTarget(const world::PixelPoint& point, const game::LocalWorldView& view,
-                             int iteration) const;
-
-    void handleContainerClick(const world::PixelPoint& point, const game::LocalWorldView& view,
-                              int iteration);
 
     // Abre un mueble contenedor colocado (el cofre): la definición sale de
     // npcs.toml por su contentId. Devuelve si el mueble es un contenedor al
@@ -208,14 +184,6 @@ private:
     bool openFurnitureContainer(const game::ViewFurniture& furniture, int iteration);
 
     bool toggleProp(const std::string& key, const world::NpcDef& def, int iteration);
-
-    // Cierra el contenedor abierto con su animación (botón o ESC). Solo
-    // actúa cuando ya terminó de abrirse; devuelve si lo cerró.
-    bool closeContainer(int iteration);
-
-    // Descarta el contenedor abierto sin animar (cambio de escena, fin
-    // del día): el cofre vuelve a estar cerrado.
-    void dropContainer();
 
     // Popup del catálogo del mercado: lo abre la oferta que manda el
     // server (openMarketFromView); el dibujo y los datos no cambian.
@@ -263,7 +231,6 @@ private:
 
     bool activeSlotOccupied(const game::LocalWorldView& view) const;
 
-    bool closeOverlay(int iteration);
 
     void handleGrabs(const game::LocalWorldView& view, int iteration);
 
@@ -339,15 +306,6 @@ private:
     std::map<world::StructureAction, void (PlaySession::*)(const std::string&)> structureActions_;
     std::map<std::string, void (PlaySession::*)()> structurePopups_;
     game::PopupState popupState_;
-    // NPC con el popup abierto (nullptr = ninguno). El click lo abre y
-    // cualquier click posterior lo cierra.
-    const world::NpcDef* npcPopup_ = nullptr;
-    // Contenedor (cofre) abierto (nullptr = ninguno): su popup aparece al
-    // terminar de abrirse y se cierra con un click o ESC.
-    const world::NpcDef* openContainer_ = nullptr;
-    // Clave de estado del contenedor abierto en PropAnimator: el id del
-    // NPC, o la del mueble colocado (game::FurnitureKey).
-    std::string containerKey_;
     // Sueño: último aviso recibido y si el jugador ya votó Sí en esta noche.
     int lastSleeping_ = 0;
     int lastTotal_ = 0;
@@ -387,18 +345,17 @@ private:
     world::PromptLayout promptLayout_;
     sdl::ButtonPainter buttonPainter_;
     sdl::PromptPainter promptPainter_;
-    sdl::NpcPopupPainter npcPopupPainter_;
-    sdl::CloseButtonPainter closeButtonPainter_;
     // Objetos animados clickeables (cofre): abierto/cerrado por id.
     game::PropAnimator props_;
-    game::ContainerSession containerSession_;
     ChatController chat_;
     // Modales bloqueantes con el contrato común de ModalPopup.
     WorldMapModal worldMap_;
     VictoryModal victory_;
     SettingsModal settings_;
     CommunityModal community_;
+    ContainerModal container_;
     MarketModal market_;
+    NpcModal npc_;
     PopupStack popups_;
     std::map<game::InputCommand::Kind, void (PlaySession::*)()> worldMapActions_;
     // Aviso en pantalla ("Inventario lleno"): la fuente lo pide, la cola

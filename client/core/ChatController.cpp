@@ -30,6 +30,9 @@ void ChatController::observe(const game::LocalWorldView& state, const int iterat
 		while (text_.size() > kChatMaxLength) {
 			eraseLastCodepoint();
 		}
+		for (int i = input_.takeBackspaces(); i > 0; --i) {
+			eraseLastCodepoint();
+		}
 	}
 	// Llegó un mensaje: el preview arranca su cuenta desde acá.
 	if (state.chatVersion != seenVersion_) {

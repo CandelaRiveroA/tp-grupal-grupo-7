@@ -67,6 +67,9 @@ public:
 	// Caracteres acumulados (crudos); vacía la cola.
 	std::string takeText();
 
+	// Backspaces pendientes (el repeat borra en cadena); vacía el contador.
+	int takeBackspaces();
+
 
 private:
 
@@ -112,9 +115,10 @@ private:
 	game::PointerPosition pointerPosition_{};
 	bool pointerHeld_ = false;
 
-	// Estado del modo texto: caracteres pendientes.
+	// Estado del modo texto: caracteres y backspaces pendientes.
 	bool textMode_ = false;
 	std::string textPending_;
+	int backspacePending_ = 0;
 };
 
 }

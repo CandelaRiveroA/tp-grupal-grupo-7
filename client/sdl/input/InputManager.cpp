@@ -63,7 +63,7 @@ void InputManager::handleEvent(const SDL_Event& event) {
         return;
     }
 
-    // Modo texto: caracteres y los one-shots Enter/ESC.
+    // Modo texto: caracteres, backspace y los one-shots Enter/ESC.
     if (textMode_) {
         handleTextEvent(event);
         return;
@@ -155,6 +155,7 @@ void InputManager::setTextMode(bool open) {
         return;
     }
     textPending_.clear();
+    backspacePending_ = 0;
 }
 
 bool InputManager::chatOpen() const { return textMode_; }
@@ -169,7 +170,11 @@ void InputManager::handleTextEvent(const SDL_Event& event) {
         return;
     }
 
-    // Enter/ESC solo cuentan la primera pulsación (sin repeat).
+    // El backspace con repeat borra en cadena; Enter/ESC solo la primera.
+    if (event.key.keysym.sym == SDLK_BACKSPACE) {
+        ++backspacePending_;
+        return;
+    }
     if (event.key.repeat != 0) {
         return;
     }
@@ -183,6 +188,12 @@ void InputManager::handleTextEvent(const SDL_Event& event) {
 std::string InputManager::takeText() {
     std::string taken = textPending_;
     textPending_.clear();
+    return taken;
+}
+
+int InputManager::takeBackspaces() {
+    const int taken = backspacePending_;
+    backspacePending_ = 0;
     return taken;
 }
 

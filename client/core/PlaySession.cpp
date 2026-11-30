@@ -276,7 +276,7 @@ void PlaySession::tick(int iteration) {
     // hay, emite el evento obtained que dispara el panel + sonido.
     sleep_.observe(state);
 
-    // Lo tipeado y el preview de mensajes nuevos.
+    // Lo tipeado, los backspaces y el preview de mensajes nuevos.
     chat_.observe(state, iteration);
 
     openMarketFromView(state);

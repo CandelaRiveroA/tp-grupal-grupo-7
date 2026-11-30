@@ -38,7 +38,7 @@ NetworkSessionService::~NetworkSessionService() {
 }
 
 void NetworkSessionService::createGame(const GameSelection& selection) {
-    sendRequest(MatchRequest{MatchRequestType::Create, selection.gameName, selection.gameName,
+    sendRequest(MatchRequest{MatchRequestType::Create, selection.gameName,
                              selection.worldName, selection.username, selection.characterName,
                              selection.appearance});
 }
@@ -46,7 +46,7 @@ void NetworkSessionService::createGame(const GameSelection& selection) {
 void NetworkSessionService::joinGame(const std::string& code, const std::string& username,
                                      const std::string& characterName,
                                      const CharacterAppearance& appearance) {
-    sendRequest(MatchRequest{MatchRequestType::Join, code, "", "", username, characterName, appearance});
+    sendRequest(MatchRequest{MatchRequestType::Join, code, "", username, characterName, appearance});
 }
 
 void NetworkSessionService::loadGame(const SaveSummary& save, const std::string& username) {
@@ -55,11 +55,14 @@ void NetworkSessionService::loadGame(const SaveSummary& save, const std::string&
         return;
     }
     const auto& player = save.players.front();
-    sendRequest(MatchRequest{MatchRequestType::Join, save.codeMatch, "", "", username,
+    sendRequest(MatchRequest{MatchRequestType::Join, save.codeMatch, "", username,
                              player.name, player.appearance}, true);
 }
 
 std::optional<Socket> NetworkSessionService::takeConnection() {
+    if (worker_.joinable()) {
+        worker_.join();
+    }
     std::optional<Socket> connection = std::move(connection_);
     connection_.reset();
     return connection;

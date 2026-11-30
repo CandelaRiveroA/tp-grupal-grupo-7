@@ -239,6 +239,9 @@ void ProtocolSender::send_message(const ServerDay& /*day*/) {
 }
 
 void ProtocolSender::send_message(const ServerSleepingPlayers& sleepers) {
+    if (sleepers.players.size() > std::numeric_limits<uint8_t>::max()) {
+        throw std::length_error("Demasiados jugadores dormidos.");
+    }
     send_uint8(static_cast<uint8_t>(ServerMessageType::SleepingPlayers));
     send_uint8(static_cast<uint8_t>(sleepers.players.size()));
     for (const uint8_t id: sleepers.players) {
@@ -296,6 +299,9 @@ void ProtocolSender::send_message(const ServerMapChange& change) {
 }
 
 void ProtocolSender::send_message(const ServerMarketOffer& offer) {
+    if (offer.entries.size() > std::numeric_limits<uint16_t>::max()) {
+        throw std::length_error("Demasiadas entradas de mercado.");
+    }
     send_uint8(static_cast<uint8_t>(ServerMessageType::MarketOffer));
     send_string(offer.merchant_id);
     send_uint16(static_cast<uint16_t>(offer.entries.size()));
@@ -322,7 +328,6 @@ void ProtocolSender::send_welcome(const ServerWelcome& welcome) {
 void ProtocolSender::send_match_request(const MatchRequest& request) {
     send_uint8(static_cast<uint8_t>(request.type));
     send_string(request.codeMatch);
-    send_string(request.nameMatch);
     send_string(request.worldName);
     send_string(request.username);
     send_string(request.characterName);
@@ -450,6 +455,9 @@ void ProtocolSender::send_message(const protocol::DonateCommunityMessage& messag
 }
 
 void ProtocolSender::send_message(const ServerCommunityProgress& message) {
+    if (message.goals.size() > std::numeric_limits<uint8_t>::max()) {
+        throw std::length_error("Demasiados objetivos comunitarios para el protocolo.");
+    }
     send_uint8(static_cast<uint8_t>(ServerMessageType::CommunityProgress));
     send_uint8(message.set_id);
     send_uint8(message.completed ? 1 : 0);
@@ -471,6 +479,14 @@ void ProtocolSender::send_message(const ServerSessionInfo& message) {
 void ProtocolSender::send_save_list(const std::vector<SaveSummary>& saves) {
     if (saves.size() > std::numeric_limits<uint16_t>::max()) {
         throw std::length_error("Demasiadas partidas guardadas.");
+    }
+    for (const auto& save : saves) {
+        if (save.players.size() > std::numeric_limits<uint8_t>::max() ||
+            save.gold > std::numeric_limits<uint16_t>::max() ||
+            save.maxPlayers > std::numeric_limits<uint16_t>::max() ||
+            save.connectedPlayers > std::numeric_limits<uint16_t>::max()) {
+            throw std::length_error("Resumen de guardado fuera del rango del protocolo.");
+        }
     }
     send_uint16(static_cast<uint16_t>(saves.size()));
     for (const auto& save : saves) {

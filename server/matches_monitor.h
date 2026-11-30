@@ -30,24 +30,27 @@ struct MatchSeat {
     uint8_t capacity = 1;
 };
 
+#define MAX_JUGADORES 4
+
 class MatchesMonitor {
 private:
     struct MatchEntry {
-        Queue<MatchEvent> events;
+        Queue<MatchEvent> events{kMatchEventCapacity};
         Match match;
         uint8_t players = 0;
-        uint8_t next_player_id = 1;
         uint8_t capacity = MAX_JUGADORES;
         std::string worldName;
         // TODO persistencia: el username identifica al usuario para sus partidas guardadas.
         std::map<uint8_t, std::string> usernames;
         std::map<uint8_t, std::string> characters;
+        std::map<std::string, PlayerReservation> reservations;
 
         explicit MatchEntry(ServerOutputMonitor& output, worldmodel::World&& world,
                    std::string codeMatch, std::string worldName,
                    std::string savesDir, bool loadFromSave):
                 match(events, output, std::move(world), std::move(codeMatch),
-                      std::move(worldName), std::move(savesDir), loadFromSave) {}
+                      std::move(worldName), std::move(savesDir), loadFromSave),
+                reservations(match.reserved_players()) {}
     };
 
     ServerOutputMonitor& output;

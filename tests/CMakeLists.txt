@@ -1,6 +1,10 @@
 target_sources(taller_tests
     PRIVATE
     # .cpp files
+    selected_audit_fixes_test.cpp
+    server_safety_test.cpp
+    ../server/server_sender.cpp
+    ../server/server_receiver.cpp
     save_listing_test.cpp
     character_layers.cpp
     community_protocol_test.cpp

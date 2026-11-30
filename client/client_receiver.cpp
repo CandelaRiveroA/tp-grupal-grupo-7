@@ -5,6 +5,8 @@ ClientReceiver::ClientReceiver(ProtocolReceiver& protocol, Queue<ServerMessage>&
 
 void ClientReceiver::execute() {
     while (should_keep_running()) {
-        messages.push(protocol.receive_server_message());
+        if (!messages.try_push(protocol.receive_server_message())) {
+            throw std::runtime_error("Cola de entrada del cliente saturada.");
+        }
     }
 }

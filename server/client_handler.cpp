@@ -6,12 +6,17 @@
 
 #include <sys/socket.h>
 
+namespace {
+// Una salida lenta se desconecta en vez de acumular snapshots sin límite.
+constexpr unsigned int kMaxPendingMessages = 8192;
+}  // namespace
+
 ClientHandler::ClientHandler(Socket&& client_socket, MatchesMonitor& matches,
                              ServerOutputMonitor& output):
         peer(std::move(client_socket)),
         matches(matches),
         output(output),
-        statuses(std::make_shared<Queue<ServerMessage>>()),
+        statuses(std::make_shared<Queue<ServerMessage>>(kMaxPendingMessages)),
         protocol_sender(peer),
         protocol_receiver(peer),
         sender(protocol_sender, *statuses),
@@ -30,6 +35,8 @@ void ClientHandler::reportFailure(const Worker& worker) {
 
 void ClientHandler::run() {
     serve();
+    statuses->close();
+    closePeer();
     peer.close();
 }
 
@@ -69,9 +76,12 @@ void ClientHandler::serve() {
         return;
     }
 
-    ServerReceiver receiver(protocol_receiver, *seat.events, seat.player_id);
+    ServerReceiver receiver(protocol_receiver, *seat.events, seat.player_id, *statuses);
     sender.start();
     receiver.start();
+    statuses->wait_closed();
+    sender.stop();
+    closePeer();
     receiver.join();
 
     matches.leave(codeMatch, seat.player_id);
@@ -82,11 +92,19 @@ void ClientHandler::serve() {
     reportFailure(sender);
 }
 
-void ClientHandler::stop() {
-    Thread::stop();
+void ClientHandler::closePeer() {
+    const std::lock_guard<std::mutex> lock(peer_mutex);
+    if (peer_closed) return;
+    peer_closed = true;
     try {
         peer.shutdown(SHUT_RDWR);
     } catch (const std::exception&) {
         // El cliente ya se desconecto por su lado.
     }
+}
+
+void ClientHandler::stop() {
+    Thread::stop();
+    statuses->close();
+    closePeer();
 }

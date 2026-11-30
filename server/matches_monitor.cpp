@@ -15,7 +15,6 @@ MatchesMonitor::MatchesMonitor(ServerOutputMonitor& output, const std::string& w
 
 std::optional<LobbyStatus> MatchesMonitor::identityError(const std::string& username,
                                                          const std::string& characterName) const {
-    // shortcut: el largo se mide en bytes y la comparacion es exacta (distingue mayusculas), subir cuando haya normalizacion de usuarios.
     if (username.empty() || username.size() > kMaxUsernameLength) {
         return LobbyStatus::Invalid;
     }
@@ -36,26 +35,58 @@ MatchSeat MatchesMonitor::joinLocked(MatchEntry& entry, const std::string& usern
                                      const std::string& characterName,
                                      const std::shared_ptr<Queue<ServerMessage>>& statuses,
                                      const CharacterAppearance& appearance) {
+    const auto known = entry.reservations.find(username);
+    const std::string effective_name = known != entry.reservations.end() &&
+            !known->second.character_name.empty() ? known->second.character_name : characterName;
     for (const auto& [id, taken]: entry.characters) {
-        if (taken == characterName) {
+        if (taken == effective_name) {
             return MatchSeat{LobbyStatus::CharacterNameTaken, 0, nullptr, entry.worldName};
         }
     }
     if (entry.players >= entry.capacity) {
         return MatchSeat{LobbyStatus::Full, 0, nullptr, entry.worldName};
     }
-    const uint8_t player_id = entry.next_player_id;
+    uint8_t cabin_k = 0;
+    if (known != entry.reservations.end()) {
+        cabin_k = known->second.cabin_k;
+        if (cabin_k == 0 || cabin_k > entry.capacity) {
+            return MatchSeat{LobbyStatus::Invalid, 0, nullptr, entry.worldName};
+        }
+        for (const auto& [user, reservation]: entry.reservations) {
+            if (user != username && reservation.cabin_k == cabin_k) {
+                return MatchSeat{LobbyStatus::Invalid, 0, nullptr, entry.worldName};
+            }
+        }
+    } else {
+        for (const auto& [user, reservation]: entry.reservations) {
+            if (reservation.character_name == effective_name) {
+                return MatchSeat{LobbyStatus::CharacterNameTaken, 0, nullptr, entry.worldName};
+            }
+        }
+        for (uint8_t k = 1; k <= entry.capacity; ++k) {
+            const bool taken = std::any_of(entry.reservations.begin(), entry.reservations.end(),
+                    [k](const auto& pair) { return pair.second.cabin_k == k; });
+            if (!taken) { cabin_k = k; break; }
+        }
+        if (cabin_k == 0) {
+            return MatchSeat{LobbyStatus::Full, 0, nullptr, entry.worldName};
+        }
+    }
+    uint8_t player_id = 1;
+    while (entry.usernames.count(player_id) != 0) ++player_id;
     try {
-        entry.events.push(MatchEvent(
-                PlayerJoined{player_id, statuses, appearance, characterName, username}));
+        if (!entry.events.try_push(MatchEvent(PlayerJoined{
+                player_id, statuses, appearance, effective_name, username, cabin_k}),
+                kMatchLeaveReserve)) {
+            return MatchSeat{LobbyStatus::Full, 0, nullptr, entry.worldName};
+        }
     } catch (const ClosedQueue&) {
-        // El match ya terminó por un error: no admite jugadores.
         return MatchSeat{LobbyStatus::NotFound, 0, nullptr, entry.worldName};
     }
+    entry.reservations[username] = PlayerReservation{effective_name, cabin_k};
     entry.usernames[player_id] = username;
-    entry.characters[player_id] = characterName;
+    entry.characters[player_id] = effective_name;
     ++entry.players;
-    ++entry.next_player_id;
     return MatchSeat{LobbyStatus::Ok, player_id, &entry.events, entry.worldName, entry.capacity};
 }
 
@@ -64,9 +95,6 @@ MatchSeat MatchesMonitor::create(const std::string& codeMatch, const std::string
                                 const std::string& characterName,
                                 const std::shared_ptr<Queue<ServerMessage>>& statuses,
                                 const CharacterAppearance& appearance) {
-    if (const std::optional<LobbyStatus> error = identityError(username, characterName)) {
-        return MatchSeat{*error, 0, nullptr, {}};
-    }
     if (codeMatch.empty() || !worldmodel::MapRules().isValidWorldName(worldName)) {
         return MatchSeat{LobbyStatus::Invalid, 0, nullptr, {}};
     }
@@ -88,6 +116,9 @@ MatchSeat MatchesMonitor::create(const std::string& codeMatch, const std::string
     }
 
     std::lock_guard<std::mutex> lock(mtx);
+    if (const std::optional<LobbyStatus> error = identityError(username, characterName)) {
+        return MatchSeat{*error, 0, nullptr, {}};
+    }
     if (matches.count(codeMatch) > 0 || MatchPersistence(savesDir).exists(codeMatch)) {
         return MatchSeat{LobbyStatus::NameTaken, 0, nullptr, {}};
     }
@@ -113,6 +144,7 @@ MatchSeat MatchesMonitor::join(const std::string& codeMatch, const std::string& 
         return MatchSeat{LobbyStatus::Invalid, 0, nullptr, {}};
     }
     auto it = matches.find(codeMatch);
+    bool restored = false;
     if (it == matches.end()) {
         const MatchPersistence persistence(savesDir);
         if (!persistence.exists(codeMatch)) {
@@ -149,9 +181,15 @@ MatchSeat MatchesMonitor::join(const std::string& codeMatch, const std::string& 
         entry->capacity = capacity;
         it = matches.emplace(codeMatch, std::move(entry)).first;
         it->second->match.start();
+        restored = true;
     }
     MatchSeat seat = joinLocked(*it->second, username, characterName, statuses, appearance);
     seat.worldName = it->second->worldName;
+    if (restored && seat.status != LobbyStatus::Ok) {
+        it->second->events.close();
+        it->second->match.join();
+        matches.erase(it);
+    }
     return seat;
 }
 
@@ -200,7 +238,7 @@ void MatchesMonitor::leave(const std::string& codeMatch, uint8_t player_id) {
     }
 
     MatchEntry& entry = *it->second;
-    entry.usernames.erase(player_id);
+    if (entry.usernames.erase(player_id) == 0) return;
     entry.characters.erase(player_id);
     try {
         entry.events.push(MatchEvent(PlayerLeft{player_id}));

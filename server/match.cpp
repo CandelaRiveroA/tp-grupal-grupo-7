@@ -66,16 +66,18 @@ void DayClock::execute() {
                 kDayClockMinutes, base_minutes + elapsed_minutes));
         try {
             if (minutes != clock_minutes) {
-                clock_minutes = minutes;
-                events.push(MatchEvent(ClockStep{minutes, current_generation}));
+                if (events.try_push(MatchEvent(ClockStep{minutes, current_generation}),
+                                    kMatchLeaveReserve)) {
+                    clock_minutes = minutes;
+                }
             }
             if (++creature_steps >= kCreatureTickSteps) {
                 creature_steps = 0;
-                events.push(MatchEvent(CreatureTick{}));
+                events.try_push(MatchEvent(CreatureTick{}), kMatchLeaveReserve);
             }
             if (++enemy_steps >= kEnemyTickSteps) {
                 enemy_steps = 0;
-                events.push(MatchEvent(EnemyTick{}));
+                events.try_push(MatchEvent(EnemyTick{}), kMatchLeaveReserve);
             }
         } catch (const ClosedQueue&) {
             return;
@@ -283,11 +285,12 @@ void Match::handle(const PlayerJoined& joined) {
         MatchPersistence::restore_player(saved, *player);
         world.add_player(joined.player_id, std::move(player));
     } else {
-        uint8_t cabin_k = 1;
-        if (!free_cabins_.empty()) {
+        uint8_t cabin_k = joined.cabin_k;
+        if (cabin_k == 0 && !free_cabins_.empty()) {
             cabin_k = *free_cabins_.begin();
-            free_cabins_.erase(free_cabins_.begin());
         }
+        if (cabin_k == 0) throw std::runtime_error("No hay cabañas libres.");
+        free_cabins_.erase(cabin_k);
         player_cabin_[joined.player_id] = cabin_k;
         auto bed = world.cabin_bed(cabin_k);
         world.add_player(joined.player_id,
@@ -328,7 +331,9 @@ void Match::handle(const PlayerMessage& event) {
         send_to(pickup.player_id, ServerObtained{content_id_for(pickup.item, pickup.model_id)});
     }
     for (const ResourceHit& hit: world.take_resource_hits()) {
-        broadcast(ServerResourceHit{hit.x, hit.y, hit.destroyed});
+        for (const uint8_t id: world.get_player_ids_in_scene(hit.scene)) {
+            send_to(id, ServerResourceHit{hit.x, hit.y, hit.destroyed});
+        }
     }
     for (const GiftOffer& offer : world.take_gift_requests()) {
         // El nombre va en el mensaje: el cliente no conoce a los jugadores
@@ -390,7 +395,8 @@ void Match::handle(const PlayerLeft& left) {
     character_names.erase(left.player_id);
     const auto cabinIt = player_cabin_.find(left.player_id);
     if (cabinIt != player_cabin_.end()) {
-        free_cabins_.insert(cabinIt->second);
+        // Las reservas por username viven durante toda la partida.
+        if (usernames_[left.player_id].empty()) free_cabins_.insert(cabinIt->second);
         player_cabin_.erase(cabinIt);
     }
     // Saca al jugador de la votación: nadie queda esperando a un ausente.
@@ -416,9 +422,13 @@ void Match::sync_all() {
     for (const auto& [id, statuses]: outputs) {
         for (const ServerMessage& message: views.sync(world, id)) {
             try {
-                statuses->push(message);
+                if (!statuses->try_push(message)) {
+                    statuses->close();
+                    break;
+                }
             } catch (const ClosedQueue&) {
                 // Un cliente desconectado no debe detener la partida para los demas.
+                break;
             }
         }
     }
@@ -435,7 +445,9 @@ void Match::sync_all() {
 void Match::broadcast(const ServerMessage& message) {
     for (const auto& [id, statuses]: outputs) {
         try {
-            statuses->push(message);
+            if (!statuses->try_push(message)) {
+                statuses->close();
+            }
         } catch (const ClosedQueue&) {
             // Un cliente desconectado no debe detener la partida para los demas.
         }
@@ -448,7 +460,9 @@ void Match::send_to(uint8_t player_id, const ServerMessage& message) {
         return;
     }
     try {
-        it->second->push(message);
+        if (!it->second->try_push(message)) {
+            it->second->close();
+        }
     } catch (const ClosedQueue&) {
         // Un cliente desconectado no debe detener la partida para los demas.
     }
@@ -506,4 +520,12 @@ void Match::execute() {
     }
     clock.stop();
     clock.join();
+}
+
+std::map<std::string, PlayerReservation> Match::reserved_players() const {
+    std::map<std::string, PlayerReservation> result;
+    for (const auto& [username, player]: saved_players_) {
+        result.emplace(username, PlayerReservation{player.character_name, player.cabin_k});
+    }
+    return result;
 }

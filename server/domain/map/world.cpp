@@ -1000,7 +1000,7 @@ void World::take_item(uint8_t player_id) {
 }
 
 void World::record_resource_hit(uint16_t x, uint16_t y, bool destroyed) {
-    this->resource_hits.push_back(ResourceHit{x, y, destroyed});
+    this->resource_hits.push_back(ResourceHit{x, y, destroyed, this->active_scene});
 }
 
 std::vector<ResourceHit> World::take_resource_hits() {

@@ -25,6 +25,10 @@ public:
 
     void apply(const ServerMessage& message);
 
+    // ¿Se descartó un lote por superar el tope? Quien es dueño de la
+    // conexión la corta.
+    bool overflowed() const;
+
 private:
     // Eventos que se aplican ya, fuera del lote. Devuelve si lo era.
     bool applyImmediate(const ServerMessage& message);
@@ -94,6 +98,7 @@ private:
     const world::CharacterCatalog& characters_;
     int toolUseDurationTicks_;
     bool pendingDayChanged_ = false;
+    bool overflowed_ = false;
     // Lote Reset…SyncEnd en curso. Vacío = sin lote.
     std::vector<ServerMessage> batch_;
 };

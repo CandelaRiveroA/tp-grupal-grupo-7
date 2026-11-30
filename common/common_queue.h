@@ -42,14 +42,20 @@ public:
     explicit Queue(const unsigned int max_size): max_size(max_size), closed(false) {}
 
 
-    bool try_push(T const& val) {
+    // Espera el cierre sin consumir elementos de la cola.
+    void wait_closed() {
+        std::unique_lock<std::mutex> lck(mtx);
+        is_not_empty.wait(lck, [this] { return closed; });
+    }
+
+    bool try_push(T const& val, unsigned int reserved = 0) {
         std::unique_lock<std::mutex> lck(mtx);
 
         if (closed) {
             throw ClosedQueue();
         }
 
-        if (q.size() == this->max_size) {
+        if (reserved >= max_size || q.size() >= max_size - reserved) {
             return false;
         }
 
@@ -61,14 +67,14 @@ public:
         return true;
     }
 
-    bool try_push(T&& val) {
+    bool try_push(T&& val, unsigned int reserved = 0) {
         std::unique_lock<std::mutex> lck(mtx);
 
         if (closed) {
             throw ClosedQueue();
         }
 
-        if (q.size() == this->max_size) {
+        if (reserved >= max_size || q.size() >= max_size - reserved) {
             return false;
         }
 

@@ -15,7 +15,6 @@ enum class MatchRequestType : uint8_t { Create = 1, Join = 2, ListWorlds = 3, Li
 struct MatchRequest {
     MatchRequestType type;
     std::string codeMatch;
-    std::string nameMatch;
     std::string worldName;
     std::string username;
     std::string characterName;

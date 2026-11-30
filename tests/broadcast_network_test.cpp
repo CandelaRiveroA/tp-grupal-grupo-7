@@ -442,4 +442,37 @@ TEST(BroadcastNetworkTest, HuellaLateralLlegaAlInventarioContenedorYMuebleColoca
     EXPECT_EQ(carry.heldSideFootprint()->columns, 2);
 }
 
+
+TEST(BroadcastNetworkTest, ClienteDesconectaSiLaPresentacionNoConsumeLaCola) {
+    MockSocket bytes;
+    ProtocolSender sender(bytes);
+    sender.send_welcome(ServerWelcome{1, "ad"});
+    sender.send_server_message(ServerReset{});
+    sender.send_server_message(ServerMapChange{"cabin_1"});
+    sender.send_server_message(ServerSyncEnd{});
+    for (int i = 0; i < 9000; ++i) sender.send_server_message(ServerGold{1});
+    BroadcastPeer peer(bytes.sent_bytes());
+    const world::CharacterCatalog characters;
+    const world::CropCatalog crops;
+    game::NetworkGameClient client(Socket("127.0.0.1", peer.port()), 1, characters, crops, "");
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+    while (client.connected() && std::chrono::steady_clock::now() < deadline) std::this_thread::yield();
+    EXPECT_FALSE(client.connected());
+}
+
+TEST(BroadcastNetworkTest, EstadoInicialDemasiadoGrandeFallaSinEsperarUnConsumidor) {
+    MockSocket bytes;
+    ProtocolSender sender(bytes);
+    sender.send_welcome(ServerWelcome{1, "ad"});
+    sender.send_server_message(ServerReset{});
+    sender.send_server_message(ServerMapChange{"cabin_1"});
+    for (int i = 0; i < 9000; ++i) sender.send_server_message(ServerGold{1});
+    sender.send_server_message(ServerSyncEnd{});
+    BroadcastPeer peer(bytes.sent_bytes());
+    const world::CharacterCatalog characters;
+    const world::CropCatalog crops;
+    EXPECT_THROW(game::NetworkGameClient(Socket("127.0.0.1", peer.port()), 1, characters, crops, ""),
+                 std::runtime_error);
+}
+
 }  // namespace

@@ -36,6 +36,17 @@ constexpr int kMaxGroundItems = 3;
 constexpr int kDefaultMilkCycles = 2;
 constexpr int kPickupCycles = 1;
 
+// --- Conexión con el servidor (backpressure) ----------------------------
+
+// Tope de las colas de la conexión: comandos por enviar y mensajes
+// recibidos sin aplicar. Si se llenan, el cliente se desconecta en vez de
+// crecer sin límite.
+constexpr unsigned int kMaxPendingCommands = 256;
+constexpr unsigned int kMaxPendingMessages = 8192;
+// Mensajes que aplica cada update como máximo: un servidor que inunda no
+// congela el frame.
+constexpr std::size_t kMessagesPerUpdate = 512;
+
 // --- Reloj de juego (ServerClock) ---------------------------------------
 
 // El server manda los minutos desde esta hora (0 = 6:00).

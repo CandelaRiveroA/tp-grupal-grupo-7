@@ -38,6 +38,13 @@ void ServerStateMirror::apply(const ServerMessage& message) {
         return;
     }
     if (!batch_.empty()) {
+        // Un lote que no cierra nunca es un servidor roto o malicioso: se
+        // descarta y se pide cortar la conexión.
+        if (batch_.size() >= kMaxPendingMessages) {
+            batch_.clear();
+            overflowed_ = true;
+            return;
+        }
         batch_.push_back(message);
         return;
     }
@@ -47,6 +54,8 @@ void ServerStateMirror::apply(const ServerMessage& message) {
 bool ServerStateMirror::applyImmediate(const ServerMessage& message) {
     return std::visit([this](const auto& concrete) { return immediate(concrete); }, message);
 }
+
+bool ServerStateMirror::overflowed() const { return overflowed_; }
 
 void ServerStateMirror::applyNow(const ServerMessage& message) {
     std::visit([this](const auto& concrete) { handle(concrete); }, message);

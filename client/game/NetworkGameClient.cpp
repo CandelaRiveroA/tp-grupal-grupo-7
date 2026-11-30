@@ -1,6 +1,9 @@
 #include "game/NetworkGameClient.h"
 
+#include <cstddef>
 #include <utility>
+
+#include "game/GameConstants.h"
 
 namespace game {
 
@@ -33,8 +36,12 @@ void NetworkGameClient::sendCommand(const protocol::ClientMessage& message) {
 void NetworkGameClient::update(int /*iteration*/) {
     assembler_.beginTick();
     ServerMessage message = ServerLeave{0};
-    while (connection_.tryReceive(message)) {
+    for (std::size_t processed = 0;
+         processed < kMessagesPerUpdate && connection_.tryReceive(message); ++processed) {
         mirror_.apply(message);
+    }
+    if (mirror_.overflowed()) {
+        connection_.disconnect();
     }
     assembler_.assemble();
 }

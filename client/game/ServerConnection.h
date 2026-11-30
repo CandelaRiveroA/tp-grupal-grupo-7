@@ -35,12 +35,18 @@ public:
     // Arranca los hilos de envío y recepción.
     void start();
 
+    // Encola un comando. Desconectado no hace nada; si la cola está llena
+    // o cerrada, desconecta.
     void send(const protocol::ClientMessage& message);
 
     // Saca el próximo mensaje recibido, si hay.
     bool tryReceive(ServerMessage& message);
 
     bool connected() const;
+
+    // Corta la conexión en orden: detiene los hilos, cierra las colas y el
+    // socket. Llamarlo de nuevo no hace nada.
+    void disconnect();
 
 private:
     Socket socket_;
@@ -51,6 +57,7 @@ private:
     ClientSender clientSender_;
     ClientReceiver clientReceiver_;
     bool started_ = false;
+    bool disconnected_ = false;
 };
 
 }  // namespace game

@@ -10,6 +10,7 @@
 #include "core/ChatController.h"
 #include "core/SessionAudio.h"
 #include "core/modal/CommunityModal.h"
+#include "core/ClientAssets.h"
 #include "core/CursorResolver.h"
 #include "core/DialogLayer.h"
 #include "core/HudComposer.h"
@@ -114,26 +115,8 @@ namespace core {
 class PlaySession {
 public:
     PlaySession(const WindowConfig& config, const world::Scenario& scenario,
-                game::GameClient& gameClient, const world::CharacterCatalog& characters,
-                const world::NpcCatalog& npcs, const world::MarketCatalog& market,
-                const world::CommunityCatalog& community,
-                const world::InventoryLayout& inventory,
-                const world::ToolOverlayCatalog& toolOverlay,
-                const world::ResourceCatalog& resources, const world::ObtainedBannerCatalog& banner,
-                const world::DigitCatalog& digits, const world::CursorCatalog& cursors,
-                const world::DialogCatalog& dialogs, const world::FontCatalog& font,
-                const world::PromptLayout& prompt, const world::ChatLayout& chat,
-                const world::NoticeLayout& notice,
-                const world::NameplateLayout& nameplate,
-                const world::SettingsLayout& settings,
-                const world::WorldMapConfig& worldMap,
-                const world::VictoryConfig& victory,
-                const world::HudOverlayCatalog& hudOverlays,
-                const world::HudOverlayCatalog& lighting,
-                const world::MapIdSet& unlitMaps,
-                const world::CharacterPalettes& palettes,
-                const world::AmbienceCatalog& ambience,
-                const world::ObtainedSoundCatalog& obtainedSounds, core::AmbienceMusic& music,
+                game::GameClient& gameClient, const ClientAssets& assets,
+                core::AmbienceMusic& music,
                 const std::string& worldPath = "",
                 std::string initialSceneId = "farm",
                 const std::string& minimapDir = "");

@@ -15,6 +15,7 @@ target_sources(taller_client
     core/Application.cpp
     core/PlaySession.cpp
     core/ChatController.cpp
+    core/ClientAssetsLoader.cpp
     core/SessionAudio.cpp
     core/SleepFlow.cpp
     core/HudComposer.cpp
@@ -134,6 +135,8 @@ target_sources(taller_client
     core/SessionConfig.h
     core/PlaySession.h
     core/ChatController.h
+    core/ClientAssets.h
+    core/ClientAssetsLoader.h
     core/SessionAudio.h
     core/SleepFlow.h
     core/HudComposer.h

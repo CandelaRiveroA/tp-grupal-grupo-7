@@ -108,7 +108,6 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         cursorResolver_(sdlContext_, inventory_, popups_, sleep_, targeting_),
         worldMapActions_{
                 {game::InputCommand::Kind::ToggleWorldMap, &PlaySession::toggleWorldMap},
-                {game::InputCommand::Kind::CancelOverlay, &PlaySession::closeWorldMap},
         },
         nameplatePainter_(textRenderer_, assets.nameplate),
         ambienceCatalog_(assets.ambience),
@@ -277,7 +276,7 @@ void PlaySession::tick(int iteration) {
     // hay, emite el evento obtained que dispara el panel + sonido.
     sleep_.observe(state);
 
-    // Lo tipeado, los backspaces y el preview de mensajes nuevos.
+    // Lo tipeado y el preview de mensajes nuevos.
     chat_.observe(state, iteration);
 
     openMarketFromView(state);
@@ -590,10 +589,6 @@ void PlaySession::handleGrabs(const game::LocalWorldView& view, const int iterat
 
 void PlaySession::toggleWorldMap() {
     worldMap_.toggle(sceneSwitcher_.id());
-}
-
-void PlaySession::closeWorldMap() {
-    worldMap_.close();
 }
 
 }  // namespace core

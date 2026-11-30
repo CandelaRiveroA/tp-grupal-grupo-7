@@ -69,7 +69,6 @@ public:
 private:
     void stepWalk();
     void handleUseTool(const std::optional<world::Direction>& pressed);
-    void handleCollect(const std::optional<world::Direction>& pressed);
     void handleSelectSlot(const game::InputCommand& command);
 
     // Usa la herramienta activa (el slot seleccionado) hacia una

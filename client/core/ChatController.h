@@ -28,7 +28,7 @@ public:
 		       sdl::TextRenderer& text, game::GameClient& client,
 		       const world::ChatLayout& layout);
 
-	// Cada tick: lo tipeado y los backspaces entran al buffer, y un
+	// Cada tick: lo tipeado entra al buffer, y un
 	// mensaje nuevo arranca la cuenta del preview.
 	void observe(const game::LocalWorldView& state, int iteration);
 

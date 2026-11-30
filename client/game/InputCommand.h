@@ -12,16 +12,12 @@ struct InputCommand {
     // acá y una entrada en el despacho por tabla que lo consume.
     enum class Kind {
         UseTool,
-        Collect,
         SelectSlot,
         // Alterna entre caminar 1 y 2 celdas por movimiento.
         ToggleWalking,
         // Alterna el mapa del mundo (tecla M). Lo consume PlaySession;
         // NO viaja al GameClient.
         ToggleWorldMap,
-        // Cierra overlays transitorios (ESC con chat cerrado). Lo consume
-        // PlaySession; NO viaja al GameClient.
-        CancelOverlay,
         OpenChat,
         // Con el chat abierto: Enter manda y ESC descarta.
         ChatSubmit,

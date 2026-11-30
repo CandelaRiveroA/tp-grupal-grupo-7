@@ -30,10 +30,6 @@ PlayerController::PlayerController(game::GameClient& client, const world::MoveCa
              [this](const game::InputCommand&, const std::optional<world::Direction>& pressed) {
                  handleUseTool(pressed);
              }},
-            {game::InputCommand::Kind::Collect,
-             [this](const game::InputCommand&, const std::optional<world::Direction>& pressed) {
-                 handleCollect(pressed);
-             }},
             {game::InputCommand::Kind::SelectSlot,
              [this](const game::InputCommand& command, const std::optional<world::Direction>&) {
                  handleSelectSlot(command);
@@ -160,12 +156,6 @@ void PlayerController::useTool(const world::Direction direction) {
 void PlayerController::handleUseTool(const std::optional<world::Direction>& pressed) {
     if (!pressed.has_value()) {
         useTool(walkPacer_.lastDirection());
-    }
-}
-
-void PlayerController::handleCollect(const std::optional<world::Direction>& pressed) {
-    if (!pressed.has_value()) {
-        client_.sendCommand(moveCommand_.take(walkPacer_.lastDirection(), activeSlot()));
     }
 }
 

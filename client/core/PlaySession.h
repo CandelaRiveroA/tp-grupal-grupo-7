@@ -190,7 +190,6 @@ private:
     void handleGrabs(const game::LocalWorldView& view, int iteration);
 
     void toggleWorldMap();
-    void closeWorldMap();
 
     // La escena actual: intercambiable al cambiar de escenario (la
     // ventana la sigue dando el Scenario). De dónde sale cada escena

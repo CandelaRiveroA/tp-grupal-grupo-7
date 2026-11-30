@@ -3,10 +3,13 @@
 #include <cstddef>
 #include <map>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "toml/TomlDocument.h"
 #include "world_model/Geometry.h"
 #include "world_model/Tile.h"
+#include "world_model/TileCodec.h"
 
 namespace worldmodel {
 
@@ -20,11 +23,19 @@ public:
 	std::string join(const std::string& base, const std::string& key) const;
 	std::string idx(const std::string& base, std::size_t index) const;
 	int readPositiveInt(const std::string& path) const;
+	std::pair<int, int> readPositiveSize(const std::string& path) const;
+	std::size_t checkedCellCount(int width, int height,
+				     const std::string& path) const;
 	TilePos readTilePos(const std::string& path) const;
 	std::map<std::string, TilesetDef> readTilesets(
 		const std::string& path) const;
+	std::vector<bool> readBoolGrid(const std::string& path, int width,
+				       int height) const;
 	TileGrid readGrid(const std::string& path, int width, int height,
 			  const std::map<std::string, TilesetDef>& tilesets) const;
+	TileGrid readOptionalGrid(
+		const std::string& path, int width, int height,
+		const std::map<std::string, TilesetDef>& tilesets) const;
 	TileRef readTileRef(
 		const std::string& path,
 		const std::map<std::string, TilesetDef>& tilesets) const;
@@ -33,6 +44,7 @@ public:
 
 private:
 	const tomlcfg::TomlDocument& doc_;
+	TileCodec codec_;
 };
 
-}
+}  // namespace worldmodel

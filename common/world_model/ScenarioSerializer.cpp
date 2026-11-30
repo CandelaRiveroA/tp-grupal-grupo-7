@@ -1,5 +1,7 @@
 #include "world_model/ScenarioSerializer.h"
 
+#include <string>
+
 #include "toml/TomlDocument.h"
 #include "world_model/ScenarioTomlReader.h"
 #include "world_model/ScenarioTomlWriter.h"
@@ -19,7 +21,7 @@ Scenario ScenarioSerializer::loadFromString(const std::string& toml) const {
 
 void ScenarioSerializer::saveToFile(const Scenario& scenario,
 				    const std::string& path) const {
-	SerializerIO::save(saveToString(scenario), path);
+	SerializerIO().save(saveToString(scenario), path);
 }
 
 std::string ScenarioSerializer::saveToString(

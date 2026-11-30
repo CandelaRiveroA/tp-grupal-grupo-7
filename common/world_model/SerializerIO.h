@@ -8,7 +8,7 @@
 
 namespace worldmodel {
 
-// Parte común de los serializers: parsea con el reader elegido y escribe
+// Parte comun de los serializers: parsea con el reader elegido y escribe
 // texto a disco reportando UnwritableOutput.
 class SerializerIO {
 public:
@@ -19,15 +19,15 @@ public:
 			const tomlcfg::TomlDocument doc(content, source);
 			return Reader(doc).read();
 		} catch (const tomlcfg::TomlError& error) {
-			// Los FormatError semánticos se propagan tal cual.
+			// Los FormatError semanticos se propagan tal cual.
 			throw FormatError(error);
 		}
 	}
 
-	static void save(const std::string& text, const std::string& path);
+	void save(const std::string& text, const std::string& path) const;
 
 	// Rutas .toml ordenadas del directorio (o UnreadableInput si no se lee).
-	static std::vector<std::string> tomlFilesIn(const std::string& directory);
+	std::vector<std::string> tomlFilesIn(const std::string& directory) const;
 };
 
-}
+}  // namespace worldmodel

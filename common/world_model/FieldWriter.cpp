@@ -3,12 +3,14 @@
 #include <algorithm>
 #include <cctype>
 #include <cstddef>
+#include <iterator>
+#include <map>
 #include <optional>
 #include <ostream>
 #include <sstream>
+#include <string>
 #include <utility>
-
-#include "world_model/TileCodec.h"
+#include <vector>
 
 namespace worldmodel {
 
@@ -29,6 +31,15 @@ toml::table FieldWriter::writeTilesets(
 	return table;
 }
 
+void FieldWriter::insertLayerScalars(toml::table& table,
+				     const std::string& kindText, int width,
+				     int height, int tileSize) const {
+	table.insert("kind", kindText);
+	table.insert("width", width);
+	table.insert("height", height);
+	table.insert("tile_size", tileSize);
+}
+
 std::string FieldWriter::formatKey(std::string_view key) const {
 	if (isBareKey(key)) {
 		return std::string(key);
@@ -43,9 +54,8 @@ void FieldWriter::appendBoolGrid(std::ostream& out, std::string_view key,
 				 int columns) const {
 	std::vector<std::string> items;
 	items.reserve(values.size());
-	for (const bool value : values) {
-		items.emplace_back(value ? "true" : "false");
-	}
+	std::transform(values.begin(), values.end(), std::back_inserter(items),
+		       [](bool value) { return value ? "true" : "false"; });
 	appendGrid(out, key, items, columns);
 }
 
@@ -55,7 +65,7 @@ void FieldWriter::appendTileGrid(std::ostream& out, std::string_view key,
 	items.reserve(grid.size());
 	for (const std::optional<TileRef>& tile : grid) {
 		std::ostringstream item;
-		item << toml::value<std::string>(TileCodec::encode(tile));
+		item << toml::value<std::string>(codec_.encode(tile));
 		items.push_back(item.str());
 	}
 	appendGrid(out, key, items, columns);
@@ -90,7 +100,7 @@ void FieldWriter::appendGrid(std::ostream& out, std::string_view key,
 	const std::size_t width = columns > 0
 					  ? static_cast<std::size_t>(columns)
 					  : std::max<std::size_t>(items.size(), 1);
-	// Una fila del mapa por línea; TOML acepta la coma final del array.
+	// Una fila del mapa por linea; TOML acepta la coma final del array.
 	out << key << " = [\n";
 	for (std::size_t row = 0; row < items.size(); row += width) {
 		const std::size_t end = std::min(row + width, items.size());
@@ -102,4 +112,4 @@ void FieldWriter::appendGrid(std::ostream& out, std::string_view key,
 	out << "]\n";
 }
 
-}
+}  // namespace worldmodel

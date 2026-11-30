@@ -1,5 +1,7 @@
 #pragma once
 
+#include <vector>
+
 #include "world_model/Tile.h"
 
 class QPainter;
@@ -7,20 +9,19 @@ class TilesetCache;
 
 namespace worldmodel {
 struct Map;
-}
+struct MapObject;
+}  // namespace worldmodel
 
-// Dibuja las capas visibles de un mapa (suelo, caminos, objetos y frente) en orden Z.
+// Dibuja todas las capas de un mapa (suelo, caminos, objetos y frente) en orden Z.
 class WorldPainter {
 public:
-    void paintWorldLayers(QPainter* painter, const worldmodel::Map& map,
-                          const TilesetCache& tilesets, int minCol, int maxCol, int minRow,
-                          int maxRow) const;
+    static void paintWorldLayers(QPainter* painter, const worldmodel::Map& map,
+                                 const TilesetCache& tilesets);
 
 private:
-    void drawGridLayer(QPainter* painter, const worldmodel::Map& map, const TilesetCache& tilesets,
-                       const worldmodel::TileGrid& grid, int ts, int minCol, int maxCol, int minRow,
-                       int maxRow) const;
-    void drawObjects(QPainter* painter, const worldmodel::Map& map, const TilesetCache& tilesets,
-                     int ts, int minCol, int maxCol, int minRow, int maxRow,
-                     bool buildingsOnly) const;
+    static void drawGridLayer(QPainter* painter, const worldmodel::Map& map,
+                              const TilesetCache& tilesets, const worldmodel::TileGrid& grid,
+                              int ts);
+    static void drawObjectList(QPainter* painter, const TilesetCache& tilesets, int ts,
+                               const std::vector<const worldmodel::MapObject*>& objects);
 };

@@ -4,13 +4,12 @@
 
 namespace game {
 
-AreaProximity::AreaProximity(int ring) : ring_(ring) {}
+AreaProximity::AreaProximity(int ring): ring_(ring) {}
 
-bool AreaProximity::around(const world::GridCell& at,
-			   const world::GridSpan& span, int cellX,
-			   int cellY) const {
-	return worldmodel::withinInteractionRange(
-        {at.column, at.row}, span.columns, span.rows, {cellX, cellY}, ring_);
+bool AreaProximity::around(const world::GridCell& at, const world::GridSpan& span, int cellX,
+                           int cellY) const {
+    return worldmodel::TileRect{{at.column, at.row}, span.columns, span.rows}.withinRange(
+            {cellX, cellY}, ring_);
 }
 
-}
+}  // namespace game

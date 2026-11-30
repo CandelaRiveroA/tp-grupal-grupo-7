@@ -1,6 +1,7 @@
 <RCC>
     <qresource prefix="/editor">
         <file>editor.qss</file>
+        <file>editor_ui.toml</file>
         <file>ui/titulo_editor.png</file>
         <file>ui/editor_title_sign.png</file>
         <file>ui/editor_welcome_emblem.png</file>

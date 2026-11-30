@@ -3,11 +3,13 @@
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
+#include <string>
+#include <vector>
 
 namespace worldmodel {
 
 void SerializerIO::save(const std::string& text,
-			    const std::string& path) {
+			const std::string& path) const {
 	std::ofstream stream(path);
 	if (!stream.is_open()) {
 		throw FormatError(FormatErrorKind::UnwritableOutput, path);
@@ -20,7 +22,7 @@ void SerializerIO::save(const std::string& text,
 }
 
 std::vector<std::string> SerializerIO::tomlFilesIn(
-	const std::string& directory) {
+	const std::string& directory) const {
 	std::vector<std::string> files;
 	try {
 		for (const auto& entry :
@@ -36,4 +38,4 @@ std::vector<std::string> SerializerIO::tomlFilesIn(
 	return files;
 }
 
-}
+}  // namespace worldmodel

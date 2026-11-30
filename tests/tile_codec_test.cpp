@@ -13,7 +13,7 @@ using worldmodel::TileCodec;
 using worldmodel::TileRef;
 
 std::optional<TileRef> decode(const std::string& text) {
-	return TileCodec::decode(text, "tile");
+	return TileCodec().decode(text, "tile");
 }
 
 void expectInvalid(const std::string& text) {
@@ -50,13 +50,13 @@ TEST(TileCodecTest, DecodeInvalidSyntaxThrows) {
 }
 
 TEST(TileCodecTest, EncodeNulloptIsEmpty) {
-	EXPECT_EQ(TileCodec::encode(std::nullopt), "");
+	EXPECT_EQ(TileCodec().encode(std::nullopt), "");
 }
 
 TEST(TileCodecTest, EncodeRoundTrip) {
 	const TileRef tile{"outdoors", 3, 2};
-	EXPECT_EQ(TileCodec::encode(tile), "outdoors:3,2");
-	EXPECT_EQ(decode(TileCodec::encode(tile)), tile);
+	EXPECT_EQ(TileCodec().encode(tile), "outdoors:3,2");
+	EXPECT_EQ(decode(TileCodec().encode(tile)), tile);
 }
 
 }

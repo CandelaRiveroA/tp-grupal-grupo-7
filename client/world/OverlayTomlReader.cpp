@@ -2,6 +2,7 @@
 
 #include <array>
 #include <string>
+#include <utility>
 
 #include "world/ConfigError.h"
 #include "world/OverlayKeys.h"
@@ -103,7 +104,7 @@ void OverlayTomlReader::readDecorations(WorldOverlay& overlay) const {
 		if (doc_.hasKey(nightPath)) {
 			try {
 				const std::optional<worldmodel::TileRef> tile =
-					worldmodel::TileCodec::decode(
+					worldmodel::TileCodec().decode(
 						doc_.getString(nightPath),
 						nightPath);
 				if (!tile.has_value()) {

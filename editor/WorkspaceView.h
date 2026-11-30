@@ -1,100 +1,84 @@
 #pragma once
 
-#include <cstddef>
-#include <optional>
-#include <string>
-#include <vector>
-
 #include <QWidget>
+#include <cstddef>
 
-#include "MarkerSprites.h"
-#include "TilesetCache.h"
-#include "world_model/Geometry.h"
-#include "world_model/MapRules.h"
 #include "world_model/Marker.h"
 #include "world_model/Portal.h"
-#include "world_model/PrefabCatalog.h"
-#include "world_model/ScenarioLibrary.h"
-#include "world_model/World.h"
-#include "world_model/WorldRepository.h"
 
+#include "CanvasToolController.h"
+#include "CanvasToolState.h"
+#include "EditorUiConfig.h"
+#include "ScenarioLabeler.h"
+
+class EditorUiConfig;
+class EditorWorldDocument;
 class MapCanvasView;
 class MapTreeWidget;
+class MarkerSprites;
 class PaletteView;
 class PortalsView;
-class ValidationPanel;
 class QButtonGroup;
-class QDialog;
-class QHBoxLayout;
+class FramedDialog;
+class QFrame;
 class QLabel;
+class QPushButton;
 class QTabWidget;
 class QToolButton;
+class TilesetCache;
+class ValidationPanel;
 
-// Mundo en memoria, mapa activo, mapas extra por demanda.
-class WorkspaceView : public QWidget {
-	Q_OBJECT
+namespace worldmodel {
+class PrefabCatalog;
+struct PrefabDef;
+}  // namespace worldmodel
+
+// Area de edicion: compone barra superior, arbol, lienzo y paletas sobre EditorWorldDocument.
+class WorkspaceView: public QWidget {
+    Q_OBJECT
 public:
-	WorkspaceView(const worldmodel::ScenarioLibrary& scenarios,
-		      const worldmodel::WorldRepository& worlds,
-		      QWidget* parent = nullptr);
-
-	void setWorld(const worldmodel::World& world);
+    WorkspaceView(EditorWorldDocument& document, const worldmodel::PrefabCatalog& catalog,
+                  const TilesetCache& tilesets, const MarkerSprites& markerSprites,
+                  const EditorUiConfig& uiConfig, QWidget* parent = nullptr);
 
 signals:
-	void backRequested();
+    void backRequested();
 
 private:
-	struct PendingPortalTarget {
-		std::string originMapId;
-		std::size_t portalIndex = 0;
-	};
+    QFrame* buildTopBar();
+    QToolButton* makeToolButton(const LabeledIcon& spec, bool checkable, QWidget* parent);
+    QPushButton* makePushButton(const LabeledIcon& spec, QWidget* parent);
+    void connectSignals();
+    void validateNow();
+    void saveNow();
+    void addExtraMap();
+    void removeExtraMap();
+    void replaceScenario();
+    void onPrefabSelected(const worldmodel::PrefabDef* prefab);
+    void onMarkerSelected(worldmodel::MarkerKind kind);
+    void onPortalPicked(worldmodel::PortalKind kind, int width, int height);
+    void onPortalTargetRequested(std::size_t portalIndex);
+    void onWorldReset();
+    void onToolChanged(EditorTool tool);
+    void syncToolButtons(EditorTool tool);
+    // Mientras se elige la celda destino de un portal solo se interactua con el lienzo.
+    void setPickTargetUiLocked(bool locked);
+    void updateHeading();
 
-	const worldmodel::ScenarioLibrary& scenarios_;
-	const worldmodel::WorldRepository& worlds_;
-	worldmodel::PrefabCatalog catalog_;
-	TilesetCache tilesets_;
-	MarkerSprites markerSprites_;
-	worldmodel::World world_;
-	worldmodel::MapRules rules_;
-	std::string activeMapId_;
-	std::optional<int> pendingErasedCabin_;
-	std::optional<PendingPortalTarget> pendingPortal_;
-	bool dirty_ = false;
+    EditorWorldDocument& document_;
+    const TilesetCache& tilesets_;
+    const EditorUiConfig& uiConfig_;
+    CanvasToolState toolState_;
+    CanvasToolController toolController_;
+    ScenarioLabeler scenarioLabeler_;
 
-	QLabel* heading_ = nullptr;
-	QButtonGroup* toolGroup_ = nullptr;
-	QToolButton* navigateButton_ = nullptr;
-	QToolButton* placeButton_ = nullptr;
-	QToolButton* eraseButton_ = nullptr;
-	QToolButton* moveButton_ = nullptr;
-	MapTreeWidget* tree_ = nullptr;
-	MapCanvasView* canvas_ = nullptr;
-	ValidationPanel* validationPanel_ = nullptr;
-	QTabWidget* rightTabs_ = nullptr;
-	PaletteView* palette_ = nullptr;
-	PortalsView* portals_ = nullptr;
-	QDialog* validationDialog_ = nullptr;
-
-	QHBoxLayout* buildTopBar();
-	QToolButton* makeToolButton(const QString& text, const QString& icon,
-				    bool checkable);
-	std::vector<const worldmodel::Scenario*> scenarioOptions() const;
-	void selectMap(const std::string& mapId);
-	void validateNow();
-	void saveNow();
-	void addExtraMap();
-	void removeExtraMap();
-	void replaceScenario();
-	void onPrefabSelected(const worldmodel::PrefabDef* prefab);
-	void onMarkerSelected(worldmodel::MarkerKind kind);
-	void onPortalPicked(worldmodel::PortalKind kind, int width, int height);
-	void onPortalTargetRequested(std::size_t portalIndex);
-	void onTargetCellPicked(worldmodel::TilePos cell);
-	void onPickTargetCancelled();
-	void syncFarmCabins(std::optional<int> erasedCabinIndex);
-	void uncheckToolButtons();
-	void setPickTargetUiLocked(bool locked);
-	void setDirty();
-	void updateHeading();
-	void ensureWorldTileset(const std::string& tilesetId);
+    QLabel* heading_ = nullptr;
+    QButtonGroup* toolGroup_ = nullptr;
+    MapTreeWidget* tree_ = nullptr;
+    MapCanvasView* canvas_ = nullptr;
+    ValidationPanel* validationPanel_ = nullptr;
+    QTabWidget* rightTabs_ = nullptr;
+    PaletteView* palette_ = nullptr;
+    PortalsView* portals_ = nullptr;
+    FramedDialog* validationDialog_ = nullptr;
 };

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <exception>
+#include <map>
 #include <string>
 
 #include "toml/TomlDocument.h"
@@ -30,6 +31,7 @@ private:
 
 	FormatErrorKind kind_;
 	std::string path_;
+	std::map<tomlcfg::TomlErrorKind, FormatErrorKind> tomlKindMap_;
 };
 
 }

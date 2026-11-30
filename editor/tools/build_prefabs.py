@@ -4,6 +4,7 @@
 import argparse
 import colorsys
 import json
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -53,8 +54,15 @@ CABIN_VARIANTS: list[tuple[str, str, float, float, float]] = [
     ("casa_granja_4", "Casa de Granja (Violeta)", 0.77, 0.85, 1.05),
 ]
 
-DEFAULT_CONTENT_ROOT = Path("/home/fernandezz/Descargas/Content/Content (unpacked)/proyecto")
+PORTAL_KINDS: dict[str, str] = {
+    "escalera_bajada": "stairs_down",
+    "salida_mazmorra": "dungeon_exit",
+}
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_CONTENT_ROOT = Path(
+    os.environ.get("TALLER_CONTENT_ROOT", str(REPO_ROOT / "assets_source"))
+)
 
 
 @dataclass
@@ -78,6 +86,7 @@ class PlacedPrefab:
     collision_grid: list[bool]
     sprite: Image.Image
     role: str | None = None
+    portal_kind: str | None = None
     door: tuple[int, int] | None = None
 
 
@@ -244,6 +253,7 @@ def pack_atlas(
                 collision_grid=collision_grid,
                 sprite=sprite,
                 role=role,
+                portal_kind=PORTAL_KINDS.get(pid),
                 door=door,
             )
         )
@@ -286,6 +296,8 @@ def format_prefabs_toml(
         )
         if item.role is not None:
             lines.append(f"role = {toml_escape(item.role)}")
+        if item.portal_kind is not None:
+            lines.append(f"portal_kind = {toml_escape(item.portal_kind)}")
         if item.door is not None:
             lines.append(f"door = [{item.door[0]}, {item.door[1]}]")
         lines.extend(

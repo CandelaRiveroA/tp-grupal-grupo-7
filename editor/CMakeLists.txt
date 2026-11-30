@@ -3,18 +3,27 @@
 
 set(EDITOR_SOURCES
     EditorWindow.cpp
+    EditorUiConfig.cpp
+    EditorUiConfigReader.cpp
+    ScenarioLabeler.cpp
+    ToolPreviewPainter.cpp
+    EditorWorldDocument.cpp
     WelcomeView.cpp
     WorkspaceView.cpp
+    FramedDialog.cpp
     NewWorldDialog.cpp
     MapTreeWidget.cpp
     MapCanvasView.cpp
     MapLayerItem.cpp
+    MapOverlayPainter.cpp
+    CanvasToolState.cpp
+    CanvasToolController.cpp
     ValidationPanel.cpp
     AddExtraMapDialog.cpp
+    ComboPalettePanel.cpp
     PaletteView.cpp
     PaletteListWidget.cpp
     MarkerSprites.cpp
-    PortalPrefabs.cpp
     PortalsView.cpp
     TilesetCache.cpp
     MinimapGenerator.cpp
@@ -23,20 +32,32 @@ set(EDITOR_SOURCES
     EditorDialog.cpp
     resources/editor_resources.qrc
     ${CMAKE_SOURCE_DIR}/common/qt_theme/resources/qt_theme.qrc
-    Constants.h
+    EditorConstants.h
+    EditorUiConfig.h
+    EditorUiConfigReader.h
+    ScenarioLabeler.h
+    ToolPreviewPainter.h
+    EditorTool.h
+    DocumentOperation.h
+    EditorWorldDocument.h
     EditorWindow.h
     WelcomeView.h
     WorkspaceView.h
+    FramedDialog.h
     NewWorldDialog.h
     MapTreeWidget.h
     MapCanvasView.h
     MapLayerItem.h
+    MapOverlayPainter.h
+    CanvasToolState.h
+    EntityRef.h
+    CanvasToolController.h
     ValidationPanel.h
     AddExtraMapDialog.h
+    ComboPalettePanel.h
     PaletteView.h
     PaletteListWidget.h
     MarkerSprites.h
-    PortalPrefabs.h
     PortalsView.h
     TilesetCache.h
     MinimapGenerator.h

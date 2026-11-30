@@ -1,63 +1,53 @@
 #include "ValidationPanel.h"
 
 #include <QHBoxLayout>
+#include <QLabel>
+#include <QListWidget>
 #include <QPixmap>
+#include <QStyle>
 #include <QVBoxLayout>
+#include <vector>
 
-#include "Constants.h"
-#include "NineSliceFrame.h"
 #include "world_model/IssueFormatter.h"
 
-ValidationPanel::ValidationPanel(QWidget* parent) : QWidget(parent) {
-	NineSliceFrame* frame = new NineSliceFrame(":/ui/join/input_box.png",
-						   editor::kWindowSlice,
-						   editor::kWindowScale, this);
+ValidationPanel::ValidationPanel(const QString& iconPath, QWidget* parent): QWidget(parent) {
+    auto* icon = new QLabel(this);
+    icon->setPixmap(QPixmap(iconPath));
+    status_ = new QLabel(this);
+    status_->setObjectName("validationStatus");
+    issues_ = new QListWidget(this);
+    issues_->setObjectName("issueList");
+    issues_->setWordWrap(true);
 
-	QLabel* icon = new QLabel(frame);
-	icon->setPixmap(QPixmap(":/editor/ui/icon_validate.png"));
-	status_ = new QLabel(frame);
-	status_->setObjectName("validationStatus");
-	issues_ = new QListWidget(frame);
-	issues_->setObjectName("issueList");
-	issues_->setWordWrap(true);
+    auto* header = new QHBoxLayout;
+    header->addWidget(icon);
+    header->addWidget(status_, 1);
 
-	QHBoxLayout* header = new QHBoxLayout;
-	header->addWidget(icon);
-	header->addWidget(status_, 1);
+    auto* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->addLayout(header);
+    layout->addWidget(issues_);
 
-	QVBoxLayout* layout = new QVBoxLayout(frame);
-	layout->addLayout(header);
-	layout->addWidget(issues_);
-
-	QVBoxLayout* root = new QVBoxLayout(this);
-	root->setContentsMargins(0, 0, 0, 0);
-	root->addWidget(frame);
-
-	connect(issues_, &QListWidget::itemClicked, this,
-		[this](QListWidgetItem* item) {
-			emit mapSelected(item->data(Qt::UserRole)
-						 .toString()
-						 .toStdString());
-		});
+    connect(issues_, &QListWidget::itemClicked, this, [this](QListWidgetItem* item) {
+        emit mapSelected(item->data(Qt::UserRole).toString().toStdString());
+    });
 }
 
-void ValidationPanel::showIssues(
-	const std::vector<worldmodel::ValidationIssue>& issues) {
-	issues_->clear();
-	if (issues.empty()) {
-		status_->setText("Mundo valido (0 errores)");
-		status_->setStyleSheet("color: #2f6b1f;");
-		return;
-	}
-	status_->setText(QString::number(issues.size()) +
-			 " problemas encontrados");
-	status_->setStyleSheet("color: #8b1e1e;");
-	const worldmodel::IssueFormatter formatter;
-	for (const worldmodel::ValidationIssue& issue : issues) {
-		QListWidgetItem* item = new QListWidgetItem(
-			QString::fromStdString(formatter.format(issue)));
-		item->setData(Qt::UserRole,
-			      QString::fromStdString(issue.mapId));
-		issues_->addItem(item);
-	}
+void ValidationPanel::showIssues(const std::vector<worldmodel::ValidationIssue>& issues) {
+    issues_->clear();
+    const bool valid = issues.empty();
+    status_->setProperty("valid", valid);
+    status_->style()->unpolish(status_);
+    status_->style()->polish(status_);
+    if (valid) {
+        status_->setText("Mundo valido (0 errores)");
+        return;
+    }
+    status_->setText(QString::number(issues.size()) + " problemas encontrados");
+    const worldmodel::IssueFormatter formatter;
+    for (const worldmodel::ValidationIssue& issue: issues) {
+        auto* item = new QListWidgetItem(QString::fromStdString(formatter.format(issue)));
+        item->setData(Qt::UserRole, QString::fromStdString(issue.mapId));
+        issues_->addItem(item);
+    }
 }

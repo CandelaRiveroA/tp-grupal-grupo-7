@@ -1,0 +1,277 @@
+format_version = 1
+
+[sprites]
+portal = ":/editor/markers/portal_rune.png"
+portal_arrival = ":/editor/markers/portal_arrival.png"
+default_marker = ":/editor/markers/spawn_marker.png"
+
+[colors]
+grid_line = [0, 0, 0, 60]
+collision_base = [220, 40, 40, 100]
+collision_object = [245, 150, 30, 120]
+marker_border = [0, 230, 255, 200]
+portal_border = [190, 100, 255, 200]
+portal_fill = [170, 70, 230, 60]
+arrival_border = [40, 230, 110, 200]
+arrival_fill = [40, 230, 110, 45]
+prefab_valid = [40, 210, 80, 255]
+prefab_invalid = [220, 50, 50, 255]
+marker_valid = [0, 230, 255, 255]
+marker_invalid = [240, 60, 60, 255]
+move_object_border = [255, 255, 255, 220]
+portal_preview_border = [190, 100, 255, 255]
+portal_preview_fill = [170, 70, 230, 140]
+pick_target_border = [40, 230, 110, 255]
+pick_target_fill = [40, 230, 110, 90]
+
+# Textos de rechazo de colocacion; %1 lo completa el editor (mapa anfitrion / tope de cabanas).
+[rejections.object_outside_map]
+title = "Ubicacion no valida"
+text = "El objeto no entra dentro del mapa."
+
+[rejections.portal_outside_map]
+title = "Ubicacion no valida"
+text = "El portal no entra dentro del mapa."
+
+[rejections.marker_outside_map]
+title = "Ubicacion no valida"
+text = "El marcador no entra dentro del mapa."
+
+[rejections.marker_needs_walkable]
+title = "Ubicacion no valida"
+text = "El marcador no entra o requiere celdas transitables."
+
+[rejections.marker_not_allowed]
+title = "Ubicacion no permitida"
+text = "Este marcador solo puede colocarse en mapas interiores."
+
+[rejections.host_map_only]
+title = "Ubicacion no permitida"
+text = "Este edificio solo puede colocarse en %1."
+
+[rejections.cabin_limit]
+title = "Limite de cabanas"
+text = "No se pueden colocar mas de %1 cabanas en la granja."
+
+[[markers]]
+kind = "bed"
+category = "estructuras_granja"
+label = "Cama (marcador)"
+sprite = ":/editor/markers/bed_marker.png"
+not_allowed_text = "La cama solo puede colocarse en el interior de una cabana."
+
+[[markers]]
+kind = "general_window"
+category = "estructuras_granja"
+label = "Ventana general (marcador)"
+sprite = ":/editor/markers/windows_markers_3.png"
+sprite_rect = [0, 0, 16, 32]
+
+[[markers]]
+kind = "small_window"
+category = "estructuras_granja"
+label = "Ventana chica (marcador)"
+sprite = ":/editor/markers/windows_markers_3.png"
+sprite_rect = [64, 0, 16, 32]
+
+[[markers]]
+kind = "coop_window"
+category = "granero"
+label = "Ventana granero (marcador)"
+sprite = ":/editor/markers/windows_markers_3.png"
+sprite_rect = [32, 0, 16, 16]
+
+[[portals]]
+kind = "link"
+label = "Portal link (libre)"
+
+[[portals]]
+kind = "town_entrance"
+label = "Entrada al pueblo (farm -> town)"
+
+[[portals]]
+kind = "farm_entrance"
+label = "Entrada a la granja (town -> farm)"
+
+[[portals]]
+kind = "dungeon_entrance"
+label = "Entrada a mazmorra (farm -> dungeon_1)"
+
+[[portals]]
+kind = "stairs_down"
+label = "Escaleras abajo (dungeon_n -> n+1)"
+
+[[portals]]
+kind = "dungeon_exit"
+label = "Salida de mazmorra (dungeon -> farm)"
+
+[[portal_sizes]]
+label = "1x1 (1 celda)"
+size = [1, 1]
+
+[[portal_sizes]]
+label = "2x1 (horizontal)"
+size = [2, 1]
+
+[[portal_sizes]]
+label = "1x2 (vertical)"
+size = [1, 2]
+
+[[portal_sizes]]
+label = "2x2 (bloque)"
+size = [2, 2]
+
+# ---------------------------------------------------------------------------
+# Presentacion de widgets (layout, iconos, metricas) y textos de interfaz.
+# ---------------------------------------------------------------------------
+
+[window]
+title = "Taller Editor"
+icon = ":/editor/ui/editor_welcome_emblem.png"
+
+# Marco 9-slice de dialogos y del panel de bienvenida.
+[frame]
+sprite = ":/ui/join/input_box.png"
+slice = [6, 6, 6, 6]
+scale = 2
+
+[workspace]
+body_splitter_sizes = [220, 600, 240]
+validation_dialog_size = [480, 320]
+top_bar_spacing = 8
+
+# Boton que muestra/oculta el arbol de mapas (solo texto).
+[workspace.maps]
+label = "Mapas"
+
+[workspace.collision]
+label = "Colision"
+icon = ":/editor/ui/icon_collision.png"
+
+[workspace.zoom_out]
+label = "Alejar"
+icon = ":/editor/ui/icon_zoom_out.png"
+
+[workspace.zoom_reset]
+label = "100%"
+icon = ":/editor/ui/icon_zoom_reset.png"
+
+[workspace.zoom_in]
+label = "Acercar"
+icon = ":/editor/ui/icon_zoom_in.png"
+
+[workspace.back]
+label = "Volver al inicio"
+icon = ":/editor/ui/icon_back.png"
+
+[workspace.validate]
+label = "Validar"
+icon = ":/editor/ui/icon_validate.png"
+
+[workspace.save]
+label = "Guardar"
+icon = ":/editor/ui/icon_save.png"
+
+# Botones de herramienta en el orden de la barra; tool = navigate | place | erase | move.
+[[tools]]
+tool = "navigate"
+label = "Navegar"
+icon = ":/editor/ui/tool_navigate.png"
+
+[[tools]]
+tool = "place"
+label = "Colocar"
+icon = ":/editor/ui/tool_place.png"
+
+[[tools]]
+tool = "erase"
+label = "Borrar"
+icon = ":/editor/ui/tool_erase.png"
+
+[[tools]]
+tool = "move"
+label = "Mover"
+icon = ":/editor/ui/tool_move.png"
+
+[canvas]
+background = ":/editor/ui/editor_canvas_bg.png"
+ghost_opacity = 0.65
+
+[palette]
+margins = [4, 4, 4, 4]
+icon_size = 96
+cell_width = 148
+min_cell_height = 164
+text_inset = 24
+cell_padding = 34
+item_spacing = 6
+portal_preview_cell_px = 32
+
+[welcome]
+title = ":/editor/ui/titulo_editor.png"
+empty_text = "Todavia no hay mundos guardados"
+panel_padding = [4, 4, 4, 4]
+margins = [24, 12, 24, 14]
+spacing = 10
+
+[welcome.open]
+label = "Abrir mundo seleccionado"
+normal = ":/editor/ui/boton_abrir_mundo.png"
+hover = ":/editor/ui/boton_abrir_mundo_hover.png"
+
+[welcome.create]
+label = "Nuevo mundo..."
+normal = ":/editor/ui/boton_nuevo_mundo.png"
+hover = ":/editor/ui/boton_nuevo_mundo_hover.png"
+
+[tree.exteriors]
+label = "Exteriores"
+icon = ":/editor/ui/tree_exteriors.png"
+
+[tree.interiors]
+label = "Interiores"
+icon = ":/editor/ui/tree_interiors.png"
+
+[tree.dungeons]
+label = "Mazmorras"
+icon = ":/editor/ui/tree_dungeons.png"
+
+[tree.extras]
+label = "Mapas extra"
+icon = ":/editor/ui/tree_extras.png"
+
+# Textos de interfaz; %1, %2... los completa el editor en orden.
+[messages]
+tab_prefabs = "Prefabs"
+tab_portals = "Portales"
+validation_title = "Validacion del mundo"
+pick_target_heading = "Elegi la celda destino (Esc cancela)"
+save_blocked_title = "Guardar bloqueado"
+save_blocked_text = "No se puede guardar: el validador reporto %1 problema(s). Corregilos antes de guardar."
+saved_title = "Mundo guardado"
+saved_text = "Guardado en %1"
+minimap_failed_title = "Minimapa no generado"
+minimap_failed_text = "El mundo se guardo en %1, pero %2"
+minimap_dir_failed = "no se pudo preparar la carpeta de minimapas."
+minimap_maps_failed = "fallaron los minimapas: %1."
+replace_scenario_title = "Cambiar escenario base"
+no_scenarios = "No hay escenarios disponibles."
+replace_scenario_prompt = "Nuevo escenario:"
+replace_scenario_confirm = "Reemplazar el escenario base de %1 por %2? Se reinicia el terreno y la colision del mapa%3."
+replace_scenario_mandatory_suffix = " y se recolocan sus puntos por defecto"
+discard_changes_title = "Cambios sin guardar"
+discard_changes_text = "Hay cambios sin guardar. Los descarto y vuelvo al inicio?"
+remove_extra_map_title = "Eliminar mapa extra"
+remove_extra_map_text = "Elimino el mapa %1? No hay deshacer."
+link_portal_title = "Portal link"
+link_portal_prompt = "Mapa destino:"
+# %1 = id del escenario, %2 = tipo de mapa.
+scenario_label = "%1 (%2)"
+
+# Titulo del aviso cuando falla una operacion del documento.
+[operation_errors]
+open_world = "Error al abrir el mundo"
+create_world = "No se pudo crear el mundo"
+save = "No se pudo guardar"
+add_map = "No se pudo agregar el mapa"
+replace_scenario = "No se pudo reemplazar"

@@ -1,11 +1,10 @@
 #include "world_model/WorldTomlWriter.h"
 
 #include <sstream>
+#include <string>
 #include <utility>
 
 #include <toml++/toml.hpp>
-
-#include "world_model/TileCodec.h"
 
 namespace worldmodel {
 
@@ -36,13 +35,11 @@ void WorldTomlWriter::writeMap(std::ostream& out, const std::string& id,
 	out << "\n[maps." << mapKey << "]\n";
 
 	toml::table scalars;
-	scalars.insert("kind", vocabulary_.toText(map.kind));
 	if (map.kind == MapKind::Dungeon) {
 		scalars.insert("level", map.level);
 	}
-	scalars.insert("width", map.width);
-	scalars.insert("height", map.height);
-	scalars.insert("tile_size", map.tileSize);
+	fields_.insertLayerScalars(scalars, vocabulary_.toText(map.kind),
+				   map.width, map.height, map.tileSize);
 	out << scalars << '\n';
 
 	fields_.appendBoolGrid(out, "base_collision", map.baseCollision,
@@ -63,7 +60,7 @@ void WorldTomlWriter::writeObjects(std::ostream& out, const std::string& mapKey,
 		out << "\n[[maps." << mapKey << ".objects]]\n";
 		toml::table entry;
 		entry.insert("role", vocabulary_.toText(object.role));
-		entry.insert("tile", TileCodec::encode(object.tile));
+		entry.insert("tile", object.tile.key());
 		entry.insert("cell", fields_.writePair(object.cell.column,
 						       object.cell.row));
 		entry.insert("size",
@@ -118,4 +115,4 @@ void WorldTomlWriter::writePortals(std::ostream& out, const std::string& mapKey,
 	}
 }
 
-}
+}  // namespace worldmodel

@@ -338,6 +338,7 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/world/SettingsLayout.cpp
         client/world/SoundCategoryNames.cpp
         client/world/SoundTomlReader.cpp
+        client/world/DayStageTomlReader.cpp
         client/world/SliderLayout.cpp
         client/game/SettingsState.cpp
         client/world/WorldMapConfig.cpp

@@ -4,6 +4,7 @@
 
 #include "core/ActionSoundConfigLoader.h"
 #include "core/Constants.h"
+#include "world/DayStageConfigLoader.h"
 #include "world/SoundConfigLoader.h"
 #include "world/AmbienceConfigLoader.h"
 #include "world/AudioKeys.h"
@@ -103,6 +104,9 @@ ClientAssets ClientAssetsLoader::load(world::CharacterPalettes palettes) const {
     ActionSoundTable actionSounds =
             ActionSoundConfigLoader().loadFromFile(core::assetPath(core::kActionSoundsFile));
 
+    world::DayStageTable dayStages =
+            world::DayStageConfigLoader().loadFromFile(core::assetPath(core::kLightingFile));
+
     return ClientAssets{
         std::move(characters),
         std::move(palettes),
@@ -119,6 +123,7 @@ ClientAssets ClientAssetsLoader::load(world::CharacterPalettes palettes) const {
         std::move(hudOverlays),
         std::move(lighting),
         std::move(unlitMaps),
+        std::move(dayStages),
         std::move(font),
         std::move(prompt),
         std::move(chat),

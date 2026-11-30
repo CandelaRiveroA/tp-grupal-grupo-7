@@ -4,6 +4,7 @@
 #include <optional>
 #include <string>
 
+#include "world/DayStageTable.h"
 #include "world/SceneDescription.h"
 
 namespace game {
@@ -14,13 +15,15 @@ namespace game {
 // Entrada normal: el reloj del server (ServerClock -> LocalWorldView ->
 // setClock). De la hora se deriva la etapa con una tabla de umbrales, y
 // de día + minutos los valores crudos que muestran las etiquetas del HUD.
+// Las etapas (hora, noche y arte) son datos de ui/lighting.toml.
 //
 // La luz no salta entre etapas: nightFactor() persigue, un paso por tick
 // (advance()), el valor de la etapa actual.
 class DayPhase {
 public:
 	// `transitionTicks`: ticks que tarda la luz en recorrer de 0.0 a 1.0.
-	explicit DayPhase(int transitionTicks);
+	// `stages`: hora, noche y arte de cada etapa (ui/lighting.toml).
+	DayPhase(int transitionTicks, const world::DayStageTable& stages);
 
 	// Entrada del server: día de juego (1 = lunes) y minutos desde las
 	// 6:00. Actualiza los valores del HUD y, si la hora cruzó a otra

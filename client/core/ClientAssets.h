@@ -7,6 +7,7 @@
 #include "world/ChatLayout.h"
 #include "world/CommunityCatalog.h"
 #include "world/CursorCatalog.h"
+#include "world/DayStageTable.h"
 #include "world/DialogCatalog.h"
 #include "world/DigitCatalog.h"
 #include "world/FontCatalog.h"
@@ -48,6 +49,7 @@ struct ClientAssets {
 	world::HudOverlayCatalog hudOverlays;
 	world::HudOverlayCatalog lighting;
 	world::MapIdSet unlitMaps;
+	world::DayStageTable dayStages;
 	world::FontCatalog font;
 	world::PromptLayout prompt;
 	world::ChatLayout chat;

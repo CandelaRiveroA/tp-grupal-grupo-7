@@ -72,7 +72,7 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         placement_(furnitureGeometry_),
         structureSelection_(scenario.scene(), scenario.scene().cellPixelSize),
         sceneTransition_(core::kFadeTicks),
-        dayPhase_(core::kLightTransitionTicks),
+        dayPhase_(core::kLightTransitionTicks, assets.dayStages),
         actionResolver_(motion_, farmSelection_.carry()),
         player_(gameClient, assets.characters.dataFor(world::CreatureKind::Player).cadence,
                 inventory_.count),

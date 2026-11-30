@@ -234,6 +234,10 @@ target_sources(taller_client
     world/SettingsLayout.h
     world/SliderLayout.h
     world/SoundCategory.h
+    world/DayStageTable.h
+    world/DayStageTomlReader.h
+    world/DayStageConfigLoader.h
+    world/LightingKeys.h
     world/SoundFileCatalog.h
     world/SoundConfigLoader.h
     world/SoundTomlReader.h

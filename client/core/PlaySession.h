@@ -9,6 +9,7 @@
 #include "core/AmbienceMusic.h"
 #include "core/ChatController.h"
 #include "core/SessionAudio.h"
+#include "core/modal/CommunityModal.h"
 #include "core/modal/MarketModal.h"
 #include "core/modal/PopupStack.h"
 #include "core/modal/VictoryModal.h"
@@ -16,8 +17,6 @@
 #include "core/WindowConfig.h"
 #include "game/ActionResolver.h"
 #include "game/AmbienceDirector.h"
-#include "game/CommunityBoardResolver.h"
-#include "game/CommunityPopupState.h"
 #include "game/ContainerSession.h"
 #include "game/NightLight.h"
 #include "game/DayPhase.h"
@@ -50,7 +49,6 @@
 #include "sdl/render/BuildPlacePainter.h"
 #include "sdl/render/ButtonPainter.h"
 #include "sdl/render/Camera.h"
-#include "sdl/render/CommunityPopupPainter.h"
 #include "sdl/render/CursorPainter.h"
 #include "sdl/render/DialogPainter.h"
 #include "sdl/render/DigitPainter.h"
@@ -230,16 +228,7 @@ private:
     // Popup del Centro Comunitario (se abre desde el edificio y se cierra con ESC):
     // las secciones se resuelven de la vista cada frame; el dibujo no cambia
     // cuando el servidor empiece a llenarla.
-    void drawCommunityPopup(const game::LocalWorldView& view, int iteration);
     void openCommunityPopup();
-    enum class CommunityControl { None, Help, PrevPage, NextPage, Donate };
-    CommunityControl communityControlAt(const world::PixelPoint& point);
-    void handleCommunityClick(const game::PointerClick& click);
-    bool overCommunityControl(const world::PixelPoint& point);
-    void openCommunityHelp();
-    void prevCommunityPage();
-    void nextCommunityPage();
-    void donateToCommunity();
 
     // ¿Hay un popup que bloquea el mundo (NPC, catálogo, metas,
     // configuración, mapa o cofre)?
@@ -414,12 +403,6 @@ private:
     sdl::PromptPainter promptPainter_;
     sdl::NpcPopupPainter npcPopupPainter_;
     sdl::CloseButtonPainter closeButtonPainter_;
-    // Popup de las metas del Centro Comunitario: se declara después de
-    // communityCatalog_ y de inventory_ (guarda referencias a ambos).
-    game::CommunityBoardResolver communityResolver_;
-    sdl::CommunityPopupPainter communityPopupPainter_;
-    game::CommunityPopupState communityPopup_;
-    std::map<CommunityControl, void (PlaySession::*)()> communityActions_;
     // Objetos animados clickeables (cofre): abierto/cerrado por id.
     game::PropAnimator props_;
     game::ContainerSession containerSession_;
@@ -427,6 +410,7 @@ private:
     // Modales bloqueantes con el contrato común de ModalPopup.
     WorldMapModal worldMap_;
     VictoryModal victory_;
+    CommunityModal community_;
     MarketModal market_;
     PopupStack popups_;
     std::map<game::InputCommand::Kind, void (PlaySession::*)()> worldMapActions_;

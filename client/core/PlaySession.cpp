@@ -115,22 +115,14 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         promptPainter_(textRenderer_, promptLayout_, buttonPainter_),
         npcPopupPainter_(sdlContext_, inventoryHud_, textRenderer_, renderer_.sheets()),
         closeButtonPainter_(sdlContext_),
-        communityResolver_(community),
-        communityPopupPainter_(sdlContext_, inventoryHud_, textRenderer_, renderer_.sheets(),
-                               inventory_.content, farm_.crops(), characters_, communityCatalog_),
-        communityPopup_(),
-        communityActions_{
-                {CommunityControl::Help, &PlaySession::openCommunityHelp},
-                {CommunityControl::PrevPage, &PlaySession::prevCommunityPage},
-                {CommunityControl::NextPage, &PlaySession::nextCommunityPage},
-                {CommunityControl::Donate, &PlaySession::donateToCommunity},
-        },
         containerSession_(inventory_),
         chat_(input_, sdlContext_, textRenderer_, gameClient, chat),
         worldMap_(sdlContext_, inventoryHud_, textRenderer_, renderer_.appearancePainter(),
                   worldMap, minimapDir),
         victory_(sdlContext_, inventoryHud_, textRenderer_, renderer_.appearancePainter(),
                  victory, sessionAudio_),
+        community_(sdlContext_, inventoryHud_, textRenderer_, renderer_.sheets(), inventory_.content,
+                   farm_.crops(), characters_, communityCatalog_, gameClient_),
         market_(sdlContext_, inventoryHud_, textRenderer_, renderer_.sheets(), inventory_.content,
                 farm_.crops(), market),
         worldMapActions_{
@@ -156,6 +148,7 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
     // Prioridad de los popups bloqueantes: el primero manda.
     popups_.add(victory_);
     popups_.add(worldMap_);
+    popups_.add(community_);
     popups_.add(market_);
     // El volumen elegido de cada categoría rige desde el primer sonido.
     audioMixer_.apply(settings_.volumes());
@@ -217,7 +210,7 @@ void PlaySession::tick(int iteration) {
         npcPopup_ = nullptr;
         dropContainer();
         market_.close();
-        communityPopup_.close();
+        community_.close();
         worldMap_.close();
         settings_.close();
         audio_.play(sdl::SoundId::VictoryWon);
@@ -237,7 +230,7 @@ void PlaySession::tick(int iteration) {
         npcPopup_ = nullptr;
         dropContainer();
         market_.close();
-        communityPopup_.close();
+        community_.close();
         worldMap_.close();
         settings_.close();
         victory_.close();
@@ -298,7 +291,7 @@ void PlaySession::tick(int iteration) {
     if (sceneTransition_.active()) {
         input_.takeCommands();
         // Sin popups locales durante la transición.
-        communityPopup_.close();
+        community_.close();
         settings_.close();
         victory_.close();
         // El amanecer manda: con el chat abierto el OK queda intocable
@@ -367,7 +360,7 @@ void PlaySession::tick(int iteration) {
         npcPopup_ = nullptr;
         dropContainer();
         market_.close();
-        communityPopup_.close();
+        community_.close();
         worldMap_.close();
         settings_.close();
         victory_.close();
@@ -387,7 +380,7 @@ void PlaySession::tick(int iteration) {
     // Llegó un pedido de regalo (ServerGiftRequest): abre el popup del
     // receptor con el nombre del emisor y guarda a quién se le contesta.
     if (state.giftRequest.has_value()) {
-        communityPopup_.close();
+        community_.close();
         worldMap_.close();
         pendingGiftSenderId_ = state.giftRequest->senderId;
         settings_.close();
@@ -435,7 +428,7 @@ void PlaySession::tick(int iteration) {
         }
         // Con un popup abierto (NPC, catálogo, metas, configuración, victoria o cofre) el
         // mundo está bloqueado: el resto de las intenciones se descartan.
-        if (npcPopup_ != nullptr || market_.isOpen() || communityPopup_.isOpen() ||
+        if (npcPopup_ != nullptr || market_.isOpen() || community_.isOpen() ||
             settings_.modal() || victory_.isOpen() || openContainer_ != nullptr) {
             continue;
         }
@@ -576,7 +569,6 @@ void PlaySession::tick(int iteration) {
     drawPopup(popupBox);
     drawNpcPopup();
     drawContainerPopup(state, iteration);
-    drawCommunityPopup(state, iteration);
     dragSettingsSlider();
     drawSettings();
     popups_.draw(modalFrame);
@@ -601,10 +593,6 @@ void PlaySession::tick(int iteration) {
             continue;
         }
         // Con el popup del Centro Comunitario abierto solo cuentan sus controles.
-        if (communityPopup_.isOpen()) {
-            handleCommunityClick(click);
-            continue;
-        }
         const world::PixelPoint worldClick =
                 camera_.viewport().toWorld(world::PixelPoint{click.x, click.y});
         // El contenedor abierto bloquea el mundo: solo su botón de cerrar
@@ -799,10 +787,6 @@ void PlaySession::tick(int iteration) {
     } else if (settings_.modal()) {
         cursorKind = overSettingsControl(mousePoint) ? world::CursorKind::Interactive :
                                                        world::CursorKind::Normal;
-    } else if (communityPopup_.isOpen()) {
-        cursorKind = overCommunityControl(mousePoint)
-                ? world::CursorKind::Interactive
-                : world::CursorKind::Normal;
     } else if (popupState_.modal()) {
         const world::PromptCopy& prompt = promptLayout_.prompt(popupState_.promptId());
         bool overPopup = false;
@@ -922,7 +906,7 @@ void PlaySession::openStructurePopup(const std::string& npcId) {
 
 void PlaySession::openCommunityPopup() {
     if (!isWorldBlocked() && !popupState_.modal()) {
-        communityPopup_.open();
+        community_.open();
     }
 }
 
@@ -939,7 +923,7 @@ void PlaySession::changeScene(const std::string& room) {
     dropContainer();
     props_.clear();
     market_.close();
-    communityPopup_.close();
+    community_.close();
     victory_.close();
     renderer_.prepareScene(current);
     renderer_.setNpcs(npcCatalog_.forRoom(room));
@@ -986,7 +970,7 @@ void PlaySession::toggleSettings() {
     // Cerrar siempre se puede; abrir no si otro popup ya bloquea el mundo.
     const bool otherPopup = npcPopup_ != nullptr || market_.isOpen() ||
                             popupState_.modal() || worldMap_.isOpen() ||
-                            communityPopup_.isOpen() || victory_.isOpen() ||
+                            community_.isOpen() || victory_.isOpen() ||
                             openContainer_ != nullptr;
     if (!settings_.isOpen() && otherPopup) {
         return;
@@ -1209,7 +1193,7 @@ void PlaySession::openMarketFromView(const game::LocalWorldView& view) {
     // un NPC si lo hubiera) y reemplaza la oferta abierta si es de otro
     // comerciante. Se ignora con un popup modal, el mapa abierto o si no se puede interactuar con el mercader.
     if (!view.marketOffer.has_value() || popupState_.modal() || worldMap_.isOpen() ||
-        communityPopup_.isOpen() || settings_.modal() || victory_.isOpen() ||
+        community_.isOpen() || settings_.modal() || victory_.isOpen() ||
         !canInteractWithMerchant(view.marketOffer->merchantId, view)) {
         return;
     }
@@ -1218,83 +1202,9 @@ void PlaySession::openMarketFromView(const game::LocalWorldView& view) {
 }
 
 bool PlaySession::isWorldBlocked() const {
-    return npcPopup_ != nullptr || market_.isOpen() || communityPopup_.isOpen() ||
+    return npcPopup_ != nullptr || market_.isOpen() || community_.isOpen() ||
            settings_.modal() || worldMap_.isOpen() || victory_.isOpen() ||
            openContainer_ != nullptr;
-}
-
-void PlaySession::drawCommunityPopup(const game::LocalWorldView& view, const int iteration) {
-    if (!communityPopup_.isOpen()) {
-        return;
-    }
-    // Los números los manda la fuente de estado y pueden cambiar con el
-    // popup abierto: las secciones se resuelven en cada frame.
-    const std::vector<world::CommunitySection> sections = communityResolver_.sectionsFrom(view);
-    communityPopupPainter_.draw(sections, communityPopup_.pageIndex(sections.size()),
-                                communityPopup_.isHelpOpen(), iteration, sdlContext_.width(),
-                                sdlContext_.height());
-}
-
-PlaySession::CommunityControl PlaySession::communityControlAt(const world::PixelPoint& point) {
-    if (communityPopup_.isHelpOpen()) {
-        return CommunityControl::None;
-    }
-    const std::vector<world::CommunitySetDef>& sets = communityCatalog_.sets();
-    if (sets.empty()) {
-        return CommunityControl::None;
-    }
-    const world::CommunityPopupLayout layout(sdlContext_.width(), sdlContext_.height(),
-                                             communityCatalog_.style());
-    const world::CommunitySetDef& active = sets[communityPopup_.pageIndex(sets.size())];
-    const int titleWidth = textRenderer_.textWidth(
-            active.title, communityCatalog_.style().header.titleSize, true);
-    if (layout.hitsHelpButton(titleWidth, point.x, point.y)) {
-        return CommunityControl::Help;
-    }
-    if (layout.modal().hitsLeftArrow(point.x, point.y)) {
-        return CommunityControl::PrevPage;
-    }
-    if (layout.modal().hitsRightArrow(point.x, point.y)) {
-        return CommunityControl::NextPage;
-    }
-    if (layout.hitsDonateButton(active.donatable, point.x, point.y)) {
-        return CommunityControl::Donate;
-    }
-    return CommunityControl::None;
-}
-
-void PlaySession::handleCommunityClick(const game::PointerClick& click) {
-    if (communityPopup_.isHelpOpen()) {
-        communityPopup_.closeHelp();
-        return;
-    }
-    const CommunityControl control = communityControlAt(world::PixelPoint{click.x, click.y});
-    if (const auto action = communityActions_.find(control); action != communityActions_.end()) {
-        (this->*(action->second))();
-    }
-}
-
-bool PlaySession::overCommunityControl(const world::PixelPoint& point) {
-    return communityControlAt(point) != CommunityControl::None;
-}
-
-void PlaySession::openCommunityHelp() { communityPopup_.openHelp(); }
-
-void PlaySession::prevCommunityPage() {
-    communityPopup_.prevPage(communityCatalog_.sets().size());
-}
-
-void PlaySession::nextCommunityPage() {
-    communityPopup_.nextPage(communityCatalog_.sets().size());
-}
-
-void PlaySession::donateToCommunity() {
-    const auto& sets = communityCatalog_.sets();
-    if (sets.empty()) return;
-    const auto& active = sets[communityPopup_.pageIndex(sets.size())];
-    if (active.donatable) {
-        gameClient_.donateToCommunityCenter(static_cast<uint8_t>(active.id));
-    }
 }
 
 void PlaySession::updateCamera(const game::LocalWorldView& view, const game::ViewMotion& motion,
@@ -1312,14 +1222,6 @@ bool PlaySession::activeSlotOccupied(const game::LocalWorldView& view) const {
 
 bool PlaySession::closeOverlay(const int iteration) {
     if (closeContainer(iteration)) {
-        return true;
-    }
-    if (communityPopup_.isOpen()) {
-        if (communityPopup_.isHelpOpen()) {
-            communityPopup_.closeHelp();
-        } else {
-            communityPopup_.close();
-        }
         return true;
     }
     if (npcPopup_ != nullptr) {

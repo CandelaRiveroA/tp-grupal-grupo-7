@@ -16,6 +16,7 @@ target_sources(taller_client
     core/PlaySession.cpp
     core/ChatController.cpp
     core/SessionAudio.cpp
+    core/modal/CommunityModal.cpp
     core/modal/MarketModal.cpp
     core/modal/ModalPopup.cpp
     core/modal/PopupStack.cpp
@@ -123,6 +124,7 @@ target_sources(taller_client
     core/PlaySession.h
     core/ChatController.h
     core/SessionAudio.h
+    core/modal/CommunityModal.h
     core/modal/MarketModal.h
     core/modal/ModalPopup.h
     core/modal/PopupStack.h

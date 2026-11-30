@@ -229,3 +229,17 @@ void MatchesMonitor::closeAll() {
 std::vector<SavedMatchSummary> MatchesMonitor::savedMatches() const {
     return MatchPersistence(savesDir).list_saves();
 }
+std::vector<SaveSummary> MatchesMonitor::savedMatchesFor(const std::string& username) {
+    const std::lock_guard<std::mutex> lock(mtx);
+    auto saves = MatchPersistence(savesDir).list_for(username);
+    const auto worlds = validWorldSummaries();
+    for (auto& save : saves) {
+        for (const auto& world : worlds) {
+            if (world.name == save.worldName) save.maxPlayers = world.maxPlayers;
+        }
+        save.multiplayer = save.maxPlayers > 1;
+        const auto active = matches.find(save.codeMatch);
+        if (active != matches.end()) save.connectedPlayers = active->second->players;
+    }
+    return saves;
+}

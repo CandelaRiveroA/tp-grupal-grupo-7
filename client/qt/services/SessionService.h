@@ -6,6 +6,7 @@
 #include <string>
 
 #include "common/model/draft/GameSelection.h"
+#include "common/model/draft/SaveSummary.h"
 #include "qt/services/ServiceError.h"
 
 // Crear, unirse a o cargar una partida. Cada pedido es asíncrono y termina
@@ -21,7 +22,7 @@ public:
 	virtual void joinGame(const std::string& code, const std::string& username,
 			      const std::string& characterName,
 			      const CharacterAppearance& appearance) = 0;
-	virtual void loadGame(std::uint32_t saveId) = 0;
+	virtual void loadGame(const SaveSummary& save, const std::string& username) = 0;
 
 signals:
 	void gameCreated();

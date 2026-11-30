@@ -464,7 +464,8 @@ MatchRequest ProtocolReceiver::receive_match_request() {
                             CharacterAppearance{}};
     }
     if (type != static_cast<uint8_t>(MatchRequestType::Create) &&
-        type != static_cast<uint8_t>(MatchRequestType::Join)) {
+        type != static_cast<uint8_t>(MatchRequestType::Join) &&
+        type != static_cast<uint8_t>(MatchRequestType::ListSaves)) {
         throw std::invalid_argument("El tipo de pedido del lobby no es valido.");
     }
     std::string codeMatch = receive_string();
@@ -615,4 +616,28 @@ ServerMessage ProtocolReceiver::receive_community_progress_message() {
 ServerMessage ProtocolReceiver::receive_session_info_message() {
     const uint8_t capacity = receive_uint8();
     return ServerSessionInfo{capacity, receive_string()};
+}
+
+std::vector<SaveSummary> ProtocolReceiver::receive_save_list() {
+    const uint16_t count = receive_uint16();
+    std::vector<SaveSummary> saves;
+    for (uint16_t i = 0; i < count; ++i) {
+        SaveSummary save;
+        save.id = i;
+        save.codeMatch = receive_string();
+        save.gameName = save.codeMatch;
+        save.worldName = receive_string();
+        save.inGameDate = receive_string();
+        save.gold = receive_uint16();
+        save.maxPlayers = receive_uint16();
+        save.multiplayer = save.maxPlayers > 1;
+        save.connectedPlayers = receive_uint16();
+        const uint8_t players = receive_uint8();
+        for (uint8_t j = 0; j < players; ++j) {
+            const std::string name = receive_string();
+            save.players.push_back({name, receive_appearance()});
+        }
+        saves.push_back(std::move(save));
+    }
+    return saves;
 }

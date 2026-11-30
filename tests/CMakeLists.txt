@@ -1,6 +1,7 @@
 target_sources(taller_tests
     PRIVATE
     # .cpp files
+    save_listing_test.cpp
     character_layers.cpp
     community_protocol_test.cpp
     give_invincibility_cheats_test.cpp

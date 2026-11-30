@@ -7,6 +7,7 @@
 #include <optional>
 #include <string>
 #include <vector>
+#include "common/model/draft/SaveSummary.h"
 
 #include "../common/model/draft/CharacterAppearance.h"
 #include "domain/inventory/item_types.h"
@@ -74,6 +75,7 @@ public:
     std::vector<SavedMatchSummary> list_saves() const;
 
     bool exists(const std::string& code_match) const;
+    std::vector<SaveSummary> list_for(const std::string& username) const;
 
     // Helpers para convertir entre Player en memoria y SavedPlayerData.
     static SavedPlayerData snapshot_player(const std::string& username,

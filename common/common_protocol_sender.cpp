@@ -467,3 +467,23 @@ void ProtocolSender::send_message(const ServerSessionInfo& message) {
     send_uint8(message.capacity);
     send_string(message.join_code);
 }
+
+void ProtocolSender::send_save_list(const std::vector<SaveSummary>& saves) {
+    if (saves.size() > std::numeric_limits<uint16_t>::max()) {
+        throw std::length_error("Demasiadas partidas guardadas.");
+    }
+    send_uint16(static_cast<uint16_t>(saves.size()));
+    for (const auto& save : saves) {
+        send_string(save.codeMatch);
+        send_string(save.worldName);
+        send_string(save.inGameDate);
+        send_uint16(static_cast<uint16_t>(save.gold));
+        send_uint16(static_cast<uint16_t>(save.maxPlayers));
+        send_uint16(static_cast<uint16_t>(save.connectedPlayers));
+        send_uint8(static_cast<uint8_t>(save.players.size()));
+        for (const auto& player : save.players) {
+            send_string(player.name);
+            send_appearance(player.appearance);
+        }
+    }
+}

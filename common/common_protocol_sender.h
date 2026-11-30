@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <string>
 #include <vector>
+#include "common/model/draft/SaveSummary.h"
 
 #include "common_command.h"
 #include "common_match_request.h"
@@ -86,6 +87,7 @@ public:
     void send_match_request(const MatchRequest& request);
     void send_lobby_status(LobbyStatus status);
     void send_world_list_request();
+    void send_save_list(const std::vector<SaveSummary>& saves);
     void send_world_list(const std::vector<WorldSummary>& worlds);
     void send_message(const protocol::GiftResponseMessage& message);
     void send_message(const ServerSetCompleted& completed);

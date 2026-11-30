@@ -132,28 +132,8 @@ void InventoryHud::drawSlotContents(
 		SpriteSheet& itemSheet = itemSheets_.sheetOf(visual->sheetImage, visual->cellWidth, visual->cellHeight);
 		const world::PixelBox& slotBox =
 			boxes[static_cast<std::size_t>(entry.slotIndex)];
-		const world::PixelBox icon = layout_.iconBox(slotBox);
-		// Tamaño en la celda: el `slot_drawn` del ítem si lo declara,
-		// si no el `drawn` del sprite (centrado), si no el sprite
-		// ajustado a la caja sin deformarse (los de celda 16x16, por
-		// ejemplo, la llenan).
-		world::PixelBox target = visual->fitIn(icon);
-		int drawW = 0;
-		int drawH = 0;
-		const auto slotIt = layout_.slotDrawn.find(entry.contentId);
-		if (slotIt != layout_.slotDrawn.end()) {
-			drawW = slotIt->second.width;
-			drawH = slotIt->second.height;
-		} else if (visual->drawnWidth > 0 && visual->drawnHeight > 0) {
-			drawW = visual->displayWidth();
-			drawH = visual->displayHeight();
-		}
-		if (drawW > 0 && drawH > 0) {
-			target = world::PixelBox{
-				icon.x + (icon.width - drawW) / 2,
-				icon.y + (icon.height - drawH) / 2, drawW,
-				drawH};
-		}
+		const world::PixelBox target =
+			layout_.itemBox(slotBox, entry.contentId, *visual);
 		itemSheet.drawBlock(visual->col, visual->row, visual->cols,
 				    visual->rows,
 				    SDL2pp::Rect(target.x, target.y,

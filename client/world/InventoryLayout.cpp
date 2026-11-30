@@ -221,6 +221,26 @@ FrameLayout InventoryLayout::activeSlotFrameLayout(const PixelBox& slot) const {
 			       activeSlotFrame, false);
 }
 
+PixelBox InventoryLayout::itemBox(const PixelBox& slot, const std::string& contentId,
+				  const SpriteVisual& visual) const {
+	const PixelBox icon = iconBox(slot);
+	int drawW = 0;
+	int drawH = 0;
+	const auto slotIt = slotDrawn.find(contentId);
+	if (slotIt != slotDrawn.end()) {
+		drawW = slotIt->second.width;
+		drawH = slotIt->second.height;
+	} else if (visual.drawnWidth > 0 && visual.drawnHeight > 0) {
+		drawW = visual.displayWidth();
+		drawH = visual.displayHeight();
+	}
+	if (drawW <= 0 || drawH <= 0) {
+		return visual.fitIn(icon);
+	}
+	return PixelBox{icon.x + (icon.width - drawW) / 2, icon.y + (icon.height - drawH) / 2, drawW,
+			drawH};
+}
+
 PixelBox InventoryLayout::iconBox(const PixelBox& slot) const {
 	int pad;
 	if (itemPad >= 0) {

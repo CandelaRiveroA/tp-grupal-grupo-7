@@ -188,6 +188,12 @@ struct InventoryLayout {
 
 	PixelBox iconBox(const PixelBox& slot) const;
 
+	// Dónde va el sprite de un ítem dentro del slot: el `slot_drawn` del
+	// ítem si lo declara, si no el `drawn` del sprite (centrado), si no el
+	// sprite ajustado a la caja del ícono sin deformarse.
+	PixelBox itemBox(const PixelBox& slot, const std::string& contentId,
+			 const SpriteVisual& visual) const;
+
 	// Rects de cada dígito del número de cantidad, alineados ABAJO y a
 	// la DERECHA dentro del slot, en orden izquierda->derecha. Los
 	// dígitos van pegados; el ancho total se limita al slot para que un

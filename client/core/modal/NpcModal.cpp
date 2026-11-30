@@ -4,9 +4,9 @@
 
 namespace core {
 
-NpcModal::NpcModal(sdl::SdlContext& context, sdl::InventoryHud& inventoryHud,
+NpcModal::NpcModal(sdl::SdlContext& context, sdl::PanelPainter& panel,
 		   sdl::TextRenderer& text, sdl::SheetCache& sheets)
-	: context_(context), painter_(context, inventoryHud, text, sheets) {}
+	: context_(context), painter_(context, panel, text, sheets) {}
 
 void NpcModal::show(const world::NpcDef* npc) { npc_ = npc; }
 

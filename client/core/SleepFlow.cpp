@@ -5,20 +5,20 @@
 #include "game/PlayerController.h"
 #include "sdl/context/SdlContext.h"
 #include "sdl/input/InputManager.h"
-#include "sdl/render/InventoryHud.h"
+#include "sdl/render/PanelPainter.h"
 #include "world/InventoryLayout.h"
 #include "world/PromptLayout.h"
 #include "world/WorldConstants.h"
 
 namespace core {
 
-SleepFlow::SleepFlow(sdl::SdlContext& context, sdl::InventoryHud& inventoryHud,
+SleepFlow::SleepFlow(sdl::SdlContext& context, sdl::PanelPainter& panel,
 		     sdl::TextRenderer& text, const world::InventoryLayout& inventory,
 		     const world::PromptLayout& layout, sdl::ButtonPainter& buttons,
 		     const sdl::InputManager& input, game::GameClient& client,
 		     game::PlayerController& player, PopupStack& popups)
 	: context_(context),
-	  inventoryHud_(inventoryHud),
+	  panel_(panel),
 	  inventory_(inventory),
 	  layout_(layout),
 	  input_(input),
@@ -202,7 +202,7 @@ void SleepFlow::draw() {
 		return;
 	}
 	const world::PixelBox panel = box();
-	inventoryHud_.drawPanel(panel, layout_.grid.columns, layout_.grid.rows);
+	panel_.drawPanel(panel, layout_.grid.columns, layout_.grid.rows);
 	const world::PixelPoint mouse{input_.mousePosition().x, input_.mousePosition().y};
 	const world::PromptCopy& prompt = layout_.prompt(state_.promptId());
 	const int hovered = prompt.options.empty() ? -1 : layout_.optionAt(panel, mouse, prompt);

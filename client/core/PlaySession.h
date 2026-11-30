@@ -64,6 +64,7 @@
 #include "sdl/render/HudOverlayPainter.h"
 #include "sdl/render/FurnitureGhostPainter.h"
 #include "sdl/render/InventoryHud.h"
+#include "sdl/render/PanelPainter.h"
 #include "sdl/render/NameplatePainter.h"
 #include "sdl/render/NoticePainter.h"
 #include "sdl/render/ObtainedBannerHud.h"
@@ -221,6 +222,9 @@ private:
     // La herramienta única de texto: la comparten el inventario, el popup y los
     // HUD (etiquetas de hud.toml), por eso se declara antes que ellos.
     sdl::TextRenderer textRenderer_;
+    // La figura del panel (marco y cuadros): la comparten el inventario y
+    // todos los popups.
+    sdl::PanelPainter panel_;
     sdl::InventoryHud inventoryHud_;
     HudComposer hud_;
     // Luz nocturna: mismo painter que el HUD fijo, con otro catálogo

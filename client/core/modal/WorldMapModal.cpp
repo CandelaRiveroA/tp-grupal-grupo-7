@@ -6,14 +6,14 @@
 
 namespace core {
 
-WorldMapModal::WorldMapModal(sdl::SdlContext& context, sdl::InventoryHud& inventoryHud,
+WorldMapModal::WorldMapModal(sdl::SdlContext& context, sdl::PanelPainter& panel,
 			     sdl::TextRenderer& text,
 			     const sdl::PlayerAppearancePainter& appearance,
 			     const world::WorldMapConfig& config, const std::string& minimapDir)
 	: context_(context),
 	  config_(config),
 	  state_(),
-	  painter_(context, inventoryHud, text, appearance, config, minimapDir) {}
+	  painter_(context, panel, text, appearance, config, minimapDir) {}
 
 std::vector<std::string> WorldMapModal::exteriorIds() const {
 	std::vector<std::string> ids;

@@ -7,7 +7,7 @@
 #include "world/VictoryLayout.h"
 
 namespace sdl {
-class InventoryHud;
+class PanelPainter;
 class PlayerAppearancePainter;
 class SdlContext;
 class TextRenderer;
@@ -18,7 +18,7 @@ namespace core {
 // La pantalla de victoria del Centro Comunitario: estado y dibujo juntos.
 class VictoryModal : public ModalPopup {
 public:
-	VictoryModal(sdl::SdlContext& context, sdl::InventoryHud& inventoryHud,
+	VictoryModal(sdl::SdlContext& context, sdl::PanelPainter& panel,
 		     sdl::TextRenderer& text, const sdl::PlayerAppearancePainter& appearance,
 		     const world::VictoryConfig& config, SessionAudio& audio);
 

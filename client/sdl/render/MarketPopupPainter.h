@@ -18,14 +18,14 @@ class CropCatalog;
 
 namespace sdl {
 
-class InventoryHud;
+class PanelPainter;
 class SdlContext;
 class SheetCache;
 class TextRenderer;
 
 class MarketPopupPainter {
 public:
-	MarketPopupPainter(SdlContext& context, InventoryHud& inventoryHud, TextRenderer& text,
+	MarketPopupPainter(SdlContext& context, PanelPainter& panel, TextRenderer& text,
 			   SheetCache& sheets, const world::ContentCatalog& content,
 			   const world::CropCatalog& crops, const world::MarketPopupStyle& style);
 

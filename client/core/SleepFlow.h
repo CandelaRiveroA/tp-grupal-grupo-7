@@ -20,7 +20,7 @@ class PlayerController;
 namespace sdl {
 class ButtonPainter;
 class InputManager;
-class InventoryHud;
+class PanelPainter;
 class SdlContext;
 class TextRenderer;
 }
@@ -37,7 +37,7 @@ namespace core {
 // aparece uno lo resuelve el PopupStack que recibe.
 class SleepFlow {
 public:
-	SleepFlow(sdl::SdlContext& context, sdl::InventoryHud& inventoryHud,
+	SleepFlow(sdl::SdlContext& context, sdl::PanelPainter& panel,
 		  sdl::TextRenderer& text, const world::InventoryLayout& inventory,
 		  const world::PromptLayout& layout, sdl::ButtonPainter& buttons,
 		  const sdl::InputManager& input, game::GameClient& client,
@@ -79,7 +79,7 @@ private:
 	void answerGiftReceived(int option);
 
 	sdl::SdlContext& context_;
-	sdl::InventoryHud& inventoryHud_;
+	sdl::PanelPainter& panel_;
 	const world::InventoryLayout& inventory_;
 	const world::PromptLayout& layout_;
 	const sdl::InputManager& input_;

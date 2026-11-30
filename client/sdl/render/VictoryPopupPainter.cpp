@@ -12,13 +12,13 @@
 namespace sdl {
 
 VictoryPopupPainter::VictoryPopupPainter(
-	SdlContext& context, InventoryHud& inventoryHud, TextRenderer& text,
+	SdlContext& context, PanelPainter& panel, TextRenderer& text,
 	const PlayerAppearancePainter& appearancePainter,
 	const world::VictoryConfig& config)
 	: text_(text)
 	, appearancePainter_(appearancePainter)
 	, config_(config)
-	, modalPainter_(context, inventoryHud, config_.shell)
+	, modalPainter_(context, panel, config_.shell)
 	, stageTex_(context.tryLoadTexture(
 		  core::assetPath(config_.hero.stageSheet)))
 	, trophyTex_(context.tryLoadTexture(

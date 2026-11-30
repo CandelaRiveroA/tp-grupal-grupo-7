@@ -103,6 +103,7 @@ target_sources(taller_client
     sdl/render/FurnitureGhostPainter.cpp
     sdl/render/PropPainter.cpp
     sdl/render/InventoryHud.cpp
+    sdl/render/PanelPainter.cpp
     sdl/render/ObtainedBannerHud.cpp
     sdl/render/NoticePainter.cpp
     sdl/render/NameplatePainter.cpp
@@ -401,6 +402,7 @@ target_sources(taller_client
     sdl/render/BuildPlacePainter.h
     sdl/render/FurnitureGhostPainter.h
     sdl/render/InventoryHud.h
+    sdl/render/PanelPainter.h
     sdl/render/ObtainedBannerHud.h
     sdl/render/NoticePainter.h
     sdl/render/NameplatePainter.h

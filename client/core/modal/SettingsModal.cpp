@@ -5,19 +5,19 @@
 #include "sdl/audio/AudioMixer.h"
 #include "sdl/context/SdlContext.h"
 #include "sdl/input/InputManager.h"
-#include "sdl/render/InventoryHud.h"
+#include "sdl/render/PanelPainter.h"
 #include "world/InventoryLayout.h"
 
 namespace core {
 
-SettingsModal::SettingsModal(sdl::SdlContext& context, sdl::InventoryHud& inventoryHud,
+SettingsModal::SettingsModal(sdl::SdlContext& context, sdl::PanelPainter& panel,
 			     sdl::SheetCache& sheets, sdl::TextRenderer& text,
 			     sdl::ButtonPainter& buttons, sdl::DigitPainter& digits,
 			     const world::SettingsLayout& layout,
 			     const world::InventoryLayout& inventory, sdl::AudioMixer& mixer,
 			     const sdl::InputManager& input)
 	: context_(context),
-	  inventoryHud_(inventoryHud),
+	  panel_(panel),
 	  layout_(layout),
 	  inventory_(inventory),
 	  mixer_(mixer),
@@ -97,7 +97,7 @@ bool SettingsModal::overControl(const world::PixelPoint& point,
 
 void SettingsModal::draw(const ModalFrame& /*frame*/) {
 	const world::PixelBox box = panel();
-	inventoryHud_.drawPanel(box, layout_.grid.columns, layout_.grid.rows);
+	panel_.drawPanel(box, layout_.grid.columns, layout_.grid.rows);
 	painter_.draw(state_, box);
 }
 

@@ -10,7 +10,7 @@
 
 namespace core {
 
-CommunityModal::CommunityModal(sdl::SdlContext& context, sdl::InventoryHud& inventoryHud,
+CommunityModal::CommunityModal(sdl::SdlContext& context, sdl::PanelPainter& panel,
 			       sdl::TextRenderer& text, sdl::SheetCache& sheets,
 			       const world::ContentCatalog& content, const world::CropCatalog& crops,
 			       const world::CharacterCatalog& characters,
@@ -20,7 +20,7 @@ CommunityModal::CommunityModal(sdl::SdlContext& context, sdl::InventoryHud& inve
 	  catalog_(catalog),
 	  client_(client),
 	  resolver_(catalog),
-	  painter_(context, inventoryHud, text, sheets, content, crops, characters, catalog),
+	  painter_(context, panel, text, sheets, content, crops, characters, catalog),
 	  state_() {
 	bind(ModalControl::Help, [this] { state_.openHelp(); });
 	bind(ModalControl::PrevPage, [this] { state_.prevPage(catalog_.sets().size()); });

@@ -4,7 +4,7 @@
 #include "sdl/render/NpcPopupPainter.h"
 
 namespace sdl {
-class InventoryHud;
+class PanelPainter;
 class SdlContext;
 class SheetCache;
 class TextRenderer;
@@ -19,7 +19,7 @@ namespace core {
 // clicks no hacen nada (se cierra con ESC o al cambiar de escena).
 class NpcModal : public ModalPopup {
 public:
-	NpcModal(sdl::SdlContext& context, sdl::InventoryHud& inventoryHud, sdl::TextRenderer& text,
+	NpcModal(sdl::SdlContext& context, sdl::PanelPainter& panel, sdl::TextRenderer& text,
 		 sdl::SheetCache& sheets);
 
 	// Muestra al NPC; nullptr lo deja cerrado.

@@ -7,12 +7,12 @@
 namespace sdl {
 
 PagedModalPainter::PagedModalPainter(SdlContext& context,
-				     InventoryHud& inventoryHud,
+				     PanelPainter& panel,
 				     TextRenderer& text,
 				     const world::PagedModalSpec& spec)
 	: text_(text)
 	, spec_(spec)
-	, shell_(context, inventoryHud, spec.shell)
+	, shell_(context, panel, spec.shell)
 	, leftArrowTex_(spec_.arrowLeftSheet.empty()
 				? std::nullopt
 				: context.tryLoadTexture(

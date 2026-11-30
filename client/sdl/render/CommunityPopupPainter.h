@@ -23,7 +23,7 @@ class CropCatalog;
 
 namespace sdl {
 
-class InventoryHud;
+class PanelPainter;
 class SdlContext;
 class SheetCache;
 class TextRenderer;
@@ -32,7 +32,7 @@ class TextRenderer;
 // reutilizando PagedModalPainter y el SheetCache compartido del Renderer.
 class CommunityPopupPainter {
 public:
-	CommunityPopupPainter(SdlContext& context, InventoryHud& inventoryHud,
+	CommunityPopupPainter(SdlContext& context, PanelPainter& panel,
 			      TextRenderer& text, SheetCache& sheets,
 			      const world::ContentCatalog& content,
 			      const world::CropCatalog& crops,

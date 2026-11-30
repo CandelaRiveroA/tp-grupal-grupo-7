@@ -5,7 +5,7 @@
 
 namespace core {
 
-VictoryModal::VictoryModal(sdl::SdlContext& context, sdl::InventoryHud& inventoryHud,
+VictoryModal::VictoryModal(sdl::SdlContext& context, sdl::PanelPainter& panel,
 			   sdl::TextRenderer& text,
 			   const sdl::PlayerAppearancePainter& appearance,
 			   const world::VictoryConfig& config, SessionAudio& audio)
@@ -13,7 +13,7 @@ VictoryModal::VictoryModal(sdl::SdlContext& context, sdl::InventoryHud& inventor
 	  config_(config),
 	  audio_(audio),
 	  state_(),
-	  painter_(context, inventoryHud, text, appearance, config) {}
+	  painter_(context, panel, text, appearance, config) {}
 
 bool VictoryModal::observe(const game::LocalWorldView& state) {
 	return state_.observe(state, context_.width(), context_.height(), config_.confetti);

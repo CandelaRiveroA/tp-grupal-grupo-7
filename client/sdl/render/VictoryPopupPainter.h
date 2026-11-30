@@ -13,7 +13,7 @@
 
 namespace sdl {
 
-class InventoryHud;
+class PanelPainter;
 class PlayerAppearancePainter;
 class SdlContext;
 class TextRenderer;
@@ -22,7 +22,7 @@ class TextRenderer;
 // dorado, personajes celebrando, stats (días/oro), botones y confeti.
 class VictoryPopupPainter {
 public:
-	VictoryPopupPainter(SdlContext& context, InventoryHud& inventoryHud,
+	VictoryPopupPainter(SdlContext& context, PanelPainter& panel,
 			    TextRenderer& text,
 			    const PlayerAppearancePainter& appearancePainter,
 			    const world::VictoryConfig& config);

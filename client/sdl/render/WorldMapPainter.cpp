@@ -10,13 +10,13 @@
 namespace sdl {
 
 WorldMapPainter::WorldMapPainter(
-	SdlContext& context, InventoryHud& inventoryHud, TextRenderer& text,
+	SdlContext& context, PanelPainter& panel, TextRenderer& text,
 	const PlayerAppearancePainter& appearancePainter,
 	world::WorldMapConfig config, const std::string& minimapDir)
 	: text_(text)
 	, appearancePainter_(appearancePainter)
 	, config_(std::move(config))
-	, modalPainter_(context, inventoryHud, text, config_.modal) {
+	, modalPainter_(context, panel, text, config_.modal) {
 	for (const world::WorldMapExteriorConfig& ext : config_.exteriors) {
 		std::optional<SDL2pp::Texture> texture;
 		if (!minimapDir.empty()) {

@@ -8,7 +8,7 @@
 #include "world/MarketPopupLayout.h"
 
 namespace sdl {
-class InventoryHud;
+class PanelPainter;
 class SdlContext;
 class SheetCache;
 class TextRenderer;
@@ -24,7 +24,7 @@ namespace core {
 // El catálogo de un comerciante: estado, páginas y dibujo juntos.
 class MarketModal : public ControlModal {
 public:
-	MarketModal(sdl::SdlContext& context, sdl::InventoryHud& inventoryHud,
+	MarketModal(sdl::SdlContext& context, sdl::PanelPainter& panel,
 		    sdl::TextRenderer& text, sdl::SheetCache& sheets,
 		    const world::ContentCatalog& content, const world::CropCatalog& crops,
 		    const world::MarketCatalog& catalog);

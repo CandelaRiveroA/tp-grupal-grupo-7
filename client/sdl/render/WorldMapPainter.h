@@ -15,7 +15,7 @@
 
 namespace sdl {
 
-class InventoryHud;
+class PanelPainter;
 class PlayerAppearancePainter;
 class SdlContext;
 class TextRenderer;
@@ -24,7 +24,7 @@ class TextRenderer;
 // para el fondo, pergamino, marco y flechas.
 class WorldMapPainter {
 public:
-	WorldMapPainter(SdlContext& context, InventoryHud& inventoryHud,
+	WorldMapPainter(SdlContext& context, PanelPainter& panel,
 			TextRenderer& text,
 			const PlayerAppearancePainter& appearancePainter,
 			world::WorldMapConfig config,

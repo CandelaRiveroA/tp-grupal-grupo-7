@@ -10,7 +10,7 @@ class AudioMixer;
 class ButtonPainter;
 class DigitPainter;
 class InputManager;
-class InventoryHud;
+class PanelPainter;
 class SdlContext;
 class SheetCache;
 class TextRenderer;
@@ -25,7 +25,7 @@ namespace core {
 // volúmenes elegidos se aplican al mixer apenas cambian.
 class SettingsModal : public ModalPopup {
 public:
-	SettingsModal(sdl::SdlContext& context, sdl::InventoryHud& inventoryHud,
+	SettingsModal(sdl::SdlContext& context, sdl::PanelPainter& panel,
 		      sdl::SheetCache& sheets, sdl::TextRenderer& text, sdl::ButtonPainter& buttons,
 		      sdl::DigitPainter& digits, const world::SettingsLayout& layout,
 		      const world::InventoryLayout& inventory, sdl::AudioMixer& mixer,
@@ -54,7 +54,7 @@ private:
 	void setVolumeFromPointer(world::SoundCategory category, int x);
 
 	sdl::SdlContext& context_;
-	sdl::InventoryHud& inventoryHud_;
+	sdl::PanelPainter& panel_;
 	const world::SettingsLayout& layout_;
 	const world::InventoryLayout& inventory_;
 	sdl::AudioMixer& mixer_;

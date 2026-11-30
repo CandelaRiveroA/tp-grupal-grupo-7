@@ -10,7 +10,7 @@ namespace game {
 class GameClient;
 }
 namespace sdl {
-class InventoryHud;
+class PanelPainter;
 class SdlContext;
 class SheetCache;
 class TextRenderer;
@@ -27,7 +27,7 @@ namespace core {
 // El tablón del Centro Comunitario: páginas, ayuda y botón de donar.
 class CommunityModal : public ControlModal {
 public:
-	CommunityModal(sdl::SdlContext& context, sdl::InventoryHud& inventoryHud,
+	CommunityModal(sdl::SdlContext& context, sdl::PanelPainter& panel,
 		       sdl::TextRenderer& text, sdl::SheetCache& sheets,
 		       const world::ContentCatalog& content, const world::CropCatalog& crops,
 		       const world::CharacterCatalog& characters,

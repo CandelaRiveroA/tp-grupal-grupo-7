@@ -9,7 +9,7 @@
 #include "world/WorldMapConfig.h"
 
 namespace sdl {
-class InventoryHud;
+class PanelPainter;
 class PlayerAppearancePainter;
 class SdlContext;
 class TextRenderer;
@@ -24,7 +24,7 @@ namespace core {
 // jugadores y la flecha que cambia de exterior.
 class WorldMapModal : public ModalPopup {
 public:
-	WorldMapModal(sdl::SdlContext& context, sdl::InventoryHud& inventoryHud,
+	WorldMapModal(sdl::SdlContext& context, sdl::PanelPainter& panel,
 		      sdl::TextRenderer& text, const sdl::PlayerAppearancePainter& appearance,
 		      const world::WorldMapConfig& config, const std::string& minimapDir);
 

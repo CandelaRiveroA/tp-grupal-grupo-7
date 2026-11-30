@@ -15,7 +15,7 @@
 namespace sdl {
 
 CommunityPopupPainter::CommunityPopupPainter(
-	SdlContext& context, InventoryHud& inventoryHud, TextRenderer& text,
+	SdlContext& context, PanelPainter& panel, TextRenderer& text,
 	SheetCache& sheets, const world::ContentCatalog& content,
 	const world::CropCatalog& crops,
 	const world::CharacterCatalog& characters,
@@ -26,7 +26,7 @@ CommunityPopupPainter::CommunityPopupPainter(
 	, crops_(crops)
 	, characters_(characters)
 	, catalog_(catalog)
-	, modalPainter_(context, inventoryHud, text, catalog.style().modal)
+	, modalPainter_(context, panel, text, catalog.style().modal)
 	, sprites_(sheets)
 	, qualitySlots_(modalPainter_, sprites_)
 	, visualDrawers_{

@@ -5,14 +5,14 @@
 
 namespace core {
 
-MarketModal::MarketModal(sdl::SdlContext& context, sdl::InventoryHud& inventoryHud,
+MarketModal::MarketModal(sdl::SdlContext& context, sdl::PanelPainter& panel,
 			 sdl::TextRenderer& text, sdl::SheetCache& sheets,
 			 const world::ContentCatalog& content, const world::CropCatalog& crops,
 			 const world::MarketCatalog& catalog)
 	: context_(context),
 	  catalog_(catalog),
 	  state_(catalog),
-	  painter_(context, inventoryHud, text, sheets, content, crops, catalog.style()),
+	  painter_(context, panel, text, sheets, content, crops, catalog.style()),
 	  controls_{
 		  {world::MarketControl::None, ModalControl::None},
 		  {world::MarketControl::PrevPage, ModalControl::PrevPage},

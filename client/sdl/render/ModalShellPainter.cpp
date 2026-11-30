@@ -1,15 +1,15 @@
 #include "sdl/render/ModalShellPainter.h"
 
 #include "sdl/context/SdlContext.h"
-#include "sdl/render/InventoryHud.h"
+#include "sdl/render/PanelPainter.h"
 
 namespace sdl {
 
 ModalShellPainter::ModalShellPainter(SdlContext& context,
-				     InventoryHud& inventoryHud,
+				     PanelPainter& panel,
 				     const world::ModalShellSpec& spec)
 	: context_(context)
-	, inventoryHud_(inventoryHud)
+	, panel_(panel)
 	, spec_(spec) {}
 
 void ModalShellPainter::drawShell(const world::ModalShellLayout& layout,
@@ -18,7 +18,7 @@ void ModalShellPainter::drawShell(const world::ModalShellLayout& layout,
 			  context_.toSdlColor(spec_.backdropColor));
 	fillRect(layout.backgroundBox(), spec_.parchmentColor);
 	// drawPanel(0, 0) dibuja el marco de madera sin grilla de slots.
-	inventoryHud_.drawPanel(layout.panel(), 0, 0);
+	panel_.drawPanel(layout.panel(), 0, 0);
 }
 
 void ModalShellPainter::fillRect(const world::PixelBox& box,

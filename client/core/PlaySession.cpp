@@ -91,8 +91,6 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
                        {game::EnterSource::Furniture, &PlaySession::drawFurnitureFront}},
         placement_(furnitureGeometry_),
         structureSelection_(scenario.scene(), scenario.scene().cellPixelSize),
-        structureActions_{{world::StructureAction::Popup, &PlaySession::openStructurePopup}},
-        structurePopups_{{core::kNpcIdCommunityCenter, &PlaySession::openCommunityPopup}},
         sceneTransition_(core::kFadeTicks),
         dayPhase_(core::kLightTransitionTicks),
         stats_{
@@ -127,6 +125,13 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         npc_(sdlContext_, inventoryHud_, textRenderer_, renderer_.sheets()),
         sleep_(sdlContext_, inventoryHud_, textRenderer_, inventory_, promptLayout_, buttonPainter_,
                input_, gameClient, player_, popups_),
+        targeting_(sceneSwitcher_, npcCatalog_, npcPlacements_, enterSelection_, structureSelection_,
+                   picker_, motion_, furnitureGeometry_, player_),
+        propInteraction_(props_, npcCatalog_, gameClient, sessionAudio_),
+        structureRunner_(player_, npcCatalog_, npc_, community_, popups_, sleep_),
+        clickRouter_(player_, placement_, orientation_, npc_, marketCatalog_, enterSelection_,
+                     structureSelection_, structureRunner_, propInteraction_, sleep_, targeting_),
+        cursorResolver_(sdlContext_, inventory_, popups_, sleep_, targeting_),
         worldMapActions_{
                 {game::InputCommand::Kind::ToggleWorldMap, &PlaySession::toggleWorldMap},
                 {game::InputCommand::Kind::CancelOverlay, &PlaySession::closeWorldMap},
@@ -134,10 +139,6 @@ PlaySession::PlaySession(const WindowConfig& config, const world::Scenario& scen
         noticeQueue_(notice.durationTicks),
         noticePainter_(sdlContext_, textRenderer_, notice),
         nameplatePainter_(textRenderer_, nameplate),
-        propSounds_{
-                {game::PropMotion::Opening, sdl::SoundId::ChestOpen},
-                {game::PropMotion::Closing, sdl::SoundId::ChestClose},
-        },
         ambienceCatalog_(ambience),
         music_(music),
         ambienceAudio_(music_, audio_),
@@ -480,8 +481,7 @@ void PlaySession::tick(int iteration) {
 
     // El puntero: la variante la decide el estado de juego (si hay algo
     // interactivo bajo el cursor); el painter solo dibuja.
-    const game::PickTarget target =
-            picker_.pick(worldCursor, state, motion_, iteration, scene().cellPixelSize);
+    const game::PickTarget target = targeting_.pick(worldCursor, state, iteration);
 
     // El click sobre algo interactivo manda la intención de tomarlo; el
     // resto (piso, rocas, nada) cae al uso de herramienta hacia esa
@@ -492,152 +492,31 @@ void PlaySession::tick(int iteration) {
         if (popups_.routeClick(click, modalFrame)) {
             continue;
         }
-        const world::PixelPoint worldClick =
-                camera_.viewport().toWorld(world::PixelPoint{click.x, click.y});
-        const world::PixelPoint screenClick{click.x, click.y};
         if (sleep_.onClick(click)) {
             continue;
         }
-
         if (sleep_.modal() || chat_.isOpen()) {
             continue;
         }
+        const world::PixelPoint screenClick{click.x, click.y};
         if (inventory_.isOverTrash(sdlContext_.width(), sdlContext_.height(), screenClick)) {
-            if (activeSlotOccupied(state)) {
+            if (targeting_.activeSlotOccupied(state)) {
                 gameClient_.requestDiscard(
                         game::InventoryDiscard{player_.activeSlot(), game::kDiscardAmount});
             }
             continue;
         }
-        // Con un mueble en la mano el click lo coloca donde muestra la
-        // vista previa; si ese lugar no es válido no pasa nada (y no
-        // se usa la herramienta).
-        if (const std::optional<game::PlacementSpot>& spot = placement_.spot()) {
-            if (spot->valid) {
-                player_.place(spot->source, spot->facing);
-                orientation_.reset();
-            }
-            continue;
-        }
-        // Un NPC: abre su popup y consume el click.
-        if (const world::NpcDef* npc = npcCatalog_.npcAt(sceneSwitcher_.id(), worldClick,
-                                                         scene().cellPixelSize, npcCells);
-            npc != nullptr) {
-            if (!npcPlacements_.canInteractWith(*npc, state, npcCells)) {
-                continue;
-            }
-            if (!npc->hasPopup()) {
-                // Objeto animado (cofre): el click lo abre o lo cierra.
-                if (npc->isContainer()) {
-                    const auto cell = npc->cellIn(npcCells);
-                    gameClient_.sendCommand(protocol::OpenContainerMessage{
-                            static_cast<uint16_t>(cell.column),
-                            static_cast<uint16_t>(cell.row + npc->body.span.rows - 1)});
-                } else {
-                    toggleProp(npc->id, *npc, iteration);
-                }
-                continue;
-            }
-            npc_.show(npc);
-            if (marketCatalog_.hasMerchant(npc->id)) {
-                player_.interact();
-            }
-            continue;
-        }
-        // La cama. Caminar hasta ella lo decide EnterSelection; el popup
-        // lo abre el server (ServerSleep) al pisarla. Si ya estoy adentro
-        // (sin walkTo), el click pide dormir con Take, que la registra.
-        const game::EnterClick enterClick = enterSelection_.clickAt(worldClick, state);
-        if (enterClick.hit) {
-            if (enterClick.walkTo.has_value()) {
-                player_.walkTo(*enterClick.walkTo);
-            } else if (enterClick.ask) {
-                player_.interact();
-            }
-            continue;
-        }
-        // Un edificio del editor: lejos no hace nada (como la cama),
-        // y en ambos casos el click se consume.
-        const game::StructureClick structureClick = structureSelection_.clickAt(worldClick, state);
-        if (structureClick.hit) {
-            if (structureClick.inRange) {
-                runStructureAction(*structureClick.structure);
-            }
-            continue;
-        }
-        const game::PickTarget clicked =
-                picker_.pick(worldClick, state, motion_, iteration, scene().cellPixelSize);
-        // Un mueble contenedor al alcance (cofre colocado): el click lo
-        // abre. Levantarlo es con la tecla de recoger (Take), no el click.
-        // Va antes del resto de los muebles: un cofre interactivo se abre,
-        // no se camina como la cama.
-        if (clicked.kind == game::PickTarget::Kind::Furniture &&
-            openFurnitureContainer(state.placedFurniture[clicked.index], iteration)) {
-            continue;
-        }
-        if (clicked.kind == game::PickTarget::Kind::Furniture) {
-            if (isInteractive(clicked, state)) {
-                const game::ViewFurniture& furniture = state.placedFurniture[clicked.index];
-                // Solo la cama es transitable: caminar hacia un mueble sólido
-                // nunca llega (el servidor rechaza el paso) y deja el
-                // auto-movimiento trabado. Levantar muebles es con Take.
-                if (furniture.contentId != "bed") {
-                    continue;
-                }
-                const game::ViewEntity& local = *state.localPlayer();
-                if (local.cellX == furniture.cellX && local.cellY == furniture.cellY) {
-                    player_.interact();
-                } else {
-                    player_.walkTo(world::GridCell{furniture.cellX, furniture.cellY});
-                }
-            }
-            continue;
-        }
-        // Otro jugador: ofrecer un regalo. El click no dispara la
-        // herramienta ni la interacción.
-        if (isGiftTarget(clicked, state)) {
-            sleep_.showGiftOffer();
-            continue;
-        }
-        if (clicked.kind != game::PickTarget::Kind::None && isInteractive(clicked, state)) {
-            player_.interact();
-            continue;
-        }
-        player_.useToward(cells.toCell(worldClick), pressed);
+        clickRouter_.route(WorldClick{state, iteration, camera_.viewport().toWorld(screenClick),
+                                      npcCells, cells, pressed});
     }
 
     handleGrabs(state, iteration);
 
-    // El puntero: mientras el popup es modal, el mundo está bloqueado y
-    // solo es apretable lo del popup (las opciones o el botón de su
-    // copia). Fuera del popup, otro jugador muestra el cursor de regalo.
-    const world::PixelPoint mousePoint{input_.mousePosition().x, input_.mousePosition().y};
-    world::CursorKind cursorKind = world::CursorKind::Normal;
-    // Con el popup de un NPC, del catálogo, metas, configuración, mapa o cofre abierto el mundo está bloqueado.
-    const bool worldBlocked = isWorldBlocked();
-    const world::NpcDef* hoveredNpc = npcCatalog_.npcAt(
-            sceneSwitcher_.id(), worldCursor, scene().cellPixelSize, npcCells);
-    if (const ModalPopup* top = popups_.topOpen()) {
-        cursorKind = top->overControl(mousePoint, modalFrame) ? world::CursorKind::Interactive
-                                                               : world::CursorKind::Normal;
-    } else if (sleep_.modal()) {
-        cursorKind = sleep_.overControl(mousePoint) ? world::CursorKind::Interactive
-                                                    : world::CursorKind::Normal;
-    } else if (!worldBlocked &&
-               inventory_.isOverTrash(sdlContext_.width(), sdlContext_.height(), mousePoint)) {
-        cursorKind = activeSlotOccupied(state) ? world::CursorKind::Interactive
-                                               : world::CursorKind::Normal;
-    } else if (!worldBlocked && isGiftTarget(target, state)) {
-        cursorKind = world::CursorKind::Gift;
-    } else if (!worldBlocked && isGrabbable(target, state)) {
-        cursorKind = world::CursorKind::Grab;
-    } else if (!worldBlocked &&
-               (isInteractive(target, state) || enterSelection_.hits(worldCursor, state) ||
-                structureSelection_.hits(worldCursor, state) ||
-                (hoveredNpc != nullptr &&
-                 npcPlacements_.canInteractWith(*hoveredNpc, state, npcCells)))) {
-        cursorKind = world::CursorKind::Interactive;
-    }
+    // El puntero: mientras hay un popup el mundo está bloqueado y solo es
+    // apretable lo del popup; fuera de él, lo que haya bajo el cursor.
+    const world::CursorKind cursorKind = cursorResolver_.resolve(CursorProbe{
+            world::PixelPoint{input_.mousePosition().x, input_.mousePosition().y}, worldCursor,
+            target, modalFrame, npcCells});
     cursorPainter_.draw(cursorCatalog_, cursorKind, input_.mousePosition());
     sdlContext_.present();
 }
@@ -704,32 +583,6 @@ void PlaySession::drawFurnitureFront(const game::LocalWorldView& view,
                                  front.firstRow, front.lastRow);
 }
 
-void PlaySession::runStructureAction(const world::SceneStructure& structure) {
-    if (structure.action == world::StructureAction::EnterMap && structure.door.has_value()) {
-        player_.walkTo(*structure.door);
-        return;
-    }
-    const auto action = structureActions_.find(structure.action);
-    if (action != structureActions_.end()) {
-        (this->*(action->second))(structure.target);
-    }
-}
-
-void PlaySession::openStructurePopup(const std::string& npcId) {
-    const auto special = structurePopups_.find(npcId);
-    if (special != structurePopups_.end()) {
-        (this->*(special->second))();
-        return;
-    }
-    npc_.show(npcCatalog_.find(npcId));
-}
-
-void PlaySession::openCommunityPopup() {
-    if (!isWorldBlocked() && !sleep_.modal()) {
-        community_.open();
-    }
-}
-
 
 void PlaySession::changeScene(const std::string& room) {
     // El cambio en el negro de la transición: cambia QUÉ escena se
@@ -782,43 +635,8 @@ void PlaySession::drawNightLight() {
 }
 
 void PlaySession::syncContainers(const game::LocalWorldView& view, const int iteration) {
-    // Estado público: todos animan el mismo cofre. Estado privado: solo el
-    // propietario de la sesión recibe el contenido y abre el popup.
-    for (const auto& piece: view.placedFurniture) {
-        const world::NpcDef* def = npcCatalog_.find(piece.contentId);
-        if (def == nullptr || !def->isContainer()) continue;
-        const auto motion = props_.setOpen(game::FurnitureKey().of(piece), piece.open,
-                static_cast<int>(def->body.frames.size()), def->body.frameTicks, iteration);
-        if (motion) audio_.play(propSounds_.at(*motion));
-    }
+    propInteraction_.observePlaced(view, iteration);
     container_.sync(view, sceneSwitcher_.id());
-}
-
-bool PlaySession::openFurnitureContainer(const game::ViewFurniture& furniture,
-                                         const int /*iteration*/) {
-    const world::NpcDef* def = npcCatalog_.find(furniture.contentId);
-    if (def == nullptr || !def->isContainer() || !furniture.interactive) return false;
-    gameClient_.sendCommand(protocol::OpenContainerMessage{
-            static_cast<uint16_t>(furniture.cellX), static_cast<uint16_t>(furniture.cellY)});
-    return true;
-}
-
-bool PlaySession::toggleProp(const std::string& key, const world::NpcDef& def,
-                             const int iteration) {
-    const std::optional<game::PropMotion> motion = props_.toggle(
-            key, static_cast<int>(def.body.frames.size()), def.body.frameTicks, iteration);
-    if (!motion.has_value()) {
-        return false;
-    }
-    audio_.play(propSounds_.at(*motion));
-    return true;
-}
-
-bool PlaySession::canInteractWithMerchant(const std::string& id,
-                                         const game::LocalWorldView& view) const {
-    const world::NpcDef* npc = npcCatalog_.find(id);
-    return npc != nullptr && npc->room == sceneSwitcher_.id() &&
-           npcPlacements_.canInteractWith(*npc, view, npcPlacements_.cellsFrom(view, scene()));
 }
 
 void PlaySession::openMarketFromView(const game::LocalWorldView& view) {
@@ -827,7 +645,7 @@ void PlaySession::openMarketFromView(const game::LocalWorldView& view) {
     // comerciante. Se ignora con un popup modal, el mapa abierto o si no se puede interactuar con el mercader.
     if (!view.marketOffer.has_value() || sleep_.modal() || worldMap_.isOpen() ||
         community_.isOpen() || settings_.isOpen() || victory_.isOpen() ||
-        !canInteractWithMerchant(view.marketOffer->merchantId, view)) {
+        !targeting_.canInteractWithMerchant(view.marketOffer->merchantId, view)) {
         return;
     }
     npc_.close();
@@ -845,16 +663,6 @@ void PlaySession::updateCamera(const game::LocalWorldView& view, const game::Vie
                                      game::kLocalPlayerIndex, iteration, scene().cellPixelSize));
 }
 
-bool PlaySession::activeSlotOccupied(const game::LocalWorldView& view) const {
-    return game::SlotStacker().find(view.inventory, player_.activeSlot()) != nullptr;
-}
-
-bool PlaySession::isGrabbable(const game::PickTarget& target,
-                              const game::LocalWorldView& view) const {
-    return target.kind == game::PickTarget::Kind::Furniture &&
-           view.placedFurniture[target.index].interactive;
-}
-
 void PlaySession::handleGrabs(const game::LocalWorldView& view, const int iteration) {
     const std::vector<game::PointerClick> grabs = input_.takeGrabs();
     if (sleep_.modal() || isWorldBlocked()) {
@@ -863,80 +671,13 @@ void PlaySession::handleGrabs(const game::LocalWorldView& view, const int iterat
     for (const game::PointerClick& grab: grabs) {
         const world::PixelPoint worldClick =
                 camera_.viewport().toWorld(world::PixelPoint{grab.x, grab.y});
-        const game::PickTarget target =
-                picker_.pick(worldClick, view, motion_, iteration, scene().cellPixelSize);
-        if (isGrabbable(target, view)) {
+        const game::PickTarget target = targeting_.pick(worldClick, view, iteration);
+        if (targeting_.isGrabbable(target, view)) {
             const game::ViewFurniture& piece = view.placedFurniture[target.index];
             gameClient_.requestGrab(game::FurnitureGrab{
                     piece.contentId, world::GridCell{piece.cellX, piece.cellY}});
         }
     }
-}
-
-bool PlaySession::isInteractive(const game::PickTarget& target,
-                                const game::LocalWorldView& view) const {
-    // El estado dice qué es interactivo; esto solo lo lee.
-    if (target.kind == game::PickTarget::Kind::Furniture) {
-        const game::ViewFurniture& furniture = view.placedFurniture[target.index];
-        const world::NpcDef* prop = furnitureGeometry_.prop(furniture.contentId);
-        if (prop == nullptr || !prop->furnitureEnter.has_value()) {
-            return furniture.interactive;
-        }
-        if (view.entities.empty()) {
-            return false;
-        }
-        const std::optional<world::FurnitureShape> shape = furnitureGeometry_.shapeOf(
-                furniture.contentId, world::GridCell{furniture.cellX, furniture.cellY},
-                world::ScenePixelMapper(scene().cellPixelSize));
-        if (!shape.has_value()) {
-            return false;
-        }
-        const game::ViewEntity& local = *view.localPlayer();
-        return game::AreaProximity(game::kInteractRing).around(shape->topLeft, shape->cells,
-                                                               local.cellX, local.cellY);
-    }
-    if (target.kind == game::PickTarget::Kind::Entity) {
-        return view.entities[target.index].interactive;
-    }
-    if (target.kind == game::PickTarget::Kind::DroppedItem) {
-        return view.droppedItems[target.index].interactive;
-    }
-    if (target.kind == game::PickTarget::Kind::Crop) {
-        return view.plantedCrops[target.index].interactive;
-    }
-    return false;
-}
-
-bool PlaySession::isGiftTarget(const game::PickTarget& target,
-                               const game::LocalWorldView& view) const {
-    // "Otro humano como nosotros, pero NO nosotros": mismo tipo Player y
-    // un índice distinto del local. Lo decide la vista, no el render.
-    if (target.kind != game::PickTarget::Kind::Entity ||
-        target.index == game::kLocalPlayerIndex ||
-        target.index >= view.entities.size()) {
-        return false;
-    }
-    if (view.entities[target.index].kind != world::CreatureKind::Player) {
-        return false;
-    }
-    // El regalo es cuerpo a cuerpo: el mismo anillo que usa el servidor
-    // para armar el pedido. Sin esto el click lejano abre el popup y el
-    // emisor se queda esperando una respuesta que nunca llega.
-    const game::ViewEntity& local = *view.localPlayer();
-    const game::ViewEntity& other = view.entities[target.index];
-    if (!game::AreaProximity(game::kInteractRing).around(
-            {local.cellX, local.cellY}, {1, 1}, other.cellX, other.cellY)) {
-        return false;
-    }
-    // Solo se ofrece con algo transferible en el casillero activo: lo dice
-    // el servidor (slot.tradable); con una herramienta o el casillero vacío
-    // no se arma el pedido y el emisor quedaría esperando en vano.
-    const int slot = player_.activeSlot();
-    const auto held = std::find_if(view.inventory.begin(), view.inventory.end(),
-                                   [slot](const game::ViewInventorySlot& inventorySlot) {
-                                       return inventorySlot.slotIndex == slot;
-                                   });
-    return held != view.inventory.end() && held->tradable;
 }
 
 void PlaySession::toggleWorldMap() {

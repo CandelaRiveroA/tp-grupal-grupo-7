@@ -10,7 +10,12 @@
 #include "core/ChatController.h"
 #include "core/SessionAudio.h"
 #include "core/modal/CommunityModal.h"
+#include "core/CursorResolver.h"
+#include "core/PropInteraction.h"
 #include "core/SleepFlow.h"
+#include "core/StructureRunner.h"
+#include "core/WorldClickRouter.h"
+#include "core/WorldTargeting.h"
 #include "core/modal/ContainerModal.h"
 #include "core/modal/MarketModal.h"
 #include "core/modal/NpcModal.h"
@@ -171,23 +176,9 @@ private:
 
     void syncContainers(const game::LocalWorldView& view, int iteration);
 
-    // Abre un mueble contenedor colocado (el cofre): la definición sale de
-    // npcs.toml por su contentId. Devuelve si el mueble es un contenedor al
-    // alcance (el click se consume); el abrir lo anima PropAnimator.
-    bool openFurnitureContainer(const game::ViewFurniture& furniture, int iteration);
-
-    bool toggleProp(const std::string& key, const world::NpcDef& def, int iteration);
-
     // Popup del catálogo del mercado: lo abre la oferta que manda el
     // server (openMarketFromView); el dibujo y los datos no cambian.
-    bool canInteractWithMerchant(const std::string& id,
-                                 const game::LocalWorldView& view) const;
     void openMarketFromView(const game::LocalWorldView& view);
-
-    // Popup del Centro Comunitario (se abre desde el edificio y se cierra con ESC):
-    // las secciones se resuelven de la vista cada frame; el dibujo no cambia
-    // cuando el servidor empiece a llenarla.
-    void openCommunityPopup();
 
     // ¿Hay un popup que bloquea el mundo (NPC, catálogo, metas,
     // configuración, mapa o cofre)?
@@ -198,12 +189,6 @@ private:
     // contiene lo dicen SettingsLayout/SettingsState; esto solo compone.
     void toggleSettings();
     void drawNightLight();
-
-    // Corre la acción de un edificio tocado (tabla structureActions_).
-    void runStructureAction(const world::SceneStructure& structure);
-
-    // Abre el popup de un NPC de npcs.toml (su contenido) por id.
-    void openStructurePopup(const std::string& npcId);
 
     // Cambia la escena actual (en el negro de la transición): pide la
     // escena al switcher y reconstruye el índice del renderer, las
@@ -216,22 +201,8 @@ private:
     void updateCamera(const game::LocalWorldView& view, const game::ViewMotion& motion,
                       int iteration);
 
-    // ¿El objetivo del pick es interactivo? Lo dice el estado (la fuente
-    // decide); esto solo lo lee para elegir la variante del cursor.
-    bool isInteractive(const game::PickTarget& target, const game::LocalWorldView& view) const;
-
-    bool isGrabbable(const game::PickTarget& target, const game::LocalWorldView& view) const;
-
-    bool activeSlotOccupied(const game::LocalWorldView& view) const;
-
-
     void handleGrabs(const game::LocalWorldView& view, int iteration);
 
-    // ¿El objetivo es OTRO jugador (no el local)? Lo decide la vista:
-    // mismo tipo Player y un índice distinto de kLocalPlayerIndex.
-    // Además exige algo transferible en el casillero activo: con una
-    // herramienta el server no arma el pedido (ver isGiftTarget).
-    bool isGiftTarget(const game::PickTarget& target, const game::LocalWorldView& view) const;
     void toggleWorldMap();
     void closeWorldMap();
 
@@ -296,8 +267,6 @@ private:
     // Edificios clickeables del editor (rol con comportamiento en el
     // overlay): qué hacer con cada acción es esta tabla, no un switch.
     game::StructureSelection structureSelection_;
-    std::map<world::StructureAction, void (PlaySession::*)(const std::string&)> structureActions_;
-    std::map<std::string, void (PlaySession::*)()> structurePopups_;
     game::SceneTransition sceneTransition_;
     // El momento del día (filtra los elementos `when` y gradúa la luz) y
     // el reloj del HUD. Entrada: el reloj del server (setClock en cada
@@ -339,6 +308,12 @@ private:
     NpcModal npc_;
     PopupStack popups_;
     SleepFlow sleep_;
+    // Qué hay bajo el puntero y qué se hace con un click o con el cursor.
+    WorldTargeting targeting_;
+    PropInteraction propInteraction_;
+    StructureRunner structureRunner_;
+    WorldClickRouter clickRouter_;
+    CursorResolver cursorResolver_;
     std::map<game::InputCommand::Kind, void (PlaySession::*)()> worldMapActions_;
     // Aviso en pantalla ("Inventario lleno"): la fuente lo pide, la cola
     // cuenta el tiempo y el painter dibuja.
@@ -346,9 +321,6 @@ private:
     sdl::NoticePainter noticePainter_;
     // Nombre bajo los pies de cada jugador (ViewEntity::displayName).
     sdl::NameplatePainter nameplatePainter_;
-    // Sonido del cofre al abrirse y cerrarse. Es dato: se arma una vez en
-    // el constructor, no por frame.
-    std::map<game::PropMotion, sdl::SoundId> propSounds_;
 
     const world::AmbienceCatalog& ambienceCatalog_;
     core::AmbienceMusic& music_;

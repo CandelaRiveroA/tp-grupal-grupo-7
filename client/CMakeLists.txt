@@ -17,6 +17,11 @@ target_sources(taller_client
     core/ChatController.cpp
     core/SessionAudio.cpp
     core/SleepFlow.cpp
+    core/WorldTargeting.cpp
+    core/WorldClickRouter.cpp
+    core/StructureRunner.cpp
+    core/PropInteraction.cpp
+    core/CursorResolver.cpp
     core/modal/CommunityModal.cpp
     core/modal/ContainerModal.cpp
     core/modal/MarketModal.cpp
@@ -129,6 +134,11 @@ target_sources(taller_client
     core/ChatController.h
     core/SessionAudio.h
     core/SleepFlow.h
+    core/WorldTargeting.h
+    core/WorldClickRouter.h
+    core/StructureRunner.h
+    core/PropInteraction.h
+    core/CursorResolver.h
     core/modal/CommunityModal.h
     core/modal/ContainerModal.h
     core/modal/MarketModal.h

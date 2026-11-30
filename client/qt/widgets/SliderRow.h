@@ -20,6 +20,9 @@ signals:
     void valueChanged(int value);
 
 private:
+    // Los hijos son propiedad del QWidget padre (Qt los libera).
+    // cppcheck-suppress unsafeClassCanLeak
     QSlider* slider_;
+    // cppcheck-suppress unsafeClassCanLeak
     QLabel* value_;
 };

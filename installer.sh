@@ -3,9 +3,9 @@
 # Instala TODAS las dependencias.
 #
 # Uso:
-#   sudo ./new_installer.sh                 -> instala (si falta sudo, se pide solo)
-#   sudo ./new_installer.sh --uninstall     -> desinstala
-#   sudo ./new_installer.sh --uninstall --purge-deps
+#   sudo ./installer.sh                 -> instala (si falta sudo, se pide solo)
+#   sudo ./installer.sh --uninstall     -> desinstala
+#   sudo ./installer.sh --uninstall --purge-deps
 #                                           -> ademas borra los paquetes apt que
 #                                              instalo este script
 #

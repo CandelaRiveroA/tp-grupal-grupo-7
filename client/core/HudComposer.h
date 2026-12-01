@@ -35,7 +35,7 @@ public:
     // Obtenidos y avisos nuevos que manda la fuente de estado.
     void observe(const game::LocalWorldView& state);
 
-    // Día nuevo: los stats simulados arrancan llenos.
+    // Día nuevo: los stats arrancan llenos.
     void resetStats();
 
     // `clockValues` son los valores crudos del reloj del HUD.
@@ -43,8 +43,7 @@ public:
               const std::map<std::string, int>& clockValues);
 
 private:
-    // Con el server en línea manda su vida/energía; sin server (offline)
-    // sigue mandando la simulación local.
+    // Con el server en línea manda su vida/energía.
     std::map<std::string, double> fillValues(const game::LocalWorldView& state) const;
 
     sdl::InventoryHud& inventoryHud_;
@@ -53,8 +52,6 @@ private:
     game::ObtainedBannerQueue bannerQueue_;
     game::NoticeQueue noticeQueue_;
     sdl::NoticePainter noticePainter_;
-    // Stats simulados del jugador: hoy los simula el cliente y el server
-    // los reemplazará.
     std::map<game::StatKind, game::FractionStat> stats_;
 };
 

@@ -9,10 +9,6 @@
 
 namespace world {
 
-// Lector de configuración TOML con prefijo de path acumulado: centraliza las
-// validaciones repetidas (enteros positivos/no negativos, fracciones, tamaños,
-// strings no vacíos, colores RGBA, subtablas y arrays) y garantiza paths
-// completos en ConfigError (convenciones.md §3).
 class TomlConfigReader {
 public:
     explicit TomlConfigReader(tomlcfg::TomlDocument doc, std::string prefix = {});

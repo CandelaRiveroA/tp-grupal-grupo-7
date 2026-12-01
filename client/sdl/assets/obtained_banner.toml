@@ -1,7 +1,7 @@
 # ============================================================
 # Cartel de "mineral obtenido" (toast/banner), descrito como DATOS.
 #
-# Cuando la FUENTE (hoy el mock, mañana el servidor) informa que el jugador
+# Cuando la FUENTE (el servidor) informa que el jugador
 # obtuvo un mineral (LocalWorldView.obtained), el cliente muestra un cartel
 # a la izquierda de la pantalla con el icono del mineral. Este archivo dice
 # CÓMO se ve; la fuente dice CUÁNDO aparece. El cliente no deduce la

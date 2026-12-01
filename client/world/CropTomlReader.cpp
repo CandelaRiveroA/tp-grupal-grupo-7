@@ -100,8 +100,7 @@ CropCatalog CropTomlReader::read() const {
 
     for (const std::string& cropId: doc_.subtableKeys(kCrops)) {
         // cropId = nombre de la subtabla (contentId del PRODUCTO
-        // cosechado). No se traduce a ningún enum: el inventario es
-        // genérico.
+        // cosechado).
         catalog.setEntry(cropId, readCrop(path_.join(kCrops, cropId), sheet, cell[0], cell[1]));
     }
     return catalog;

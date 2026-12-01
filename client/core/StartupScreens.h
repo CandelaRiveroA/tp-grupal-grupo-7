@@ -30,15 +30,11 @@ public:
     StartupScreens(sdl::SdlContext& context, sdl::Renderer& renderer, sdl::AudioPlayer& audio,
                    const world::Scenario& scenario, const sdl::Viewport& viewport);
 
-    // `timeOfDay` va hasta drawWorld: el fade dibuja la escena con
-    // los mismos elementos filtrados que el frame normal (si no,
-    // durante el fade se verían las dos ventanas a la vez).
     bool draw(GamePhase phase, int it, const game::LocalWorldView& state,
               const game::ViewMotion& motion, const game::ActionResolver& actionResolver,
               world::TimeOfDay timeOfDay, const world::NpcCells& npcCells) const;
 
 private:
-    // Lo que necesita cada pantalla de inicio para dibujarse.
     struct StartupFrame {
         int it;
         const game::LocalWorldView& state;
@@ -61,8 +57,6 @@ private:
 
     const SDL2pp::Color introBackground_;
 
-    // Pantalla de cada fase de inicio (convención §4: tabla, no switch).
-    // Una fase sin fila (Playing) no dibuja acá.
     std::map<GamePhase, PhaseDrawer> phaseDrawers_;
 };
 

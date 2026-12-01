@@ -20,8 +20,7 @@ struct ActiveBanner {
 // la fuente (no los deduce) y decide qué carteles hay y en qué orden.
 // Análogo a ResourceAudioCue/FootstepCue: decide, no dibuja.
 //
-// Contrato: se alimenta SOLO de LocalWorldView.obtained. Reemplazar el
-// mock por el servidor no cambia esta clase.
+// Contrato: se alimenta SOLO de LocalWorldView.obtained.
 class ObtainedBannerQueue {
 public:
     // maxVisible: tope de la pila; si está llena, los eventos nuevos se

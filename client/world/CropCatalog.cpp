@@ -44,8 +44,7 @@ const std::map<std::string, CropDefinition>& CropCatalog::entries() const { retu
 
 void CropCatalog::registerContents(ContentCatalog& content, ContentTraits& traits) const {
     // El sufijo de cada calidad (contentId calificado: "strawberry:good",
-    // ...): el MISMO vocabulario de CropQualityNames (convención §4/§9,
-    // una sola tabla).
+    // ...): el MISMO vocabulario de CropQualityNames (una sola tabla).
     const CropQualityNames names;
     for (const auto& [cropId, definition]: entries_) {
         content.visuals.emplace(definition.sackId, definition.sack);

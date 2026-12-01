@@ -55,7 +55,7 @@ ClientAssets ClientAssetsLoader::load(world::CharacterPalettes palettes) const {
     world::MarketCatalog market(core::assetPath(core::kMarketFile));
     world::CommunityCatalog community(core::assetPath(core::kCommunityFile));
     // Los enemigos viven en su propio archivo (se fusionan sobre el
-    // mismo catálogo): mantiene characters.toml chico (contrato §9).
+    // mismo catálogo): mantiene characters.toml chico.
     world::CharacterCatalogLoader().mergeFromFile(characters, core::assetPath(core::kEnemiesFile));
     world::InventoryLayout inventory =
             world::InventoryConfigLoader().loadFromFile(core::assetPath(core::kInventoryFile));

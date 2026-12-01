@@ -196,7 +196,6 @@ void PlaySession::tick(int iteration) {
     if (state.dayChanged) {
         sleep_.onDayChanged(state);
         audio_.play(sdl::SoundId::RoosterCrow);
-        // Día nuevo: los stats simulados arrancan llenos (lo dirá el server).
         hud_.resetStats();
     }
 

@@ -20,7 +20,7 @@ class TomlConfigReader;
 
 // Cómo se presenta una calidad ([qualities.*] en market.toml): su
 // nombre, su estrella (sin estrella = ninguna) y el multiplicador con el
-// que la oferta por defecto (mock) deriva su monto del monto base.
+// que la oferta por defecto deriva su monto del monto base.
 struct MarketQualityStyle {
     double multiplier = 1.0;
 };
@@ -28,7 +28,7 @@ struct MarketQualityStyle {
 // Catálogo del mercado: se carga de market.toml en el constructor
 // (mismo patrón que NpcCatalog). Es el diccionario de PRESENTACIÓN de lo
 // que SDL sabe mostrar: el estilo del popup, el título de cada lado, el
-// nombre de cada producto y la oferta por defecto (mock) de cada
+// nombre de cada producto y la oferta por defecto de cada
 // comerciante. QUÉ se muestra de verdad lo decide la fuente de estado
 // (world::MarketOffer); esto solo responde "cómo se llama / cómo se ve".
 class MarketCatalog {
@@ -51,7 +51,7 @@ public:
     // Presentación de una calidad; nullptr si market.toml no la declara.
     const MarketQualityStyle* qualityOf(CropQuality quality) const;
 
-    // Oferta por defecto (mock) del comerciante `npcId` en el estilo
+    // Oferta por defecto del comerciante `npcId` en el estilo
     // `set`: las entradas sin `sets` más las que lo contienen. Vacía si
     // el comerciante no tiene catálogo.
     std::vector<MarketEntry> defaultEntries(const std::string& npcId, int set) const;

@@ -145,7 +145,7 @@ frames = [
 ]
 
 # Direcciones right/left: UN solo sprite (1x2 en [2,1]) que ROTA
-# siguiendo el brazo, con la misma convención de ángulo que el pico.
+# siguiendo el brazo, con el mismo ángulo que el pico.
 # left es el espejo EXACTO de right (flip = true, angle y offset_x con
 # signo invertido).
 [shovel.right]
@@ -386,8 +386,8 @@ frames = [
   { layers = [] },
 ]
 
-# Chorro de agua de FRENTE: efecto GENÉRICO de la herramienta (ver
-# convención §10). Es otro overlay animado con su propia hoja
+# Chorro de agua de FRENTE: efecto GENÉRICO de la herramienta. Es otro
+# overlay animado con su propia hoja
 # (Animations.png) que la regadera larga durante la acción "water". Son
 # 7 frames que avanzan (grupo 1 pocas gotas → grupo 7 lleno, impactando).
 # Puramente visual: cae, impacta y desaparece; no deja tierra mojada.

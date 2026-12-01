@@ -8,9 +8,6 @@
 
 namespace world {
 
-// Vocabulario compartido de criaturas: traduce el nombre en TOML ("orc",
-// "skeleton", "chicken", ...) a world::CreatureKind. UNA sola tabla
-// (convenciones.md §4/§9) usada por CharacterTomlReader y CommunityCatalog.
 class CreatureKindNames {
 public:
     CreatureKindNames();

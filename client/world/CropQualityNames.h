@@ -9,8 +9,7 @@
 namespace world {
 
 // Vocabulario de las calidades: la traducción entre el nombre que usa un
-// TOML ("base", "good", ...) y world::CropQuality. UNA sola tabla
-// (convención §4/§9).
+// TOML ("base", "good", ...) y world::CropQuality.
 class CropQualityNames {
 public:
     CropQualityNames();

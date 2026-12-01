@@ -25,8 +25,6 @@ constexpr int kTransferAmount = 1;
 
 constexpr int kDiscardAmount = 1;
 
-// --- Reglas del "server falso" (el server real pondrá las suyas) -------
-
 // Tope de ítems en el piso del mundo: sin recogida el mundo se llena.
 constexpr int kMaxGroundItems = 3;
 
@@ -62,8 +60,6 @@ constexpr const char* kClockWeekdayKey = "dia_semana";
 constexpr const char* kClockDayKey = "dia";
 constexpr const char* kClockHourKey = "hora";
 constexpr const char* kClockMinuteKey = "minuto";
-
-// --- Stats simulados (energía y vida) ----------------------------------
 
 // Claves de los valores 0..1 que llenan las barras del HUD
 // (`[overlay.fill].value` en ui/hud.toml).

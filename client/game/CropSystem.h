@@ -9,15 +9,12 @@
 
 namespace game {
 
-// Los cultivos plantados del mundo simulado: siembra, crecimiento por
+// Los cultivos plantados del mundo: siembra, crecimiento por
 // riego y cosecha levantable. Es uno más de los Interactor del
 // orquestador (como AnimalSystem y FloorItems): la cosecha lista se
 // levanta por el camino genérico de recoger — la misma utilidad que el
 // huevo — y lo que levanta es lo que entra al inventario (el producto,
 // dibujado como la cosecha).
-//
-// DEMO (borrar cuando el servidor mande etapas, pedidos de agua y
-// cosechas): las reglas de hoy simulan las suyas.
 class CropSystem: public Interactor {
 public:
     // crops: catálogo PRESTADO (de ahí salen las reglas del ciclo:

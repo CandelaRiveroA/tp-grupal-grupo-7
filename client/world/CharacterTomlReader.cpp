@@ -74,8 +74,8 @@ ActionData CharacterTomlReader::readAction(const std::string& actionPath,
         path_.requirePositive(action.frameTicks, framePath);
     } else if (doc_.hasKey(refPath)) {
         // Sin `frame` explícito: 0 = "hereda el ritmo del frames_from"
-        // para que copie el de la acción de origen (contrato §10: la
-        // ventana y la animación no se desfasan).
+        // para que copie el de la acción de origen (la ventana y la
+        // animación no se desfasan).
         action.frameTicks = 0;
     } else {
         action.frameTicks = defaultFrameTicks;

@@ -117,17 +117,15 @@ scale       = 2
 floor_color = [0, 0, 0, 255]
 # El mundo es MÁS GRANDE que la ventana (40×60 celdas): la ventana no
 # cambia (sale de WindowConfig), la CÁMARA revela el resto al caminar.
-# El clamp de sdl::Camera a worldBounds(grid) hace el resto: §11. El
-# clamp del movimiento al tamaño de la grilla lo simula el "server
-# falso" (MockGameClient); mañana la dimensión y el límite los da el
-# servidor.
+# El clamp de sdl::Camera a worldBounds(grid) hace el resto; el límite
+# del movimiento lo valida el servidor.
 grid        = [40, 60]
 scale       = 2
 
   # Qué puebla la sala la fuente de estado (datos puros, sin SDL): el
-  # mock —y mañana el servidor— lee esto de la escena activa y solo
-  # siembra lo que la sala permite. El dormitorio NO declara spawns, así
-  # que queda sin animales ni minerales.
+  # servidor lee esto de la escena activa y solo siembra lo que la sala
+  # permite. El dormitorio NO declara spawns, así que queda sin animales
+  # ni minerales.
   [rooms.garden.spawns]
   animals  = true
   minerals = true
@@ -169,8 +167,8 @@ scale       = 2
   span    = [9, 9]
 
 # --- Mercado -----------------------------------------------------------
-# Misma grilla que el dormitorio: el server sigue simulando 30×20 y el
-# cambio de sala es solo presentación local (tecla M).
+# Misma grilla que el dormitorio: el server mantiene 30×20 y el cambio
+# de sala es solo presentación local (tecla M).
 [tilesets.market]
 image = "Ambience/Market/PierreMarket.png"
 cell  = [16, 16]

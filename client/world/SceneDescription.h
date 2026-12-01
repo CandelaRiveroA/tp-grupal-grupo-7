@@ -94,7 +94,7 @@ struct ElementPlacement {
 };
 
 // Poblaciones que admite una sala: DATOS puros (sin SDL ni lógica). La
-// fuente de estado (el mock hoy, el servidor mañana) lee esto de la
+// fuente de estado (el servidor) lee esto de la
 // escena activa y solo puebla lo que la sala permite. El dibujo no
 // depende de esto: así cambiar qué sala está activa no acopla nada.
 struct SceneSpawns {

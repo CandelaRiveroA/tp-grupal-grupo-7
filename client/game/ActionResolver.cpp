@@ -69,7 +69,7 @@ world::ActionKind ActionResolver::actionFor(const ViewEntity& entity, std::size_
     // solo pisa a las acciones de LOCOMOCIÓN. Las que enciende la
     // fuente (golpe, daño, muerte, ...) se animan tal cual aunque la
     // entidad se esté moviendo: la fuente manda la acción, el cliente
-    // la anima (contrato §10).
+    // la anima.
     const world::ActionKind fromSource = toolAction(entity);
     world::ActionKind base = fromSource;
     if (specFor(fromSource).role == ActionRole::Locomotion) {
@@ -90,7 +90,7 @@ world::ActionKind ActionResolver::actionFor(const ViewEntity& entity, std::size_
         const auto variant = carryVariants_.find(base);
         return variant != carryVariants_.end() ? variant->second : world::ActionKind::Carry;
     }
-    // El resto lo decide la fuente de estado (mock/servidor): si dice
+    // El resto lo decide la fuente de estado (el servidor): si dice
     // UseTool, se anima el golpe; cuando vuelve a Idle, el cuerpo vuelve
     // a estar quieto. El cliente no decide la duración del golpe.
     return base;

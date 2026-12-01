@@ -22,7 +22,6 @@ public:
 private:
     void log(LogLevel level, const std::string& message) const;
 
-    // Prefijo de cada nivel (convención §4: tabla, no switch).
     std::map<LogLevel, const char*> prefixes_;
 };
 

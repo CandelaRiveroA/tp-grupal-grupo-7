@@ -38,7 +38,7 @@ void DialogPainter::draw(const world::DialogCatalog& catalog, const world::Indic
     // El globo en MUNDO; a pantalla una sola vez para dibujarlo. El
     // contenido se centra respecto del globo EN MUNDO y pasa por
     // toScreen también una sola vez: así globo y contenido comparten el
-    // mismo offset de cámara y se mueven como una unidad (§11: nada de
+    // mismo offset de cámara y se mueven como una unidad (nada de
     // aplicar la cámara dos veces).
     const world::PixelRect dialogWorld = layout.dialogRect(anchorBox);
     const world::PixelRect dialog = viewport.toScreen(dialogWorld);

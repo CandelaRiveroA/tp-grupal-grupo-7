@@ -11,9 +11,9 @@ const SpriteVisual* ContentCatalog::find(const std::string& contentId) const {
 
 const SpriteVisual* ContentCatalog::findQualified(const std::string& contentId,
                                                   const CropQuality quality) const {
-    // La tabla de sufijos vive en CropQualityNames (convención §4/§9):
-    // una sola instancia por llamada (liviana: 5 entradas), sin switch
-    // ni if-else sobre el enum. No static, prohibido por §2.
+    // La tabla de sufijos vive en CropQualityNames: una sola instancia
+    // por llamada (liviana: 5 entradas), sin switch ni if-else sobre el
+    // enum. No static.
     const CropQualityNames names;
     if (quality != CropQuality::Base) {
         for (const auto& [name, q]: names.entries()) {

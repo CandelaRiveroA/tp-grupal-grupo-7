@@ -15,29 +15,25 @@ Town::Town(uint16_t width, uint16_t height): Scene(width, height) {}
 static CatalogEntry make_seed_entry(ItemID id) {
     const uint16_t price = Product::base_price_for(id);
 
-    return {id, price, [id, price]() {
-        return std::make_unique<Product>(id, price, Quality::BASE);
-    }};
+    return {id, price,
+            [id, price]() { return std::make_unique<Product>(id, price, Quality::BASE); }};
 }
 
 static std::unique_ptr<Merchant> make_pierre(uint16_t x, uint16_t y) {
     std::map<std::string, CatalogEntry> sell = {
-        {"semilla_frutilla", make_seed_entry(ItemID::STRAWBERRY_SEED)},
-        {"semilla_cebolla",  make_seed_entry(ItemID::ONION_SEED)},
-        {"semilla_papa",     make_seed_entry(ItemID::POTATO_SEED)},
-        {"semilla_calabaza", make_seed_entry(ItemID::PUMPKIN_SEED)},
+            {"semilla_frutilla", make_seed_entry(ItemID::STRAWBERRY_SEED)},
+            {"semilla_cebolla", make_seed_entry(ItemID::ONION_SEED)},
+            {"semilla_papa", make_seed_entry(ItemID::POTATO_SEED)},
+            {"semilla_calabaza", make_seed_entry(ItemID::PUMPKIN_SEED)},
     };
     std::map<std::string, ItemID> buy = {
-        {"frutilla", ItemID::STRAWBERRY},
-        {"cebolla",  ItemID::GREEN_ONION},
-        {"papa",     ItemID::POTATO},
-        {"calabaza", ItemID::PUMPKIN},
-        {"leche",    ItemID::MILK},
-        {"huevo",    ItemID::EGG},
+            {"frutilla", ItemID::STRAWBERRY}, {"cebolla", ItemID::GREEN_ONION},
+            {"papa", ItemID::POTATO},         {"calabaza", ItemID::PUMPKIN},
+            {"leche", ItemID::MILK},          {"huevo", ItemID::EGG},
     };
     std::map<ItemID, uint16_t> buy_prices;
-    for (const ItemID id: {ItemID::STRAWBERRY, ItemID::GREEN_ONION, ItemID::POTATO,
-                           ItemID::PUMPKIN, ItemID::MILK, ItemID::EGG}) {
+    for (const ItemID id: {ItemID::STRAWBERRY, ItemID::GREEN_ONION, ItemID::POTATO, ItemID::PUMPKIN,
+                           ItemID::MILK, ItemID::EGG}) {
         buy_prices[id] = Product::base_price_for(id);
     }
     return std::make_unique<Merchant>(x, y, "Pierre", "pierre", std::move(sell), std::move(buy),
@@ -51,16 +47,16 @@ static CatalogEntry make_tool_entry(ItemID id) {
 
 static std::unique_ptr<Merchant> make_clint(uint16_t x, uint16_t y) {
     std::map<std::string, CatalogEntry> sell = {
-        {"pico",     make_tool_entry(ItemID::PICKAXE)},
-        {"pala",     make_tool_entry(ItemID::SHOVEL)},
-        {"regadera", make_tool_entry(ItemID::WATERING_CAN)},
-        {"espada",   make_tool_entry(ItemID::SWORD)},
+            {"pico", make_tool_entry(ItemID::PICKAXE)},
+            {"pala", make_tool_entry(ItemID::SHOVEL)},
+            {"regadera", make_tool_entry(ItemID::WATERING_CAN)},
+            {"espada", make_tool_entry(ItemID::SWORD)},
     };
     std::map<std::string, ItemID> buy = {
-        {"carbon",      ItemID::COAL_ORB},
-        {"lapislazuli", ItemID::LAPIS_ORB},
-        {"plata",       ItemID::SILVER_ORB},
-        {"oro",         ItemID::GOLD_ORB},
+            {"carbon", ItemID::COAL_ORB},
+            {"lapislazuli", ItemID::LAPIS_ORB},
+            {"plata", ItemID::SILVER_ORB},
+            {"oro", ItemID::GOLD_ORB},
     };
 
     std::map<ItemID, uint16_t> buy_prices;
@@ -68,11 +64,8 @@ static std::unique_ptr<Merchant> make_clint(uint16_t x, uint16_t y) {
         buy_prices[entry.second] = Product::base_price_for(entry.second);
     }
 
-    return std::make_unique<Merchant>(
-            x, y, "Clint", "clint",
-            std::move(sell),
-            std::move(buy),
-            std::move(buy_prices));
+    return std::make_unique<Merchant>(x, y, "Clint", "clint", std::move(sell), std::move(buy),
+                                      std::move(buy_prices));
 }
 
 void Town::place_default_merchants() {

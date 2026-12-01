@@ -1,8 +1,9 @@
 #ifndef ITEM_H
 #define ITEM_H
 
-#include "item_types.h"
 #include <memory>
+
+#include "item_types.h"
 
 class Item {
 protected:
@@ -11,7 +12,7 @@ protected:
 
 public:
     Item(ItemID id, bool tradable);
-    virtual ~Item() = default; 
+    virtual ~Item() = default;
     Item(const Item&) = delete;
     Item& operator=(const Item&) = delete;
     Item(Item&&) = default;
@@ -19,7 +20,7 @@ public:
 
     ItemID get_id() const;
     bool can_be_traded() const;
-    
+
     virtual bool is_stackable_with(const Item& other) const;
     virtual Quality get_quality() const;
     virtual uint16_t get_model_id() const;
@@ -27,4 +28,4 @@ public:
     virtual std::unique_ptr<Item> clone() const = 0;
 };
 
-#endif // ITEM_H
+#endif  // ITEM_H

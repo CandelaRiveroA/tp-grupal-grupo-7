@@ -1,13 +1,13 @@
 #include "matches_monitor.h"
 
-#include "world_model/FormatError.h"
-#include "world_model/MapRules.h"
-#include "world_model/MapObject.h"
-#include "world_model/WorldRepository.h"
-#include "world_model/WorldValidator.h"
-
 #include <algorithm>
 #include <utility>
+
+#include "world_model/FormatError.h"
+#include "world_model/MapObject.h"
+#include "world_model/MapRules.h"
+#include "world_model/WorldRepository.h"
+#include "world_model/WorldValidator.h"
 
 MatchesMonitor::MatchesMonitor(ServerOutputMonitor& output, const std::string& worldsDir,
                                const std::string& savesDir):
@@ -36,8 +36,10 @@ MatchSeat MatchesMonitor::joinLocked(MatchEntry& entry, const std::string& usern
                                      const std::shared_ptr<Queue<ServerMessage>>& statuses,
                                      const CharacterAppearance& appearance) {
     const auto known = entry.reservations.find(username);
-    const std::string effective_name = known != entry.reservations.end() &&
-            !known->second.character_name.empty() ? known->second.character_name : characterName;
+    const std::string effective_name =
+            known != entry.reservations.end() && !known->second.character_name.empty() ?
+                    known->second.character_name :
+                    characterName;
     for (const auto& [id, taken]: entry.characters) {
         if (taken == effective_name) {
             return MatchSeat{LobbyStatus::CharacterNameTaken, 0, nullptr, entry.worldName};
@@ -64,9 +66,13 @@ MatchSeat MatchesMonitor::joinLocked(MatchEntry& entry, const std::string& usern
             }
         }
         for (uint8_t k = 1; k <= entry.capacity; ++k) {
-            const bool taken = std::any_of(entry.reservations.begin(), entry.reservations.end(),
-                    [k](const auto& pair) { return pair.second.cabin_k == k; });
-            if (!taken) { cabin_k = k; break; }
+            const bool taken =
+                    std::any_of(entry.reservations.begin(), entry.reservations.end(),
+                                [k](const auto& pair) { return pair.second.cabin_k == k; });
+            if (!taken) {
+                cabin_k = k;
+                break;
+            }
         }
         if (cabin_k == 0) {
             return MatchSeat{LobbyStatus::Full, 0, nullptr, entry.worldName};
@@ -75,9 +81,9 @@ MatchSeat MatchesMonitor::joinLocked(MatchEntry& entry, const std::string& usern
     uint8_t player_id = 1;
     while (entry.usernames.count(player_id) != 0) ++player_id;
     try {
-        if (!entry.events.try_push(MatchEvent(PlayerJoined{
-                player_id, statuses, appearance, effective_name, username, cabin_k}),
-                kMatchLeaveReserve)) {
+        if (!entry.events.try_push(MatchEvent(PlayerJoined{player_id, statuses, appearance,
+                                                           effective_name, username, cabin_k}),
+                                   kMatchLeaveReserve)) {
             return MatchSeat{LobbyStatus::Full, 0, nullptr, entry.worldName};
         }
     } catch (const ClosedQueue&) {
@@ -91,10 +97,9 @@ MatchSeat MatchesMonitor::joinLocked(MatchEntry& entry, const std::string& usern
 }
 
 MatchSeat MatchesMonitor::create(const std::string& codeMatch, const std::string& worldName,
-                                const std::string& username,
-                                const std::string& characterName,
-                                const std::shared_ptr<Queue<ServerMessage>>& statuses,
-                                const CharacterAppearance& appearance) {
+                                 const std::string& username, const std::string& characterName,
+                                 const std::shared_ptr<Queue<ServerMessage>>& statuses,
+                                 const CharacterAppearance& appearance) {
     if (codeMatch.empty() || !worldmodel::MapRules().isValidWorldName(worldName)) {
         return MatchSeat{LobbyStatus::Invalid, 0, nullptr, {}};
     }
@@ -110,7 +115,8 @@ MatchSeat MatchesMonitor::create(const std::string& codeMatch, const std::string
             return MatchSeat{LobbyStatus::Invalid, 0, nullptr, {}};
         }
         capacity = capacityFor(world);
-        if (capacity == 0) return MatchSeat{LobbyStatus::Invalid, 0, nullptr, {}};
+        if (capacity == 0)
+            return MatchSeat{LobbyStatus::Invalid, 0, nullptr, {}};
     } catch (const std::exception&) {
         return MatchSeat{LobbyStatus::Invalid, 0, nullptr, {}};
     }
@@ -123,8 +129,9 @@ MatchSeat MatchesMonitor::create(const std::string& codeMatch, const std::string
         return MatchSeat{LobbyStatus::NameTaken, 0, nullptr, {}};
     }
 
-    auto entry = std::make_unique<MatchEntry>(
-            output, std::move(world), codeMatch, worldName, savesDir, false); MatchEntry& created = *entry;
+    auto entry = std::make_unique<MatchEntry>(output, std::move(world), codeMatch, worldName,
+                                              savesDir, false);
+    MatchEntry& created = *entry;
     created.worldName = worldName;
     created.capacity = capacity;
     matches.emplace(codeMatch, std::move(entry));
@@ -151,7 +158,7 @@ MatchSeat MatchesMonitor::join(const std::string& codeMatch, const std::string& 
             return MatchSeat{LobbyStatus::NotFound, 0, nullptr, {}};
         }
         std::string savedWorldName;
-        for (const auto& summary : persistence.list_saves()) {
+        for (const auto& summary: persistence.list_saves()) {
             if (summary.code_match == codeMatch) {
                 savedWorldName = summary.world_name;
                 break;
@@ -173,7 +180,8 @@ MatchSeat MatchesMonitor::join(const std::string& codeMatch, const std::string& 
             if (capacity == 0) {
                 return MatchSeat{LobbyStatus::Invalid, 0, nullptr, {}};
             }
-            entry = std::make_unique<MatchEntry>(output, std::move(world), codeMatch, savedWorldName, savesDir, true);
+            entry = std::make_unique<MatchEntry>(output, std::move(world), codeMatch,
+                                                 savedWorldName, savesDir, true);
         } catch (const std::exception&) {
             return MatchSeat{LobbyStatus::Invalid, 0, nullptr, {}};
         }
@@ -198,7 +206,8 @@ uint8_t MatchesMonitor::capacityFor(const worldmodel::World& world) const {
     const auto farm = world.maps.find("farm");
     if (farm != world.maps.end()) {
         for (const auto& object: farm->second.objects) {
-            if (object.role == worldmodel::ObjectRole::Cabin) ++cabins;
+            if (object.role == worldmodel::ObjectRole::Cabin)
+                ++cabins;
         }
     }
     return static_cast<uint8_t>(std::min(cabins, static_cast<unsigned>(MAX_JUGADORES)));
@@ -210,7 +219,8 @@ std::vector<WorldSummary> MatchesMonitor::validWorldSummaries() const {
     const worldmodel::MapRules rules;
     std::vector<WorldSummary> result;
     for (const std::string& name: repository.listWorlds()) {
-        if (!rules.isValidWorldName(name)) continue;
+        if (!rules.isValidWorldName(name))
+            continue;
         try {
             const worldmodel::World world = repository.load(name);
             const uint8_t capacity = capacityFor(world);
@@ -238,7 +248,8 @@ void MatchesMonitor::leave(const std::string& codeMatch, uint8_t player_id) {
     }
 
     MatchEntry& entry = *it->second;
-    if (entry.usernames.erase(player_id) == 0) return;
+    if (entry.usernames.erase(player_id) == 0)
+        return;
     entry.characters.erase(player_id);
     try {
         entry.events.push(MatchEvent(PlayerLeft{player_id}));
@@ -272,13 +283,15 @@ std::vector<SaveSummary> MatchesMonitor::savedMatchesFor(const std::string& user
     const std::lock_guard<std::mutex> lock(mtx);
     auto saves = MatchPersistence(savesDir).list_for(username);
     const auto worlds = validWorldSummaries();
-    for (auto& save : saves) {
-        for (const auto& world : worlds) {
-            if (world.name == save.worldName) save.maxPlayers = world.maxPlayers;
+    for (auto& save: saves) {
+        for (const auto& world: worlds) {
+            if (world.name == save.worldName)
+                save.maxPlayers = world.maxPlayers;
         }
         save.multiplayer = save.maxPlayers > 1;
         const auto active = matches.find(save.codeMatch);
-        if (active != matches.end()) save.connectedPlayers = active->second->players;
+        if (active != matches.end())
+            save.connectedPlayers = active->second->players;
     }
     return saves;
 }

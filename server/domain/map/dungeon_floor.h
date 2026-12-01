@@ -29,9 +29,8 @@ protected:
     void on_entity_removed(IEntity* entity) override;
 
 public:
-    DungeonFloor(uint8_t room_number, uint16_t width, uint16_t height,
-                 uint16_t spawn_x, uint16_t spawn_y,
-                 const std::string& map_id = {});
+    DungeonFloor(uint8_t room_number, uint16_t width, uint16_t height, uint16_t spawn_x,
+                 uint16_t spawn_y, const std::string& map_id = {});
     ~DungeonFloor() override = default;
 
     uint8_t get_room_number() const;
@@ -48,9 +47,8 @@ public:
     bool tick_enemies_pursuit(World& world);
 
     // --- Llamas (proyectiles) ---
-    void spawn_flame(uint16_t projectile_id, uint16_t x, uint16_t y,
-                     uint16_t target_x, uint16_t target_y,
-                     uint8_t damage, const std::string& kind);
+    void spawn_flame(uint16_t projectile_id, uint16_t x, uint16_t y, uint16_t target_x,
+                     uint16_t target_y, uint8_t damage, const std::string& kind);
     void clear_flames();
     bool tick_flames(World& world);
 

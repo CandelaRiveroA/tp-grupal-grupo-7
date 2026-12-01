@@ -61,7 +61,7 @@ void Skull::behave(World& w) {
     w.spawn_flame(this->pos_x, this->pos_y, target->get_x(), target->get_y(), kBlueFlameDamage,
                   kBlueFlameKind);
     if (this->flame_tick % kGreenFlameEveryTicks == 0) {
-        w.spawn_flame(this->pos_x, this->pos_y, target->get_x(), target->get_y(),
-                      kGreenFlameDamage, kGreenFlameKind);
+        w.spawn_flame(this->pos_x, this->pos_y, target->get_x(), target->get_y(), kGreenFlameDamage,
+                      kGreenFlameKind);
     }
 }

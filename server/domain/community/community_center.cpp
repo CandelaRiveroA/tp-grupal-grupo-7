@@ -12,7 +12,7 @@ using Donations = std::unordered_map<ItemID, uint32_t>;
 uint16_t capped_count(const Donations& donations, ItemID item, uint16_t total) {
     const auto it = donations.find(item);
     return static_cast<uint16_t>(it == donations.end() ? 0u :
-            std::min<uint32_t>(it->second, total));
+                                                         std::min<uint32_t>(it->second, total));
 }
 
 CommunityGoal make_goal(const Donations& donations, ItemID item, const char* id, uint16_t total) {
@@ -22,20 +22,12 @@ CommunityGoal make_goal(const Donations& donations, ItemID item, const char* id,
 }  // namespace
 
 const std::unordered_set<ItemID> CommunityCenter::kCropItems = {
-        ItemID::STRAWBERRY,
-        ItemID::GREEN_ONION,
-        ItemID::POTATO,
-        ItemID::PUMPKIN};
+        ItemID::STRAWBERRY, ItemID::GREEN_ONION, ItemID::POTATO, ItemID::PUMPKIN};
 
 const std::unordered_set<ItemID> CommunityCenter::kMineralItems = {
-        ItemID::COAL_ORB,
-        ItemID::LAPIS_ORB,
-        ItemID::SILVER_ORB,
-        ItemID::GOLD_ORB};
+        ItemID::COAL_ORB, ItemID::LAPIS_ORB, ItemID::SILVER_ORB, ItemID::GOLD_ORB};
 
-const std::unordered_set<ItemID> CommunityCenter::kAnimalItems = {
-        ItemID::MILK,
-        ItemID::EGG};
+const std::unordered_set<ItemID> CommunityCenter::kAnimalItems = {ItemID::MILK, ItemID::EGG};
 
 CommunityCenter::CommunityCenter():
         consecutive_skeleton_rooms(0),
@@ -72,19 +64,12 @@ bool CommunityCenter::offer_animal(ItemID item, uint16_t quantity) {
 
 bool CommunityCenter::is_valid_item(CommunitySet set, ItemID item) const {
     const std::map<CommunitySet, std::function<bool()>> validators = {
-        {CommunitySet::CROPS, [&]() {
-            return kCropItems.find(item) != kCropItems.end();
-        }},
-        {CommunitySet::MINERALS, [&]() {
-            return kMineralItems.find(item) != kMineralItems.end();
-        }},
-        {CommunitySet::ANIMALS, [&]() {
-            return kAnimalItems.find(item) != kAnimalItems.end();
-        }},
-        {CommunitySet::MONEY, [&]() {
-            return item == ItemID::GOLD_ORB;
-        }}
-    };
+            {CommunitySet::CROPS, [&]() { return kCropItems.find(item) != kCropItems.end(); }},
+            {CommunitySet::MINERALS,
+             [&]() { return kMineralItems.find(item) != kMineralItems.end(); }},
+            {CommunitySet::ANIMALS,
+             [&]() { return kAnimalItems.find(item) != kAnimalItems.end(); }},
+            {CommunitySet::MONEY, [&]() { return item == ItemID::GOLD_ORB; }}};
 
     const auto it = validators.find(set);
     if (it == validators.end()) {
@@ -173,9 +158,16 @@ std::vector<uint8_t> CommunityCenter::take_completed_sets() {
 }
 
 CommunityCenter::State CommunityCenter::export_state() const {
-    return {completed, crop_donations, mineral_donations, animal_donations,
-            orc_kills_by_group, vampire_kills_by_pair, consecutive_skeleton_rooms,
-            last_skeleton_room, skull_survived_without_damage, gold_donated};
+    return {completed,
+            crop_donations,
+            mineral_donations,
+            animal_donations,
+            orc_kills_by_group,
+            vampire_kills_by_pair,
+            consecutive_skeleton_rooms,
+            last_skeleton_room,
+            skull_survived_without_damage,
+            gold_donated};
 }
 
 void CommunityCenter::import_state(const State& state) {
@@ -195,56 +187,49 @@ void CommunityCenter::import_state(const State& state) {
 std::vector<CommunityGoal> CommunityCenter::goals_for(CommunitySet set) const {
     using Maker = std::vector<CommunityGoal> (*)(const CommunityCenter&);
     static const std::map<CommunitySet, Maker> handlers = {
-        {CommunitySet::CROPS, [](const CommunityCenter& center) -> std::vector<CommunityGoal> {
-            return {
-                make_goal(center.crop_donations, ItemID::STRAWBERRY, "strawberry", 3),
-                make_goal(center.crop_donations, ItemID::GREEN_ONION, "onion", 3),
-                make_goal(center.crop_donations, ItemID::POTATO, "potato", 3),
-                make_goal(center.crop_donations, ItemID::PUMPKIN, "pumpkin", 3)
-            };
-        }},
-        {CommunitySet::MINERALS, [](const CommunityCenter& center) -> std::vector<CommunityGoal> {
-            return {
-                make_goal(center.mineral_donations, ItemID::COAL_ORB, "coal_orb", 10),
-                make_goal(center.mineral_donations, ItemID::LAPIS_ORB, "lapis_orb", 7),
-                make_goal(center.mineral_donations, ItemID::SILVER_ORB, "silver_orb", 5),
-                make_goal(center.mineral_donations, ItemID::GOLD_ORB, "gold_orb", 3)
-            };
-        }},
-        {CommunitySet::ANIMALS, [](const CommunityCenter& center) -> std::vector<CommunityGoal> {
-            return {
-                make_goal(center.animal_donations, ItemID::MILK, "milk", 5),
-                make_goal(center.animal_donations, ItemID::EGG, "egg", 10)
-            };
-        }},
-        {CommunitySet::MONEY, [](const CommunityCenter& center) -> std::vector<CommunityGoal> {
-            return {
-                {ItemID::NONE, "money",
-                 static_cast<uint16_t>(std::min<uint32_t>(center.gold_donated, 10000)),
-                 10000}
-            };
-        }},
-        {CommunitySet::COMBAT, [](const CommunityCenter& center) -> std::vector<CommunityGoal> {
-            uint16_t orcs = 0;
-            uint16_t vampires = 0;
+            {CommunitySet::CROPS,
+             [](const CommunityCenter& center) -> std::vector<CommunityGoal> {
+                 return {make_goal(center.crop_donations, ItemID::STRAWBERRY, "strawberry", 3),
+                         make_goal(center.crop_donations, ItemID::GREEN_ONION, "onion", 3),
+                         make_goal(center.crop_donations, ItemID::POTATO, "potato", 3),
+                         make_goal(center.crop_donations, ItemID::PUMPKIN, "pumpkin", 3)};
+             }},
+            {CommunitySet::MINERALS,
+             [](const CommunityCenter& center) -> std::vector<CommunityGoal> {
+                 return {make_goal(center.mineral_donations, ItemID::COAL_ORB, "coal_orb", 10),
+                         make_goal(center.mineral_donations, ItemID::LAPIS_ORB, "lapis_orb", 7),
+                         make_goal(center.mineral_donations, ItemID::SILVER_ORB, "silver_orb", 5),
+                         make_goal(center.mineral_donations, ItemID::GOLD_ORB, "gold_orb", 3)};
+             }},
+            {CommunitySet::ANIMALS,
+             [](const CommunityCenter& center) -> std::vector<CommunityGoal> {
+                 return {make_goal(center.animal_donations, ItemID::MILK, "milk", 5),
+                         make_goal(center.animal_donations, ItemID::EGG, "egg", 10)};
+             }},
+            {CommunitySet::MONEY,
+             [](const CommunityCenter& center) -> std::vector<CommunityGoal> {
+                 return {{ItemID::NONE, "money",
+                          static_cast<uint16_t>(std::min<uint32_t>(center.gold_donated, 10000)),
+                          10000}};
+             }},
+            {CommunitySet::COMBAT, [](const CommunityCenter& center) -> std::vector<CommunityGoal> {
+                 uint16_t orcs = 0;
+                 uint16_t vampires = 0;
 
-            for (const auto& entry: center.orc_kills_by_group) {
-                orcs = std::max(orcs, entry.second);
-            }
-            for (const auto& entry: center.vampire_kills_by_pair) {
-                vampires = std::max(vampires, entry.second);
-            }
+                 for (const auto& entry: center.orc_kills_by_group) {
+                     orcs = std::max(orcs, entry.second);
+                 }
+                 for (const auto& entry: center.vampire_kills_by_pair) {
+                     vampires = std::max(vampires, entry.second);
+                 }
 
-            return {
-                {ItemID::NONE, "skeleton",
-                 std::min<uint16_t>(center.consecutive_skeleton_rooms, 3), 3},
-                {ItemID::NONE, "vampire", std::min<uint16_t>(vampires, 2), 2},
-                {ItemID::NONE, "orc", std::min<uint16_t>(orcs, 4), 4},
-                {ItemID::NONE, "skull",
-                 static_cast<uint16_t>(center.skull_survived_without_damage), 1}
-            };
-        }}
-    };
+                 return {{ItemID::NONE, "skeleton",
+                          std::min<uint16_t>(center.consecutive_skeleton_rooms, 3), 3},
+                         {ItemID::NONE, "vampire", std::min<uint16_t>(vampires, 2), 2},
+                         {ItemID::NONE, "orc", std::min<uint16_t>(orcs, 4), 4},
+                         {ItemID::NONE, "skull",
+                          static_cast<uint16_t>(center.skull_survived_without_damage), 1}};
+             }}};
 
     const auto it = handlers.find(set);
     if (it == handlers.end()) {

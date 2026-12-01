@@ -9,12 +9,18 @@
 ProtocolReceiver::ProtocolReceiver(SocketIO& socket):
         socket(socket),
         handlers{
-                {protocol::ClientMessageType::DonateCommunity, &ProtocolReceiver::receive_donate_community_message},
-                {protocol::ClientMessageType::GrabFurniture, &ProtocolReceiver::receive_grab_furniture_message},
-                {protocol::ClientMessageType::PlaceFurniture, &ProtocolReceiver::receive_place_furniture_message},
-                {protocol::ClientMessageType::ContainerTransfer, &ProtocolReceiver::receive_container_transfer_message},
-                {protocol::ClientMessageType::CloseContainer, &ProtocolReceiver::receive_close_container_message},
-                {protocol::ClientMessageType::OpenContainer, &ProtocolReceiver::receive_open_container_message},
+                {protocol::ClientMessageType::DonateCommunity,
+                 &ProtocolReceiver::receive_donate_community_message},
+                {protocol::ClientMessageType::GrabFurniture,
+                 &ProtocolReceiver::receive_grab_furniture_message},
+                {protocol::ClientMessageType::PlaceFurniture,
+                 &ProtocolReceiver::receive_place_furniture_message},
+                {protocol::ClientMessageType::ContainerTransfer,
+                 &ProtocolReceiver::receive_container_transfer_message},
+                {protocol::ClientMessageType::CloseContainer,
+                 &ProtocolReceiver::receive_close_container_message},
+                {protocol::ClientMessageType::OpenContainer,
+                 &ProtocolReceiver::receive_open_container_message},
                 {protocol::ClientMessageType::Discard, &ProtocolReceiver::receive_discard_message},
                 {protocol::ClientMessageType::SelectSlot,
                  &ProtocolReceiver::receive_select_slot_message},
@@ -31,11 +37,14 @@ ProtocolReceiver::ProtocolReceiver(SocketIO& socket):
         },
         server_handlers{
                 {ServerMessageType::SessionInfo, &ProtocolReceiver::receive_session_info_message},
-                {ServerMessageType::CommunityProgress, &ProtocolReceiver::receive_community_progress_message},
-                {ServerMessageType::ContainerState, &ProtocolReceiver::receive_container_state_message},
+                {ServerMessageType::CommunityProgress,
+                 &ProtocolReceiver::receive_community_progress_message},
+                {ServerMessageType::ContainerState,
+                 &ProtocolReceiver::receive_container_state_message},
                 {ServerMessageType::WorldPlayers, &ProtocolReceiver::receive_world_players_message},
                 {ServerMessageType::PlayerName, &ProtocolReceiver::receive_player_name_message},
-                {ServerMessageType::InventoryFull, &ProtocolReceiver::receive_inventory_full_message},
+                {ServerMessageType::InventoryFull,
+                 &ProtocolReceiver::receive_inventory_full_message},
                 {ServerMessageType::PlayerHeld, &ProtocolReceiver::receive_player_held_message},
                 {ServerMessageType::GiftAccepted, &ProtocolReceiver::receive_gift_accepted_message},
                 {ServerMessageType::Status, &ProtocolReceiver::receive_status_message},
@@ -67,12 +76,9 @@ ProtocolReceiver::ProtocolReceiver(SocketIO& socket):
                 {ServerMessageType::SetCompleted, &ProtocolReceiver::receive_set_completed_message},
                 {ServerMessageType::Victory, &ProtocolReceiver::receive_victory_message},
                 {ServerMessageType::Gold, &ProtocolReceiver::receive_gold_message},
-                {ServerMessageType::NpcPlacement,
-                 &ProtocolReceiver::receive_npc_placement_message},
-                {ServerMessageType::MapChange,
-                 &ProtocolReceiver::receive_map_change_message},
-                {ServerMessageType::MarketOffer,
-                 &ProtocolReceiver::receive_market_offer_message},
+                {ServerMessageType::NpcPlacement, &ProtocolReceiver::receive_npc_placement_message},
+                {ServerMessageType::MapChange, &ProtocolReceiver::receive_map_change_message},
+                {ServerMessageType::MarketOffer, &ProtocolReceiver::receive_market_offer_message},
         } {}
 
 std::optional<uint8_t> ProtocolReceiver::receive_uint8_or_end() {
@@ -102,7 +108,8 @@ uint16_t ProtocolReceiver::receive_uint16() {
 
 std::string ProtocolReceiver::receive_string(uint16_t max_size) {
     const uint16_t size = receive_uint16();
-    if (size > max_size) throw std::length_error("Cadena recibida demasiado larga.");
+    if (size > max_size)
+        throw std::length_error("Cadena recibida demasiado larga.");
     std::vector<char> value(size);
     if (size > 0 && socket.recvall(value.data(), size) != static_cast<int>(size)) {
         throw std::runtime_error("La conexion se cerro al recibir una cadena.");
@@ -198,7 +205,8 @@ ServerMessage ProtocolReceiver::receive_status_message() {
     const uint16_t energy = receive_uint16();
     const uint16_t max_energy = receive_uint16();
     const uint8_t fainted = receive_uint8();
-    return ServerStatus(player_id, x, y, direction, appearance, health, max_health, energy, max_energy, fainted);
+    return ServerStatus(player_id, x, y, direction, appearance, health, max_health, energy,
+                        max_energy, fainted);
 }
 
 ServerMessage ProtocolReceiver::receive_leave_message() { return ServerLeave{receive_uint8()}; }
@@ -222,9 +230,7 @@ ServerMessage ProtocolReceiver::receive_dropped_message() {
     return ServerDropped{x, y, std::move(content_id), interactive == 1};
 }
 
-ServerMessage ProtocolReceiver::receive_inventory_slot_message() {
-    return receive_slot_payload();
-}
+ServerMessage ProtocolReceiver::receive_inventory_slot_message() { return receive_slot_payload(); }
 
 ServerInventorySlot ProtocolReceiver::receive_slot_payload() {
     const uint8_t slot = receive_uint8();
@@ -246,8 +252,8 @@ ServerInventorySlot ProtocolReceiver::receive_slot_payload() {
     if ((side_columns == 0) != (side_rows == 0) || (columns == 0 && side_columns > 0)) {
         throw std::invalid_argument("Huella lateral de inventario invalida.");
     }
-    return ServerInventorySlot{slot, count, std::move(content_id), tradable == 1,
-                               quality, columns, rows, side_columns, side_rows};
+    return ServerInventorySlot{slot,    count, std::move(content_id), tradable == 1, quality,
+                               columns, rows,  side_columns,          side_rows};
 }
 
 ServerMessage ProtocolReceiver::receive_obtained_message() {
@@ -297,8 +303,8 @@ ServerMessage ProtocolReceiver::receive_enemy_message() {
     if (action > static_cast<uint8_t>(EnemyAction::Damage)) {
         throw std::invalid_argument("La accion del enemigo no es valida.");
     }
-    return ServerEnemy{id, std::move(kind), x, y, direction, health,
-                       static_cast<EnemyAction>(action)};
+    return ServerEnemy{
+            id, std::move(kind), x, y, direction, health, static_cast<EnemyAction>(action)};
 }
 
 ServerMessage ProtocolReceiver::receive_projectile_message() {
@@ -324,13 +330,14 @@ ServerMessage ProtocolReceiver::receive_furniture_message() {
         throw std::invalid_argument("Estado de mueble invalido.");
     }
     const uint8_t columns = receive_uint8(), rows = receive_uint8();
-    if (columns == 0 || rows == 0) throw std::invalid_argument("Huella de mueble invalida.");
+    if (columns == 0 || rows == 0)
+        throw std::invalid_argument("Huella de mueble invalida.");
     const uint8_t side_columns = receive_uint8(), side_rows = receive_uint8();
     if ((side_columns == 0) != (side_rows == 0)) {
         throw std::invalid_argument("Huella lateral de mueble invalida.");
     }
-    return ServerFurniture{x, y, content, facing, interactive != 0, open != 0,
-                           columns, rows, side_columns, side_rows};
+    return ServerFurniture{x,         y,       content, facing,       interactive != 0,
+                           open != 0, columns, rows,    side_columns, side_rows};
 }
 
 ServerMessage ProtocolReceiver::receive_day_end_message() { return ServerDayEnd{}; }
@@ -391,9 +398,7 @@ ServerMessage ProtocolReceiver::receive_set_completed_message() {
     return ServerSetCompleted{receive_uint8()};
 }
 
-ServerMessage ProtocolReceiver::receive_gold_message() {
-    return ServerGold{receive_uint16()};
-}
+ServerMessage ProtocolReceiver::receive_gold_message() { return ServerGold{receive_uint16()}; }
 
 ServerMessage ProtocolReceiver::receive_npc_placement_message() {
     std::string id = receive_string();
@@ -427,17 +432,14 @@ ServerMessage ProtocolReceiver::receive_market_offer_message() {
         if (quality > 5) {
             throw std::invalid_argument("La calidad del mercado no es valida.");
         }
-        entries.push_back(ServerMarketEntry{std::move(content_id),
-                                            std::move(label),
-                                            static_cast<ServerMarketSide>(side),
-                                            has_price == 1, price, quality});
+        entries.push_back(ServerMarketEntry{std::move(content_id), std::move(label),
+                                            static_cast<ServerMarketSide>(side), has_price == 1,
+                                            price, quality});
     }
     return ServerMarketOffer{std::move(merchant_id), std::move(entries)};
 }
 
-ServerMessage ProtocolReceiver::receive_victory_message() {
-    return ServerVictory{};
-}
+ServerMessage ProtocolReceiver::receive_victory_message() { return ServerVictory{}; }
 
 ServerMessage ProtocolReceiver::receive_server_message() {
     const ServerMessageType type = static_cast<ServerMessageType>(receive_uint8());
@@ -461,8 +463,7 @@ ServerWelcome ProtocolReceiver::receive_welcome() {
 MatchRequest ProtocolReceiver::receive_match_request() {
     const uint8_t type = receive_uint8();
     if (type == static_cast<uint8_t>(MatchRequestType::ListWorlds)) {
-        return MatchRequest{MatchRequestType::ListWorlds, {}, {}, {}, {},
-                            CharacterAppearance{}};
+        return MatchRequest{MatchRequestType::ListWorlds, {}, {}, {}, {}, CharacterAppearance{}};
     }
     if (type != static_cast<uint8_t>(MatchRequestType::Create) &&
         type != static_cast<uint8_t>(MatchRequestType::Join) &&
@@ -474,9 +475,12 @@ MatchRequest ProtocolReceiver::receive_match_request() {
     std::string username = receive_string();
     std::string characterName = receive_string();
     const CharacterAppearance appearance = receive_appearance();
-    return MatchRequest{static_cast<MatchRequestType>(type), std::move(codeMatch),
-                        std::move(worldName), std::move(username),
-                        std::move(characterName), appearance};
+    return MatchRequest{static_cast<MatchRequestType>(type),
+                        std::move(codeMatch),
+                        std::move(worldName),
+                        std::move(username),
+                        std::move(characterName),
+                        appearance};
 }
 
 LobbyStatus ProtocolReceiver::receive_lobby_status() {
@@ -535,9 +539,7 @@ ServerMessage ProtocolReceiver::receive_player_name_message() {
     return ServerPlayerName{id, receive_string()};
 }
 
-ServerMessage ProtocolReceiver::receive_inventory_full_message() {
-    return ServerInventoryFull{};
-}
+ServerMessage ProtocolReceiver::receive_inventory_full_message() { return ServerInventoryFull{}; }
 
 protocol::ClientMessage ProtocolReceiver::receive_discard_message() {
     const uint8_t slot = receive_uint8();
@@ -553,15 +555,17 @@ protocol::ClientMessage ProtocolReceiver::receive_close_container_message() {
 protocol::ClientMessage ProtocolReceiver::receive_container_transfer_message() {
     const uint16_t x = receive_uint16(), y = receive_uint16();
     const uint8_t direction = receive_uint8();
-    if (direction > 1) throw std::invalid_argument("Direccion de transferencia invalida.");
+    if (direction > 1)
+        throw std::invalid_argument("Direccion de transferencia invalida.");
     const uint8_t slot = receive_uint8();
-    return protocol::ContainerTransferMessage{x, y,
-            static_cast<protocol::ContainerDirection>(direction), slot, receive_uint8()};
+    return protocol::ContainerTransferMessage{
+            x, y, static_cast<protocol::ContainerDirection>(direction), slot, receive_uint8()};
 }
 protocol::ClientMessage ProtocolReceiver::receive_place_furniture_message() {
     const uint16_t x = receive_uint16(), y = receive_uint16();
     const uint8_t slot = receive_uint8(), facing = receive_uint8();
-    if (facing > 3) throw std::invalid_argument("Orientacion de mueble invalida.");
+    if (facing > 3)
+        throw std::invalid_argument("Orientacion de mueble invalida.");
     return protocol::PlaceFurnitureMessage{x, y, slot, facing};
 }
 protocol::ClientMessage ProtocolReceiver::receive_grab_furniture_message() {
@@ -582,10 +586,13 @@ ServerMessage ProtocolReceiver::receive_world_players_message() {
 ServerMessage ProtocolReceiver::receive_container_state_message() {
     ServerContainerState result;
     const uint8_t open = receive_uint8();
-    if (open > 1) throw std::invalid_argument("Estado de contenedor invalido.");
+    if (open > 1)
+        throw std::invalid_argument("Estado de contenedor invalido.");
     result.open = open != 0;
-    if (!result.open) return result;
-    result.x = receive_uint16(); result.y = receive_uint16();
+    if (!result.open)
+        return result;
+    result.x = receive_uint16();
+    result.y = receive_uint16();
     const uint8_t count = receive_uint8();
     for (unsigned i = 0; i < count; ++i) {
         result.inventory_slots.push_back(receive_slot_payload());

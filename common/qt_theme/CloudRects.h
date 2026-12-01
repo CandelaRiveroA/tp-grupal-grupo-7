@@ -86,7 +86,7 @@
 #define CLOUD_ZONE_10_W 96
 #define CLOUD_ZONE_10_H 54
 
-//Animacion hacia la izquierda.El tick busca ~30 fps.
+// Animacion hacia la izquierda.El tick busca ~30 fps.
 #define CLOUD_ANIMATION_TICK_MS 33
 #define CLOUD_DRIFT_PX_PER_S_SMALL 4
 #define CLOUD_DRIFT_PX_PER_S_MEDIUM 12

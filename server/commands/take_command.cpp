@@ -32,7 +32,8 @@ void apply(World& world, uint8_t player_id, const protocol::CloseContainerMessag
 
 void apply(World& world, uint8_t player_id, const protocol::ContainerTransferMessage& m) {
     world.transfer_container_item(player_id, m.x, m.y,
-            m.direction == protocol::ContainerDirection::ToContainer, m.slot, m.amount);
+                                  m.direction == protocol::ContainerDirection::ToContainer, m.slot,
+                                  m.amount);
 }
 
 void apply(World& world, uint8_t player_id, const protocol::PlaceFurnitureMessage& m) {

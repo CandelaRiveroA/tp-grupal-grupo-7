@@ -8,8 +8,8 @@ namespace worldmodel {
 
 class PrefabCatalogLoader {
 public:
-	PrefabCatalog loadFromFile(const std::string& path) const;
-	PrefabCatalog loadFromString(const std::string& tomlText) const;
+    PrefabCatalog loadFromFile(const std::string& path) const;
+    PrefabCatalog loadFromString(const std::string& tomlText) const;
 };
 
-}
+}  // namespace worldmodel

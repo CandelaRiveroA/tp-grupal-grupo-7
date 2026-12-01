@@ -6,8 +6,9 @@
 #include <vector>
 
 #include "../npc/merchant.h"
-#include "scene.h"
 #include "world_model/Marker.h"
+
+#include "scene.h"
 
 class Town: public Scene {
 public:
@@ -15,7 +16,8 @@ public:
     ~Town() override = default;
 
     void place_default_merchants();
-    static std::unique_ptr<Merchant> make_merchant(worldmodel::MarkerKind kind, uint16_t x, uint16_t y);
+    static std::unique_ptr<Merchant> make_merchant(worldmodel::MarkerKind kind, uint16_t x,
+                                                   uint16_t y);
 };
 
 #endif  // TOWN_H

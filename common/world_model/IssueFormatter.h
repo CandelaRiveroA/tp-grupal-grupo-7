@@ -10,14 +10,14 @@ namespace worldmodel {
 // Formatea un ValidationIssue para mostrar al usuario.
 class IssueFormatter {
 public:
-	IssueFormatter();
+    IssueFormatter();
 
-	std::string format(const ValidationIssue& issue) const;
+    std::string format(const ValidationIssue& issue) const;
 
 private:
-	std::string descriptionOf(IssueCode code) const;
+    std::string descriptionOf(IssueCode code) const;
 
-	std::map<IssueCode, std::string> descriptions_;
+    std::map<IssueCode, std::string> descriptions_;
 };
 
 }  // namespace worldmodel

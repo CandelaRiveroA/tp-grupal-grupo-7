@@ -4,15 +4,16 @@
 #include <memory>
 #include <random>
 
-#include "../inventory/decoration_item.h"
 #include "../furniture/furniture_catalog.h"
+#include "../inventory/decoration_item.h"
 
 Robin::Robin(uint16_t x, uint16_t y):
         Merchant(x, y, "Robin", "robin"), full_pool(), current_offset(0) {
     for (const auto& def: FurnitureCatalog::all()) {
         full_pool.push_back({def.content_id, {def.item, def.price, [def]() {
-            return std::make_unique<DecorationItem>(def.item, def.model);
-        }}});
+                                                  return std::make_unique<DecorationItem>(
+                                                          def.item, def.model);
+                                              }}});
     }
 
     // mezclar una vez antes de empezar la rotación.

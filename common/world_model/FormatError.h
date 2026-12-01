@@ -9,29 +9,29 @@
 namespace worldmodel {
 
 enum class FormatErrorKind {
-	UnreadableInput,
-	MissingStructure,
-	WrongType,
-	InvalidValue,
-	UnwritableOutput,
+    UnreadableInput,
+    MissingStructure,
+    WrongType,
+    InvalidValue,
+    UnwritableOutput,
 };
 
-class FormatError : public std::exception {
+class FormatError: public std::exception {
 public:
-	FormatError(FormatErrorKind kind, std::string path);
-	explicit FormatError(const tomlcfg::TomlError& error);
+    FormatError(FormatErrorKind kind, std::string path);
+    explicit FormatError(const tomlcfg::TomlError& error);
 
-	FormatErrorKind kind() const;
-	const std::string& path() const;
+    FormatErrorKind kind() const;
+    const std::string& path() const;
 
-	const char* what() const noexcept override;
+    const char* what() const noexcept override;
 
 private:
-	FormatErrorKind kindFor(tomlcfg::TomlErrorKind tomlKind) const;
+    FormatErrorKind kindFor(tomlcfg::TomlErrorKind tomlKind) const;
 
-	FormatErrorKind kind_;
-	std::string path_;
-	std::map<tomlcfg::TomlErrorKind, FormatErrorKind> tomlKindMap_;
+    FormatErrorKind kind_;
+    std::string path_;
+    std::map<tomlcfg::TomlErrorKind, FormatErrorKind> tomlKindMap_;
 };
 
-}
+}  // namespace worldmodel

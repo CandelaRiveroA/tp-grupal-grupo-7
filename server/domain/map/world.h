@@ -13,8 +13,8 @@
 #include <vector>
 
 #include "../animals/animal_purchase.h"
-#include "../community/community_center.h"
 #include "../common/world_model/World.h"
+#include "../community/community_center.h"
 #include "../community/community_set_catalog.h"
 #include "../community/community_set_rewards.h"
 #include "../entities/player.h"
@@ -169,8 +169,8 @@ public:
     IEntity* get_open_container(uint8_t player_id) const;
     bool container_in_use(const SceneId& scene, uint16_t x, uint16_t y) const;
     bool container_available(uint8_t player_id, uint16_t x, uint16_t y) const;
-    void transfer_container_item(uint8_t player_id, uint16_t x, uint16_t y,
-                                 bool to_container, uint8_t slot, uint8_t amount);
+    void transfer_container_item(uint8_t player_id, uint16_t x, uint16_t y, bool to_container,
+                                 uint8_t slot, uint8_t amount);
     void place_furniture(uint8_t player_id, uint16_t x, uint16_t y, uint8_t slot, uint8_t facing);
     void grab_furniture(uint8_t player_id, uint16_t x, uint16_t y);
     void toggle_player_walking(uint8_t player_id);
@@ -188,8 +188,7 @@ public:
     std::size_t care_animals();
     std::size_t care_crops();
     void tick_animals();
-    AnimalPurchaseResult buy_animals(Player& player, ItemID type, uint16_t quantity,
-                                     uint16_t cost);
+    AnimalPurchaseResult buy_animals(Player& player, ItemID type, uint16_t quantity, uint16_t cost);
     void reward_animals(Player& player, ItemID type, uint16_t quantity);
     bool try_remove_animals(ItemID type, uint16_t quantity);
 
@@ -211,8 +210,8 @@ public:
     void tick_enemies();
     bool tick_enemies_pursuit();
     bool tick_flames();
-    void spawn_flame(uint16_t x, uint16_t y, uint16_t target_x, uint16_t target_y,
-                     uint8_t damage, const std::string& kind);
+    void spawn_flame(uint16_t x, uint16_t y, uint16_t target_x, uint16_t target_y, uint8_t damage,
+                     const std::string& kind);
     std::vector<ProjectileSnapshot> projectile_snapshots() const;
     const std::vector<std::pair<uint16_t, uint16_t>>& blood_puddle_list() const;
     void clear_blood_puddle();
@@ -266,15 +265,15 @@ public:
     void leave_dungeon();
     uint8_t get_current_room() const;
     bool donate_to_community_center(uint8_t player_id, CommunitySet set);
-    bool donate_to_community_center(uint8_t player_id, const std::string& set_name,
-                                    ItemID item, uint16_t quantity);
+    bool donate_to_community_center(uint8_t player_id, const std::string& set_name, ItemID item,
+                                    uint16_t quantity);
     bool complete_set(const std::string& set_name);
     bool complete_set(CommunitySet set);
     bool complete_all_sets();
     bool is_set_completed(const std::string& set_name) const;
     bool is_community_center_completed() const;
-    void record_enemy_killed(const std::string& kind, uint16_t group_id,
-                             uint16_t pair_id, uint16_t room);
+    void record_enemy_killed(const std::string& kind, uint16_t group_id, uint16_t pair_id,
+                             uint16_t room);
     void record_gold_donated(uint16_t amount);
     bool is_market_discount_active() const;
     bool is_double_sell_active() const;
@@ -298,7 +297,7 @@ public:
     void set_community_victory(bool won);
     bool is_community_victory() const;
     const Farm& get_farm() const;
-    const SceneId& get_barn_scene_id() const; 
+    const SceneId& get_barn_scene_id() const;
 };
 
 #endif  // WORLD_H

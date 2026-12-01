@@ -2,6 +2,7 @@
 
 #include <fstream>
 #include <stdexcept>
+
 #include <toml++/toml.hpp>
 
 #include "domain/animals/animal.h"
@@ -39,8 +40,8 @@ CharacterAppearance read_appearance(const toml::table& player) {
 }
 
 bool is_tool_id(ItemID id) {
-    return id == ItemID::PICKAXE || id == ItemID::SHOVEL ||
-           id == ItemID::WATERING_CAN || id == ItemID::SWORD;
+    return id == ItemID::PICKAXE || id == ItemID::SHOVEL || id == ItemID::WATERING_CAN ||
+           id == ItemID::SWORD;
 }
 
 bool is_decoration_id(ItemID id) {
@@ -119,7 +120,7 @@ std::vector<SavedItemSlot> snapshot_inventory(const Inventory& inv) {
 
 void restore_inventory(const std::vector<SavedItemSlot>& slots, Inventory& inv) {
     inv.clear();
-    for (const auto& s : slots) {
+    for (const auto& s: slots) {
         auto item = make_item(s.item_id, s.quality, s.model_id);
         if (item && s.amount > 0) {
             inv.set_slot(s.slot_index, std::move(item), s.amount);
@@ -127,9 +128,7 @@ void restore_inventory(const std::vector<SavedItemSlot>& slots, Inventory& inv) 
     }
 }
 
-bool is_dungeon_scene(const SceneId& id) {
-    return id.rfind("dungeon_", 0) == 0;
-}
+bool is_dungeon_scene(const SceneId& id) { return id.rfind("dungeon_", 0) == 0; }
 
 }  // namespace
 
@@ -146,8 +145,7 @@ bool MatchPersistence::exists(const std::string& code_match) const {
 
 SavedPlayerData MatchPersistence::snapshot_player(const std::string& username,
                                                   const std::string& character_name,
-                                                  uint8_t cabin_k,
-                                                  const Player& player) {
+                                                  uint8_t cabin_k, const Player& player) {
     SavedPlayerData data;
     data.username = username;
     data.character_name = character_name;
@@ -179,8 +177,7 @@ void MatchPersistence::restore_player(const SavedPlayerData& data, Player& playe
     restore_inventory(data.inventory, player.get_inventory());
 }
 
-void MatchPersistence::save(const std::string& code_match,
-                            const std::string& world_name,
+void MatchPersistence::save(const std::string& code_match, const std::string& world_name,
                             const World& world,
                             const std::map<std::string, SavedPlayerData>& players) const {
     std::filesystem::create_directories(saves_dir_);
@@ -209,7 +206,7 @@ void MatchPersistence::save(const std::string& code_match,
     cc.insert("community_victory", world.is_community_victory());
 
     toml::array completed_arr;
-    for (const auto& [set_id, done] : cc_state.completed) {
+    for (const auto& [set_id, done]: cc_state.completed) {
         if (done) {
             completed_arr.push_back(static_cast<int64_t>(set_id));
         }
@@ -218,7 +215,7 @@ void MatchPersistence::save(const std::string& code_match,
 
     auto write_item_map = [](const std::unordered_map<ItemID, uint32_t>& m) {
         toml::array arr;
-        for (const auto& [id, qty] : m) {
+        for (const auto& [id, qty]: m) {
             toml::table entry;
             entry.insert("item_id", static_cast<int64_t>(id));
             entry.insert("qty", static_cast<int64_t>(qty));
@@ -232,7 +229,7 @@ void MatchPersistence::save(const std::string& code_match,
 
     auto write_u16_map = [](const std::unordered_map<uint16_t, uint16_t>& m) {
         toml::array arr;
-        for (const auto& [k, v] : m) {
+        for (const auto& [k, v]: m) {
             toml::table entry;
             entry.insert("key", static_cast<int64_t>(k));
             entry.insert("val", static_cast<int64_t>(v));
@@ -246,7 +243,7 @@ void MatchPersistence::save(const std::string& code_match,
 
     // 3. Jugadores
     toml::array players_arr;
-    for (const auto& [username, pdata] : players) {
+    for (const auto& [username, pdata]: players) {
         toml::table ptbl;
         ptbl.insert("username", username);
         ptbl.insert("character_name", pdata.character_name);
@@ -272,7 +269,7 @@ void MatchPersistence::save(const std::string& code_match,
         ptbl.insert("appearance", std::move(app));
 
         toml::array inv_arr;
-        for (const auto& slot : pdata.inventory) {
+        for (const auto& slot: pdata.inventory) {
             inv_arr.push_back(serialize_item_slot(slot));
         }
         ptbl.insert("inventory", std::move(inv_arr));
@@ -294,7 +291,7 @@ void MatchPersistence::save(const std::string& code_match,
                 st.insert("state", soil == SoilState::WATERED ? "watered" : "tilled");
                 soil_arr.push_back(std::move(st));
             }
-            for (const IEntity* entity : farm.get_entity_at(x, y)) {
+            for (const IEntity* entity: farm.get_entity_at(x, y)) {
                 if (const auto* crop = dynamic_cast<const Crop*>(entity)) {
                     const auto cs = crop->export_state();
                     toml::table ct;
@@ -321,14 +318,14 @@ void MatchPersistence::save(const std::string& code_match,
     toml::array furniture_arr;
     toml::array dropped_arr;
 
-    for (const SceneId& scene_id : world.get_scene_ids()) {
+    for (const SceneId& scene_id: world.get_scene_ids()) {
         if (is_dungeon_scene(scene_id)) {
             continue;
         }
         const Scene& scene = world.get_scene(scene_id);
         for (uint16_t y = 0; y < scene.get_height(); ++y) {
             for (uint16_t x = 0; x < scene.get_width(); ++x) {
-                for (const IEntity* entity : scene.get_entity_at(x, y)) {
+                for (const IEntity* entity: scene.get_entity_at(x, y)) {
                     // Para que no se dupliquen muebles
                     if (entity->get_x() != x || entity->get_y() != y) {
                         continue;
@@ -357,7 +354,7 @@ void MatchPersistence::save(const std::string& code_match,
                         cht.insert("model_id", static_cast<int64_t>(chest->get_model_id()));
                         cht.insert("facing", static_cast<int64_t>(chest->furniture_facing()));
                         toml::array inv_arr;
-                        for (const auto& slot : snapshot_inventory(chest->get_inventory())) {
+                        for (const auto& slot: snapshot_inventory(chest->get_inventory())) {
                             inv_arr.push_back(serialize_item_slot(slot));
                         }
                         cht.insert("inventory", std::move(inv_arr));
@@ -415,7 +412,8 @@ SavedMatchData MatchPersistence::load(const std::string& code_match, World& worl
 
     SavedMatchData result;
     if (const auto* meta = root["meta"].as_table()) {
-        result.code_match = (*meta)["code_match"].value_or(std::string(code_match));        result.world_name = (*meta)["world_name"].value_or<std::string>("");
+        result.code_match = (*meta)["code_match"].value_or(std::string(code_match));
+        result.world_name = (*meta)["world_name"].value_or<std::string>("");
         world.set_day(static_cast<uint8_t>((*meta)["day"].value_or<int64_t>(1)));
     }
 
@@ -423,24 +421,24 @@ SavedMatchData MatchPersistence::load(const std::string& code_match, World& worl
     if (const auto* cc = root["community_center"].as_table()) {
         CommunityCenter::State state;
         state.gold_donated = static_cast<uint32_t>((*cc)["gold_donated"].value_or<int64_t>(0));
-        state.consecutive_skeleton_rooms = static_cast<uint16_t>(
-                (*cc)["consecutive_skeleton_rooms"].value_or<int64_t>(0));
-        state.last_skeleton_room = static_cast<uint16_t>(
-                (*cc)["last_skeleton_room"].value_or<int64_t>(65535));
+        state.consecutive_skeleton_rooms =
+                static_cast<uint16_t>((*cc)["consecutive_skeleton_rooms"].value_or<int64_t>(0));
+        state.last_skeleton_room =
+                static_cast<uint16_t>((*cc)["last_skeleton_room"].value_or<int64_t>(65535));
         state.skull_survived_without_damage =
                 (*cc)["skull_survived_without_damage"].value_or<bool>(false);
 
         if (const auto* arr = (*cc)["completed_sets"].as_array()) {
-            for (const auto& node : *arr) {
+            for (const auto& node: *arr) {
                 if (const auto val = node.value<int64_t>()) {
                     state.completed[static_cast<uint8_t>(*val)] = true;
                 }
             }
         }
-        auto read_item_map = [](const toml::array* arr,
-                                std::unordered_map<ItemID, uint32_t>& dst) {
-            if (!arr) return;
-            for (const auto& node : *arr) {
+        auto read_item_map = [](const toml::array* arr, std::unordered_map<ItemID, uint32_t>& dst) {
+            if (!arr)
+                return;
+            for (const auto& node: *arr) {
                 if (const auto* t = node.as_table()) {
                     const auto id = static_cast<ItemID>((*t)["item_id"].value_or<int64_t>(0));
                     const auto qty = static_cast<uint32_t>((*t)["qty"].value_or<int64_t>(0));
@@ -454,8 +452,9 @@ SavedMatchData MatchPersistence::load(const std::string& code_match, World& worl
 
         auto read_u16_map = [](const toml::array* arr,
                                std::unordered_map<uint16_t, uint16_t>& dst) {
-            if (!arr) return;
-            for (const auto& node : *arr) {
+            if (!arr)
+                return;
+            for (const auto& node: *arr) {
                 if (const auto* t = node.as_table()) {
                     const auto k = static_cast<uint16_t>((*t)["key"].value_or<int64_t>(0));
                     const auto v = static_cast<uint16_t>((*t)["val"].value_or<int64_t>(0));
@@ -474,9 +473,10 @@ SavedMatchData MatchPersistence::load(const std::string& code_match, World& worl
 
     // 2. Jugadores
     if (const auto* arr = root["players"].as_array()) {
-        for (const auto& node : *arr) {
+        for (const auto& node: *arr) {
             const auto* ptbl = node.as_table();
-            if (!ptbl) continue;
+            if (!ptbl)
+                continue;
             SavedPlayerData pdata;
             pdata.username = (*ptbl)["username"].value_or<std::string>("");
             pdata.character_name = (*ptbl)["character_name"].value_or<std::string>("");
@@ -492,7 +492,7 @@ SavedMatchData MatchPersistence::load(const std::string& code_match, World& worl
 
             pdata.appearance = read_appearance(*ptbl);
             if (const auto* inv_arr = (*ptbl)["inventory"].as_array()) {
-                for (const auto& snode : *inv_arr) {
+                for (const auto& snode: *inv_arr) {
                     if (const auto* st = snode.as_table()) {
                         pdata.inventory.push_back(deserialize_item_slot(*st));
                     }
@@ -507,9 +507,10 @@ SavedMatchData MatchPersistence::load(const std::string& code_match, World& worl
     // 3. Suelo de la granja
     Farm& farm = world.get_farm();
     if (const auto* arr = root["farm_soil"].as_array()) {
-        for (const auto& node : *arr) {
+        for (const auto& node: *arr) {
             const auto* st = node.as_table();
-            if (!st) continue;
+            if (!st)
+                continue;
             const auto x = static_cast<uint16_t>((*st)["x"].value_or<int64_t>(0));
             const auto y = static_cast<uint16_t>((*st)["y"].value_or<int64_t>(0));
             const std::string state = (*st)["state"].value_or<std::string>("tilled");
@@ -522,14 +523,16 @@ SavedMatchData MatchPersistence::load(const std::string& code_match, World& worl
 
     // 4. Cultivos
     if (const auto* arr = root["crops"].as_array()) {
-        for (const auto& node : *arr) {
+        for (const auto& node: *arr) {
             const auto* ct = node.as_table();
-            if (!ct) continue;
+            if (!ct)
+                continue;
             const auto x = static_cast<uint16_t>((*ct)["x"].value_or<int64_t>(0));
             const auto y = static_cast<uint16_t>((*ct)["y"].value_or<int64_t>(0));
             const auto prod_id = static_cast<ItemID>((*ct)["product_id"].value_or<int64_t>(0));
             auto crop = make_crop(prod_id, x, y);
-            if (!crop) continue;
+            if (!crop)
+                continue;
             Crop::CropState cs;
             cs.days_alive = static_cast<uint16_t>((*ct)["days_alive"].value_or<int64_t>(0));
             cs.is_ready_to_harvest = (*ct)["is_ready"].value_or<bool>(false);
@@ -546,9 +549,10 @@ SavedMatchData MatchPersistence::load(const std::string& code_match, World& worl
 
     // 5. Animales
     if (const auto* arr = root["animals"].as_array()) {
-        for (const auto& node : *arr) {
+        for (const auto& node: *arr) {
             const auto* at = node.as_table();
-            if (!at) continue;
+            if (!at)
+                continue;
             const std::string kind = (*at)["kind"].value_or<std::string>("");
             const auto x = static_cast<uint16_t>((*at)["x"].value_or<int64_t>(0));
             const auto y = static_cast<uint16_t>((*at)["y"].value_or<int64_t>(0));
@@ -568,9 +572,10 @@ SavedMatchData MatchPersistence::load(const std::string& code_match, World& worl
 
     // 6. Cofres
     if (const auto* arr = root["chests"].as_array()) {
-        for (const auto& node : *arr) {
+        for (const auto& node: *arr) {
             const auto* cht = node.as_table();
-            if (!cht) continue;
+            if (!cht)
+                continue;
             const SceneId scene_id = (*cht)["scene"].value_or<std::string>("");
             const auto x = static_cast<uint16_t>((*cht)["x"].value_or<int64_t>(0));
             const auto y = static_cast<uint16_t>((*cht)["y"].value_or<int64_t>(0));
@@ -580,7 +585,7 @@ SavedMatchData MatchPersistence::load(const std::string& code_match, World& worl
             auto chest = std::make_unique<ChestEntity>(x, y, drop_id, model_id, facing);
             std::vector<SavedItemSlot> slots;
             if (const auto* inv_arr = (*cht)["inventory"].as_array()) {
-                for (const auto& snode : *inv_arr) {
+                for (const auto& snode: *inv_arr) {
                     if (const auto* st = snode.as_table()) {
                         slots.push_back(deserialize_item_slot(*st));
                     }
@@ -593,9 +598,10 @@ SavedMatchData MatchPersistence::load(const std::string& code_match, World& worl
 
     // 7. Muebles decorativos
     if (const auto* arr = root["furniture"].as_array()) {
-        for (const auto& node : *arr) {
+        for (const auto& node: *arr) {
             const auto* ft = node.as_table();
-            if (!ft) continue;
+            if (!ft)
+                continue;
             const SceneId scene_id = (*ft)["scene"].value_or<std::string>("");
             const auto x = static_cast<uint16_t>((*ft)["x"].value_or<int64_t>(0));
             const auto y = static_cast<uint16_t>((*ft)["y"].value_or<int64_t>(0));
@@ -603,15 +609,16 @@ SavedMatchData MatchPersistence::load(const std::string& code_match, World& worl
             const auto model_id = static_cast<uint16_t>((*ft)["model_id"].value_or<int64_t>(0));
             const auto facing = static_cast<uint8_t>((*ft)["facing"].value_or<int64_t>(0));
             world.get_scene(scene_id).set_entity_at(
-            x, y, std::make_unique<Furniture>(x, y, drop_id, model_id, facing));
+                    x, y, std::make_unique<Furniture>(x, y, drop_id, model_id, facing));
         }
     }
-    
+
     // 8. Objetos tirados en el piso (ej. huevos)
     if (const auto* arr = root["dropped_items"].as_array()) {
-        for (const auto& node : *arr) {
+        for (const auto& node: *arr) {
             const auto* dt = node.as_table();
-            if (!dt) continue;
+            if (!dt)
+                continue;
             const SceneId scene_id = (*dt)["scene"].value_or<std::string>("");
             const auto x = static_cast<uint16_t>((*dt)["x"].value_or<int64_t>(0));
             const auto y = static_cast<uint16_t>((*dt)["y"].value_or<int64_t>(0));
@@ -620,7 +627,8 @@ SavedMatchData MatchPersistence::load(const std::string& code_match, World& worl
             const auto quality = static_cast<Quality>((*dt)["quality"].value_or<int64_t>(1));
             const auto model_id = static_cast<uint16_t>((*dt)["model_id"].value_or<int64_t>(0));
             auto item = make_item(item_id, quality, model_id);
-            if (!item) continue;
+            if (!item)
+                continue;
             world.get_scene(scene_id).set_entity_at(
                     x, y, std::make_unique<DroppedItem>(std::move(item), x, y, amount));
         }
@@ -634,22 +642,23 @@ std::vector<SavedMatchSummary> MatchPersistence::list_saves() const {
     if (!std::filesystem::exists(saves_dir_)) {
         return result;
     }
-    for (const auto& entry : std::filesystem::directory_iterator(saves_dir_)) {
+    for (const auto& entry: std::filesystem::directory_iterator(saves_dir_)) {
         if (!entry.is_regular_file() || entry.path().extension() != ".toml") {
             continue;
         }
         try {
             toml::table root = toml::parse_file(entry.path().string());
             const auto* meta = root["meta"].as_table();
-            if (!meta) continue;
+            if (!meta)
+                continue;
             SavedMatchSummary summary;
-            summary.code_match = (*meta)["code_match"].value_or<std::string>(
-                    entry.path().stem().string());
+            summary.code_match =
+                    (*meta)["code_match"].value_or<std::string>(entry.path().stem().string());
             summary.world_name = (*meta)["world_name"].value_or<std::string>("");
             summary.day = static_cast<uint8_t>((*meta)["day"].value_or<int64_t>(1));
             summary.multiplayer = (*meta)["multiplayer"].value_or<bool>(false);
             if (const auto* arr = root["players"].as_array()) {
-                for (const auto& node : *arr) {
+                for (const auto& node: *arr) {
                     if (const auto* pt = node.as_table()) {
                         summary.usernames.push_back((*pt)["username"].value_or<std::string>(""));
                         summary.character_names.push_back(
@@ -670,20 +679,22 @@ std::vector<SaveSummary> MatchPersistence::list_for(const std::string& username)
     if (username.empty()) {
         return result;
     }
-    for (const auto& summary : list_saves()) {
+    for (const auto& summary: list_saves()) {
         try {
             const auto root = toml::parse_file(save_path_for(summary.code_match).string());
             const auto* players = root["players"].as_array();
-            if (!players) continue;
+            if (!players)
+                continue;
             SaveSummary save;
             save.codeMatch = summary.code_match;
             save.gameName = summary.code_match;
             save.worldName = summary.world_name;
             save.inGameDate = "Día " + std::to_string(summary.day);
             bool belongs = false;
-            for (const auto& node : *players) {
+            for (const auto& node: *players) {
                 const auto* player = node.as_table();
-                if (!player) continue;
+                if (!player)
+                    continue;
                 const auto name = (*player)["character_name"].value_or<std::string>("");
                 const auto appearance = read_appearance(*player);
                 SavePlayer saved{name, appearance};
@@ -695,11 +706,11 @@ std::vector<SaveSummary> MatchPersistence::list_for(const std::string& username)
                     save.players.push_back(saved);
                 }
             }
-            if (belongs) result.push_back(std::move(save));
+            if (belongs)
+                result.push_back(std::move(save));
         } catch (const std::exception&) {
             // Un guardado ilegible no impide listar los demás.
         }
     }
     return result;
 }
-

@@ -6,11 +6,12 @@
 #include <optional>
 #include <string>
 #include <vector>
+
 #include "common/model/draft/SaveSummary.h"
+#include "common/model/draft/WorldSummary.h"
 
 #include "common_command.h"
 #include "common_match_request.h"
-#include "common/model/draft/WorldSummary.h"
 #include "common_server_status.h"
 #include "common_socket_io.h"
 

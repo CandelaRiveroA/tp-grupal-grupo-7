@@ -45,11 +45,20 @@ bool Farm::try_plant_seed(Player& player, uint16_t tx, uint16_t ty) {
 
     std::unique_ptr<Crop> new_crop = nullptr;
     switch (active_item->get_id()) {
-        case ItemID::STRAWBERRY_SEED: new_crop = std::make_unique<Strawberry>(tx, ty); break;
-        case ItemID::ONION_SEED: new_crop = std::make_unique<GreenOnion>(tx, ty); break;
-        case ItemID::POTATO_SEED: new_crop = std::make_unique<Potato>(tx, ty); break;
-        case ItemID::PUMPKIN_SEED: new_crop = std::make_unique<Pumpkin>(tx, ty); break;
-        default: return false;
+        case ItemID::STRAWBERRY_SEED:
+            new_crop = std::make_unique<Strawberry>(tx, ty);
+            break;
+        case ItemID::ONION_SEED:
+            new_crop = std::make_unique<GreenOnion>(tx, ty);
+            break;
+        case ItemID::POTATO_SEED:
+            new_crop = std::make_unique<Potato>(tx, ty);
+            break;
+        case ItemID::PUMPKIN_SEED:
+            new_crop = std::make_unique<Pumpkin>(tx, ty);
+            break;
+        default:
+            return false;
     }
 
     crops.push_back(new_crop.get());

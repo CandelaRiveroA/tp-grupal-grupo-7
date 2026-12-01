@@ -24,8 +24,8 @@ Vampire::~Vampire() {
     }
 }
 
-Vampire::Vampire(uint16_t x, uint16_t y, uint8_t health, uint8_t damage,
-                 uint8_t gold_drop_percent, uint8_t speed):
+Vampire::Vampire(uint16_t x, uint16_t y, uint8_t health, uint8_t damage, uint8_t gold_drop_percent,
+                 uint8_t speed):
         Enemy(x, y, health, damage, gold_drop_percent),
         speed(speed),
         attack_frenzy(1),
@@ -40,9 +40,7 @@ uint8_t Vampire::get_damage() const {
 
 void Vampire::enter_frenzy() { this->attack_frenzy = kFrenzyMultiplier; }
 
-bool Vampire::try_consume_for_revive(World& w) {
-    return w.consume_blood_puddle();
-}
+bool Vampire::try_consume_for_revive(World& w) { return w.consume_blood_puddle(); }
 
 std::string Vampire::kind_name() const { return "vampire"; }
 

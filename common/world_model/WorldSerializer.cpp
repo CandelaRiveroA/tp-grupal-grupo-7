@@ -10,22 +10,19 @@
 namespace worldmodel {
 
 World WorldSerializer::loadFromFile(const std::string& path) const {
-	return SerializerIO::load<World, WorldTomlReader>(
-		path, tomlcfg::TomlDocument::Source::File);
+    return SerializerIO::load<World, WorldTomlReader>(path, tomlcfg::TomlDocument::Source::File);
 }
 
 World WorldSerializer::loadFromString(const std::string& toml) const {
-	return SerializerIO::load<World, WorldTomlReader>(
-		toml, tomlcfg::TomlDocument::Source::Text);
+    return SerializerIO::load<World, WorldTomlReader>(toml, tomlcfg::TomlDocument::Source::Text);
 }
 
-void WorldSerializer::saveToFile(const World& world,
-				 const std::string& path) const {
-	SerializerIO().save(saveToString(world), path);
+void WorldSerializer::saveToFile(const World& world, const std::string& path) const {
+    SerializerIO().save(saveToString(world), path);
 }
 
 std::string WorldSerializer::saveToString(const World& world) const {
-	return WorldTomlWriter().write(world);
+    return WorldTomlWriter().write(world);
 }
 
-}
+}  // namespace worldmodel

@@ -1,13 +1,12 @@
 #include "scene.h"
 
-#include "../npc/merchant.h"
-
 #include <algorithm>
 #include <stdexcept>
 #include <utility>
 
-Scene::Scene(uint16_t width, uint16_t height):
-        width(width), height(height), grid(height) {
+#include "../npc/merchant.h"
+
+Scene::Scene(uint16_t width, uint16_t height): width(width), height(height), grid(height) {
     for (uint16_t y = 0; y < this->height; ++y) {
         this->grid[y].resize(this->width);
     }
@@ -21,9 +20,7 @@ uint16_t Scene::get_width() const { return this->width; }
 
 uint16_t Scene::get_height() const { return this->height; }
 
-bool Scene::in_bounds(uint16_t x, uint16_t y) const {
-    return x < this->width && y < this->height;
-}
+bool Scene::in_bounds(uint16_t x, uint16_t y) const { return x < this->width && y < this->height; }
 
 bool Scene::can_walk_to(uint16_t x, uint16_t y) const {
     if (!in_bounds(x, y)) {
@@ -36,7 +33,8 @@ bool Scene::can_walk_to(uint16_t x, uint16_t y) const {
     }
 
     for (const IEntity* entity: get_entity_at(x, y)) {
-        if (!entity->is_walkable()) return false;
+        if (!entity->is_walkable())
+            return false;
     }
 
     return true;
@@ -98,7 +96,8 @@ void Scene::set_entity_at(uint16_t x, uint16_t y, std::unique_ptr<IEntity> entit
 
     entity->set_position(x, y);
     const auto snapshot = entity->snapshot();
-    if (snapshot && snapshot->kind == CellSnapshot::Kind::Furniture) furniture.push_back(entity.get());
+    if (snapshot && snapshot->kind == CellSnapshot::Kind::Furniture)
+        furniture.push_back(entity.get());
     this->grid[y][x].entities.push_back(std::move(entity));
 }
 
@@ -116,7 +115,8 @@ void Scene::remove_entity(IEntity* target_entity) {
     auto& cell_entities = this->grid[y][x].entities;
     for (auto it = cell_entities.begin(); it != cell_entities.end(); ++it) {
         if (it->get() == target_entity) {
-            furniture.erase(std::remove(furniture.begin(), furniture.end(), target_entity), furniture.end());
+            furniture.erase(std::remove(furniture.begin(), furniture.end(), target_entity),
+                            furniture.end());
             on_entity_removed(target_entity);
             cell_entities.erase(it);
             break;
@@ -215,17 +215,11 @@ std::vector<MerchantPlacement> Scene::get_merchant_placements() const {
     return out;
 }
 
-bool Scene::try_till_soil(uint16_t /*x*/, uint16_t /*y*/) {
-    return false;
-}
+bool Scene::try_till_soil(uint16_t /*x*/, uint16_t /*y*/) { return false; }
 
-bool Scene::try_water_soil(uint16_t /*x*/, uint16_t /*y*/) {
-    return false;
-}
+bool Scene::try_water_soil(uint16_t /*x*/, uint16_t /*y*/) { return false; }
 
-bool Scene::try_plant_seed(Player& /*p*/, uint16_t /*x*/, uint16_t /*y*/) {
-    return false;
-}
+bool Scene::try_plant_seed(Player& /*p*/, uint16_t /*x*/, uint16_t /*y*/) { return false; }
 
 void Scene::on_new_day(World& /*world*/) {
     for (Merchant* merchant: merchants) merchant->on_new_day();
@@ -236,6 +230,4 @@ const std::vector<std::pair<uint16_t, uint16_t>>& Scene::blood_puddle_list() con
     return empty;
 }
 
-std::vector<ProjectileSnapshot> Scene::projectile_snapshots() const {
-    return {};
-}
+std::vector<ProjectileSnapshot> Scene::projectile_snapshots() const { return {}; }

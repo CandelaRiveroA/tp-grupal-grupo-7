@@ -3,16 +3,17 @@
 
 #include <memory>
 #include <vector>
+
 #include "../entities/i_entity.h"
 
-enum class SoilState { 
-    NORMAL,    // Pasto/tierra dura
-    TILLED,    // Arada (cavada), lista para semilla
-    WATERED    // Regada
+enum class SoilState {
+    NORMAL,  // Pasto/tierra dura
+    TILLED,  // Arada (cavada), lista para semilla
+    WATERED  // Regada
 };
 
 struct Cell {
-    bool is_wall; 
+    bool is_wall;
     SoilState soil_state = SoilState::NORMAL;
     std::vector<std::unique_ptr<IEntity>> entities;
 
@@ -35,7 +36,6 @@ struct Cell {
     void till_soil();
     void water_soil();
     void dry_soil();
-
 };
 
-#endif // CELL_H
+#endif  // CELL_H

@@ -1,9 +1,11 @@
 #include "player.h"
+
 #include <cstdlib>
 
-#include "i_movable.h"
 #include "../inventory/tool.h"
 #include "../map/world.h"
+
+#include "i_movable.h"
 
 // Vida máxima del jugador. La baja enemiga es 5-10 por golpe (kDamage de
 // esqueleto y orco), así que un esqueleto mata en 20 golpes y un orco en 10.
@@ -20,13 +22,25 @@
 Player::Player(uint8_t id, uint16_t x, uint16_t y, SceneId initial_scene):
         Player(id, x, y, initial_scene, initial_scene, x, y) {}
 
-Player::Player(uint8_t id, uint16_t x, uint16_t y, SceneId initial_scene,
-               SceneId home_scene, uint16_t home_x, uint16_t home_y)
-        : IEntity(x, y), player_id(id), current_scene(initial_scene), home_scene(home_scene),
-          home_x(home_x), home_y(home_y), facing(Direction::DOWN), selected_slot(0), backpack(9),
-          energy(10000), max_energy(10000), hp(kMaxHealth), max_hp(kMaxHealth),
-          walking(true), died_in_combat(false), fainted_by_timeout(false),
-          fainted_by_energy(false) {
+Player::Player(uint8_t id, uint16_t x, uint16_t y, SceneId initial_scene, SceneId home_scene,
+               uint16_t home_x, uint16_t home_y):
+        IEntity(x, y),
+        player_id(id),
+        current_scene(initial_scene),
+        home_scene(home_scene),
+        home_x(home_x),
+        home_y(home_y),
+        facing(Direction::DOWN),
+        selected_slot(0),
+        backpack(9),
+        energy(10000),
+        max_energy(10000),
+        hp(kMaxHealth),
+        max_hp(kMaxHealth),
+        walking(true),
+        died_in_combat(false),
+        fainted_by_timeout(false),
+        fainted_by_energy(false) {
     // Cargamos el inventario inicial del jugador con las herramientas básicas
     this->backpack.add_item(std::make_unique<Tool>(ItemID::PICKAXE));
     this->backpack.add_item(std::make_unique<Tool>(ItemID::SHOVEL));
@@ -56,7 +70,8 @@ const Inventory& Player::get_inventory() const { return this->backpack; }
 
 uint16_t Player::get_health() const { return this->hp; }
 void Player::set_health(uint16_t hp) {
-    if (!this->invincible || hp >= this->hp) this->hp = hp;
+    if (!this->invincible || hp >= this->hp)
+        this->hp = hp;
 }
 
 bool Player::is_invincible() const { return this->invincible; }
@@ -66,7 +81,8 @@ void Player::set_gold(uint16_t g) { this->gold = g; }
 uint16_t Player::get_max_health() const { return this->max_hp; }
 uint16_t Player::get_energy() const { return this->energy; }
 void Player::set_energy(uint16_t e) {
-    if (!this->invincible || e >= this->energy) this->energy = e;
+    if (!this->invincible || e >= this->energy)
+        this->energy = e;
 }
 uint16_t Player::get_max_energy() const { return this->max_energy; }
 void Player::set_max_health(uint16_t value) { this->max_hp = value; }
@@ -110,7 +126,8 @@ uint8_t Player::get_sword_damage() const {
 }
 
 bool Player::take_damage(uint8_t incoming) {
-    if (this->invincible) return false;
+    if (this->invincible)
+        return false;
     // shortcut: llegar a 0 vida no tiene consecuencia todavía (el jugador
     // sigue jugando); la muerte y el respawn quedan para cuando exista ese
     // sistema.
@@ -142,9 +159,7 @@ const Item* Player::peek_equipped_item() const {
     return this->backpack.peek_item(this->selected_slot);
 }
 
-void Player::consume_equipped_item() {
-    this->backpack.consume_item(this->selected_slot);
-}
+void Player::consume_equipped_item() { this->backpack.consume_item(this->selected_slot); }
 
 ToolType Player::get_equipped_tool() const {
     // Si el slot está vacío, las manos están desarmadas
@@ -172,9 +187,7 @@ ToolType Player::get_equipped_tool() const {
     }
 }
 
-bool Player::can_pick_up_item(const Item& item) const {
-    return backpack.can_add_item(item);
-}
+bool Player::can_pick_up_item(const Item& item) const { return backpack.can_add_item(item); }
 
 bool Player::pick_up_item(std::unique_ptr<Item> item) {
     return this->backpack.add_item(std::move(item));
@@ -184,8 +197,9 @@ std::vector<std::unique_ptr<Item>> Player::extract_items(ItemID id, uint16_t qty
     return this->backpack.extract_items(id, qty);
 }
 
-std::vector<std::unique_ptr<Item>> Player::extract_items_with_min_quality(
-        ItemID id, Quality minimum_quality, uint16_t qty) {
+std::vector<std::unique_ptr<Item>> Player::extract_items_with_min_quality(ItemID id,
+                                                                          Quality minimum_quality,
+                                                                          uint16_t qty) {
     return this->backpack.extract_items_with_min_quality(id, minimum_quality, qty);
 }
 
@@ -193,13 +207,14 @@ bool Player::can_extract_items(ItemID id, uint16_t qty) const {
     return this->backpack.can_extract_items(id, qty);
 }
 
-bool Player::can_extract_items_with_min_quality(
-        ItemID id, Quality minimum_quality, uint16_t qty) const {
+bool Player::can_extract_items_with_min_quality(ItemID id, Quality minimum_quality,
+                                                uint16_t qty) const {
     return this->backpack.can_extract_items_with_min_quality(id, minimum_quality, qty);
 }
 
 void Player::consume_energy(uint16_t amount) {
-    if (this->invincible) return;
+    if (this->invincible)
+        return;
     if (this->energy >= amount) {
         this->energy -= amount;
     } else {
@@ -208,19 +223,17 @@ void Player::consume_energy(uint16_t amount) {
 }
 
 bool Player::is_exhausted() const {
-    return this->max_energy == 0 ||
-           static_cast<uint32_t>(this->energy) * 100u <=
-                   static_cast<uint32_t>(this->max_energy) * 10u;
+    return this->max_energy == 0 || static_cast<uint32_t>(this->energy) * 100u <=
+                                            static_cast<uint32_t>(this->max_energy) * 10u;
 }
 
-bool Player::is_energy_depleted() const {
-    return this->energy == 0;
-}
+bool Player::is_energy_depleted() const { return this->energy == 0; }
 
 bool Player::is_walkable() const { return true; }
 
 void Player::interact(Player& p, ToolType tool, World& w) {
-    if (tool != ToolType::HAND) return;
+    if (tool != ToolType::HAND)
+        return;
     const Item* item_to_give = p.peek_equipped_item();
     if (!item_to_give || !item_to_give->can_be_traded()) {
         return;

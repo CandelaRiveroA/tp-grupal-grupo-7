@@ -45,7 +45,7 @@ public:
 
     // Para persistencia
     uint8_t get_days_passed() const;
-    void set_days_passed(uint8_t days);   
+    void set_days_passed(uint8_t days);
 
 protected:
     Direction wander_dir;

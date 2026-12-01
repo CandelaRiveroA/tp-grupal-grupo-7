@@ -7,6 +7,7 @@
 class Rock: public Mineral {
 private:
     ItemID visual_id;
+
 public:
     Rock(uint16_t x, uint16_t y);
     ~Rock() override = default;

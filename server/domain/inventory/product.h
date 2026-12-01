@@ -1,11 +1,12 @@
 #ifndef PRODUCT_H
 #define PRODUCT_H
 
-#include "item.h"
 #include <cstdint>
 #include <memory>
 
-class Product : public Item {
+#include "item.h"
+
+class Product: public Item {
 private:
     uint16_t base_price;
     Quality quality;
@@ -27,4 +28,4 @@ public:
     std::unique_ptr<Item> clone() const override;
 };
 
-#endif // PRODUCT_H
+#endif  // PRODUCT_H

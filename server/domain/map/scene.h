@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "../entities/i_entity.h"
+
 #include "cell.h"
 #include "flame.h"
 
@@ -67,8 +68,8 @@ public:
     virtual std::vector<MerchantPlacement> get_merchant_placements() const;
 
     // --- Gestion de acciones sobre el suelo ---
-    virtual bool try_till_soil(uint16_t x, uint16_t y);         // devuelve false
-    virtual bool try_water_soil(uint16_t x, uint16_t y);        // devuelve false
+    virtual bool try_till_soil(uint16_t x, uint16_t y);   // devuelve false
+    virtual bool try_water_soil(uint16_t x, uint16_t y);  // devuelve false
     virtual bool try_plant_seed(Player& p, uint16_t x, uint16_t y);
 
     // --- Ciclo de vida ---

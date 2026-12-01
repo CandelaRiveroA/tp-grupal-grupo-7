@@ -11,10 +11,8 @@ namespace commands {
 
 class CommunityCommands {
 public:
-    std::string completar_set(World& world, uint8_t sender,
-                              const std::vector<std::string>& args);
-    std::string completar_todo(World& world, uint8_t sender,
-                               const std::vector<std::string>& args);
+    std::string completar_set(World& world, uint8_t sender, const std::vector<std::string>& args);
+    std::string completar_todo(World& world, uint8_t sender, const std::vector<std::string>& args);
 };
 
 }  // namespace commands

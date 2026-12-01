@@ -126,7 +126,8 @@ fi
 uninstall() {
     info "Desinstalando ${APP_NAME}..."
     rm -f "${BIN_DIR}/taller_client" "${BIN_DIR}/taller_server" \
-          "${BIN_DIR}/taller_editor" "${BIN_DIR}/taller_uninstall"
+          "${BIN_DIR}/taller_server-bin" "${BIN_DIR}/taller_editor" \
+          "${BIN_DIR}/taller_uninstall"
     for n in taller_client taller_server taller_editor; do
         rm -f "${DESKTOP_DIR}/${n}.desktop" "${DESKTOP_DIR}/${n}.sh" \
               "${APPS_DIR}/${n}.desktop"
@@ -223,9 +224,8 @@ done
 mem_avail_kb=$(awk '/MemAvailable/ {print $2}' /proc/meminfo)
 swap_free_kb=$(awk '/SwapFree/ {print $2}' /proc/meminfo)
 cores=$(nproc)
-JOBS=$(( mem_avail_kb / 1024 / 1536 ))      # 1 job por cada 1.5 GB libres
+JOBS=4                                      # la catedra pide compilar con 4 nucleos
 (( JOBS > cores )) && JOBS=$cores
-(( JOBS < 1 )) && JOBS=1
 
 need_swap=0
 if (( mem_avail_kb + swap_free_kb < 4 * 1024 * 1024 )); then need_swap=1; fi
@@ -373,7 +373,8 @@ fi
 
 info "Eliminando instalacion previa (si existe)..."
 rm -f "${BIN_DIR}/taller_client" "${BIN_DIR}/taller_server" \
-      "${BIN_DIR}/taller_editor" "${BIN_DIR}/taller_uninstall"
+      "${BIN_DIR}/taller_server-bin" "${BIN_DIR}/taller_editor" \
+      "${BIN_DIR}/taller_uninstall"
 rm -rf "$PREFIX"
 mkdir -p "$PREFIX"
 # Paquetes que instalo este script (solo los nuevos) para poder desinstalarlos.
@@ -384,7 +385,8 @@ printf '%s\n' $INSTALLED_NOW > "${PREFIX}/installed-packages.txt"
 STEP="7 - compilacion"
 info "[7/8] Compilando el juego con ${JOBS} job(s)..."
 # shellcheck disable=SC2086
-"$CMAKE_BIN" -S "$SRC_DIR" -B "$PREFIX" \
+# retry: el configure descarga dependencias (SDL, gtest) por FetchContent.
+retry "$CMAKE_BIN" -S "$SRC_DIR" -B "$PREFIX" \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_C_COMPILER="$CC_BIN" \
     -DCMAKE_CXX_COMPILER="$CXX_BIN" \
@@ -392,13 +394,13 @@ info "[7/8] Compilando el juego con ${JOBS} job(s)..."
     -DSDL_PIPEWIRE=OFF \
     -DCMAKE_EXE_LINKER_FLAGS=-pthread \
     "-DCMAKE_CXX_FLAGS=-I${PREFIX}/sdl-shim" \
-    -DTALLER_TESTS=OFF \
+    -DTALLER_TESTS=ON \
     -DTALLER_TILE_INSPECTOR=OFF \
     -DTALLER_QT_HARNESS=OFF \
     $QT_PREFIX_ARG \
     "-DTALLER_INSTALL_ASSETS_DIR=${DATA_DIR}/assets" \
     "-DTALLER_INSTALL_SOUNDS_DIR=${DATA_DIR}/sounds" \
-    "-DTALLER_INSTALL_WORLDS_DIR=${CONFIG_DIR}/worlds" \
+    "-DTALLER_INSTALL_WORLDS_DIR=${DATA_DIR}/worlds" \
     "-DTALLER_INSTALL_SCENARIOS_DIR=${CONFIG_DIR}/editor/scenarios" \
     "-DTALLER_INSTALL_PREFABS_TOML=${CONFIG_DIR}/editor/prefabs.toml"
 
@@ -425,11 +427,15 @@ cp "$mixer_hdr" "${PREFIX}/sdl-shim/SDL2/SDL_mixer.h"
 "$CMAKE_BIN" --build "$PREFIX" --parallel "$JOBS"
 ok "Compilacion completada"
 
+info "Ejecutando tests unitarios..."
+"${PREFIX}/taller_tests"
+ok "Tests unitarios OK"
+
 # ---------- Paso 8: instalar archivos y accesos directos ----------
 STEP="8 - instalando archivos"
 info "[8/8] Instalando archivos y accesos directos..."
 as_user mkdir -p "$BIN_DIR" "${DATA_DIR}/assets" "${DATA_DIR}/sounds" \
-    "${CONFIG_DIR}/client" "${CONFIG_DIR}/editor" "${CONFIG_DIR}/worlds" "$APPS_DIR"
+    "${DATA_DIR}/worlds" "${CONFIG_DIR}/client" "${CONFIG_DIR}/editor" "$APPS_DIR"
 rm -rf "${DATA_DIR}/assets" "${DATA_DIR}/sounds"
 mv "${PREFIX}/assets" "${DATA_DIR}/assets"
 mv "${PREFIX}/sounds" "${DATA_DIR}/sounds"
@@ -444,7 +450,7 @@ while IFS= read -r -d '' config_file; do
 done < <(find "${DATA_DIR}/assets" -type f -name '*.toml' -print0)
 [[ -d "${SRC_DIR}/editor/scenarios" ]] && cp -r "${SRC_DIR}/editor/scenarios" "${CONFIG_DIR}/editor/"
 [[ -f "${SRC_DIR}/editor/prefabs.toml" ]] && cp "${SRC_DIR}/editor/prefabs.toml" "${CONFIG_DIR}/editor/"
-[[ -d "${SRC_DIR}/worlds" ]] && cp -r "${SRC_DIR}/worlds/." "${CONFIG_DIR}/worlds/" 2>/dev/null || true
+[[ -d "${SRC_DIR}/worlds" ]] && cp -r "${SRC_DIR}/worlds/." "${DATA_DIR}/worlds/" 2>/dev/null || true
 for icon_src in "${SRC_DIR}/assets"/taller_*_icon.png; do
     [[ -f "$icon_src" ]] && cp "$icon_src" "$DATA_DIR/"
 done
@@ -454,20 +460,23 @@ chown -R "${TARGET_USER}:${TARGET_GROUP}" "$DATA_DIR" "$CONFIG_DIR"
 cp "$(readlink -f "$SELF")" "${PREFIX}/uninstall.sh"
 chmod +x "${PREFIX}/uninstall.sh"
 
-# Ejecutables en ~/.local/bin.
-ln -sf "${PREFIX}/taller_client" "${BIN_DIR}/taller_client"
+# Ejecutables copiados a ~/.local/bin. El wrapper del server lo deja corriendo
+# desde DATA_DIR para que las partidas queden en ~/.local/share.
+install -m755 "${PREFIX}/taller_client" "${BIN_DIR}/taller_client"
+install -m755 "${PREFIX}/taller_editor" "${BIN_DIR}/taller_editor"
+install -m755 "${PREFIX}/taller_server" "${BIN_DIR}/taller_server-bin"
 cat > "${BIN_DIR}/taller_server" <<EOF
 #!/usr/bin/env bash
 # El servidor guarda partidas en ./saves; DATA_DIR pertenece al usuario.
 mkdir -p "${DATA_DIR}"
 cd "${DATA_DIR}" || exit 1
-exec "${PREFIX}/taller_server" 8080 "\$@"
+exec "${BIN_DIR}/taller_server-bin" 8080 "\$@"
 EOF
 chmod +x "${BIN_DIR}/taller_server"
-ln -sf "${PREFIX}/taller_editor" "${BIN_DIR}/taller_editor"
 ln -sf "${PREFIX}/uninstall.sh"  "${BIN_DIR}/taller_uninstall"
 chown -h "${TARGET_USER}:${TARGET_GROUP}" "${BIN_DIR}/taller_client" \
-    "${BIN_DIR}/taller_server" "${BIN_DIR}/taller_editor" "${BIN_DIR}/taller_uninstall"
+    "${BIN_DIR}/taller_server" "${BIN_DIR}/taller_server-bin" \
+    "${BIN_DIR}/taller_editor" "${BIN_DIR}/taller_uninstall"
 
 # ~/.local/bin en el PATH.
 if ! grep -qs '\.local/bin' "${TARGET_HOME}/.bashrc"; then
@@ -485,7 +494,7 @@ make_desktop() {
     content="[Desktop Entry]
 Type=Application
 Name=${label}
-Exec=${PREFIX}/${bin} ${args}
+Exec=${BIN_DIR}/${bin} ${args}
 Path=${DATA_DIR}
 Terminal=${terminal}
 Icon=${icon}
@@ -500,7 +509,7 @@ Categories=Game;"
     as_user gio set "${DESKTOP_DIR}/${name}.desktop" metadata::trusted true 2>/dev/null || true
 }
 make_desktop "taller_client" "taller_client" "JUP - Client"
-make_desktop "taller_server" "taller_server" "JUP - Server" "8080" "true"
+make_desktop "taller_server" "taller_server" "JUP - Server" "" "true"
 make_desktop "taller_editor" "taller_editor" "JUP - Editor"
 ok "Accesos directos creados en ${DESKTOP_DIR}"
 

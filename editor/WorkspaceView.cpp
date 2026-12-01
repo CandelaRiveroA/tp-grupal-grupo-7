@@ -20,6 +20,7 @@
 #include <utility>
 #include <vector>
 
+#include "world_model/PrefabCatalog.h"
 #include "world_model/Scenario.h"
 #include "world_model/ValidationIssue.h"
 #include "world_model/WorldRepository.h"

@@ -7,14 +7,13 @@
 
 namespace worldmodel {
 
-ScenarioLibrary ScenarioLibraryLoader::loadFromDirectory(
-	const std::string& path) const {
-	ScenarioLibrary library;
-	const ScenarioSerializer serializer;
-	for (const std::string& file : SerializerIO().tomlFilesIn(path)) {
-		library.add(serializer.loadFromFile(file));
-	}
-	return library;
+ScenarioLibrary ScenarioLibraryLoader::loadFromDirectory(const std::string& path) const {
+    ScenarioLibrary library;
+    const ScenarioSerializer serializer;
+    for (const std::string& file: SerializerIO().tomlFilesIn(path)) {
+        library.add(serializer.loadFromFile(file));
+    }
+    return library;
 }
 
-}
+}  // namespace worldmodel

@@ -29,8 +29,8 @@ struct BannerFrame {
 // contenido (mineral, leche, huevo...) con su celda de hoja.
 
 // Descripción completa del cartel de "contenido obtenido", como DATOS.
-// La fuente (mock o servidor) decide CUÁNDO aparece; este catálogo, CÓMO
-// se ve. No depende de SDL.
+// La fuente (el servidor) decide CUÁNDO aparece; este catálogo, CÓMO se
+// ve. No depende de SDL.
 struct ObtainedBannerCatalog {
     BannerFrame frame;
 

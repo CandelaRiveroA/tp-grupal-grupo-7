@@ -7,9 +7,9 @@
 #include <optional>
 #include <string>
 #include <vector>
-#include "common/model/draft/SaveSummary.h"
 
 #include "../common/model/draft/CharacterAppearance.h"
+#include "common/model/draft/SaveSummary.h"
 #include "domain/inventory/item_types.h"
 #include "domain/map/scene.h"
 #include "domain/map/world.h"
@@ -43,7 +43,7 @@ struct SavedMatchSummary {
     std::string world_name;
     uint8_t day = 1;
     bool multiplayer = false;
-    std::string character_name;  
+    std::string character_name;
     CharacterAppearance appearance;
     std::vector<std::string> usernames;
     std::vector<std::string> character_names;
@@ -64,9 +64,7 @@ private:
 public:
     explicit MatchPersistence(std::filesystem::path saves_dir = "saves");
 
-    void save(const std::string& code_match,
-              const std::string& world_name,
-              const World& world,
+    void save(const std::string& code_match, const std::string& world_name, const World& world,
               const std::map<std::string, SavedPlayerData>& players) const;
 
     // Aplica el estado guardado sobre un World ya construido desde el mapa base del editor.
@@ -81,8 +79,7 @@ public:
 
     // Helpers para convertir entre Player en memoria y SavedPlayerData.
     static SavedPlayerData snapshot_player(const std::string& username,
-                                           const std::string& character_name,
-                                           uint8_t cabin_k,
+                                           const std::string& character_name, uint8_t cabin_k,
                                            const Player& player);
     static void restore_player(const SavedPlayerData& data, Player& player);
 };

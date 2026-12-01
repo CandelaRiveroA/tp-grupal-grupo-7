@@ -87,10 +87,16 @@ struct SelectSlotMessage {
 
 // Solicita eliminar amount unidades del slot del inventario mediante el tacho.
 // El servidor valida cantidad y objeto; las herramientas no se pueden descartar.
-struct DiscardMessage { uint8_t slot; uint8_t amount; };
+struct DiscardMessage {
+    uint8_t slot;
+    uint8_t amount;
+};
 // Solicita abrir el cofre de (x, y) en la escena actual del jugador.
 // El servidor verifica alcance y disponibilidad; solo un jugador puede abrirlo.
-struct OpenContainerMessage { uint16_t x; uint16_t y; };
+struct OpenContainerMessage {
+    uint16_t x;
+    uint16_t y;
+};
 // Solicita cerrar el cofre que tiene abierto el jugador y liberar su uso.
 // No lleva coordenadas: el servidor conserva cuál es su contenedor abierto.
 struct CloseContainerMessage {};
@@ -100,29 +106,41 @@ enum class ContainerDirection : uint8_t { ToInventory = 0, ToContainer = 1 };
 // direction define el destino y slot pertenece al inventario de origen.
 // La implementación actual admite amount = 1; el servidor valida espacio y sesión.
 struct ContainerTransferMessage {
-    uint16_t x; uint16_t y;
+    uint16_t x;
+    uint16_t y;
     ContainerDirection direction;
-    uint8_t slot; uint8_t amount;
+    uint8_t slot;
+    uint8_t amount;
 };
 // Solicita colocar el mueble del slot en (x, y), en la escena actual.
 // facing: 0 frente, 1 derecha, 2 atrás, 3 izquierda. El servidor valida la
 // orientación admitida, la huella y el alcance antes de consumir el objeto.
-struct PlaceFurnitureMessage { uint16_t x; uint16_t y; uint8_t slot; uint8_t facing; };
+struct PlaceFurnitureMessage {
+    uint16_t x;
+    uint16_t y;
+    uint8_t slot;
+    uint8_t facing;
+};
 // Solicita recoger el mueble cuya huella contiene (x, y), en la escena actual.
 // El servidor verifica las condiciones de recogida y el espacio del inventario.
-struct GrabFurnitureMessage { uint16_t x; uint16_t y; };
+struct GrabFurnitureMessage {
+    uint16_t x;
+    uint16_t y;
+};
 
 // Solicita aportar al lote comunitario identificado por set_id.
 // El servidor determina qué requisitos faltan y qué objetos o dinero consumir;
 // admite aportes parciales y valida el alcance del tablero.
-struct DonateCommunityMessage { uint8_t set_id; };
+struct DonateCommunityMessage {
+    uint8_t set_id;
+};
 
 // Comando recibido o encolado en memoria; contiene exactamente una variante.
 using ClientMessage =
         std::variant<MoveMessage, PickMessage, TakeMessage, SleepMessage, WakeMessage, ChatMessage,
-                     GiftResponseMessage, ToggleWalkingMessage, SelectSlotMessage,
-                     DiscardMessage, OpenContainerMessage, CloseContainerMessage,
-                     ContainerTransferMessage, PlaceFurnitureMessage, GrabFurnitureMessage, DonateCommunityMessage>;
+                     GiftResponseMessage, ToggleWalkingMessage, SelectSlotMessage, DiscardMessage,
+                     OpenContainerMessage, CloseContainerMessage, ContainerTransferMessage,
+                     PlaceFurnitureMessage, GrabFurnitureMessage, DonateCommunityMessage>;
 
 }  // namespace protocol
 

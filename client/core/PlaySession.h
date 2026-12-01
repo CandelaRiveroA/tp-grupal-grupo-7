@@ -257,9 +257,6 @@ private:
     // el reloj del HUD. Entrada: el reloj del server (setClock en cada
     // tick).
     game::DayPhase dayPhase_;
-    // Stats simulados del jugador: hoy los simula el cliente y el server
-    // los reemplazará. La traducción a las claves del HUD queda en el
-    // borde de dibujo, no en el estado.
     // Regalo aceptado: el diálogo de agradecimiento es presentación
     // local hasta que el server mande la indicación. El reloj dura lo
     // que la animación (dato del catálogo), así se puede repetir.

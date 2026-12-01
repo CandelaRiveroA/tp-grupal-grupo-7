@@ -6,9 +6,10 @@
 #include <utility>
 #include <vector>
 
-#include "../animals/animal_purchase.h"
 #include "../animals/animal_catalog.h"
+#include "../animals/animal_purchase.h"
 #include "../inventory/item_types.h"
+
 #include "scene.h"
 
 class Animal;
@@ -21,8 +22,7 @@ private:
     std::size_t count_kind(const std::string& kind) const;
     void store_animal(std::unique_ptr<Animal> animal);
     std::vector<std::pair<uint16_t, uint16_t>> spawn_cells(
-            uint16_t quantity,
-            const std::vector<std::pair<uint16_t, uint16_t>>& occupied) const;
+            uint16_t quantity, const std::vector<std::pair<uint16_t, uint16_t>>& occupied) const;
 
 protected:
     void on_entity_removed(IEntity* entity) override;
@@ -33,9 +33,8 @@ public:
 
     // Inserción explícita para cargar entidades y preparar pruebas; no genera animales.
     bool add_animal(std::unique_ptr<Animal> animal);
-    AnimalPurchaseResult buy_animals(
-            Player& player, ItemID type, uint16_t quantity, uint16_t cost,
-            const std::vector<std::pair<uint16_t, uint16_t>>& occupied);
+    AnimalPurchaseResult buy_animals(Player& player, ItemID type, uint16_t quantity, uint16_t cost,
+                                     const std::vector<std::pair<uint16_t, uint16_t>>& occupied);
     bool try_remove_animals(ItemID type, uint16_t quantity);
     std::size_t prepare_production(World& world);
     void tick_animals(World& world);

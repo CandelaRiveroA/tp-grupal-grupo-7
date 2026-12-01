@@ -20,27 +20,31 @@ ChatRouter::ChatRouter() {
     handlers_["/dar"] = [this](World& world, uint8_t sender, const std::vector<std::string>& args) {
         return item_commands_.dar(world, sender, args);
     };
-    handlers_["/dar_info"] = [this](World& world, uint8_t sender, const std::vector<std::string>& args) {
+    handlers_["/dar_info"] = [this](World& world, uint8_t sender,
+                                    const std::vector<std::string>& args) {
         return item_commands_.dar_info(world, sender, args);
     };
-    handlers_["/invencibilidad"] = [this](World& world, uint8_t sender, const std::vector<std::string>& args) {
+    handlers_["/invencibilidad"] = [this](World& world, uint8_t sender,
+                                          const std::vector<std::string>& args) {
         return player_commands_.invencibilidad(world, sender, args);
     };
     handlers_["/info"] = [this](World&, uint8_t, const std::vector<std::string>& args) {
-        if (!args.empty()) return std::string("uso: /info");
+        if (!args.empty())
+            return std::string("uso: /info");
         std::string response = "Comandos disponibles: ";
         for (const auto& entry: handlers_) {
-            if (response.back() != ' ') response += ", ";
+            if (response.back() != ' ')
+                response += ", ";
             response += entry.first;
         }
         return response;
     };
     handlers_["/cuidar_animales"] = [this](World& world, uint8_t sender,
-                                          const std::vector<std::string>& args) {
+                                           const std::vector<std::string>& args) {
         return player_commands_.cuidar_animales(world, sender, args);
     };
     handlers_["/cuidar_cultivos"] = [this](World& world, uint8_t sender,
-                                          const std::vector<std::string>& args) {
+                                           const std::vector<std::string>& args) {
         return player_commands_.cuidar_cultivos(world, sender, args);
     };
     handlers_["/vida"] = [this](World& world, uint8_t sender,
@@ -51,20 +55,18 @@ ChatRouter::ChatRouter() {
                                    const std::vector<std::string>& args) {
         return player_commands_.energia(world, sender, args);
     };
-    handlers_["/oro"] = [this](World& world, uint8_t sender,
-                               const std::vector<std::string>& args) {
+    handlers_["/oro"] = [this](World& world, uint8_t sender, const std::vector<std::string>& args) {
         return player_commands_.oro(world, sender, args);
     };
     handlers_["/terminar_dia"] = [this](World& world, uint8_t sender,
-                                       const std::vector<std::string>& args) {
+                                        const std::vector<std::string>& args) {
         return player_commands_.terminar_dia(world, sender, args);
     };
     handlers_["/tiempo"] = [this](World& world, uint8_t sender,
                                   const std::vector<std::string>& args) {
         return player_commands_.tiempo(world, sender, args);
     };
-    handlers_["/tp"] = [this](World& world, uint8_t sender,
-                              const std::vector<std::string>& args) {
+    handlers_["/tp"] = [this](World& world, uint8_t sender, const std::vector<std::string>& args) {
         return player_commands_.tp(world, sender, args);
     };
     handlers_["/tp_info"] = [this](World& world, uint8_t sender,
@@ -103,16 +105,17 @@ std::vector<std::string> ChatRouter::split(const std::string& s) {
 
 std::string ChatRouter::trim(const std::string& s) {
     const auto first = s.find_first_not_of(" \t\r\n");
-    if (first == std::string::npos) return "";
+    if (first == std::string::npos)
+        return "";
     const auto last = s.find_last_not_of(" \t\r\n");
     return s.substr(first, last - first + 1);
 }
 
-std::vector<ChatReply> ChatRouter::route(const std::string& text, uint8_t sender,
-                                         World& world,
+std::vector<ChatReply> ChatRouter::route(const std::string& text, uint8_t sender, World& world,
                                          const std::map<uint8_t, std::string>& names) {
     const std::string t = trim(text);
-    if (t.empty()) return {};
+    if (t.empty())
+        return {};
     if (static_cast<int>(t.size()) > kMaxChatLength) {
         return {{false, sender, ServerChat{0, "", "mensaje demasiado largo", true}}};
     }
@@ -140,8 +143,8 @@ std::vector<ChatReply> ChatRouter::route_slash(const std::string& text, uint8_t 
 
     const auto it = handlers_.find(cmd);
     if (it == handlers_.end()) {
-        replies.push_back({false, sender,
-                           ServerChat{0, "", "comando no reconocido: " + cmd, true}});
+        replies.push_back(
+                {false, sender, ServerChat{0, "", "comando no reconocido: " + cmd, true}});
         return replies;
     }
 
@@ -155,25 +158,23 @@ std::vector<ChatReply> ChatRouter::route_slash(const std::string& text, uint8_t 
     return replies;
 }
 
-std::vector<ChatReply> ChatRouter::route_private(
-        const std::string& text, uint8_t sender, const std::string& sender_name,
-        const std::map<uint8_t, std::string>& names) {
+std::vector<ChatReply> ChatRouter::route_private(const std::string& text, uint8_t sender,
+                                                 const std::string& sender_name,
+                                                 const std::map<uint8_t, std::string>& names) {
     const auto space = text.find(' ');
     if (space == std::string::npos) {
-        return {{false, sender,
-                 ServerChat{0, "", "uso: @nombre mensaje", true}}};
+        return {{false, sender, ServerChat{0, "", "uso: @nombre mensaje", true}}};
     }
 
     const std::string name = text.substr(1, space - 1);
     const std::string message = trim(text.substr(space + 1));
     if (message.empty()) {
-        return {{false, sender,
-                 ServerChat{0, "", "mensaje vacio", true}}};
+        return {{false, sender, ServerChat{0, "", "mensaje vacio", true}}};
     }
 
     uint8_t target = 0;
     bool found = false;
-    for (const auto& [id, name_in_map] : names) {
+    for (const auto& [id, name_in_map]: names) {
         if (name_in_map == name) {
             target = id;
             found = true;
@@ -196,11 +197,9 @@ std::vector<ChatReply> ChatRouter::route_private(
 
 void ChatRouter::add_merchant_offer(World& world, uint8_t sender,
                                     std::vector<ChatReply>& replies) const {
-    const std::optional<ServerMarketOffer> offer =
-            merchant_commands_.offer_for(world, sender);
+    const std::optional<ServerMarketOffer> offer = merchant_commands_.offer_for(world, sender);
     if (!offer.has_value()) {
         return;
     }
     replies.push_back({false, sender, *offer});
 }
-

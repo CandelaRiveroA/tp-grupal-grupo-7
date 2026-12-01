@@ -44,14 +44,12 @@ void EnemyController::spawn_at(World& world, uint16_t x, uint16_t y) {
         return;
     }
 
-    const std::array<int, 3> weights = {kSkeletonSlope * (kTotalRooms + 1 - this->sala),
-                                        kOrcWeight, kVampireSlope * this->sala};
+    const std::array<int, 3> weights = {kSkeletonSlope * (kTotalRooms + 1 - this->sala), kOrcWeight,
+                                        kVampireSlope * this->sala};
 
     using EnemySpawner = std::function<void(World&, uint16_t, uint16_t)>;
     static const std::array<EnemySpawner, 3> spawners = {
-            [](World& w, uint16_t x, uint16_t y) {
-                w.add_enemy(std::make_unique<Skeleton>(x, y));
-            },
+            [](World& w, uint16_t x, uint16_t y) { w.add_enemy(std::make_unique<Skeleton>(x, y)); },
             [](World& w, uint16_t x, uint16_t y) { w.spawn_orc_pack(x, y); },
             [](World& w, uint16_t x, uint16_t y) { w.spawn_vampire_pair(x, y); }};
 

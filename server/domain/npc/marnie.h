@@ -2,11 +2,12 @@
 #define MARNIE_H
 
 #include <cstdint>
-#include <string>
 #include <map>
+#include <string>
 
-#include "../animals/animal_purchase.h"
 #include "../animals/animal_catalog.h"
+#include "../animals/animal_purchase.h"
+
 #include "merchant.h"
 
 class Marnie: public Merchant {

@@ -26,9 +26,7 @@
 #define kWanderPauseMax 3
 
 // Dirección al azar entre las 4 (mismo rango que usa Animal).
-static Direction random_direction() {
-    return static_cast<Direction>(std::rand() % 4);
-}
+static Direction random_direction() { return static_cast<Direction>(std::rand() % 4); }
 
 // Duración al azar en [min, max].
 static uint8_t rand_ticks(int min, int max) {
@@ -166,10 +164,12 @@ bool Enemy::chase_player(World& w) {
 bool Enemy::step_toward(World& w, const Player& target) {
     const int dx = static_cast<int>(target.get_x()) - static_cast<int>(this->pos_x);
     const int dy = static_cast<int>(target.get_y()) - static_cast<int>(this->pos_y);
-    const Direction first = std::abs(dx) > std::abs(dy) ? (dx > 0 ? Direction::RIGHT : Direction::LEFT) :
-                                                          (dy > 0 ? Direction::DOWN : Direction::UP);
-    const Direction second = std::abs(dx) > std::abs(dy) ? (dy > 0 ? Direction::DOWN : Direction::UP) :
-                                                           (dx > 0 ? Direction::RIGHT : Direction::LEFT);
+    const Direction first = std::abs(dx) > std::abs(dy) ?
+                                    (dx > 0 ? Direction::RIGHT : Direction::LEFT) :
+                                    (dy > 0 ? Direction::DOWN : Direction::UP);
+    const Direction second = std::abs(dx) > std::abs(dy) ?
+                                     (dy > 0 ? Direction::DOWN : Direction::UP) :
+                                     (dx > 0 ? Direction::RIGHT : Direction::LEFT);
     if (this->move(w, first)) {
         return true;
     }

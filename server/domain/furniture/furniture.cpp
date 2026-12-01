@@ -1,5 +1,4 @@
 #include "furniture.h"
-#include "furniture_catalog.h"
 
 #include <memory>
 #include <utility>
@@ -7,6 +6,8 @@
 #include "../entities/dropped_item.h"
 #include "../inventory/decoration_item.h"
 #include "../map/world.h"
+
+#include "furniture_catalog.h"
 
 Furniture::Furniture(uint16_t x, uint16_t y, ItemID drop_id, uint16_t model_id, uint8_t facing):
         IEntity(x, y), drop_id(drop_id), model_id(model_id), facing(facing) {}

@@ -347,7 +347,7 @@ void ProtocolSender::send_world_list(const std::vector<WorldSummary>& worlds) {
         throw std::length_error("La lista de mundos del protocolo es demasiado larga.");
     }
     send_uint16(static_cast<uint16_t>(worlds.size()));
-    for (const WorldSummary& world : worlds) {
+    for (const WorldSummary& world: worlds) {
         send_string(world.name);
         send_uint16(world.maxPlayers);
     }
@@ -407,43 +407,60 @@ void ProtocolSender::send_message(const ServerInventoryFull& /*message*/) {
 
 void ProtocolSender::send_message(const protocol::DiscardMessage& m) {
     send_uint8(static_cast<uint8_t>(protocol::ClientMessageType::Discard));
-    send_uint8(m.slot); send_uint8(m.amount);
+    send_uint8(m.slot);
+    send_uint8(m.amount);
 }
 void ProtocolSender::send_message(const protocol::OpenContainerMessage& m) {
     send_uint8(static_cast<uint8_t>(protocol::ClientMessageType::OpenContainer));
-    send_uint16(m.x); send_uint16(m.y);
+    send_uint16(m.x);
+    send_uint16(m.y);
 }
 void ProtocolSender::send_message(const protocol::CloseContainerMessage&) {
     send_uint8(static_cast<uint8_t>(protocol::ClientMessageType::CloseContainer));
 }
 void ProtocolSender::send_message(const protocol::ContainerTransferMessage& m) {
     send_uint8(static_cast<uint8_t>(protocol::ClientMessageType::ContainerTransfer));
-    send_uint16(m.x); send_uint16(m.y);
-    send_uint8(static_cast<uint8_t>(m.direction)); send_uint8(m.slot); send_uint8(m.amount);
+    send_uint16(m.x);
+    send_uint16(m.y);
+    send_uint8(static_cast<uint8_t>(m.direction));
+    send_uint8(m.slot);
+    send_uint8(m.amount);
 }
 void ProtocolSender::send_message(const protocol::PlaceFurnitureMessage& m) {
     send_uint8(static_cast<uint8_t>(protocol::ClientMessageType::PlaceFurniture));
-    send_uint16(m.x); send_uint16(m.y); send_uint8(m.slot); send_uint8(m.facing);
+    send_uint16(m.x);
+    send_uint16(m.y);
+    send_uint8(m.slot);
+    send_uint8(m.facing);
 }
 void ProtocolSender::send_message(const protocol::GrabFurnitureMessage& m) {
     send_uint8(static_cast<uint8_t>(protocol::ClientMessageType::GrabFurniture));
-    send_uint16(m.x); send_uint16(m.y);
+    send_uint16(m.x);
+    send_uint16(m.y);
 }
 void ProtocolSender::send_message(const ServerWorldPlayers& m) {
-    if (m.players.size() > 255) throw std::length_error("Demasiados jugadores para el mapa.");
+    if (m.players.size() > 255)
+        throw std::length_error("Demasiados jugadores para el mapa.");
     send_uint8(static_cast<uint8_t>(ServerMessageType::WorldPlayers));
     send_uint8(static_cast<uint8_t>(m.players.size()));
     for (const auto& player: m.players) {
-        send_uint8(player.player_id); send_string(player.map_id);
-        send_uint16(player.x); send_uint16(player.y); send_appearance(player.appearance);
+        send_uint8(player.player_id);
+        send_string(player.map_id);
+        send_uint16(player.x);
+        send_uint16(player.y);
+        send_appearance(player.appearance);
     }
 }
 void ProtocolSender::send_message(const ServerContainerState& m) {
-    if (m.inventory_slots.size() > 255) throw std::length_error("Demasiados slots de contenedor.");
+    if (m.inventory_slots.size() > 255)
+        throw std::length_error("Demasiados slots de contenedor.");
     send_uint8(static_cast<uint8_t>(ServerMessageType::ContainerState));
     send_uint8(m.open ? 1 : 0);
-    if (!m.open) return;
-    send_uint16(m.x); send_uint16(m.y); send_uint8(static_cast<uint8_t>(m.inventory_slots.size()));
+    if (!m.open)
+        return;
+    send_uint16(m.x);
+    send_uint16(m.y);
+    send_uint8(static_cast<uint8_t>(m.inventory_slots.size()));
     for (const auto& slot: m.inventory_slots) {
         send_slot_payload(slot);
     }
@@ -480,7 +497,7 @@ void ProtocolSender::send_save_list(const std::vector<SaveSummary>& saves) {
     if (saves.size() > std::numeric_limits<uint16_t>::max()) {
         throw std::length_error("Demasiadas partidas guardadas.");
     }
-    for (const auto& save : saves) {
+    for (const auto& save: saves) {
         if (save.players.size() > std::numeric_limits<uint8_t>::max() ||
             save.gold > std::numeric_limits<uint16_t>::max() ||
             save.maxPlayers > std::numeric_limits<uint16_t>::max() ||
@@ -489,7 +506,7 @@ void ProtocolSender::send_save_list(const std::vector<SaveSummary>& saves) {
         }
     }
     send_uint16(static_cast<uint16_t>(saves.size()));
-    for (const auto& save : saves) {
+    for (const auto& save: saves) {
         send_string(save.codeMatch);
         send_string(save.worldName);
         send_string(save.inGameDate);
@@ -497,7 +514,7 @@ void ProtocolSender::send_save_list(const std::vector<SaveSummary>& saves) {
         send_uint16(static_cast<uint16_t>(save.maxPlayers));
         send_uint16(static_cast<uint16_t>(save.connectedPlayers));
         send_uint8(static_cast<uint8_t>(save.players.size()));
-        for (const auto& player : save.players) {
+        for (const auto& player: save.players) {
             send_string(player.name);
             send_appearance(player.appearance);
         }

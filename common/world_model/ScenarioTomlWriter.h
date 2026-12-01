@@ -10,11 +10,11 @@ namespace worldmodel {
 
 class ScenarioTomlWriter {
 public:
-	std::string write(const Scenario& scenario) const;
+    std::string write(const Scenario& scenario) const;
 
 private:
-	FieldWriter fields_;
-	WorldVocabulary vocabulary_;
+    FieldWriter fields_;
+    WorldVocabulary vocabulary_;
 };
 
-}
+}  // namespace worldmodel

@@ -55,8 +55,8 @@ void ClientHandler::serve() {
         }
         codeMatch = request.codeMatch;
         seat = request.type == MatchRequestType::Create ?
-                       matches.create(codeMatch, request.worldName, request.username, request.characterName,
-                                      statuses, request.appearance) :
+                       matches.create(codeMatch, request.worldName, request.username,
+                                      request.characterName, statuses, request.appearance) :
                        matches.join(codeMatch, request.username, request.characterName, statuses,
                                     request.appearance);
         protocol_sender.send_lobby_status(seat.status);
@@ -64,8 +64,8 @@ void ClientHandler::serve() {
             return;
         }
         protocol_sender.send_welcome(ServerWelcome{seat.player_id, seat.worldName});
-        protocol_sender.send_server_message(ServerSessionInfo{
-                seat.capacity, seat.capacity > 1 ? codeMatch : std::string{}});
+        protocol_sender.send_server_message(
+                ServerSessionInfo{seat.capacity, seat.capacity > 1 ? codeMatch : std::string{}});
     } catch (const std::exception& error) {
         if (seat.status == LobbyStatus::Ok) {
             matches.leave(codeMatch, seat.player_id);
@@ -94,7 +94,8 @@ void ClientHandler::serve() {
 
 void ClientHandler::closePeer() {
     const std::lock_guard<std::mutex> lock(peer_mutex);
-    if (peer_closed) return;
+    if (peer_closed)
+        return;
     peer_closed = true;
     try {
         peer.shutdown(SHUT_RDWR);

@@ -8,7 +8,7 @@ namespace worldmodel {
 
 class ScenarioLibraryLoader {
 public:
-	ScenarioLibrary loadFromDirectory(const std::string& path) const;
+    ScenarioLibrary loadFromDirectory(const std::string& path) const;
 };
 
-}
+}  // namespace worldmodel

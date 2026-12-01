@@ -5,12 +5,13 @@
 #include <utility>
 
 #include "../enemies/enemy.h"
+#include "../enemies/enemy_controller.h"
 #include "../enemies/orc.h"
 #include "../enemies/vampire.h"
 #include "../enemies/vampiress.h"
-#include "../enemies/enemy_controller.h"
 #include "../entities/i_movable.h"
 #include "../minerals/mine_controller.h"
+
 #include "world.h"
 
 #define kOrcPackMin 3
@@ -28,9 +29,8 @@ static Direction direction_to(uint16_t x, uint16_t y, uint16_t target_x, uint16_
     return dy >= 0 ? Direction::DOWN : Direction::UP;
 }
 
-DungeonFloor::DungeonFloor(uint8_t room_number, uint16_t width, uint16_t height,
-                           uint16_t spawn_x, uint16_t spawn_y,
-                           const std::string& map_id):
+DungeonFloor::DungeonFloor(uint8_t room_number, uint16_t width, uint16_t height, uint16_t spawn_x,
+                           uint16_t spawn_y, const std::string& map_id):
         Scene(width, height),
         room_number(room_number),
         map_id(map_id.empty() ? ("dungeon_" + std::to_string(room_number)) : map_id),
@@ -46,9 +46,7 @@ void DungeonFloor::on_entity_removed(IEntity* entity) {
 
 uint8_t DungeonFloor::get_room_number() const { return this->room_number; }
 
-SceneId DungeonFloor::get_scene_id() const {
-    return this->map_id;
-}
+SceneId DungeonFloor::get_scene_id() const { return this->map_id; }
 
 uint16_t DungeonFloor::get_spawn_x() const { return this->spawn_x; }
 
@@ -70,11 +68,11 @@ void DungeonFloor::add_enemy(std::unique_ptr<Enemy> enemy, uint16_t enemy_id) {
 }
 
 bool DungeonFloor::can_spawn_at(uint16_t x, uint16_t y) const {
-    return (x != spawn_x || y != spawn_y) && can_walk_to(x, y) &&
-           get_entity_at(x, y).empty();
+    return (x != spawn_x || y != spawn_y) && can_walk_to(x, y) && get_entity_at(x, y).empty();
 }
 
-void DungeonFloor::spawn_orc_pack(uint16_t x, uint16_t y, uint16_t& next_enemy_id, uint16_t group_id) {
+void DungeonFloor::spawn_orc_pack(uint16_t x, uint16_t y, uint16_t& next_enemy_id,
+                                  uint16_t group_id) {
     const int pack_size = kOrcPackMin + std::rand() % (kOrcPackMax - kOrcPackMin + 1);
     std::vector<std::pair<uint16_t, uint16_t>> cells;
     for (int radius = 0; radius <= kOrcPackRadius; ++radius) {
@@ -107,7 +105,8 @@ void DungeonFloor::spawn_orc_pack(uint16_t x, uint16_t y, uint16_t& next_enemy_i
     }
 }
 
-void DungeonFloor::spawn_vampire_pair(uint16_t x, uint16_t y, uint16_t& next_enemy_id, uint16_t pair_id) {
+void DungeonFloor::spawn_vampire_pair(uint16_t x, uint16_t y, uint16_t& next_enemy_id,
+                                      uint16_t pair_id) {
     std::vector<std::pair<uint16_t, uint16_t>> cells;
     for (int dy = -kVampirePairRadius; dy <= kVampirePairRadius; ++dy) {
         for (int dx = -kVampirePairRadius; dx <= kVampirePairRadius; ++dx) {
@@ -168,12 +167,10 @@ bool DungeonFloor::tick_enemies_pursuit(World& world) {
     return changed;
 }
 
-void DungeonFloor::spawn_flame(uint16_t projectile_id, uint16_t x, uint16_t y,
-                               uint16_t target_x, uint16_t target_y,
-                               uint8_t damage, const std::string& kind) {
+void DungeonFloor::spawn_flame(uint16_t projectile_id, uint16_t x, uint16_t y, uint16_t target_x,
+                               uint16_t target_y, uint8_t damage, const std::string& kind) {
     const Direction direction = direction_to(x, y, target_x, target_y);
-    this->flames.push_back(
-            Flame{projectile_id, kind, x, y, direction, damage, target_x, target_y});
+    this->flames.push_back(Flame{projectile_id, kind, x, y, direction, damage, target_x, target_y});
 }
 
 void DungeonFloor::clear_flames() { this->flames.clear(); }
@@ -243,8 +240,7 @@ std::vector<ProjectileSnapshot> DungeonFloor::projectile_snapshots() const {
     std::vector<ProjectileSnapshot> out;
     out.reserve(this->flames.size());
     for (const Flame& flame: this->flames) {
-        out.push_back(
-                ProjectileSnapshot{flame.id, flame.kind, flame.x, flame.y, flame.direction});
+        out.push_back(ProjectileSnapshot{flame.id, flame.kind, flame.x, flame.y, flame.direction});
     }
     return out;
 }

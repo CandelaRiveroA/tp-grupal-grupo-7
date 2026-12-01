@@ -10,10 +10,7 @@
 
 namespace world {
 
-// Traduce crops.toml a un CropCatalog (datos puros).
-// Mismo patrón que ResourceTomlReader / InventoryTomlReader: clase
-// propia, métodos de instancia, claves como constantes (en el .cpp), sin
-// funciones libres ni helpers static.
+// Traduce crops.toml a un CropCatalog (datos puros)
 class CropTomlReader {
 public:
     explicit CropTomlReader(const tomlcfg::TomlDocument& doc);
@@ -22,7 +19,6 @@ public:
 
 private:
     // Orden de las calidades en el array del TOML (base -> perfecta).
-    // Tabla, no switch (convención §4).
     std::array<CropQuality, 5> qualityOrder() const;
 
     SpriteVisual readSprite(const std::string& sheet, int cellWidth, int cellHeight,

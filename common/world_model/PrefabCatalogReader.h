@@ -14,20 +14,18 @@ namespace worldmodel {
 
 class PrefabCatalogReader {
 public:
-	explicit PrefabCatalogReader(const tomlcfg::TomlDocument& doc);
+    explicit PrefabCatalogReader(const tomlcfg::TomlDocument& doc);
 
-	PrefabCatalog read() const;
+    PrefabCatalog read() const;
 
 private:
-	std::string readNonEmptyString(const std::string& path) const;
-	PrefabDef readPrefab(
-		std::size_t index,
-		const std::map<std::string, TilesetDef>& tilesets,
-		std::unordered_set<std::string>& seenIds) const;
+    std::string readNonEmptyString(const std::string& path) const;
+    PrefabDef readPrefab(std::size_t index, const std::map<std::string, TilesetDef>& tilesets,
+                         std::unordered_set<std::string>& seenIds) const;
 
-	const tomlcfg::TomlDocument& doc_;
-	FieldReader fields_;
-	WorldVocabulary vocabulary_;
+    const tomlcfg::TomlDocument& doc_;
+    FieldReader fields_;
+    WorldVocabulary vocabulary_;
 };
 
-}
+}  // namespace worldmodel

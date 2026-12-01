@@ -8,16 +8,14 @@
 
 namespace worldmodel {
 
-PrefabCatalog PrefabCatalogLoader::loadFromFile(
-	const std::string& path) const {
-	return SerializerIO::load<PrefabCatalog, PrefabCatalogReader>(
-		path, tomlcfg::TomlDocument::Source::File);
+PrefabCatalog PrefabCatalogLoader::loadFromFile(const std::string& path) const {
+    return SerializerIO::load<PrefabCatalog, PrefabCatalogReader>(
+            path, tomlcfg::TomlDocument::Source::File);
 }
 
-PrefabCatalog PrefabCatalogLoader::loadFromString(
-	const std::string& tomlText) const {
-	return SerializerIO::load<PrefabCatalog, PrefabCatalogReader>(
-		tomlText, tomlcfg::TomlDocument::Source::Text);
+PrefabCatalog PrefabCatalogLoader::loadFromString(const std::string& tomlText) const {
+    return SerializerIO::load<PrefabCatalog, PrefabCatalogReader>(
+            tomlText, tomlcfg::TomlDocument::Source::Text);
 }
 
-}
+}  // namespace worldmodel

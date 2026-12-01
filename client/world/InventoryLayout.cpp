@@ -41,7 +41,7 @@ int InventoryLayout::totalHeight() const { return slotDrawHeight() + 2 * borderT
 PixelBox InventoryLayout::outerBox(int windowWidth, int windowHeight) const {
     // La barra se ancla abajo-centro (el loader del inventario solo
     // acepta "bottom_center"). La geometría la resuelve AnchorLayout:
-    // la MISMA fórmula de anclaje que overlays y banners (§9, una sola
+    // la MISMA fórmula de anclaje que overlays y banners (una sola
     // cuenta compartida; el render no reimplementa aritmética).
     const AnchorLayout anchors;
     return anchors.box(Anchor::BottomCenter, 0, margin, totalWidth(), totalHeight(), windowWidth,

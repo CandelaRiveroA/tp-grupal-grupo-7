@@ -7,9 +7,6 @@
 
 namespace world {
 
-// Traducción entre la dirección del protocolo (::Direction, UP/DOWN/...)
-// y la de la vista (world::Direction, Back/Front/...). Una tabla por
-// sentido (convención §4: mapa miembro, no switch).
 class WireDirections {
 public:
     WireDirections();

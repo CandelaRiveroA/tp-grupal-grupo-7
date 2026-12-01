@@ -1,8 +1,9 @@
 #include "inventory.h"
 
-#include "product.h"
 #include <stdexcept>
 #include <utility>
+
+#include "product.h"
 
 Inventory::Inventory(uint8_t max): max_slots(max) { this->slots.resize(this->max_slots); }
 
@@ -66,7 +67,7 @@ void Inventory::consume_item(uint8_t slot_idx) {
         this->slots[slot_idx].amount--;
         if (this->slots[slot_idx].amount == 0) {
             // Se gastó la última semilla, destruimos el puntero y vaciamos el slot
-            this->slots[slot_idx].item.reset(); 
+            this->slots[slot_idx].item.reset();
         }
     }
 }
@@ -123,8 +124,7 @@ std::vector<std::unique_ptr<Item>> Inventory::extract_items(ItemID id, uint16_t 
     extracted.reserve(qty);
     uint16_t remaining = qty;
     for (uint8_t i = 0; i < this->max_slots && remaining > 0; ++i) {
-        while (remaining > 0 && !this->slots[i].is_empty() &&
-               this->slots[i].item->get_id() == id &&
+        while (remaining > 0 && !this->slots[i].is_empty() && this->slots[i].item->get_id() == id &&
                this->slots[i].item->can_be_traded()) {
             extracted.push_back(this->pop_one_item(i));
             --remaining;
@@ -141,8 +141,7 @@ std::vector<std::unique_ptr<Item>> Inventory::extract_items_with_min_quality(
     }
     uint16_t available = 0;
     for (const auto& slot: this->slots) {
-        if (slot.is_empty() || slot.item->get_id() != id ||
-            !slot.item->can_be_traded()) {
+        if (slot.is_empty() || slot.item->get_id() != id || !slot.item->can_be_traded()) {
             continue;
         }
         if (slot.item->get_quality() >= minimum_quality) {
@@ -156,8 +155,7 @@ std::vector<std::unique_ptr<Item>> Inventory::extract_items_with_min_quality(
     extracted.reserve(qty);
     uint16_t remaining = qty;
     for (uint8_t i = 0; i < this->max_slots && remaining > 0; ++i) {
-        while (remaining > 0 && !this->slots[i].is_empty() &&
-               this->slots[i].item->get_id() == id) {
+        while (remaining > 0 && !this->slots[i].is_empty() && this->slots[i].item->get_id() == id) {
             if (!this->slots[i].item->can_be_traded()) {
                 break;
             }
@@ -177,23 +175,21 @@ bool Inventory::can_extract_items(ItemID id, uint16_t qty) const {
     }
     uint16_t available = 0;
     for (const auto& slot: this->slots) {
-        if (!slot.is_empty() && slot.item->get_id() == id &&
-            slot.item->can_be_traded()) {
+        if (!slot.is_empty() && slot.item->get_id() == id && slot.item->can_be_traded()) {
             available += slot.amount;
         }
     }
     return available >= qty;
 }
 
-bool Inventory::can_extract_items_with_min_quality(
-        ItemID id, Quality minimum_quality, uint16_t qty) const {
+bool Inventory::can_extract_items_with_min_quality(ItemID id, Quality minimum_quality,
+                                                   uint16_t qty) const {
     if (qty == 0) {
         return false;
     }
     uint16_t available = 0;
     for (const auto& slot: this->slots) {
-        if (slot.is_empty() || slot.item->get_id() != id ||
-            !slot.item->can_be_traded()) {
+        if (slot.is_empty() || slot.item->get_id() != id || !slot.item->can_be_traded()) {
             continue;
         }
         if (slot.item->get_quality() >= minimum_quality) {
@@ -212,7 +208,7 @@ bool Inventory::transfer_one_to(Inventory& destination, uint8_t slot) {
 }
 
 void Inventory::clear() {
-    for (auto& slot : this->slots) {
+    for (auto& slot: this->slots) {
         slot.item.reset();
         slot.amount = 0;
     }

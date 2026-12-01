@@ -3,12 +3,12 @@
 
 #include "crop.h"
 
-class GreenOnion : public Crop {
+class GreenOnion: public Crop {
 public:
     GreenOnion(uint16_t x, uint16_t y);
     ~GreenOnion() override = default;
-    
+
     void harvest(Player& p, World& w) override;
 };
 
-#endif // GREEN_ONION_H
+#endif  // GREEN_ONION_H

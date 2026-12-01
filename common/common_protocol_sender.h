@@ -4,11 +4,12 @@
 #include <cstdint>
 #include <string>
 #include <vector>
+
 #include "common/model/draft/SaveSummary.h"
+#include "common/model/draft/WorldSummary.h"
 
 #include "common_command.h"
 #include "common_match_request.h"
-#include "common/model/draft/WorldSummary.h"
 #include "common_server_status.h"
 #include "common_socket_io.h"
 
@@ -80,7 +81,7 @@ private:
 
 public:
     explicit ProtocolSender(SocketIO& socket);
-    
+
     void send_client_message(const protocol::ClientMessage& message);
     void send_server_message(const ServerMessage& message);
     void send_welcome(const ServerWelcome& welcome);

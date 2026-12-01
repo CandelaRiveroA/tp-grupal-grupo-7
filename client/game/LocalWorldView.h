@@ -41,8 +41,8 @@ struct ViewEntity {
     bool sleeping = false;
 
     // ¿Es "apretable"/seleccionable? Lo decide la FUENTE DE ESTADO (el
-    // servidor la mandará; hoy el mock lo simula). El cliente solo lo
-    // usa para mostrar la interacción, no para decidir qué pasa.
+    // servidor). El cliente solo lo usa para mostrar la interacción, no
+    // para decidir qué pasa.
     bool interactive = false;
 
     // Diálogo que la entidad muestra sobre sí misma (p. ej. la vaca
@@ -94,11 +94,11 @@ struct ViewResource {
 //
 // contentId: clave estable del contenido, vocabulario compartido con el
 //            servidor (ej. "pickaxe", "silver", futuro "egg").
-// count:     cantidad acumulada en el slot. Convención de dibujo: 1 no
-//            muestra número; >1 muestra el número.
+// count:     cantidad acumulada en el slot. 1 no muestra número; >1 lo
+//            muestra.
 // tradable:  si se puede regalar. Lo manda el servidor (ServerInventorySlot)
 //            y es la fuente única de esa regla; true por defecto para que
-//            las fuentes locales (mock, recompensas) sigan compiland sin
+//            las fuentes locales (recompensas) sigan compiland sin
 //            declararlo.
 struct ViewInventorySlot {
     int slotIndex;
@@ -148,8 +148,8 @@ struct ViewDroppedItem {
     int cellX;
     int cellY;
     // ¿Es "apretable"/seleccionable? Lo decide la FUENTE DE ESTADO: el
-    // servidor lo manda en ServerDropped.interactive y el mock lo simula,
-    // igual que en las entidades.
+    // servidor lo manda en ServerDropped.interactive, igual que en las
+    // entidades.
     bool interactive = false;
 };
 
@@ -174,10 +174,9 @@ struct ViewChatLine {
 
 // Consecuencia aplicada al terreno de una celda (tierra tratada, mañana
 // regada): es estado PERSISTENTE del mundo, lo manda la fuente (el
-// servidor decidirá qué piso tiene consecuencia; hoy el "server
-// falso"). El cliente solo lo dibuja. El orden del vector es el de
-// aplicación = el de pintado: una consecuencia se dibuja encima de la
-// anterior sobre la misma celda.
+// servidor decidirá qué piso tiene consecuencia). El cliente solo lo
+// dibuja. El orden del vector es el de aplicación = el de pintado: una
+// consecuencia se dibuja encima de la anterior sobre la misma celda.
 struct ViewGroundEffect {
     int cellX;
     int cellY;
@@ -280,7 +279,7 @@ struct ViewCommunitySet {
 };
 
 // Posición global de un jugador para el mapa del mundo (tecla M).
-// La fuente de estado (servidor o mock) la actualiza en cada tick.
+// La fuente de estado (el servidor) la actualiza en cada tick.
 struct ViewMapPlayer {
     int id = 0;
     std::string mapId;
@@ -340,7 +339,7 @@ struct LocalWorldView {
     // edificios tocados); con valor, la escena sigue a la fuente.
     std::string mapId;
     // Posición global de cada jugador conectado para el mapa del mundo (tecla M).
-    // La llena la fuente de estado (servidor o mock) en cada tick.
+    // La llena la fuente de estado (el servidor) en cada tick.
     std::vector<ViewMapPlayer> worldMapPlayers;
     ViewSleep sleep;
     // Día de juego (1 a 28) y hora: minutos desde las 6:00 (0 a 1200).

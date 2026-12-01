@@ -80,8 +80,8 @@ void JoinCodeScreen::onCodeSubmitted(std::string code) {
     pending_ = Pending::Searching;
     setBusy(true);
     showState(ScreenState::Loading, searchStatus_);
-    //el servidor solo guarda al cambiar de día; si salió antes, pasa por
-    // CharacterScreen.
+    // el servidor solo guarda al cambiar de día; si salió antes, pasa por
+    //  CharacterScreen.
     saveService_->requestSaves(username());
 }
 

@@ -1,8 +1,9 @@
 #ifndef SLOT_H
 #define SLOT_H
 
-#include <memory>
 #include <cstdint>
+#include <memory>
+
 #include "item.h"
 
 struct Slot {
@@ -20,4 +21,4 @@ struct Slot {
     bool is_full() const;
 };
 
-#endif // SLOT_H
+#endif  // SLOT_H

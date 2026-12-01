@@ -1,11 +1,10 @@
 # Consecuencias sobre el terreno: cómo se ve cada una sobre la celda
 # afectada (el sprite cubre la celda lógica entera). La TIERRA TRATADA
-# la deja la pala cuando el servidor aprueba el golpe (hoy el "server
-# falso" de game/MockWorldClient).
+# la deja la pala cuando el servidor aprueba el golpe.
 #
 # Escalar: agregar una consecuencia nueva (regar) = su entrada acá
 # ([ground.watered]) + un valor en world::GroundConsequence + la fila
-# que la conecta a su herramienta en el "server falso". El dibujo y el
+# que la conecta a su herramienta en el servidor. El dibujo y el
 # loader NO se tocan: cada consecuencia se pinta encima de la anterior
 # (el orden de aplicación lo manda la fuente de estado).
 

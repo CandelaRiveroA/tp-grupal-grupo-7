@@ -5,24 +5,22 @@
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <set>
 #include <variant>
 #include <vector>
 
+#include "commands/chat_command.h"
+#include "common/model/draft/CharacterAppearance.h"
 #include "domain/map/world.h"
 #include "world_model/World.h"
-
-#include <set>
-
-#include "commands/chat_command.h"
 
 #include "common_command.h"
 #include "common_queue.h"
 #include "common_server_status.h"
 #include "common_worker.h"
-#include "common/model/draft/CharacterAppearance.h"
+#include "match_persistence.h"
 #include "server_output_monitor.h"
 #include "world_view.h"
-#include "match_persistence.h"
 
 #define kMatchEventCapacity 256
 #define kMatchLeaveReserve 4
@@ -68,8 +66,8 @@ struct CreatureTick {};
 // más seguido que CreatureTick: es el mismo ritmo que el jugador (400 ms).
 struct EnemyTick {};
 
-using MatchEvent = std::variant<PlayerJoined, PlayerMessage, PlayerLeft, CreatureTick, EnemyTick,
-                                ClockStep>;
+using MatchEvent =
+        std::variant<PlayerJoined, PlayerMessage, PlayerLeft, CreatureTick, EnemyTick, ClockStep>;
 
 // Publica ClockStep con generación; Match termina el día al llegar al límite.
 // restart() invalida los pasos anteriores y reinicia desde la hora indicada.
@@ -129,7 +127,7 @@ private:
     void closeOutputs();
     void flush_community_events();
 
-    //Para persistencia
+    // Para persistencia
     std::string code_match_;
     std::string world_name_;
     MatchPersistence persistence_;
@@ -139,14 +137,12 @@ private:
     void save_match();
 
 public:
-    Match(Queue<MatchEvent>& events, ServerOutputMonitor& output,
-          worldmodel::World&& world_model,
-          std::string code_match = {},
-          std::string world_name = {},
-          std::string saves_dir = "saves",
+    Match(Queue<MatchEvent>& events, ServerOutputMonitor& output, worldmodel::World&& world_model,
+          std::string code_match = {}, std::string world_name = {}, std::string saves_dir = "saves",
           bool load_from_save = false);
     // Solo antes de start(): el monitor copia las reservas del guardado.
     std::map<std::string, PlayerReservation> reserved_players() const;
+
 protected:
     void execute() override;
 };

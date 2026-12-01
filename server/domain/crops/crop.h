@@ -1,24 +1,25 @@
 #ifndef CROP_H
 #define CROP_H
 
+#include <cstdint>
+
 #include "../entities/i_entity.h"
 #include "../inventory/item_types.h"
-#include <cstdint>
 
 class World;
 class Player;
 
-class Crop : public IEntity {
+class Crop: public IEntity {
 protected:
     uint16_t days_alive;
     uint16_t required_days_to_harvest;
     bool is_ready_to_harvest;
-    
+
     // Contadores para el cálculo de calidad
     uint16_t required_water_per_day;
     uint16_t times_watered_today;
-    uint16_t days_watered_successfully; 
-    
+    uint16_t days_watered_successfully;
+
     ItemID product_id;
     uint16_t base_price;
     Quality current_quality;
@@ -31,7 +32,8 @@ protected:
     void degrade_quality_over_time();
 
 public:
-    Crop(uint16_t x, uint16_t y, uint16_t req_days, uint16_t req_water, ItemID p_id, uint16_t b_price);
+    Crop(uint16_t x, uint16_t y, uint16_t req_days, uint16_t req_water, ItemID p_id,
+         uint16_t b_price);
     virtual ~Crop() = default;
 
     Crop(const Crop&) = delete;
@@ -42,7 +44,7 @@ public:
     bool is_walkable() const override;
     bool blocks_placement() const override;
     void mature();
-    void update(World& w) override; 
+    void update(World& w) override;
     void interact(Player& p, ToolType tool, World& w) override;
     // Un Take sobre un cultivo listo lo cosecha (ver World::take_item).
     bool pickup_on_take() const override;
@@ -50,7 +52,7 @@ public:
 
     virtual void harvest(Player& p, World& w) = 0;
 
-    //Para persistencia
+    // Para persistencia
     struct CropState {
         uint16_t days_alive;
         bool is_ready_to_harvest;
@@ -64,4 +66,4 @@ public:
     void restore_state(const CropState& state);
 };
 
-#endif // CROP_H
+#endif  // CROP_H

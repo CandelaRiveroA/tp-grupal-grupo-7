@@ -10,7 +10,7 @@
 class DroppedItem: public IEntity {
 private:
     std::unique_ptr<Item> payload;
-    uint8_t amount; 
+    uint8_t amount;
 
 public:
     DroppedItem(std::unique_ptr<Item> item, uint16_t x, uint16_t y, uint8_t amount = 1);
@@ -22,7 +22,7 @@ public:
     std::optional<CellSnapshot> snapshot() const override;
     bool pickup_on_take() const override;
 
-    //Para persistencia
+    // Para persistencia
     const Item* get_item() const;
     uint8_t get_amount() const;
     uint16_t get_model_id() const override;

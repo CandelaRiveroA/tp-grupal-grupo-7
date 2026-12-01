@@ -28,8 +28,9 @@ void EntityController::populate(World& world, uint16_t reserved_x, uint16_t rese
     const size_t requested = free_cells.size() * this->density_percent / 100;
     // Una sala pequeña también tiene generación si hay al menos una
     // celda válida y la densidad no está desactivada.
-    const size_t count = this->density_percent == 0 ? 0 :
-            std::min(free_cells.size(), std::max(size_t{1}, requested));
+    const size_t count = this->density_percent == 0 ?
+                                 0 :
+                                 std::min(free_cells.size(), std::max(size_t{1}, requested));
     for (size_t i = 0; i < count; ++i) {
         const auto [x, y] = free_cells[i];
         // Una manada o pareja puede haber ocupado la celda mientras se generaba.

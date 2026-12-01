@@ -3,9 +3,8 @@
 
 #include <cstdint>
 
-#include "../domain/map/world.h"
-
 #include "../../common/common_command.h"
+#include "../domain/map/world.h"
 
 // Cada comando del protocolo tiene su overload de apply. Si se agrega un
 // alternativo a protocol::ClientMessage sin su overload, Match no compila.

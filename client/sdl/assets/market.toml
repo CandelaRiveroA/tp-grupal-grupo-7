@@ -2,7 +2,7 @@
 #
 # Este archivo es el DICCIONARIO DE PRESENTACIÓN de lo que SDL sabe
 # mostrar: el estilo del popup, el título de cada lado, el nombre de cada
-# producto y la oferta POR DEFECTO (mock) de cada comerciante. Qué se
+# producto y la oferta POR DEFECTO de cada comerciante. Qué se
 # muestra de verdad y a qué monto lo manda la fuente de estado (el
 # servidor, vía LocalWorldView::marketOffer); hasta entonces valen los
 # `price` de acá. Agregar un producto = su ícono en inventory.toml + un
@@ -356,7 +356,7 @@ title = "Tienda de Pierre"
   price = 35
   qualities = true
 
-# Marnie: animales y sus productos. Precios MOCK.
+# Marnie: animales y sus productos.
 [[merchants]]
 npc = "marnie"
 title = "Rancho de Marnie"
@@ -382,7 +382,7 @@ title = "Rancho de Marnie"
   price = 25
 
 # Clint: compra minerales (el producto ya extraído, el mismo que se guarda
-# en el inventario) y entrega herramientas gratis (precio 0). Precios MOCK.
+# en el inventario) y entrega herramientas gratis (precio 0).
 [[merchants]]
 npc = "clint"
 title = "Herrería de Clint"
@@ -428,8 +428,8 @@ title = "Herrería de Clint"
   price = 120
 
 # Robin: muebles de la carpintería. Cada entrada con `sets = [...]` solo
-# aparece en esos estilos rotativos (mock); una entrada sin `sets` (el
-# cofre) aparece en todos. Cada set muestra 7 productos.
+# aparece en esos estilos rotativos; una entrada sin `sets` (el cofre)
+# aparece en todos. Cada set muestra 7 productos.
 [[merchants]]
 npc = "robin"
 title = "Carpintería de Robin"

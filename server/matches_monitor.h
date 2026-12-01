@@ -13,14 +13,15 @@
 #include <string>
 #include <vector>
 
-#include "common_match_request.h"
 #include "common/model/draft/WorldSummary.h"
+#include "world_model/World.h"
+
+#include "common_match_request.h"
 #include "common_queue.h"
 #include "common_server_status.h"
 #include "match.h"
-#include "world_model/World.h"
-#include "server_output_monitor.h"
 #include "match_persistence.h"
+#include "server_output_monitor.h"
 
 struct MatchSeat {
     LobbyStatus status;
@@ -46,10 +47,10 @@ private:
         std::map<std::string, PlayerReservation> reservations;
 
         explicit MatchEntry(ServerOutputMonitor& output, worldmodel::World&& world,
-                   std::string codeMatch, std::string worldName,
-                   std::string savesDir, bool loadFromSave):
-                match(events, output, std::move(world), std::move(codeMatch),
-                      std::move(worldName), std::move(savesDir), loadFromSave),
+                            std::string codeMatch, std::string worldName, std::string savesDir,
+                            bool loadFromSave):
+                match(events, output, std::move(world), std::move(codeMatch), std::move(worldName),
+                      std::move(savesDir), loadFromSave),
                 reservations(match.reserved_players()) {}
     };
 
@@ -71,15 +72,14 @@ public:
     explicit MatchesMonitor(ServerOutputMonitor& output,
                             const std::string& worldsDir = TALLER_WORLDS_DIR,
                             const std::string& savesDir = "saves");
-    
+
     MatchesMonitor(const MatchesMonitor&) = delete;
     MatchesMonitor& operator=(const MatchesMonitor&) = delete;
 
     // La apariencia se guarda tal cual la manda el cliente (sin validar). Va
     // con default para no romper a los llamados que hoy no la mandan.
     MatchSeat create(const std::string& codeMatch, const std::string& worldName,
-                     const std::string& username,
-                     const std::string& characterName,
+                     const std::string& username, const std::string& characterName,
                      const std::shared_ptr<Queue<ServerMessage>>& statuses,
                      const CharacterAppearance& appearance = CharacterAppearance{});
     MatchSeat join(const std::string& codeMatch, const std::string& username,

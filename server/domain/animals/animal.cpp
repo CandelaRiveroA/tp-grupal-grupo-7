@@ -51,7 +51,7 @@ std::optional<AnimalSnapshot> Animal::animal_snapshot() const {
 
 uint8_t Animal::get_days_passed() const { return days_passed; }
 
-void Animal::set_days_passed(uint8_t days) { days_passed = days;}
+void Animal::set_days_passed(uint8_t days) { days_passed = days; }
 
 bool Animal::try_hand_action(Player& /*p*/, World& /*w*/) { return false; }
 

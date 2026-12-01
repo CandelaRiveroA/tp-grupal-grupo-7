@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "common/model/draft/CharacterAppearance.h"
+
 #include "common_constants.h"
 
 // Servidor -> cliente: estados confirmados, respuestas y eventos de la partida.
@@ -80,11 +81,17 @@ struct ServerStatus {
     // 1 = desmayado por energía o por fin de horario. 0 = no.
     uint8_t fainted;
     ServerStatus(uint8_t player_id, uint16_t x, uint16_t y, Direction direction,
-                 const CharacterAppearance& appearance,
-                 uint16_t health, uint16_t max_health, uint16_t energy, uint16_t max_energy,
-                 uint8_t fainted):
-            player_id(player_id), x(x), y(y), direction(direction), appearance(appearance),
-            health(health), max_health(max_health), energy(energy), max_energy(max_energy),
+                 const CharacterAppearance& appearance, uint16_t health, uint16_t max_health,
+                 uint16_t energy, uint16_t max_energy, uint8_t fainted):
+            player_id(player_id),
+            x(x),
+            y(y),
+            direction(direction),
+            appearance(appearance),
+            health(health),
+            max_health(max_health),
+            energy(energy),
+            max_energy(max_energy),
             fainted(fainted) {}
 };
 
@@ -406,7 +413,9 @@ struct ServerMapPlayer {
 };
 // Lista completa de jugadores presentes en el mundo, incluidas otras escenas.
 // Reemplaza los marcadores usados por el mapa global y sus etiquetas.
-struct ServerWorldPlayers { std::vector<ServerMapPlayer> players; };
+struct ServerWorldPlayers {
+    std::vector<ServerMapPlayer> players;
+};
 // Estado privado del cofre abierto por el jugador destinatario.
 // Si open es false, se cierra la interfaz y los demás campos se ignoran.
 // Si open es true, (x, y) identifica el cofre de su escena e inventory_slots
@@ -423,9 +432,11 @@ using ServerMessage =
         std::variant<ServerStatus, ServerLeave, ServerResource, ServerDropped, ServerInventorySlot,
                      ServerObtained, ServerToolUsed, ServerResourceHit, ServerReset, ServerAnimal,
                      ServerSleep, ServerFurniture, ServerDayEnd, ServerDay, ServerSleepingPlayers,
-                     ServerClock, ServerSyncEnd, ServerCrop, ServerGroundEffect, ServerEnemy, ServerProjectile,
-                     ServerChat, ServerGiftRequest, ServerGiftAnswered, ServerSetCompleted, ServerVictory, ServerCommunityProgress, ServerSessionInfo,
+                     ServerClock, ServerSyncEnd, ServerCrop, ServerGroundEffect, ServerEnemy,
+                     ServerProjectile, ServerChat, ServerGiftRequest, ServerGiftAnswered,
+                     ServerSetCompleted, ServerVictory, ServerCommunityProgress, ServerSessionInfo,
                      ServerGold, ServerNpcPlacement, ServerMarketOffer, ServerMapChange,
-                     ServerPlayerHeld, ServerGiftAccepted, ServerPlayerName, ServerInventoryFull, ServerWorldPlayers, ServerContainerState>;
+                     ServerPlayerHeld, ServerGiftAccepted, ServerPlayerName, ServerInventoryFull,
+                     ServerWorldPlayers, ServerContainerState>;
 
 #endif

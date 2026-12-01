@@ -9,13 +9,7 @@
 
 #include "../inventory/item_types.h"
 
-enum class CommunitySet : uint8_t {
-    CROPS = 1,
-    MINERALS = 2,
-    ANIMALS = 3,
-    COMBAT = 4,
-    MONEY = 5
-};
+enum class CommunitySet : uint8_t { CROPS = 1, MINERALS = 2, ANIMALS = 3, COMBAT = 4, MONEY = 5 };
 
 struct CommunityGoal {
     ItemID item;
@@ -51,8 +45,8 @@ public:
     bool offer_animal(ItemID item, uint16_t quantity);
     bool offer_gold(uint16_t amount);
     bool is_valid_item(CommunitySet set, ItemID item) const;
-    void record_enemy_killed(const std::string& kind, uint16_t group_id,
-                             uint16_t pair_id, uint16_t room);
+    void record_enemy_killed(const std::string& kind, uint16_t group_id, uint16_t pair_id,
+                             uint16_t room);
     void record_skull_survival(bool survived_without_damage);
 
     bool try_complete_if_ready(CommunitySet set);
@@ -62,7 +56,7 @@ public:
     bool is_community_center_completed() const;
     uint32_t get_gold_donated() const;
     std::vector<uint8_t> take_completed_sets();
-    //Para persistencia
+    // Para persistencia
     struct State {
         std::unordered_map<uint8_t, bool> completed;
         std::unordered_map<ItemID, uint32_t> crop_donations;

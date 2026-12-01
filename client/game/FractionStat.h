@@ -10,11 +10,6 @@ enum class StatKind {
 };
 
 // Stat del jugador como fracción normalizada 0..1.
-//
-// Hoy lo simula el cliente (igual que el resto del "server falso"): las
-// teclas de acción llaman a spend(). Mañana el server mandará el valor (o
-// el gasto) y la presentación no cambia: solo cambia de dónde sale la
-// fracción.
 class FractionStat {
 public:
     // Gasta `cost`, clampeando a 0.

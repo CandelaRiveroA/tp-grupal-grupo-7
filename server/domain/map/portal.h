@@ -4,6 +4,7 @@
 #include <cstdint>
 
 #include "../entities/i_entity.h"
+
 #include "scene.h"
 
 class Portal: public IEntity {

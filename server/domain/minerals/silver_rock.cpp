@@ -4,8 +4,8 @@
 #include <memory>
 #include <utility>
 
-#include "../entities/dropped_item.h"
 #include "../enemies/orc.h"
+#include "../entities/dropped_item.h"
 #include "../inventory/product.h"
 #include "../map/world.h"
 

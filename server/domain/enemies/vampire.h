@@ -32,8 +32,8 @@ public:
 
 protected:
     // Ctor para la variante (la vampira): cada especie fija su balance.
-    Vampire(uint16_t x, uint16_t y, uint8_t health, uint8_t damage,
-            uint8_t gold_drop_percent, uint8_t speed);
+    Vampire(uint16_t x, uint16_t y, uint8_t health, uint8_t damage, uint8_t gold_drop_percent,
+            uint8_t speed);
 
     // Acciones por tick = speed * speed_frenzy (el frenesí duplica uno de los dos).
     uint8_t speed;

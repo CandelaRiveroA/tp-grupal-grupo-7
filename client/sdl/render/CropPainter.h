@@ -13,11 +13,6 @@ class Viewport;
 
 namespace sdl {
 
-// Pinta los cultivos plantados: por cada celda, el sprite de su etapa
-// de crecimiento (crops.toml). Solo dibuja: QUÉ hay en cada celda lo
-// dice la vista (lo mandó la fuente de estado) y CÓMO se ve, el
-// catálogo. Los rectángulos salen de world::ScenePixelMapper y pasan
-// por el viewport como todo dibujo de mundo (§9/§11).
 class CropPainter {
 public:
     CropPainter(SheetCache& sheets, const world::CropCatalog& crops);

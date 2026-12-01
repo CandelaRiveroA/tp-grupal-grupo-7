@@ -42,8 +42,8 @@ private:
 
 public:
     Player(uint8_t id, uint16_t x, uint16_t y, SceneId initial_scene = "farmhouse");
-    Player(uint8_t id, uint16_t x, uint16_t y, SceneId initial_scene,
-           SceneId home_scene, uint16_t home_x, uint16_t home_y);
+    Player(uint8_t id, uint16_t x, uint16_t y, SceneId initial_scene, SceneId home_scene,
+           uint16_t home_x, uint16_t home_y);
     ~Player() override = default;
 
     Player(const Player&) = delete;
@@ -108,10 +108,10 @@ public:
     void consume_equipped_item();
     const Item* peek_equipped_item() const;
 
-    //Energia y salud
+    // Energia y salud
     void consume_energy(uint16_t amount);
-    bool is_exhausted() const; //Caso debajo 10% energia
-    bool is_energy_depleted() const; //Caso debajo 0% energia
+    bool is_exhausted() const;        // Caso debajo 10% energia
+    bool is_energy_depleted() const;  // Caso debajo 0% energia
 
     // Interacción con herramientas e inventario
     void select_slot(uint8_t slot_idx);
@@ -119,19 +119,17 @@ public:
     bool can_pick_up_item(const Item& item) const;
     bool pick_up_item(std::unique_ptr<Item> item);
     std::vector<std::unique_ptr<Item>> extract_items(ItemID id, uint16_t qty);
-    std::vector<std::unique_ptr<Item>> extract_items_with_min_quality(
-            ItemID id, Quality minimum_quality, uint16_t qty);
+    std::vector<std::unique_ptr<Item>> extract_items_with_min_quality(ItemID id,
+                                                                      Quality minimum_quality,
+                                                                      uint16_t qty);
     bool can_extract_items(ItemID id, uint16_t qty) const;
-    bool can_extract_items_with_min_quality(
-            ItemID id, Quality minimum_quality, uint16_t qty) const;
+    bool can_extract_items_with_min_quality(ItemID id, Quality minimum_quality, uint16_t qty) const;
     bool finalize_gift_reception(Player& receiver);
 
     // Contrato IEntity
     bool is_walkable() const override;
     void interact(Player& p, ToolType tool, World& w) override;
     void update(World& w) override;
-
-
 };
 
 #endif  // PLAYER_H

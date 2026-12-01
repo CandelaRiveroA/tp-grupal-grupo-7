@@ -4,8 +4,8 @@
 # de "cosas fijas de la UI" (el HUD de tiempo es la primera entrada).
 #
 # Sumar otro overlay fijo = sumar una entrada acá, sin tocar el dibujo.
-# La posición es presentación (convención §5): anchor + margin + scale son
-# datos, no constantes compiladas.
+# La posición es presentación: anchor + margin + scale son datos, no
+# constantes compiladas.
 #
 # Campos de cada [[overlay]]:
 #   sheet   = ruta de la hoja de sprites (relativa a assets/).
@@ -70,9 +70,9 @@ scale  = 3
 
 [overlay.fill]
 # Relleno dinámico de la energía: se estira desde abajo según la
-# fracción 0..1 que manda el estado (hoy el simulador local; mañana el
-# server). Se usa UNA sola celda de bars_fill.png estirada: sus filas son
-# idénticas, así la fracción es continua y no quedan costuras.
+# fracción 0..1 que manda el estado (el server). Se usa UNA sola celda
+# de bars_fill.png estirada: sus filas son idénticas, así la fracción es
+# continua y no quedan costuras.
 value  = "energia"
 sheet  = "ui/bars_fill.png"
 cell   = [16, 16]
@@ -93,7 +93,7 @@ scale  = 3
 [overlay.fill]
 # Relleno dinámico de la vida: mismo mecanismo que la energía, con la
 # celda roja de la hoja. Se estira desde abajo según la fracción 0..1 que
-# manda el estado (hoy el simulador local; mañana el server).
+# manda el estado (el server).
 value  = "vida"
 sheet  = "ui/bars_fill.png"
 cell   = [16, 16]

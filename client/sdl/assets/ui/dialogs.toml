@@ -1,5 +1,5 @@
 # Diálogos que las entidades muestran sobre sí mismas (indicaciones del
-# estado de juego: el server las manda; hoy el mock las simula). Cada
+# estado de juego: el server las manda). Cada
 # diálogo es: animación de aparición (frames sobre una hoja común) +
 # contenido centrado adentro + ancla sobre la entidad.
 #

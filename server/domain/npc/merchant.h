@@ -28,18 +28,19 @@ protected:
     std::map<ItemID, uint16_t> buy_base_prices;
 
     virtual std::string handle_buy(Player& p, const std::string& item_name, uint16_t qty, World& w);
-    virtual std::string handle_sell(Player& p, const std::string& item_name, uint16_t qty, World& w);
+    virtual std::string handle_sell(Player& p, const std::string& item_name, uint16_t qty,
+                                    World& w);
 
 public:
     Merchant(uint16_t x, uint16_t y, std::string name);
     Merchant(uint16_t x, uint16_t y, std::string name, std::string id);
     Merchant(uint16_t x, uint16_t y, std::string name,
-         std::map<std::string, CatalogEntry> sell_catalog,
-         std::map<std::string, ItemID> buy_catalog);
+             std::map<std::string, CatalogEntry> sell_catalog,
+             std::map<std::string, ItemID> buy_catalog);
     Merchant(uint16_t x, uint16_t y, std::string name, std::string id,
-         std::map<std::string, CatalogEntry> sell_catalog,
-         std::map<std::string, ItemID> buy_catalog,
-         std::map<ItemID, uint16_t> buy_base_prices = {});
+             std::map<std::string, CatalogEntry> sell_catalog,
+             std::map<std::string, ItemID> buy_catalog,
+             std::map<ItemID, uint16_t> buy_base_prices = {});
     ~Merchant() override = default;
 
     Merchant(const Merchant&) = delete;

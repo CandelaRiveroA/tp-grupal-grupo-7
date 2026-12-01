@@ -1,9 +1,9 @@
 #include "world_view.h"
-#include "domain/furniture/furniture_catalog.h"
 
 #include <map>
 #include <optional>
 
+#include "domain/furniture/furniture_catalog.h"
 #include "domain/inventory/inventory.h"
 #include "domain/inventory/item.h"
 
@@ -73,7 +73,8 @@ std::vector<ServerMessage> WorldView::sync(const World& world, uint8_t player_id
     ServerContainerState container;
     if (const IEntity* entity = world.get_open_container(player_id)) {
         container.open = true;
-        container.x = entity->get_x(); container.y = entity->get_y();
+        container.x = entity->get_x();
+        container.y = entity->get_y();
         const Inventory& storage = *entity->container_inventory();
         for (uint8_t slot = 0; slot < storage.get_max_slots(); ++slot) {
             if (storage.peek_item(slot) != nullptr) {
@@ -90,14 +91,13 @@ std::vector<ServerMessage> WorldView::sync(const World& world, uint8_t player_id
     for (const uint8_t id: world.get_player_ids_in_scene(scene_id)) {
         const Player& player = world.get_player(id);
         const Item* held = player.peek_equipped_item();
-        out.push_back(ServerPlayerHeld{
-                id, held && held->can_be_traded() ? content_id_for(*held) : ""});
-        out.push_back(ServerStatus(id, player.get_x(), player.get_y(), player.get_facing(),
-                                   player.get_appearance(),
-                                   player.get_health(), player.get_max_health(),
-                                   player.get_energy(),
-                                   player.get_max_energy(),
-                                   (player.faintedByEnergy() || player.faintedByTimeout()) ? 1u : 0u));
+        out.push_back(
+                ServerPlayerHeld{id, held && held->can_be_traded() ? content_id_for(*held) : ""});
+        out.push_back(
+                ServerStatus(id, player.get_x(), player.get_y(), player.get_facing(),
+                             player.get_appearance(), player.get_health(), player.get_max_health(),
+                             player.get_energy(), player.get_max_energy(),
+                             (player.faintedByEnergy() || player.faintedByTimeout()) ? 1u : 0u));
     }
 
     for (const MerchantPlacement& placement: scene.get_merchant_placements()) {
@@ -145,15 +145,18 @@ std::vector<ServerMessage> WorldView::sync(const World& world, uint8_t player_id
                     const auto* def = FurnitureCatalog::find(snap->item, entity->get_model_id());
                     const std::string content = def ? def->content_id : content_id_for(snap->item);
                     const bool container = entity->container_inventory() != nullptr;
-                    const bool interactive = container ? world.container_available(player_id, x, y) : def != nullptr;
-                    out.push_back(ServerFurniture{x, y, content, entity->furniture_facing(),
-                            interactive, world.container_in_use(scene_id, x, y),
-                            def ? def->columns : uint8_t{1}, def ? def->rows : uint8_t{1},
-                            def ? def->side_columns : uint8_t{0}, def ? def->side_rows : uint8_t{0}});
+                    const bool interactive =
+                            container ? world.container_available(player_id, x, y) : def != nullptr;
+                    out.push_back(ServerFurniture{
+                            x, y, content, entity->furniture_facing(), interactive,
+                            world.container_in_use(scene_id, x, y), def ? def->columns : uint8_t{1},
+                            def ? def->rows : uint8_t{1}, def ? def->side_columns : uint8_t{0},
+                            def ? def->side_rows : uint8_t{0}});
                 } else {
                     const bool interactive = entity->pickup_on_take();
                     const auto* def = FurnitureCatalog::find(snap->item, entity->get_model_id());
-                    out.push_back(ServerDropped{x, y, def ? def->content_id : content_id_for(snap->item), interactive});
+                    out.push_back(ServerDropped{
+                            x, y, def ? def->content_id : content_id_for(snap->item), interactive});
                 }
             }
         }
@@ -203,12 +206,18 @@ std::vector<ServerMessage> WorldView::sync(const World& world, uint8_t player_id
 
 ServerInventorySlot WorldView::inventory_slot(const Inventory& inventory, uint8_t slot) const {
     const Item* item = inventory.peek_item(slot);
-    if (item == nullptr) return {slot, 0, "", false};
+    if (item == nullptr)
+        return {slot, 0, "", false};
     const auto* def = FurnitureCatalog::find(item->get_id(), item->get_model_id());
     // get_quality() es virtual: Product devuelve la calidad real;
     // Item base devuelve Quality::BASE = 1 (herramientas, minerales).
-    return {slot, inventory.get_amount(slot), content_id_for(*item),
-            item->can_be_traded(), static_cast<uint8_t>(item->get_quality()),
-            def ? def->columns : uint8_t{0}, def ? def->rows : uint8_t{0},
-            def ? def->side_columns : uint8_t{0}, def ? def->side_rows : uint8_t{0}};
+    return {slot,
+            inventory.get_amount(slot),
+            content_id_for(*item),
+            item->can_be_traded(),
+            static_cast<uint8_t>(item->get_quality()),
+            def ? def->columns : uint8_t{0},
+            def ? def->rows : uint8_t{0},
+            def ? def->side_columns : uint8_t{0},
+            def ? def->side_rows : uint8_t{0}};
 }

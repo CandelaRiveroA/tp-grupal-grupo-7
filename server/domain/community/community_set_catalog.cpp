@@ -3,20 +3,12 @@
 #include <stdexcept>
 
 CommunitySetCatalog::CommunitySetCatalog():
-        sets_by_name{
-                {"cultivos", CommunitySet::CROPS},
-                {"minerales", CommunitySet::MINERALS},
-                {"metales", CommunitySet::MINERALS},
-                {"orbes", CommunitySet::MINERALS},
-                {"animales", CommunitySet::ANIMALS},
-                {"pelea", CommunitySet::COMBAT},
-                {"dinero", CommunitySet::MONEY}},
+        sets_by_name{{"cultivos", CommunitySet::CROPS},   {"minerales", CommunitySet::MINERALS},
+                     {"metales", CommunitySet::MINERALS}, {"orbes", CommunitySet::MINERALS},
+                     {"animales", CommunitySet::ANIMALS}, {"pelea", CommunitySet::COMBAT},
+                     {"dinero", CommunitySet::MONEY}},
         names_by_id{
-                {1, "cultivos"},
-                {2, "minerales"},
-                {3, "animales"},
-                {4, "pelea"},
-                {5, "dinero"}} {}
+                {1, "cultivos"}, {2, "minerales"}, {3, "animales"}, {4, "pelea"}, {5, "dinero"}} {}
 
 CommunitySet CommunitySetCatalog::set_for_name(const std::string& name) const {
     const auto it = sets_by_name.find(name);

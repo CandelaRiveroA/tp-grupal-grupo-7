@@ -23,10 +23,8 @@ public:
 
     std::string consultar_catalogo(World& world, uint8_t sender,
                                    const std::vector<std::string>& args);
-    std::string comprar(World& world, uint8_t sender,
-                        const std::vector<std::string>& args);
-    std::string vender(World& world, uint8_t sender,
-                       const std::vector<std::string>& args);
+    std::string comprar(World& world, uint8_t sender, const std::vector<std::string>& args);
+    std::string vender(World& world, uint8_t sender, const std::vector<std::string>& args);
     std::optional<ServerMarketOffer> offer_for(World& world, uint8_t sender) const;
 };
 

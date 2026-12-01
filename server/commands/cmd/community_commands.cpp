@@ -2,8 +2,8 @@
 
 namespace commands {
 
-std::string CommunityCommands::completar_set(
-        World& world, uint8_t /*sender*/, const std::vector<std::string>& args) {
+std::string CommunityCommands::completar_set(World& world, uint8_t /*sender*/,
+                                             const std::vector<std::string>& args) {
     if (args.size() != 1) {
         return "uso: /completar_set [cultivos|minerales|metales|animales|pelea|dinero]";
     }
@@ -13,9 +13,10 @@ std::string CommunityCommands::completar_set(
     return "set completado";
 }
 
-std::string CommunityCommands::completar_todo(
-        World& world, uint8_t /*sender*/, const std::vector<std::string>& args) {
-    if (!args.empty()) return "uso: /completar_todo";
+std::string CommunityCommands::completar_todo(World& world, uint8_t /*sender*/,
+                                              const std::vector<std::string>& args) {
+    if (!args.empty())
+        return "uso: /completar_todo";
     if (!world.complete_all_sets()) {
         return "todos los sets ya estan completos";
     }

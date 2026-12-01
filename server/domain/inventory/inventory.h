@@ -33,16 +33,15 @@ public:
     std::unique_ptr<Item> remove_item(uint8_t index);
     std::unique_ptr<Item> pop_one_item(uint8_t slot_idx);
     std::vector<std::unique_ptr<Item>> extract_items(ItemID id, uint16_t qty);
-    std::vector<std::unique_ptr<Item>> extract_items_with_min_quality(
-            ItemID id, Quality minimum_quality, uint16_t qty);
+    std::vector<std::unique_ptr<Item>> extract_items_with_min_quality(ItemID id,
+                                                                      Quality minimum_quality,
+                                                                      uint16_t qty);
     bool can_extract_items(ItemID id, uint16_t qty) const;
-    bool can_extract_items_with_min_quality(
-            ItemID id, Quality minimum_quality, uint16_t qty) const;
+    bool can_extract_items_with_min_quality(ItemID id, Quality minimum_quality, uint16_t qty) const;
 
-    //Para persistencia
+    // Para persistencia
     void clear();
-void set_slot(uint8_t index, std::unique_ptr<Item> item, uint8_t amount);
-
+    void set_slot(uint8_t index, std::unique_ptr<Item> item, uint8_t amount);
 };
 
 #endif  // INVENTORY_H

@@ -1,14 +1,15 @@
 #ifndef CHEST_ENTITY_H
 #define CHEST_ENTITY_H
 
-#include "furniture.h"
 #include "../inventory/inventory.h"
+
+#include "furniture.h"
 
 #define CHEST_INVENTORY_SIZE 30
 
 // Cofre en el mapa. Hereda de Furniture para comportarse como un mueble,
 // pero contiene por composición un Inventory de 30 espacios.
-class ChestEntity : public Furniture {
+class ChestEntity: public Furniture {
 private:
     Inventory storage;
 
@@ -37,4 +38,4 @@ public:
     const Inventory* container_inventory() const override;
 };
 
-#endif // CHEST_ENTITY_H
+#endif  // CHEST_ENTITY_H

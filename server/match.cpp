@@ -57,11 +57,12 @@ void DayClock::execute() {
             clock_minutes = 0;
         }
         const auto elapsed_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
-                std::chrono::steady_clock::now() - day_start).count();
-        const auto elapsed_minutes = elapsed_ms * kDayClockMinutes /
-                (kDayDurationSeconds * 1000) / kClockStepMinutes * kClockStepMinutes;
-        const auto minutes = static_cast<uint16_t>(std::min<int64_t>(
-                kDayClockMinutes, base_minutes + elapsed_minutes));
+                                        std::chrono::steady_clock::now() - day_start)
+                                        .count();
+        const auto elapsed_minutes = elapsed_ms * kDayClockMinutes / (kDayDurationSeconds * 1000) /
+                                     kClockStepMinutes * kClockStepMinutes;
+        const auto minutes = static_cast<uint16_t>(
+                std::min<int64_t>(kDayClockMinutes, base_minutes + elapsed_minutes));
         try {
             if (minutes != clock_minutes) {
                 if (events.try_push(MatchEvent(ClockStep{minutes, current_generation}),
@@ -102,11 +103,8 @@ void Match::place_enemies() {
 }
 
 Match::Match(Queue<MatchEvent>& events, ServerOutputMonitor& output,
-             worldmodel::World&& world_model,
-             std::string code_match,
-             std::string world_name,
-             std::string saves_dir,
-             bool load_from_save):
+             worldmodel::World&& world_model, std::string code_match, std::string world_name,
+             std::string saves_dir, bool load_from_save):
         events(events),
         output(output),
         world(std::move(world_model)),
@@ -130,7 +128,7 @@ Match::Match(Queue<MatchEvent>& events, ServerOutputMonitor& output,
             world_name_ = loaded.world_name;
         }
         saved_players_ = std::move(loaded.players);
-        for (const auto& [uname, pdata] : saved_players_) {
+        for (const auto& [uname, pdata]: saved_players_) {
             (void)uname;
             free_cabins_.erase(pdata.cabin_k);
         }
@@ -201,7 +199,7 @@ void Match::save_match() {
     if (code_match_.empty()) {
         return;
     }
-    for (const uint8_t id : world.get_player_ids()) {
+    for (const uint8_t id: world.get_player_ids()) {
         const auto u_it = usernames_.find(id);
         if (u_it == usernames_.end() || u_it->second.empty()) {
             continue;
@@ -211,8 +209,8 @@ void Match::save_match() {
         const std::string cname = c_it != character_names.end() ? c_it->second : "";
         const auto cab_it = player_cabin_.find(id);
         const uint8_t cabin_k = cab_it != player_cabin_.end() ? cab_it->second : 1;
-        saved_players_[uname] = MatchPersistence::snapshot_player(
-                uname, cname, cabin_k, world.get_player(id));
+        saved_players_[uname] =
+                MatchPersistence::snapshot_player(uname, cname, cabin_k, world.get_player(id));
     }
     try {
         persistence_.save(code_match_, world_name_, world, saved_players_);
@@ -251,13 +249,12 @@ void Match::handle(const PlayerJoined& joined) {
     outputs[joined.player_id] = joined.statuses;
     usernames_[joined.player_id] = joined.username;
 
-    const auto saved_it = !joined.username.empty() ? saved_players_.find(joined.username)
-                                                   : saved_players_.end();
+    const auto saved_it =
+            !joined.username.empty() ? saved_players_.find(joined.username) : saved_players_.end();
     const bool returning = saved_it != saved_players_.end();
-    const std::string effective_name =
-            (returning && !saved_it->second.character_name.empty())
-                    ? saved_it->second.character_name
-                    : joined.characterName;
+    const std::string effective_name = (returning && !saved_it->second.character_name.empty()) ?
+                                               saved_it->second.character_name :
+                                               joined.characterName;
     character_names[joined.player_id] = effective_name;
 
     for (const auto& [id, name]: character_names) {
@@ -287,15 +284,15 @@ void Match::handle(const PlayerJoined& joined) {
         if (cabin_k == 0 && !free_cabins_.empty()) {
             cabin_k = *free_cabins_.begin();
         }
-        if (cabin_k == 0) throw std::runtime_error("No hay cabañas libres.");
+        if (cabin_k == 0)
+            throw std::runtime_error("No hay cabañas libres.");
         free_cabins_.erase(cabin_k);
         player_cabin_[joined.player_id] = cabin_k;
         auto bed = world.cabin_bed(cabin_k);
         world.add_player(joined.player_id,
                          std::make_unique<Player>(joined.player_id, bed.second.first,
-                                                  bed.second.second, bed.first,
-                                                  bed.first, bed.second.first,
-                                                  bed.second.second));
+                                                  bed.second.second, bed.first, bed.first,
+                                                  bed.second.first, bed.second.second));
         world.set_player_appearance(joined.player_id, joined.appearance);
     }
 
@@ -317,8 +314,7 @@ void Match::handle(const PlayerMessage& event) {
                                  equipped ? content_id_for(equipped->get_id()) : ""});
     }
     if (std::holds_alternative<protocol::ChatMessage>(event.message)) {
-        handle_chat(event.player_id,
-                    std::get<protocol::ChatMessage>(event.message).text);
+        handle_chat(event.player_id, std::get<protocol::ChatMessage>(event.message).text);
     }
     // El evento nace en el pickup (ver DroppedItem::interact), no de comparar
     // inventarios: solo se traduce a mensaje acá.
@@ -333,7 +329,7 @@ void Match::handle(const PlayerMessage& event) {
             send_to(id, ServerResourceHit{hit.x, hit.y, hit.destroyed});
         }
     }
-    for (const GiftOffer& offer : world.take_gift_requests()) {
+    for (const GiftOffer& offer: world.take_gift_requests()) {
         // El nombre va en el mensaje: el cliente no conoce a los jugadores
         // (mismo dato que usa el chat). Si el emisor ya no está en la sala,
         // se manda vacío y el copy cae en el token sin nombre.
@@ -345,7 +341,7 @@ void Match::handle(const PlayerMessage& event) {
     }
     // El emisor sigue esperando con el popup abierto: la respuesta del
     // receptor (acepte o rechace) se lo cierra.
-    for (const uint8_t answered : world.take_gift_answers()) {
+    for (const uint8_t answered: world.take_gift_answers()) {
         send_to(answered, ServerGiftAnswered{});
     }
     for (const uint8_t receiver: world.take_accepted_gifts()) {
@@ -374,7 +370,7 @@ void Match::flush_community_events() {
 }
 
 void Match::handle_chat(uint8_t player_id, const std::string& text) {
-    for (const ChatReply& reply : chat_router.route(text, player_id, world, character_names)) {
+    for (const ChatReply& reply: chat_router.route(text, player_id, world, character_names)) {
         if (reply.broadcast) {
             broadcast(reply.message);
         } else {
@@ -394,7 +390,8 @@ void Match::handle(const PlayerLeft& left) {
     const auto cabinIt = player_cabin_.find(left.player_id);
     if (cabinIt != player_cabin_.end()) {
         // Las reservas por username viven durante toda la partida.
-        if (usernames_[left.player_id].empty()) free_cabins_.insert(cabinIt->second);
+        if (usernames_[left.player_id].empty())
+            free_cabins_.insert(cabinIt->second);
         player_cabin_.erase(cabinIt);
     }
     usernames_.erase(left.player_id);

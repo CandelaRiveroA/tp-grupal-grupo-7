@@ -267,6 +267,7 @@ void MatchesMonitor::closeAll() {
 std::vector<SavedMatchSummary> MatchesMonitor::savedMatches() const {
     return MatchPersistence(savesDir).list_saves();
 }
+
 std::vector<SaveSummary> MatchesMonitor::savedMatchesFor(const std::string& username) {
     const std::lock_guard<std::mutex> lock(mtx);
     auto saves = MatchPersistence(savesDir).list_for(username);

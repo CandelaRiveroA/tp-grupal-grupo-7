@@ -5,9 +5,9 @@
 #include "../map/world.h"
 
 // Placeholders de balance (dificultad media). Ajustables.
-#define kHealth 15
+#define kHealth 10
 // Con kMaxHealth = 100, 10 de daño mata al jugador en 10 golpes.
-#define kDamage 10
+#define kDamage 7
 #define kGoldDropPercent 30
 // Particularidad del orco: baja a propósito porque no revive.
 #define kSilverDropPercent 20

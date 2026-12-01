@@ -107,7 +107,7 @@ constexpr int kChatPreviewTicks = kChatPreviewMs * kTargetFps / 1000;
 constexpr const char* kServerHost = "127.0.0.1";
 constexpr const char* kServerPort = "8080";
 // Espera máxima de una respuesta del lobby (mundos, crear o unirse).
-constexpr int kLobbyTimeoutSeconds = 60;
+constexpr int kLobbyTimeoutSeconds = 120;
 
 std::string assetPath(const std::string& file);
 

@@ -5,7 +5,7 @@
 #include "../map/world.h"
 
 // Placeholders de balance (dificultad baja). Ajustables.
-#define kHealth 10
+#define kHealth 15
 // Con kMaxHealth = 100, 5 de daño mata al jugador en 20 golpes.
 #define kDamage 5
 // 15 ticks de CreatureTick (~4 s c/u) ≈ 60 s hasta el revive.

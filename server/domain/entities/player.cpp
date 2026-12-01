@@ -14,8 +14,8 @@
 #define kGravelyWoundedPercent 20
 #define kNormalMovementSteps 2
 #define kWoundedMovementSteps 1
-#define kNormalSwordDamage 2
-#define kWoundedSwordDamage 1
+#define kNormalSwordDamage 5
+#define kWoundedSwordDamage 3
 
 Player::Player(uint8_t id, uint16_t x, uint16_t y, SceneId initial_scene):
         Player(id, x, y, initial_scene, initial_scene, x, y) {}
@@ -227,18 +227,18 @@ void Player::interact(Player& p, ToolType tool, World& w) {
     if (tool != ToolType::HAND) return;
     const Item* item_to_give = p.peek_equipped_item();
     if (!item_to_give || !item_to_give->can_be_traded()) {
-        return; 
+        return;
     }
-    w.notify_gift_request(p.get_id(), this->get_id(), item_to_give->get_id());   
+    w.notify_gift_request(p.get_id(), this->get_id(), item_to_give->get_id());
 }
 
 bool Player::finalize_gift_reception(Player& receiver) {
     const Item* equipped = this->peek_equipped_item();
-    
+
     if (!equipped || !equipped->can_be_traded()) {
-        return false; 
+        return false;
     }
-    
+
     std::unique_ptr<Item> gift = equipped->clone();
     bool success = receiver.pick_up_item(std::move(gift));
 

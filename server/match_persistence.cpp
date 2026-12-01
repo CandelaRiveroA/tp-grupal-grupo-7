@@ -326,6 +326,10 @@ void MatchPersistence::save(const std::string& code_match,
         for (uint16_t y = 0; y < scene.get_height(); ++y) {
             for (uint16_t x = 0; x < scene.get_width(); ++x) {
                 for (const IEntity* entity : scene.get_entity_at(x, y)) {
+                    // Para que no se dupliquen muebles
+                    if (entity->get_x() != x || entity->get_y() != y) {
+                        continue;
+                    }
                     if (const auto* animal = dynamic_cast<const Animal*>(entity)) {
                         toml::table at;
                         at.insert("kind", animal->kind_name());
@@ -364,6 +368,7 @@ void MatchPersistence::save(const std::string& code_match,
                         ft.insert("y", static_cast<int64_t>(y));
                         ft.insert("drop_id", static_cast<int64_t>(furn->get_drop_id()));
                         ft.insert("model_id", static_cast<int64_t>(furn->get_model_id()));
+                        ft.insert("facing", static_cast<int64_t>(furn->furniture_facing()));
                         furniture_arr.push_back(std::move(ft));
                         continue;
                     }
@@ -593,11 +598,12 @@ SavedMatchData MatchPersistence::load(const std::string& code_match, World& worl
             const auto y = static_cast<uint16_t>((*ft)["y"].value_or<int64_t>(0));
             const auto drop_id = static_cast<ItemID>((*ft)["drop_id"].value_or<int64_t>(0));
             const auto model_id = static_cast<uint16_t>((*ft)["model_id"].value_or<int64_t>(0));
+            const auto facing = static_cast<uint8_t>((*ft)["facing"].value_or<int64_t>(0));
             world.get_scene(scene_id).set_entity_at(
-                    x, y, std::make_unique<Furniture>(x, y, drop_id, model_id));
+            x, y, std::make_unique<Furniture>(x, y, drop_id, model_id, facing));
         }
     }
-
+    
     // 8. Objetos tirados en el piso (ej. huevos)
     if (const auto* arr = root["dropped_items"].as_array()) {
         for (const auto& node : *arr) {
@@ -658,6 +664,9 @@ std::vector<SavedMatchSummary> MatchPersistence::list_saves() const {
 
 std::vector<SaveSummary> MatchPersistence::list_for(const std::string& username) const {
     std::vector<SaveSummary> result;
+    if (username.empty()) {
+        return result;
+    }
     for (const auto& summary : list_saves()) {
         try {
             const auto root = toml::parse_file(save_path_for(summary.code_match).string());
@@ -690,3 +699,4 @@ std::vector<SaveSummary> MatchPersistence::list_for(const std::string& username)
     }
     return result;
 }
+

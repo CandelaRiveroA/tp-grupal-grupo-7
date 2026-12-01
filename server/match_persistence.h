@@ -43,6 +43,8 @@ struct SavedMatchSummary {
     std::string world_name;
     uint8_t day = 1;
     bool multiplayer = false;
+    std::string character_name;  
+    CharacterAppearance appearance;
     std::vector<std::string> usernames;
     std::vector<std::string> character_names;
 };

@@ -1,7 +1,7 @@
 #pragma once
 
-#include "world/ToolOverlay.h"
 #include "world/ConfigLoader.h"
+#include "world/ToolOverlay.h"
 #include "world/ToolOverlayTomlReader.h"
 
 namespace world {

@@ -12,4 +12,4 @@ private:
     std::optional<int> seen_;
 };
 
-}
+}  // namespace game

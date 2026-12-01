@@ -9,16 +9,16 @@ namespace world {
 
 class ObtainedSoundCatalog {
 public:
-	void add(const std::string& soundName, const std::string& contentId);
+    void add(const std::string& soundName, const std::string& contentId);
 
-	bool has(const std::string& contentId) const;
+    bool has(const std::string& contentId) const;
 
-	std::optional<std::string> soundNameFor(const std::string& contentId) const;
+    std::optional<std::string> soundNameFor(const std::string& contentId) const;
 
-	std::vector<std::string> soundNames() const;
+    std::vector<std::string> soundNames() const;
 
 private:
-	std::map<std::string, std::string> soundByContent_;
+    std::map<std::string, std::string> soundByContent_;
 };
 
-}
+}  // namespace world

@@ -1,7 +1,7 @@
 #pragma once
 
-#include "world/ResourceCatalog.h"
 #include "world/ConfigLoader.h"
+#include "world/ResourceCatalog.h"
 #include "world/ResourceTomlReader.h"
 
 namespace world {

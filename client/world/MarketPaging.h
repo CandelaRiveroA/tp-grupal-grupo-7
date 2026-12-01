@@ -8,18 +8,18 @@
 namespace world {
 
 struct MarketPage {
-	std::string title;
-	std::vector<MarketItem> items;
+    std::string title;
+    std::vector<MarketItem> items;
 };
 
 class MarketPaging {
 public:
-	explicit MarketPaging(int itemsPerPage);
+    explicit MarketPaging(int itemsPerPage);
 
-	std::vector<MarketPage> pagesFrom(const std::vector<MarketSection>& sections) const;
+    std::vector<MarketPage> pagesFrom(const std::vector<MarketSection>& sections) const;
 
 private:
-	int itemsPerPage_;
+    int itemsPerPage_;
 };
 
-}
+}  // namespace world

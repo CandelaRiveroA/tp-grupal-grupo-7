@@ -29,7 +29,6 @@ constexpr const char* kToolAnchorBody = "body";
 constexpr const char* kToolAnchorBottom = "bottom";
 // Direcciones en el mismo orden que world::Direction:
 // Front=0, Back=1, Left=2, Right=3.
-constexpr std::array<const char*, 4> kToolDirectionKeys = {
-	"front", "back", "left", "right"};
+constexpr std::array<const char*, 4> kToolDirectionKeys = {"front", "back", "left", "right"};
 
 }  // namespace world

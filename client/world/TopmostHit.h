@@ -16,17 +16,17 @@ namespace world {
 // lista es de su propio tipo.
 class TopmostHit {
 public:
-	template <typename Item, typename BoxOf>
-	std::optional<std::size_t> find(const std::vector<Item>& items, const PixelPoint& point,
-					 BoxOf boxOf) const {
-		for (std::size_t i = items.size(); i > 0; --i) {
-			const std::optional<PixelRect> box = boxOf(items[i - 1], i - 1);
-			if (box.has_value() && box->contains(point.x, point.y)) {
-				return i - 1;
-			}
-		}
-		return std::nullopt;
-	}
+    template <typename Item, typename BoxOf>
+    std::optional<std::size_t> find(const std::vector<Item>& items, const PixelPoint& point,
+                                    BoxOf boxOf) const {
+        for (std::size_t i = items.size(); i > 0; --i) {
+            const std::optional<PixelRect> box = boxOf(items[i - 1], i - 1);
+            if (box.has_value() && box->contains(point.x, point.y)) {
+                return i - 1;
+            }
+        }
+        return std::nullopt;
+    }
 };
 
 }  // namespace world

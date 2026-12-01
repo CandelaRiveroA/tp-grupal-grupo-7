@@ -37,4 +37,4 @@ constexpr const char* kKeyOverlayWindowTileset = "tileset";
 // [[maps.<id>.elements]]: decoraciones iniciales de un mapa.
 constexpr const char* kKeyOverlayMaps = "maps";
 
-}
+}  // namespace world

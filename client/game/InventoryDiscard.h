@@ -3,8 +3,8 @@
 namespace game {
 
 struct InventoryDiscard {
-	int slot;
-	int amount;
+    int slot;
+    int amount;
 };
 
-}
+}  // namespace game

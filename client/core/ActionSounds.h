@@ -25,34 +25,33 @@ namespace core {
 // interrumpe antes del último cuadro, el sonido pendiente se descarta.
 class ActionSounds {
 public:
-	// characters: los datos de las acciones (para el momento LastFrame).
-	// table: qué suena en cada acción (audio/actions.toml).
-	ActionSounds(const world::CharacterCatalog& characters, const ActionSoundTable& table);
+    // characters: los datos de las acciones (para el momento LastFrame).
+    // table: qué suena en cada acción (audio/actions.toml).
+    ActionSounds(const world::CharacterCatalog& characters, const ActionSoundTable& table);
 
-	// view = la vista de este tick (la de presentación: así también
-	// suenan las acciones locales). Devuelve los sonidos a reproducir
-	// en este tick; si varias entidades emiten el MISMO sonido, suena
-	// una sola vez.
-	std::vector<sdl::SoundId> update(const game::LocalWorldView& view,
-					 int iteration);
+    // view = la vista de este tick (la de presentación: así también
+    // suenan las acciones locales). Devuelve los sonidos a reproducir
+    // en este tick; si varias entidades emiten el MISMO sonido, suena
+    // una sola vez.
+    std::vector<sdl::SoundId> update(const game::LocalWorldView& view, int iteration);
 
 private:
-	// Sonido agendado por un frame futuro (momento LastFrame).
-	struct PendingSound {
-		int entityId;
-		world::ActionKind action;
-		int dueIteration;
-		sdl::SoundId sound;
-	};
+    // Sonido agendado por un frame futuro (momento LastFrame).
+    struct PendingSound {
+        int entityId;
+        world::ActionKind action;
+        int dueIteration;
+        sdl::SoundId sound;
+    };
 
-	// Tick en que la animación entra a su último cuadro, relativo al
-	// inicio de la acción (0 si la acción no tiene datos: suena de una).
-	int lastFrameTick(const game::ActionStart& start) const;
+    // Tick en que la animación entra a su último cuadro, relativo al
+    // inicio de la acción (0 si la acción no tiene datos: suena de una).
+    int lastFrameTick(const game::ActionStart& start) const;
 
-	const world::CharacterCatalog& characters_;
-	game::ActionStartCue cue_;
-	ActionSoundTable table_;
-	std::vector<PendingSound> pending_;
+    const world::CharacterCatalog& characters_;
+    game::ActionStartCue cue_;
+    ActionSoundTable table_;
+    std::vector<PendingSound> pending_;
 };
 
 }  // namespace core

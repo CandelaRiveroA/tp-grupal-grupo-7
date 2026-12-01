@@ -13,18 +13,18 @@ namespace sdl {
 
 class CharacterSprite {
 public:
-	CharacterSprite(SpriteSheet& sheet, int drawnWidth, int drawnHeight,
-			int referenceCols = 0, int referenceRows = 0);
+    CharacterSprite(SpriteSheet& sheet, int drawnWidth, int drawnHeight, int referenceCols = 0,
+                    int referenceRows = 0);
 
-	void draw(const world::Pose& pose, const SDL2pp::Rect& logicalBox,
-		  Flip flip = Flip::None) const;
+    void draw(const world::Pose& pose, const SDL2pp::Rect& logicalBox,
+              Flip flip = Flip::None) const;
 
 private:
-	SpriteSheet& sheet_;
-	int drawnWidth_;
-	int drawnHeight_;
-	int referenceCols_;
-	int referenceRows_;
+    SpriteSheet& sheet_;
+    int drawnWidth_;
+    int drawnHeight_;
+    int referenceCols_;
+    int referenceRows_;
 };
 
-}
+}  // namespace sdl

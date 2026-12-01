@@ -11,37 +11,37 @@ namespace sdl {
 using SoundCategory = world::SoundCategory;
 
 enum class SoundId {
-	Step,
-	RoosterCrow,
-	ToolSwitch,
-	MineralHit,
-	MineralCrack,
-	MineralObtained,
-	ChickenCluck,
-	CowMoo,
-	ShovelDig,
-	WateringCanPour,
-	Death,
-	SwordSwing,
-	CharacterHit,
-	EnemyHit,
-	MonsterDead,
-	ColdSpell,
-	Fireball,
-	NewMessage,
-	Cancel,
-	ChestOpen,
-	ChestClose,
-	Money,
-	GiveGift,
-	VictoryWon,
+    Step,
+    RoosterCrow,
+    ToolSwitch,
+    MineralHit,
+    MineralCrack,
+    MineralObtained,
+    ChickenCluck,
+    CowMoo,
+    ShovelDig,
+    WateringCanPour,
+    Death,
+    SwordSwing,
+    CharacterHit,
+    EnemyHit,
+    MonsterDead,
+    ColdSpell,
+    Fireball,
+    NewMessage,
+    Cancel,
+    ChestOpen,
+    ChestClose,
+    Money,
+    GiveGift,
+    VictoryWon,
 };
 
 constexpr int kSoundCount = static_cast<int>(SoundId::VictoryWon) + 1;
 
 struct SoundSpec {
-	std::string file;
-	SoundCategory category;
+    std::string file;
+    SoundCategory category;
 };
 
 // Archivo y categoría de cada SoundId, en el MISMO orden que el enum (se
@@ -49,12 +49,12 @@ struct SoundSpec {
 // tenga su entrada y que no sobre ninguna (ConfigError si no).
 class SoundCatalog {
 public:
-	explicit SoundCatalog(const world::SoundFileCatalog& files);
+    explicit SoundCatalog(const world::SoundFileCatalog& files);
 
-	const SoundSpec& spec(SoundId id) const;
+    const SoundSpec& spec(SoundId id) const;
 
 private:
-	std::array<SoundSpec, kSoundCount> specs_;
+    std::array<SoundSpec, kSoundCount> specs_;
 };
 
-}
+}  // namespace sdl

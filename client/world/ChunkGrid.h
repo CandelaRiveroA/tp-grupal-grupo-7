@@ -14,36 +14,36 @@ namespace world {
 // estables respecto al orden de inserción.
 class ChunkGrid {
 public:
-	using Index = std::uint32_t;
+    using Index = std::uint32_t;
 
-	ChunkGrid();
-	ChunkGrid(const ChunkGrid&) = delete;
-	ChunkGrid& operator=(const ChunkGrid&) = delete;
+    ChunkGrid();
+    ChunkGrid(const ChunkGrid&) = delete;
+    ChunkGrid& operator=(const ChunkGrid&) = delete;
 
-	// Tamaño del lado del chunk en píxeles. Debe ser positivo.
-	void setChunkSize(int chunkSizePixels);
+    // Tamaño del lado del chunk en píxeles. Debe ser positivo.
+    void setChunkSize(int chunkSizePixels);
 
-	void clear();
-	void insert(Index index, const PixelRect& bounds);
-	void query(const PixelRect& visibleWorld, std::vector<Index>& out) const;
+    void clear();
+    void insert(Index index, const PixelRect& bounds);
+    void query(const PixelRect& visibleWorld, std::vector<Index>& out) const;
 
 private:
-	struct ChunkRange {
-		ChunkRange();
-		bool empty() const;
+    struct ChunkRange {
+        ChunkRange();
+        bool empty() const;
 
-		int firstX;
-		int lastX;
-		int firstY;
-		int lastY;
-	};
+        int firstX;
+        int lastX;
+        int firstY;
+        int lastY;
+    };
 
-	ChunkRange chunkRangeFor(const PixelRect& rect) const;
-	std::uint32_t packChunkKey(int chunkX, int chunkY) const;
-	int chunkIndex(int pixel) const;
+    ChunkRange chunkRangeFor(const PixelRect& rect) const;
+    std::uint32_t packChunkKey(int chunkX, int chunkY) const;
+    int chunkIndex(int pixel) const;
 
-	int chunkSizePixels_;
-	std::unordered_map<std::uint32_t, std::vector<Index>> chunks_;
+    int chunkSizePixels_;
+    std::unordered_map<std::uint32_t, std::vector<Index>> chunks_;
 };
 
 }  // namespace world

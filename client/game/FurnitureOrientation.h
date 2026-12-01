@@ -15,21 +15,21 @@ namespace game {
 // al colocar. Se observa una vez por tick.
 class FurnitureOrientation {
 public:
-	void observe(const CarrySelection& carry, int activeSlot);
+    void observe(const CarrySelection& carry, int activeSlot);
 
-	// Pasa a la siguiente orientación que el mueble sostenido tenga. Sin
-	// mueble en la mano no hace nada.
-	void rotate(const world::FurnitureViews& views);
+    // Pasa a la siguiente orientación que el mueble sostenido tenga. Sin
+    // mueble en la mano no hace nada.
+    void rotate(const world::FurnitureViews& views);
 
-	// Vuelve a frente (al colocar).
-	void reset();
+    // Vuelve a frente (al colocar).
+    void reset();
 
-	world::FurnitureFacing facing() const;
+    world::FurnitureFacing facing() const;
 
 private:
-	std::optional<std::string> held_;
-	int slot_ = -1;
-	world::FurnitureFacing facing_ = world::FurnitureFacing::Front;
+    std::optional<std::string> held_;
+    int slot_ = -1;
+    world::FurnitureFacing facing_ = world::FurnitureFacing::Front;
 };
 
-}
+}  // namespace game

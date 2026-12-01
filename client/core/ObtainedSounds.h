@@ -11,15 +11,15 @@ namespace core {
 
 class ObtainedSounds {
 public:
-	explicit ObtainedSounds(const world::ObtainedSoundCatalog& catalog);
+    explicit ObtainedSounds(const world::ObtainedSoundCatalog& catalog);
 
-	std::optional<sdl::SoundId> soundFor(const std::string& contentId) const;
+    std::optional<sdl::SoundId> soundFor(const std::string& contentId) const;
 
 private:
-	void requireKnownNames() const;
+    void requireKnownNames() const;
 
-	const world::ObtainedSoundCatalog& catalog_;
-	sdl::SoundIdNames names_;
+    const world::ObtainedSoundCatalog& catalog_;
+    sdl::SoundIdNames names_;
 };
 
-}
+}  // namespace core

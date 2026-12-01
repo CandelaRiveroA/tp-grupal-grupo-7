@@ -8,4 +8,4 @@ bool ValueChangeCue::update(const int value) {
     return changed;
 }
 
-}
+}  // namespace game

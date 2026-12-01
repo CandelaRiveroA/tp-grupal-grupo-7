@@ -26,6 +26,7 @@ MainMenuScreen::MainMenuScreen(const LobbyAssets& assets, QWidget* parent):
     auto* row = new QHBoxLayout(buttons);
     row->setContentsMargins(0, 0, 0, 0);
     row->setSpacing(TITLE_BUTTON_SPACING);
+    // cppcheck-suppress constVariablePointer
     auto* newGame = makeButton(LobbyAssets::TitleSprite::NewGame, "Nueva partida", "newButton");
     connect(newGame, &QAbstractButton::clicked, this, &MainMenuScreen::newGameRequested);
     row->addWidget(newGame);
@@ -34,6 +35,7 @@ MainMenuScreen::MainMenuScreen(const LobbyAssets& assets, QWidget* parent):
     row->addWidget(makeNavButton(LobbyAssets::TitleSprite::Coop, "Unirse a partida", "coopButton",
                                  ScreenId::JoinCode));
 
+    // cppcheck-suppress constVariablePointer
     auto* exit = makeButton(LobbyAssets::TitleSprite::Exit, "Salir", "exitButton");
     connect(exit, &QAbstractButton::clicked, this, &MainMenuScreen::exitRequested);
     row->addWidget(exit);

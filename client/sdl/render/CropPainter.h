@@ -20,15 +20,14 @@ namespace sdl {
 // por el viewport como todo dibujo de mundo (§9/§11).
 class CropPainter {
 public:
-	CropPainter(SheetCache& sheets, const world::CropCatalog& crops);
+    CropPainter(SheetCache& sheets, const world::CropCatalog& crops);
 
-	void draw(const std::vector<game::ViewCrop>& planted,
-		  const world::ScenePixelMapper& mapper,
-		  const Viewport& viewport) const;
+    void draw(const std::vector<game::ViewCrop>& planted, const world::ScenePixelMapper& mapper,
+              const Viewport& viewport) const;
 
 private:
-	SheetCache& sheets_;
-	const world::CropCatalog& crops_;
+    SheetCache& sheets_;
+    const world::CropCatalog& crops_;
 };
 
 }  // namespace sdl

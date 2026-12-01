@@ -88,4 +88,4 @@ constexpr std::size_t kChatHistoryMax = 10;
 // Nombre del jugador local: el lobby todavía no lo pasa al cliente.
 constexpr const char* kLocalPlayerName = "Vos";
 
-}
+}  // namespace game

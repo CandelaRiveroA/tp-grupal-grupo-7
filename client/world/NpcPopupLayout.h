@@ -8,17 +8,16 @@ namespace world {
 
 class NpcPopupLayout {
 public:
-	NpcPopupLayout(int screenW, int screenH, const NpcPopupStyle& style,
-		       int textHeight);
+    NpcPopupLayout(int screenW, int screenH, const NpcPopupStyle& style, int textHeight);
 
-	const ModalShellLayout& shell() const;
-	const PixelBox& portraitBox() const;
-	const PixelBox& textBox() const;
+    const ModalShellLayout& shell() const;
+    const PixelBox& portraitBox() const;
+    const PixelBox& textBox() const;
 
 private:
-	ModalShellLayout shell_;
-	PixelBox portraitBox_{};
-	PixelBox textBox_{};
+    ModalShellLayout shell_;
+    PixelBox portraitBox_{};
+    PixelBox textBox_{};
 };
 
-}
+}  // namespace world

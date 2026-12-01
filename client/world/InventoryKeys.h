@@ -44,7 +44,7 @@ constexpr const char* kInventoryItemAt = "at";
 constexpr const char* kInventoryItemViewSide = "side";
 constexpr const char* kInventoryItemViewBack = "back";
 constexpr std::array<const char*, 2> kInventoryItemViews = {kInventoryItemViewSide,
-						   kInventoryItemViewBack};
+                                                            kInventoryItemViewBack};
 constexpr const char* kInventorySlotDrawn = "slot_drawn";
 constexpr const char* kInventoryDroppable = "droppable";
 constexpr const char* kInventoryBarDigitScale = "bar.digit_scale";

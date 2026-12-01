@@ -1,7 +1,7 @@
 #pragma once
 
-#include "world/DialogCatalog.h"
 #include "world/ConfigLoader.h"
+#include "world/DialogCatalog.h"
 #include "world/DialogTomlReader.h"
 
 namespace world {

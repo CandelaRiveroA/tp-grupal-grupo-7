@@ -1,7 +1,7 @@
 #pragma once
 
-#include "world/ObtainedBannerCatalog.h"
 #include "world/ConfigLoader.h"
+#include "world/ObtainedBannerCatalog.h"
 #include "world/ObtainedBannerTomlReader.h"
 
 namespace world {

@@ -13,17 +13,17 @@ namespace world {
 // mapa. Las implementaciones traducen sus errores a ConfigError.
 class SceneSource {
 public:
-	virtual ~SceneSource() = default;
+    virtual ~SceneSource() = default;
 
-	// Ids de todas las escenas que conoce, en orden estable.
-	virtual std::vector<std::string> ids() const = 0;
+    // Ids de todas las escenas que conoce, en orden estable.
+    virtual std::vector<std::string> ids() const = 0;
 
-	// ¿La fuente conoce esta escena?
-	virtual bool has(const std::string& id) const = 0;
+    // ¿La fuente conoce esta escena?
+    virtual bool has(const std::string& id) const = 0;
 
-	// Arma la escena del id (precondición: has(id)). Lanza ConfigError
-	// si los datos no son válidos.
-	virtual SceneDescription load(const std::string& id) const = 0;
+    // Arma la escena del id (precondición: has(id)). Lanza ConfigError
+    // si los datos no son válidos.
+    virtual SceneDescription load(const std::string& id) const = 0;
 };
 
-}
+}  // namespace world

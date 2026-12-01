@@ -15,26 +15,26 @@ namespace world {
 // animación del cuerpo la sigue leyendo él.
 class CharacterAppearanceTomlReader {
 public:
-	explicit CharacterAppearanceTomlReader(const tomlcfg::TomlDocument& doc);
+    explicit CharacterAppearanceTomlReader(const tomlcfg::TomlDocument& doc);
 
-	// La tabla opcional `base`. Sin tabla devuelve `present = false`
-	// (animales).
-	AppearanceData read(const std::string& base) const;
+    // La tabla opcional `base`. Sin tabla devuelve `present = false`
+    // (animales).
+    AppearanceData read(const std::string& base) const;
 
 private:
-	SkinAppearanceData readSkinAppearance(const std::string& base) const;
+    SkinAppearanceData readSkinAppearance(const std::string& base) const;
 
-	AppearanceLayerData readAppearanceLayer(const std::string& base) const;
+    AppearanceLayerData readAppearanceLayer(const std::string& base) const;
 
-	AppearanceOption readAppearanceOption(const std::string& optionPath) const;
+    AppearanceOption readAppearanceOption(const std::string& optionPath) const;
 
-	// Array plano [col,row,cols,rows, ...] -> lista de regiones.
-	std::vector<SheetRegion> readAppearanceRegions(const std::string& path) const;
+    // Array plano [col,row,cols,rows, ...] -> lista de regiones.
+    std::vector<SheetRegion> readAppearanceRegions(const std::string& path) const;
 
-	std::vector<int> readInts(const std::string& path) const;
+    std::vector<int> readInts(const std::string& path) const;
 
-	const tomlcfg::TomlDocument& doc_;
-	TomlPath path_;
+    const tomlcfg::TomlDocument& doc_;
+    TomlPath path_;
 };
 
 }  // namespace world

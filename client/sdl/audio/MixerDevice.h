@@ -11,12 +11,12 @@ namespace sdl {
 // él: C++ destruye al revés, así el dispositivo se cierra último.
 class MixerDevice {
 public:
-	// Lanza SDL2pp::Exception si SDL_mixer no puede abrir el dispositivo.
-	MixerDevice();
-	~MixerDevice();
+    // Lanza SDL2pp::Exception si SDL_mixer no puede abrir el dispositivo.
+    MixerDevice();
+    ~MixerDevice();
 
-	MixerDevice(const MixerDevice&) = delete;
-	MixerDevice& operator=(const MixerDevice&) = delete;
+    MixerDevice(const MixerDevice&) = delete;
+    MixerDevice& operator=(const MixerDevice&) = delete;
 };
 
-}
+}  // namespace sdl

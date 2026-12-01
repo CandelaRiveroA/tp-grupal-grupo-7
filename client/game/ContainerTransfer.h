@@ -5,15 +5,15 @@
 namespace game {
 
 enum class TransferDirection {
-	ToInventory,
-	ToContainer,
+    ToInventory,
+    ToContainer,
 };
 
 struct ContainerTransfer {
-	std::string containerId;
-	TransferDirection direction;
-	int slotIndex;
-	int amount;
+    std::string containerId;
+    TransferDirection direction;
+    int slotIndex;
+    int amount;
 };
 
-}
+}  // namespace game

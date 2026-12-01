@@ -13,16 +13,16 @@ namespace world {
 // (convención §4/§9).
 class CropQualityNames {
 public:
-	CropQualityNames();
+    CropQualityNames();
 
-	// nullopt si el nombre no pertenece al vocabulario.
-	std::optional<CropQuality> find(const std::string& name) const;
+    // nullopt si el nombre no pertenece al vocabulario.
+    std::optional<CropQuality> find(const std::string& name) const;
 
-	// Todo el vocabulario (para recorrer las claves de [qualities]).
-	const std::map<std::string, CropQuality>& entries() const;
+    // Todo el vocabulario (para recorrer las claves de [qualities]).
+    const std::map<std::string, CropQuality>& entries() const;
 
 private:
-	std::map<std::string, CropQuality> qualities_;
+    std::map<std::string, CropQuality> qualities_;
 };
 
-}
+}  // namespace world

@@ -11,6 +11,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <string>
 #include <utility>
 
 #include "core/ClientAssets.h"
@@ -34,21 +35,21 @@
 #include "world/CreatureCatalog.h"
 #include "world/CursorConfigLoader.h"
 #include "world/DialogConfigLoader.h"
-#include "world/HudOverlayConfigLoader.h"
 #include "world/DigitCatalog.h"
 #include "world/DigitConfigLoader.h"
 #include "world/FontCatalog.h"
 #include "world/Grid.h"
+#include "world/HudOverlayConfigLoader.h"
 #include "world/InventoryConfigLoader.h"
 #include "world/InventoryLayout.h"
 #include "world/MapIdSetLoader.h"
 #include "world/MapSceneAdapter.h"
 #include "world/MarketCatalog.h"
 #include "world/NpcCatalog.h"
-#include "world/OverlayLoader.h"
 #include "world/ObtainedBannerCatalog.h"
 #include "world/ObtainedBannerConfigLoader.h"
 #include "world/ObtainedSoundConfigLoader.h"
+#include "world/OverlayLoader.h"
 #include "world/PromptLayout.h"
 #include "world/ResourceCatalog.h"
 #include "world/ResourceConfigLoader.h"
@@ -121,8 +122,8 @@ int Application::run() {
 }
 
 std::optional<SessionConfig> Application::runLobby() {
-    const world::CharacterCatalog characters = world::CharacterCatalogLoader().loadFromFile(
-            core::assetPath(core::kCharactersFile));
+    const world::CharacterCatalog characters =
+            world::CharacterCatalogLoader().loadFromFile(core::assetPath(core::kCharactersFile));
     const world::CharacterPalettes palettes = loadPalettes();
 
     sdl::MusicPlayer music;
@@ -146,22 +147,19 @@ std::optional<int> Application::runGame(SessionConfig session) {
         std::unique_ptr<game::NetworkGameClient> gameClient =
                 createGameClient(std::move(*session.connection), assets.characters,
                                  assets.farm.crops(), toolUseDuration, session.personaje);
-        const std::string worldName = gameClient->worldName().empty()
-                                             ? session.worldName
-                                             : gameClient->worldName();
+        const std::string worldName =
+                gameClient->worldName().empty() ? session.worldName : gameClient->worldName();
         std::string worldPath;
         std::string minimapDir;
         if (!worldName.empty()) {
             if (!worldmodel::MapRules().isValidWorldName(worldName)) {
-                throw world::ConfigError(world::ConfigErrorKind::InvalidValue,
-                                         worldName);
+                throw world::ConfigError(world::ConfigErrorKind::InvalidValue, worldName);
             }
             const worldmodel::WorldRepository worlds(core::kWorldsDir);
             worldPath = worlds.filePathFor(worldName);
             minimapDir = worlds.minimapDirFor(worldName);
             if (!worlds.exists(worldName)) {
-                throw world::ConfigError(world::ConfigErrorKind::UnreadableInput,
-                                         worldPath);
+                throw world::ConfigError(world::ConfigErrorKind::UnreadableInput, worldPath);
             }
         }
         if (worldPath.empty()) {
@@ -188,8 +186,7 @@ std::optional<int> Application::runGame(SessionConfig session) {
         return 0;
     } catch (const world::ConfigError& error) {
         logger.error(error.what());
-        QMessageBox::critical(nullptr, "No se pudo cargar el mundo",
-                              configErrorMessage(error));
+        QMessageBox::critical(nullptr, "No se pudo cargar el mundo", configErrorMessage(error));
         return EXIT_FAILURE;
     } catch (const std::exception& error) {
         logger.error(error.what());
@@ -202,19 +199,20 @@ std::optional<int> Application::runGame(SessionConfig session) {
 QString Application::configErrorMessage(const world::ConfigError& error) const {
     const std::map<world::ConfigErrorKind, QString> messages = {
             {world::ConfigErrorKind::UnreadableInput, "No se pudo leer el mundo indicado"},
-            {world::ConfigErrorKind::MissingStructure, "Falta una estructura requerida en el mundo"},
+            {world::ConfigErrorKind::MissingStructure,
+             "Falta una estructura requerida en el mundo"},
             {world::ConfigErrorKind::WrongType, "Un valor del mundo tiene un tipo incorrecto"},
             {world::ConfigErrorKind::InvalidValue, "El mundo contiene un valor invalido"},
-            {world::ConfigErrorKind::UnmatchedEntry, "Hay una entrada de presentacion sin coincidencia"}};
+            {world::ConfigErrorKind::UnmatchedEntry,
+             "Hay una entrada de presentacion sin coincidencia"}};
     return QString("%1: %2")
             .arg(messages.at(error.kind()))
             .arg(QString::fromStdString(error.path()));
 }
 
 std::unique_ptr<game::NetworkGameClient> Application::createGameClient(
-        Socket&& socket, const world::CharacterCatalog& characters,
-        const world::CropCatalog& crops, int toolUseDurationTicks,
-        const std::string& characterName) const {
+        Socket&& socket, const world::CharacterCatalog& characters, const world::CropCatalog& crops,
+        int toolUseDurationTicks, const std::string& characterName) const {
     return std::make_unique<game::NetworkGameClient>(std::move(socket), toolUseDurationTicks,
                                                      characters, crops, characterName);
 }

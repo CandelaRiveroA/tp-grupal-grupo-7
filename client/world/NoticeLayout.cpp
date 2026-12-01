@@ -65,8 +65,7 @@ const std::string* NoticeLayout::textFor(const std::string& id) const {
 PixelBox NoticeLayout::boxFor(int textWidth, int windowWidth, int windowHeight) const {
     const int width = textWidth + 2 * padX;
     const int height = fontSize + 2 * padY;
-    return AnchorLayout().box(anchor, marginX, marginY, width, height, windowWidth,
-                              windowHeight);
+    return AnchorLayout().box(anchor, marginX, marginY, width, height, windowWidth, windowHeight);
 }
 
 }  // namespace world

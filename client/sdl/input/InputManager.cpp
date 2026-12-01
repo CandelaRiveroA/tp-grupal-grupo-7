@@ -202,12 +202,14 @@ const game::PointerPosition& InputManager::mousePosition() const { return pointe
 bool InputManager::pointerHeld() const { return pointerHeld_; }
 
 std::optional<world::Direction> InputManager::pressedDirection() const {
-    for (const DirectionBinding& binding: directionBindings_) {
-        if (flags_[static_cast<std::size_t>(binding.action)]) {
-            return binding.direction;
-        }
+    const auto it = std::find_if(directionBindings_.begin(), directionBindings_.end(),
+                                 [this](const DirectionBinding& binding) {
+                                     return flags_[static_cast<std::size_t>(binding.action)];
+                                 });
+    if (it == directionBindings_.end()) {
+        return std::nullopt;
     }
-    return std::nullopt;
+    return it->direction;
 }
 
 void InputManager::setKey(SDL_Keycode key, bool pressed) {

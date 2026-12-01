@@ -13,9 +13,9 @@ namespace world {
 // modelo ya chequea tamaños de grilla, tilesets y vocabulario.
 class WorldMapLoader {
 public:
-	worldmodel::World loadFromFile(const std::string& path) const;
+    worldmodel::World loadFromFile(const std::string& path) const;
 
-	worldmodel::World loadFromString(const std::string& toml) const;
+    worldmodel::World loadFromString(const std::string& toml) const;
 };
 
-}
+}  // namespace world

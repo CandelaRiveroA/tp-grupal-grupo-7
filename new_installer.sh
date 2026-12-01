@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Instalador / desinstalador del TP Final - Grupo 7 (Ubuntu / Debian).
-# Pensado para una maquina "pelada": instala TODAS las dependencias.
+# Instala TODAS las dependencias.
 #
 # Uso:
 #   sudo ./new_installer.sh                 -> instala (si falta sudo, se pide solo)
@@ -458,6 +458,9 @@ chmod +x "${PREFIX}/uninstall.sh"
 ln -sf "${PREFIX}/taller_client" "${BIN_DIR}/taller_client"
 cat > "${BIN_DIR}/taller_server" <<EOF
 #!/usr/bin/env bash
+# El servidor guarda partidas en ./saves; DATA_DIR pertenece al usuario.
+mkdir -p "${DATA_DIR}"
+cd "${DATA_DIR}" || exit 1
 exec "${PREFIX}/taller_server" 8080 "\$@"
 EOF
 chmod +x "${BIN_DIR}/taller_server"
@@ -483,7 +486,7 @@ make_desktop() {
 Type=Application
 Name=${label}
 Exec=${PREFIX}/${bin} ${args}
-Path=${PREFIX}
+Path=${DATA_DIR}
 Terminal=${terminal}
 Icon=${icon}
 Categories=Game;"

@@ -4,11 +4,12 @@
 #include <QString>
 #include <memory>
 #include <optional>
+#include <string>
 
 #include "common/common_socket.h"
 #include "core/SessionConfig.h"
-#include "game/NetworkGameClient.h"
 #include "core/WindowConfig.h"
+#include "game/NetworkGameClient.h"
 
 class LobbyWindow;
 
@@ -54,11 +55,10 @@ private:
 
     // characterName: nombre de personaje elegido en el lobby (se muestra
     // bajo los pies del jugador local).
-    std::unique_ptr<game::NetworkGameClient> createGameClient(Socket&& socket,
-                                                             const world::CharacterCatalog& characters,
-                                                             const world::CropCatalog& crops,
-                                                             int toolUseDurationTicks,
-                                                             const std::string& characterName) const;
+    std::unique_ptr<game::NetworkGameClient> createGameClient(
+            Socket&& socket, const world::CharacterCatalog& characters,
+            const world::CropCatalog& crops, int toolUseDurationTicks,
+            const std::string& characterName) const;
 
     WindowConfig config_;
     QApplication app_;

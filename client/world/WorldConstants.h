@@ -46,4 +46,4 @@ constexpr int kMaxVolumePercent = 100;
 // (InventoryLayout::rowsFitting): corta el cálculo ante datos absurdos.
 constexpr int kMaxPanelRows = 32;
 
-}
+}  // namespace world

@@ -8,12 +8,11 @@
 namespace sdl {
 
 MixerDevice::MixerDevice() {
-	if (Mix_OpenAudio(AUDIO_FREQUENCY, MIX_DEFAULT_FORMAT, AUDIO_CHANNELS,
-			  AUDIO_CHUNK_SIZE) < 0) {
-		throw SDL2pp::Exception("Mix_OpenAudio");
-	}
+    if (Mix_OpenAudio(AUDIO_FREQUENCY, MIX_DEFAULT_FORMAT, AUDIO_CHANNELS, AUDIO_CHUNK_SIZE) < 0) {
+        throw SDL2pp::Exception("Mix_OpenAudio");
+    }
 }
 
 MixerDevice::~MixerDevice() { Mix_CloseAudio(); }
 
-}
+}  // namespace sdl

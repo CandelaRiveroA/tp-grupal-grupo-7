@@ -8,6 +8,7 @@
 
 #include "common/model/draft/CharacterAppearance.h"
 #include "common/model/draft/WorldSummary.h"
+#include "qt/screens/CharacterSelection.h"
 #include "qt/screens/Screen.h"
 #include "qt/services/ServiceError.h"
 #include "qt/services/ServiceErrorMessages.h"
@@ -23,15 +24,6 @@ class QVBoxLayout;
 class SessionService;
 class TitleButton;
 class WorldSelectorWidget;
-
-// Lo que eligió el usuario. El shell lo combina con el mundo para armar el
-// GameSelection que recibe SessionService.
-struct CharacterSelection {
-    std::string characterName;
-    std::string gameName;
-    std::string worldName;
-    CharacterAppearance appearance;
-};
 
 class CharacterScreen: public Screen {
     Q_OBJECT

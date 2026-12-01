@@ -11,6 +11,7 @@
 #include "core/MusicControl.h"
 #include "core/WindowConfig.h"
 #include "qt/screens/CharacterScreen.h"
+#include "qt/screens/CharacterSelection.h"
 #include "qt/screens/JoinCodeScreen.h"
 #include "qt/screens/MainMenuScreen.h"
 #include "qt/screens/SaveListScreen.h"
@@ -58,9 +59,11 @@ LobbyWindow::LobbyWindow(const core::WindowConfig& config,
     sessions_ = new NetworkSessionService(this);
     auto* composer = new CharacterSpriteComposer(characters, palettes, this);
 
-    auto* joins = new JoinCodeScreen(assets_, stack_);
+    auto* joinSaveService = new NetworkSaveService(this);
+    auto* joins = new JoinCodeScreen(assets_, joinSaveService, sessions_, stack_);
     registerScreen(ScreenId::JoinCode, joins);
     connect(joins, &JoinCodeScreen::joinAccepted, this, &LobbyWindow::onJoinAccepted);
+    connect(joins, &JoinCodeScreen::characterConfirmed, this, &LobbyWindow::onCharacterConfirmed);
 
     auto* saveService = new NetworkSaveService(this);
     auto* saves = new SaveListScreen(assets_, saveService, sessions_, *composer, stack_);

@@ -12,8 +12,8 @@ namespace game {
 // La selección de lugar: la celda marcada y el estado del marcador (el
 // que corresponde según el terreno). DTO plano.
 struct PlantingSpot {
-	world::GridCell cell;
-	world::BuildPlaceState state;
+    world::GridCell cell;
+    world::BuildPlaceState state;
 };
 
 // Dónde se muestra el marcador de selección de lugar. Es presentación
@@ -29,17 +29,17 @@ struct PlantingSpot {
 // consultas no calculan nada.
 class PlantingSelection {
 public:
-	// Recalcula dónde marcar. `carry` ya se observó este tick y
-	// `hovered` es la celda del mundo bajo el puntero.
-	void observe(const LocalWorldView& view, const CarrySelection& carry,
-		     const world::GridCell& hovered);
+    // Recalcula dónde marcar. `carry` ya se observó este tick y
+    // `hovered` es la celda del mundo bajo el puntero.
+    void observe(const LocalWorldView& view, const CarrySelection& carry,
+                 const world::GridCell& hovered);
 
-	// La celda marcada con su estado, o nullopt si no hay nada que
-	// marcar (sin saco en la mano o el puntero fuera de tierra tratada).
-	const std::optional<PlantingSpot>& spot() const;
+    // La celda marcada con su estado, o nullopt si no hay nada que
+    // marcar (sin saco en la mano o el puntero fuera de tierra tratada).
+    const std::optional<PlantingSpot>& spot() const;
 
 private:
-	std::optional<PlantingSpot> spot_;
+    std::optional<PlantingSpot> spot_;
 };
 
-}
+}  // namespace game

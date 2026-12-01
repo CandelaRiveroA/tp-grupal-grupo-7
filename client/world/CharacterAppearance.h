@@ -113,9 +113,7 @@ enum class AppearanceAnchor {
 // estáticas tienen uno; el pantalón tiene tres (idle/walk). Una lista
 // vacía significa que esa cara no se dibuja (p. ej. accesorios de espalda).
 struct AppearanceOption {
-    std::array<std::vector<SheetRegion>,
-               static_cast<std::size_t>(AppearanceSide::Count)>
-        sides;
+    std::array<std::vector<SheetRegion>, static_cast<std::size_t>(AppearanceSide::Count)> sides;
 };
 
 // Capa de apariencia: hoja, grilla de celdas, offset nativo contra el
@@ -132,9 +130,7 @@ struct AppearanceLayerData {
     // ajustan una cara concreta — p. ej. el pantalón de costado se alinea
     // 1px distinto. El offset.x es relativo al cuerpo; el offset.y es
     // relativo al cuerpo (anchor=Body) o a la coronilla (anchor=Head).
-    std::array<std::array<int, 2>,
-               static_cast<std::size_t>(AppearanceSide::Count)>
-        offset{};
+    std::array<std::array<int, 2>, static_cast<std::size_t>(AppearanceSide::Count)> offset{};
     std::vector<AppearanceOption> options;
 };
 

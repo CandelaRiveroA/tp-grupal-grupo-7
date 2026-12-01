@@ -51,7 +51,8 @@ void ServerCommands::transfer(const ContainerTransfer& transfer) {
         return;
     }
     const auto cell = *view_.openContainer;
-    const std::string key = FurnitureKey().of(ViewFurniture{world::kChestContentId, cell.column, cell.row});
+    const std::string key =
+            FurnitureKey().of(ViewFurniture{world::kChestContentId, cell.column, cell.row});
     if (transfer.containerId != key) {
         return;
     }

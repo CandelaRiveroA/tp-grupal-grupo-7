@@ -14,24 +14,24 @@ namespace world {
 // parser compartido (SpriteVisual).
 class CursorTomlReader {
 public:
-	explicit CursorTomlReader(const tomlcfg::TomlDocument& doc);
+    explicit CursorTomlReader(const tomlcfg::TomlDocument& doc);
 
-	CursorCatalog read() const;
+    CursorCatalog read() const;
 
 private:
-	const tomlcfg::TomlDocument& doc_;
+    const tomlcfg::TomlDocument& doc_;
 
-	// Variante del cursor -> tabla del TOML que la describe. Sumar una
-	// variante = una fila acá + su entrada en cursors.toml.
-	struct CursorBinding {
-		CursorKind kind;
-		const char* tableKey;
-		// Las variantes nuevas son opcionales: un TOML viejo sigue cargando
-		// (y el painter cae a otra variante). Las históricas son obligatorias.
-		bool required;
-	};
+    // Variante del cursor -> tabla del TOML que la describe. Sumar una
+    // variante = una fila acá + su entrada en cursors.toml.
+    struct CursorBinding {
+        CursorKind kind;
+        const char* tableKey;
+        // Las variantes nuevas son opcionales: un TOML viejo sigue cargando
+        // (y el painter cae a otra variante). Las históricas son obligatorias.
+        bool required;
+    };
 
-	std::array<CursorBinding, 4> cursorBindings_;
+    std::array<CursorBinding, 4> cursorBindings_;
 };
 
 }  // namespace world

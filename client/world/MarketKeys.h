@@ -46,4 +46,4 @@ constexpr const char* kMarketPriceColor = "price_color";
 constexpr const char* kMarketMerchantTitle = "title";
 constexpr const char* kMarketPageSeparator = " / ";
 
-}
+}  // namespace world

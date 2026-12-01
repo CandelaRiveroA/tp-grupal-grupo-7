@@ -1,7 +1,7 @@
 #pragma once
 
-#include "world/HudOverlayCatalog.h"
 #include "world/ConfigLoader.h"
+#include "world/HudOverlayCatalog.h"
 #include "world/HudOverlayTomlReader.h"
 
 namespace world {

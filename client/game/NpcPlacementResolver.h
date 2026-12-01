@@ -19,8 +19,8 @@ public:
     bool canInteractWith(const world::NpcDef& npc, const LocalWorldView& view,
                          const world::NpcCells& cells) const;
 
-	world::NpcCells cellsFrom(const LocalWorldView& view,
-				  const world::SceneDescription& scene) const;
+    world::NpcCells cellsFrom(const LocalWorldView& view,
+                              const world::SceneDescription& scene) const;
 };
 
-}
+}  // namespace game

@@ -7,10 +7,10 @@ namespace world {
 // es dato (las vistas `side` / `back` de inventory.toml), ver
 // world::FurnitureViews.
 enum class FurnitureFacing {
-	Front,
-	Right,
-	Back,
-	Left,
+    Front,
+    Right,
+    Back,
+    Left,
 };
 
-}
+}  // namespace world

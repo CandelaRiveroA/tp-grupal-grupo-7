@@ -8,11 +8,11 @@ namespace core {
 // La implementa sdl::MusicPlayer, así qt/ no depende de SDL.
 class MusicControl {
 public:
-	virtual ~MusicControl() = default;
+    virtual ~MusicControl() = default;
 
-	virtual void play(MusicTrack track) = 0;
+    virtual void play(MusicTrack track) = 0;
 
-	virtual void stop() = 0;
+    virtual void stop() = 0;
 };
 
-}
+}  // namespace core

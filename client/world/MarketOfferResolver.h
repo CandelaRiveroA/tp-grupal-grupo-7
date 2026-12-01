@@ -24,17 +24,17 @@ namespace world {
 //  - Las secciones salen en el orden de world::MarketSide.
 class MarketOfferResolver {
 public:
-	explicit MarketOfferResolver(const MarketCatalog& catalog);
+    explicit MarketOfferResolver(const MarketCatalog& catalog);
 
-	// Vacío si no hay nada para mostrar.
-	std::vector<MarketSection> sectionsFrom(const MarketOffer& offer) const;
+    // Vacío si no hay nada para mostrar.
+    std::vector<MarketSection> sectionsFrom(const MarketOffer& offer) const;
 
 private:
-	// La línea de calidad de una entrada con calidad; nullopt si SDL no
-	// conoce esa calidad.
-	std::optional<MarketTier> tierOf(const MarketEntry& entry) const;
+    // La línea de calidad de una entrada con calidad; nullopt si SDL no
+    // conoce esa calidad.
+    std::optional<MarketTier> tierOf(const MarketEntry& entry) const;
 
-	const MarketCatalog& catalog_;
+    const MarketCatalog& catalog_;
 };
 
-}
+}  // namespace world

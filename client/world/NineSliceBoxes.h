@@ -11,9 +11,9 @@ namespace world {
 // arriba-der, abajo-izq, abajo-der; bordes arriba, abajo, izquierda,
 // derecha.
 struct NineSliceBoxes {
-	std::array<PixelBox, 4> corners;
-	std::array<PixelBox, 4> edges;
-	PixelBox center;
+    std::array<PixelBox, 4> corners;
+    std::array<PixelBox, 4> edges;
+    PixelBox center;
 };
 
 // Geometría pura del 9-slice (sin SDL): UNA sola cuenta compartida por
@@ -21,8 +21,8 @@ struct NineSliceBoxes {
 // (convención §9: no duplicar aritmética).
 class NineSliceLayout {
 public:
-	// `thickness` es el lado de las esquinas y el grosor de los bordes.
-	NineSliceBoxes boxes(const PixelBox& box, int thickness) const;
+    // `thickness` es el lado de las esquinas y el grosor de los bordes.
+    NineSliceBoxes boxes(const PixelBox& box, int thickness) const;
 };
 
 }  // namespace world

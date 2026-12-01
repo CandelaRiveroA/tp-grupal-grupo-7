@@ -397,6 +397,7 @@ void Match::handle(const PlayerLeft& left) {
         if (usernames_[left.player_id].empty()) free_cabins_.insert(cabinIt->second);
         player_cabin_.erase(cabinIt);
     }
+    usernames_.erase(left.player_id);
     // Saca al jugador de la votación: nadie queda esperando a un ausente.
     world.remove_player(left.player_id);
     sync_day();

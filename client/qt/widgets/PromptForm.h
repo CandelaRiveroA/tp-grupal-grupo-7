@@ -2,30 +2,30 @@
 
 #include <QString>
 #include <QWidget>
-
-#include "qt/theme/JoinCodeSprites.h"
+#include <string>
 
 class InputBox;
-class ParchmentBanner;
-class QLabel;
-class QLineEdit;
+class LobbyAssets;
 class TitleButton;
 
-// Pergamino + caja + OK
+// Pergamino + caja de texto + OK con validación no vacía y señal de envío.
+// La QSS lo estila por #promptLabel y #promptInput.
 class PromptForm: public QWidget {
-public:
-	explicit PromptForm(const QString& prompt, QWidget* parent = nullptr);
+    Q_OBJECT
 
-	QLabel* prompt() const;
-	QWidget* banner() const;
-	QWidget* inputBox() const;
-	QLineEdit* edit() const;
-	TitleButton* okButton() const;
+public:
+    PromptForm(const LobbyAssets& assets, const QString& prompt, QWidget* parent = nullptr);
+
+    void focusInput();
+
+signals:
+    void submitted(std::string text);
 
 private:
-	JoinCodeSprites sprites_;
-	QLabel* prompt_;
-	ParchmentBanner* banner_;
-	InputBox* box_;
-	TitleButton* ok_;
+    InputBox* box_;
+    TitleButton* ok_;
+
+    bool canSubmit() const;
+    void updateSubmitState();
+    void submit();
 };

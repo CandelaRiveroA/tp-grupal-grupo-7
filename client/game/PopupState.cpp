@@ -23,8 +23,8 @@ void PopupState::showWaiting(const int ready, const int total) {
     promptId_ = world::PromptId::SleepWaiting;
 }
 
-void PopupState::showSleepState(const int sleeping, const int total,
-                                const bool voted, const bool localDied) {
+void PopupState::showSleepState(const int sleeping, const int total, const bool voted,
+                                const bool localDied) {
     if (sleeping == 0) {
         view_ = PopupView::Hidden;
         return;
@@ -39,9 +39,7 @@ void PopupState::showSleepState(const int sleeping, const int total,
     showQuestion();
 }
 
-void PopupState::setWaitingCancelable(const bool cancelable) {
-    waitingCancelable_ = cancelable;
-}
+void PopupState::setWaitingCancelable(const bool cancelable) { waitingCancelable_ = cancelable; }
 
 bool PopupState::waitingCancelable() const { return waitingCancelable_; }
 
@@ -77,9 +75,7 @@ PopupView PopupState::view() const { return view_; }
 
 world::PromptId PopupState::promptId() const { return promptId_; }
 
-const std::string& PopupState::giftSenderName() const {
-    return giftSenderName_;
-}
+const std::string& PopupState::giftSenderName() const { return giftSenderName_; }
 
 int PopupState::waitingReady() const { return waitingReady_; }
 

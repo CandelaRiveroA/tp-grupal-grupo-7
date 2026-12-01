@@ -21,28 +21,25 @@ namespace world {
 // deforma: es un ConfigError (kind + path) y el mapa no se carga.
 class MapSceneAdapter {
 public:
-	// La escala y lo que el cliente agrega al mundo (variantes de noche,
-	// decoraciones iniciales) salen del overlay, PRESTADO: debe vivir más
-	// que el adaptador.
-	explicit MapSceneAdapter(const WorldOverlay& overlay);
+    // La escala y lo que el cliente agrega al mundo (variantes de noche,
+    // decoraciones iniciales) salen del overlay, PRESTADO: debe vivir más
+    // que el adaptador.
+    explicit MapSceneAdapter(const WorldOverlay& overlay);
 
-	// ConfigError(MissingStructure, "maps.<id>") si el mapa no existe.
-	SceneDescription adapt(const worldmodel::World& world,
-			       const std::string& mapId) const;
+    // ConfigError(MissingStructure, "maps.<id>") si el mapa no existe.
+    SceneDescription adapt(const worldmodel::World& world, const std::string& mapId) const;
 
 private:
-	void addTilesets(const worldmodel::World& world,
-			 SceneDescription& scene) const;
+    void addTilesets(const worldmodel::World& world, SceneDescription& scene) const;
 
-	// Suma las hojas propias del cliente; una hoja con el nombre de una
-	// del editor pero otra definición es un conflicto.
-	void mergeOverlayTilesets(SceneDescription& scene) const;
+    // Suma las hojas propias del cliente; una hoja con el nombre de una
+    // del editor pero otra definición es un conflicto.
+    void mergeOverlayTilesets(SceneDescription& scene) const;
 
-	// Decoraciones iniciales del mapa (overlay), encima de los objetos.
-	void addExtraElements(const std::string& mapId,
-			      SceneDescription& scene) const;
+    // Decoraciones iniciales del mapa (overlay), encima de los objetos.
+    void addExtraElements(const std::string& mapId, SceneDescription& scene) const;
 
-	const WorldOverlay& overlay_;
+    const WorldOverlay& overlay_;
 };
 
-}
+}  // namespace world

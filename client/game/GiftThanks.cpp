@@ -15,7 +15,7 @@ void GiftThanks::update(const std::vector<uint8_t>& acceptedPlayers, int duratio
     }
 }
 
-void GiftThanks::apply(LocalWorldView& view) const {
+void GiftThanks::decorate(LocalWorldView& view) const {
     for (ViewEntity& entity: view.entities) {
         if (entity.kind == world::CreatureKind::Player && remaining_.count(entity.id) > 0) {
             entity.indication = world::Indication::GiftThanks;

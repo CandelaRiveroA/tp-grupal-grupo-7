@@ -4,6 +4,7 @@
 
 #include "toml/TomlDocument.h"
 #include "world/DigitCatalog.h"
+#include "world/TomlPath.h"
 
 namespace world {
 
@@ -12,15 +13,14 @@ namespace world {
 // el .cpp, sin funciones libres.
 class DigitTomlReader {
 public:
-	explicit DigitTomlReader(const tomlcfg::TomlDocument& doc);
+    explicit DigitTomlReader(const tomlcfg::TomlDocument& doc);
 
-	DigitCatalog read() const;
+    DigitCatalog read() const;
 
 private:
-	std::string join(const std::string& base,
-			 const std::string& key) const;
-
-	const tomlcfg::TomlDocument& doc_;
+    const tomlcfg::TomlDocument& doc_;
+    // Paths de clave y validación de enteros (compartido por los readers).
+    TomlPath path_;
 };
 
 }  // namespace world

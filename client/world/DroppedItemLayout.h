@@ -11,10 +11,10 @@ namespace world {
 // ve. Sin SDL: solo rectángulos de mundo (§9).
 class DroppedItemLayout {
 public:
-	// cellRect: la celda del ítem en px de mundo; visual: su sprite
-	// (con su offset_y propio para apoyarlo en el piso).
-	world::PixelRect rectFor(const world::PixelRect& cellRect,
-				const world::SpriteVisual& visual) const;
+    // cellRect: la celda del ítem en px de mundo; visual: su sprite
+    // (con su offset_y propio para apoyarlo en el piso).
+    world::PixelRect rectFor(const world::PixelRect& cellRect,
+                             const world::SpriteVisual& visual) const;
 };
 
 }  // namespace world

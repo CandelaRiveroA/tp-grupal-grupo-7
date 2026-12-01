@@ -12,3 +12,36 @@
 [[overlay]]
 color = [30, 50, 140]
 blend = "multiply"
+
+# Etapas del día: desde qué hora rige cada una (el reloj del server arranca
+# a las 6), cuánta noche se ve (0.0 = día pleno, 1.0 = noche plena; la luz
+# se acerca a ese valor de a poco) y con qué arte se dibuja el mapa
+# (`look`: el `when` day o night de las escenas). Van las cuatro, una vez.
+
+[[stage]]
+id = "day"
+from_hour = 6
+night_factor = 0.0
+look = "day"
+
+[[stage]]
+id = "dusk"
+from_hour = 18
+night_factor = 0.35
+look = "day"
+
+[[stage]]
+id = "evening"
+from_hour = 20
+night_factor = 0.7
+look = "night"
+
+[[stage]]
+id = "night"
+from_hour = 22
+night_factor = 1.0
+look = "night"
+
+[unlit]
+maps     = ["general_store", "carpentry", "blacksmith", "ranch"]
+prefixes = ["dungeon"]

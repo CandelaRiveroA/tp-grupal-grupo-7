@@ -7,14 +7,14 @@
 
 #include "common/model/draft/CharacterAppearance.h"
 #include "game/GameConstants.h"
-#include "game/SoundCue.h"
 #include "world/CreatureCatalog.h"
 #include "world/CropCatalog.h"
-#include "world/MarketOffer.h"
+#include "world/FurnitureFacing.h"
 #include "world/Grid.h"
 #include "world/GroundCatalog.h"
 #include "world/Indication.h"
 #include "world/ItemKind.h"
+#include "world/MarketOffer.h"
 #include "world/ResourceCatalog.h"
 #include "world/ViewDirection.h"
 
@@ -105,6 +105,17 @@ struct ViewInventorySlot {
     std::string contentId;
     int count;
     bool tradable = true;
+    // Calidad del contenido cuando es un producto cosechado (la manda la
+    // fuente en ServerInventorySlot.quality, 1..5 BASE..PERFECT; default
+    // Base mientras el server no la mande). Va al final del struct para
+    // no romper los aggregate-init posicionales.
+    world::CropQuality quality = world::CropQuality::Base;
+    // Huella de piso si el contenido es un MUEBLE colocable (celdas
+    // que ocupa). La manda la fuente de estado, como tradable: qué
+    // ítems del jugador son muebles no es dato fijo del cliente. Sin
+    // valor = no se coloca.
+    std::optional<world::GridSpan> footprint = std::nullopt;
+    std::optional<world::GridSpan> sideFootprint = std::nullopt;
 };
 
 // Evento puntual del tick: la fuente informa que el jugador OBTUVO un
@@ -149,11 +160,16 @@ struct ViewResourceHit {
     bool destroyed;
 };
 
+// Quién escribió una línea del chat: un jugador o el propio servidor
+// (avisos). Cómo se firma cada uno lo decide el que dibuja.
+enum class ChatSender { Player, System };
+
 struct ViewChatLine {
     // Si el nombre está vacío, el que dibuja usa el id.
     std::uint8_t playerId;
     std::string characterName;
     std::string text;
+    ChatSender sender = ChatSender::Player;
 };
 
 // Consecuencia aplicada al terreno de una celda (tierra tratada, mañana
@@ -224,10 +240,43 @@ struct ViewNpcPlacement {
 // estado (ServerFurniture) con el contentId y la celda; el cliente solo
 // lo dibuja con el visual de ese contentId en inventory.toml. La celda
 // es la base del mueble (abajo-izquierda del sprite).
+//
+// footprint:   celdas de PISO que ocupa (lo que bloquea), no la altura.
+//              La manda la fuente; 1x1 por defecto.
+// interactive: si se puede levantar (como el huevo). Lo decide la
+//              fuente de estado (cerrado, sin impedimentos); el
+//              cliente solo lo lee para el cursor y el Take.
 struct ViewFurniture {
     std::string contentId;
     int cellX;
     int cellY;
+    world::GridSpan footprint{1, 1};
+    bool interactive = false;
+    // Hacia dónde mira (la vista que lo dibuja). Lo manda la fuente; la
+    // huella de arriba es la de frente: de costado se gira.
+    world::FurnitureFacing facing = world::FurnitureFacing::Front;
+    bool open = false;
+    std::optional<world::GridSpan> sideFootprint = std::nullopt;
+};
+
+// Progreso de una meta (ítem) de un set del Centro Comunitario. `goalId`
+// es el de community.toml. Es estado PERSISTENTE: lo manda la fuente de
+// estado (el servidor) con la cantidad real, la total y si la dio por
+// cumplida; el cliente solo lo dibuja.
+struct ViewCommunityGoal {
+    std::string goalId;
+    int current = 0;
+    int total = 0;
+    bool completed = false;
+};
+
+// Progreso de un set (`setId` = el del protocolo, 1 a 5). `completed` =
+// el servidor dio por completo todo el set. Un set o una meta que la
+// fuente no menciona se muestra en 0 / 0 y en curso.
+struct ViewCommunitySet {
+    int setId = 0;
+    bool completed = false;
+    std::vector<ViewCommunityGoal> goals;
 };
 
 // Posición global de un jugador para el mapa del mundo (tecla M).
@@ -239,6 +288,7 @@ struct ViewMapPlayer {
     int cellY = 0;
     CharacterAppearance appearance{};
     bool isLocal = false;
+    std::string displayName{};
 };
 
 // Aviso puntual para el jugador (evento, no estado): "qué pasó" por id
@@ -248,6 +298,8 @@ struct ViewNotice {
 };
 
 struct LocalWorldView {
+    uint8_t matchCapacity = 1;
+    std::string joinCode;
     std::vector<ViewEntity> entities;
     std::vector<ViewResource> resources;
     std::vector<ViewObtained> obtained;
@@ -277,6 +329,9 @@ struct LocalWorldView {
     // servidor (ServerFurniture), por ejemplo al cargar una partida
     // guardada. Vacío = el cuarto solo tiene lo inicial de la escena.
     std::vector<ViewFurniture> placedFurniture;
+    // Progreso del Centro Comunitario (persistente; ver ViewCommunitySet).
+    // Lo manda el servidor. Vacío = todo en 0 / 0 y en curso.
+    std::vector<ViewCommunitySet> communitySets;
     // Eventos de regalo aceptado: IDs de receptores; se vacían en cada update.
     std::vector<uint8_t> giftAcceptedPlayers;
     // Mapa en el que está el jugador (id del mapa del editor: "farm",
@@ -287,9 +342,6 @@ struct LocalWorldView {
     // Posición global de cada jugador conectado para el mapa del mundo (tecla M).
     // La llena la fuente de estado (servidor o mock) en cada tick.
     std::vector<ViewMapPlayer> worldMapPlayers;
-    // Cues que emitieron entidades este tick (p. ej. la gallina cacarea).
-    // Se limpian cada tick; la presentación los reproduce y los apaga.
-    std::vector<ViewSoundEvent> soundEvents;
     ViewSleep sleep;
     // Día de juego (1 a 28) y hora: minutos desde las 6:00 (0 a 1200).
     // La hora cambia de a 10 min.
@@ -314,11 +366,17 @@ struct LocalWorldView {
     // monto que trae cada una. SDL la ignora si ya hay un popup abierto.
     std::optional<world::MarketOffer> marketOffer;
 
+    // Contenido del contenedor abierto (cofre): los slots ocupados, con el
+    // mismo vocabulario que el inventario del jugador. Lo llena la fuente
+    // de estado (el servidor); vacío = los cuadros se ven vacíos.
+    std::vector<ViewInventorySlot> containerSlots;
+    std::optional<world::GridCell> openContainer;
+
     // Vida y energía del jugador local (0..max).
     int playerHealth = 0;
     int playerMaxHealth = 0;
-    int playerEnergy = 0;      // x100
-    int playerMaxEnergy = 0;   // x100
+    int playerEnergy = 0;        // x100
+    int playerMaxEnergy = 0;     // x100
     bool playerFainted = false;  // desmayado por falta de energía
 
     // Historial del chat
@@ -330,7 +388,7 @@ struct LocalWorldView {
 
     // Sube solo con los mensajes que llegan de OTRO jugador: no cuenta lo
     // que mandó el local (el servidor se lo devuelve) ni los avisos de
-    // sistema. Lo lee ChatCue para avisar con un sonido.
+    // sistema.
     int incomingChatVersion = 0;
 
     // Suma un contenido al inventario (la regla genérica: apila por
@@ -350,6 +408,10 @@ struct LocalWorldView {
 
     // ¿Está libre el slot en esta vista?
     bool inventorySlotFree(int slotIndex) const;
+
+    // Jugador local: entities[kLocalPlayerIndex]. Nullptr si la lista está
+    // vacía (aún no llegó el primer estado del servidor).
+    const ViewEntity* localPlayer() const;
 };
 
 }  // namespace game

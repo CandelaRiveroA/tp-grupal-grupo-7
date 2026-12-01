@@ -14,15 +14,15 @@ namespace world {
 // SDL. Lo carga world::DigitConfigLoader desde digits.toml; el HUD lo
 // consume para dibujar el número de cantidad arriba-derecha del slot.
 struct DigitCatalog {
-	std::string sheetImage;
-	int cellWidth = 0;
-	int cellHeight = 0;
+    std::string sheetImage;
+    int cellWidth = 0;
+    int cellHeight = 0;
 
-	// Indexado por valor del dígito: digits[0]..digits[9].
-	std::array<SheetCell, 10> digits{};
+    // Indexado por valor del dígito: digits[0]..digits[9].
+    std::array<SheetCell, 10> digits{};
 
-	// Celda del dígito d (0-9). Precondición: 0 <= d <= 9.
-	const SheetCell& cellFor(int digit) const;
+    // Celda del dígito d (0-9). Precondición: 0 <= d <= 9.
+    const SheetCell& cellFor(int digit) const;
 };
 
 // Descompone n en sus dígitos decimales, de más significativo a menos

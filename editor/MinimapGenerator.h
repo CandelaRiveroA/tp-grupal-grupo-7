@@ -2,11 +2,14 @@
 
 #include <QImage>
 #include <QStringList>
+#include <optional>
+#include <set>
+
+#include "world_model/Map.h"
 
 class TilesetCache;
 
 namespace worldmodel {
-struct Map;
 struct World;
 class WorldRepository;
 }  // namespace worldmodel
@@ -14,9 +17,16 @@ class WorldRepository;
 // Renderiza y guarda un PNG por cada mapa del mundo usando las rutas de WorldRepository.
 class MinimapGenerator {
 public:
-    bool generate(const worldmodel::World& world, const TilesetCache& tilesets,
-                  const worldmodel::WorldRepository& worlds, QStringList& failedMaps) const;
+    MinimapGenerator();
+
+    // Devuelve los mapas que fallaron (vacio = todo ok) o nullopt si no se pudo preparar la
+    // carpeta.
+    std::optional<QStringList> generate(const worldmodel::World& world,
+                                        const TilesetCache& tilesets,
+                                        const worldmodel::WorldRepository& worlds) const;
 
 private:
-    QImage renderMap(const worldmodel::Map& map, const TilesetCache& tilesets) const;
+    static QImage renderMap(const worldmodel::Map& map, const TilesetCache& tilesets);
+
+    std::set<worldmodel::MapKind> minimapKinds_;
 };

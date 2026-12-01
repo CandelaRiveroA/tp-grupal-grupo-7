@@ -2,6 +2,7 @@
 
 #include <QFile>
 #include <QFontDatabase>
+#include <QIcon>
 #include <QMessageBox>
 #include <QString>
 #include <QtGlobal>
@@ -10,8 +11,11 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <string>
 #include <utility>
 
+#include "core/ClientAssets.h"
+#include "core/ClientAssetsLoader.h"
 #include "core/Constants.h"
 #include "core/PlaySession.h"
 #include "game/GameClient.h"
@@ -19,28 +23,33 @@
 #include "qt/LobbyWindow.h"
 #include "sdl/audio/MusicPlayer.h"
 #include "sdl/log/Logger.h"
+#include "world/AmbienceConfigLoader.h"
+#include "world/AudioKeys.h"
 #include "world/CharacterCatalog.h"
 #include "world/CharacterCatalogLoader.h"
 #include "world/CharacterPaletteLoader.h"
 #include "world/CharacterPalettes.h"
 #include "world/ChatConfigLoader.h"
+#include "world/CommunityCatalog.h"
 #include "world/ConfigError.h"
 #include "world/CreatureCatalog.h"
 #include "world/CursorConfigLoader.h"
 #include "world/DialogConfigLoader.h"
-#include "world/HudOverlayConfigLoader.h"
 #include "world/DigitCatalog.h"
 #include "world/DigitConfigLoader.h"
 #include "world/FontCatalog.h"
 #include "world/Grid.h"
+#include "world/HudOverlayConfigLoader.h"
 #include "world/InventoryConfigLoader.h"
 #include "world/InventoryLayout.h"
+#include "world/MapIdSetLoader.h"
 #include "world/MapSceneAdapter.h"
 #include "world/MarketCatalog.h"
 #include "world/NpcCatalog.h"
-#include "world/OverlayLoader.h"
 #include "world/ObtainedBannerCatalog.h"
 #include "world/ObtainedBannerConfigLoader.h"
+#include "world/ObtainedSoundConfigLoader.h"
+#include "world/OverlayLoader.h"
 #include "world/PromptLayout.h"
 #include "world/ResourceCatalog.h"
 #include "world/ResourceConfigLoader.h"
@@ -49,6 +58,7 @@
 #include "world/SettingsLayout.h"
 #include "world/ToolOverlay.h"
 #include "world/ToolOverlayLoader.h"
+#include "world/VictoryLayout.h"
 #include "world/WorldMapConfig.h"
 #include "world/WorldMapLoader.h"
 #include "world_model/MapRules.h"
@@ -57,7 +67,9 @@
 namespace core {
 
 Application::Application(int& argc, char** argv):
-        config_(kWindowWidth, kWindowHeight, kWindowTitle), app_(argc, argv) {
+        config_(kWindowWidth, kWindowHeight, kWindowTitle, core::assetPath(kWindowIconFile)),
+        app_(argc, argv) {
+    app_.setWindowIcon(QIcon(kWindowIconResource));
     loadFonts();
     loadStyleSheet();
 }
@@ -110,8 +122,8 @@ int Application::run() {
 }
 
 std::optional<SessionConfig> Application::runLobby() {
-    const world::CharacterCatalog characters = world::CharacterCatalogLoader().loadFromFile(
-            core::assetPath(core::kCharactersFile));
+    const world::CharacterCatalog characters =
+            world::CharacterCatalogLoader().loadFromFile(core::assetPath(core::kCharactersFile));
     const world::CharacterPalettes palettes = loadPalettes();
 
     sdl::MusicPlayer music;
@@ -129,68 +141,25 @@ std::optional<int> Application::runGame(SessionConfig session) {
         return EXIT_FAILURE;
     }
     try {
-        world::CharacterCatalog characters = world::CharacterCatalogLoader().loadFromFile(
-                core::assetPath(core::kCharactersFile));
-        const world::NpcCatalog npcs(core::assetPath(core::kNpcsFile));
-        const world::MarketCatalog market(core::assetPath(core::kMarketFile));
-        const world::CharacterPalettes palettes = loadPalettes();
-        // Los enemigos viven en su propio archivo (se fusionan sobre el
-        // mismo catálogo): mantiene characters.toml chico (contrato §9).
-        world::CharacterCatalogLoader().mergeFromFile(
-                characters, core::assetPath(core::kEnemiesFile));
-        const world::InventoryLayout inventory =
-                world::InventoryConfigLoader().loadFromFile(core::assetPath(core::kInventoryFile));
-        const world::ToolOverlayCatalog toolOverlay =
-                world::ToolOverlayLoader().loadFromFile(core::assetPath(core::kToolsOverlayFile));
-        const world::ResourceCatalog resources =
-                world::ResourceConfigLoader().loadFromFile(core::assetPath(core::kResourcesFile));
-        const world::ObtainedBannerCatalog banner =
-                world::ObtainedBannerConfigLoader().loadFromFile(
-                        core::assetPath(core::kObtainedBannerFile));
-        const world::DigitCatalog digits =
-                world::DigitConfigLoader().loadFromFile(core::assetPath(core::kDigitsFile));
-        const world::CursorCatalog cursors =
-                world::CursorConfigLoader().loadFromFile(core::assetPath(core::kCursorsFile));
-        const world::DialogCatalog dialogs =
-                world::DialogConfigLoader().loadFromFile(core::assetPath(core::kDialogsFile));
-        const world::HudOverlayCatalog hudOverlays =
-                world::HudOverlayConfigLoader().loadFromFile(
-                        core::assetPath(core::kHudOverlaysFile));
-        const world::HudOverlayCatalog lighting =
-                world::HudOverlayConfigLoader().loadFromFile(
-                        core::assetPath(core::kLightingFile));
-        // La fuente de texto y el prompt del popup: datos puros cuya
-        // traducción vive en su constructor (mismo ConfigError del
-        // catch único de este borde).
-        const world::FontCatalog font(core::assetPath(core::kTextFile));
-        const world::PromptLayout prompt(core::assetPath(core::kTextFile));
-        const world::ChatLayout chat =
-                world::ChatConfigLoader().loadFromFile(core::assetPath(core::kChatFile));
-        const world::NoticeLayout notice(core::assetPath(core::kNoticeFile));
-        const world::NameplateLayout nameplate(core::assetPath(core::kTextFile));
-        const world::SettingsLayout settings(core::assetPath(core::kSettingsFile));
-        const world::WorldMapConfig worldMap(core::assetPath(core::kWorldMapFile));
+        const ClientAssets assets = ClientAssetsLoader().load(loadPalettes());
         const int toolUseDuration =
-                characters.dataFor(world::CreatureKind::Player).toolUseDurationTicks();
+                assets.characters.dataFor(world::CreatureKind::Player).toolUseDurationTicks();
         std::unique_ptr<game::NetworkGameClient> gameClient =
-                createGameClient(std::move(*session.connection), characters, toolUseDuration,
-                                 session.personaje);
-        const std::string worldName = gameClient->worldName().empty()
-                                             ? session.worldName
-                                             : gameClient->worldName();
+                createGameClient(std::move(*session.connection), assets.characters,
+                                 assets.farm.crops(), toolUseDuration, session.personaje);
+        const std::string worldName =
+                gameClient->worldName().empty() ? session.worldName : gameClient->worldName();
         std::string worldPath;
         std::string minimapDir;
         if (!worldName.empty()) {
             if (!worldmodel::MapRules().isValidWorldName(worldName)) {
-                throw world::ConfigError(world::ConfigErrorKind::InvalidValue,
-                                         worldName);
+                throw world::ConfigError(world::ConfigErrorKind::InvalidValue, worldName);
             }
             const worldmodel::WorldRepository worlds(core::kWorldsDir);
             worldPath = worlds.filePathFor(worldName);
             minimapDir = worlds.minimapDirFor(worldName);
             if (!worlds.exists(worldName)) {
-                throw world::ConfigError(world::ConfigErrorKind::UnreadableInput,
-                                         worldPath);
+                throw world::ConfigError(world::ConfigErrorKind::UnreadableInput, worldPath);
             }
         }
         if (worldPath.empty()) {
@@ -208,23 +177,16 @@ std::optional<int> Application::runGame(SessionConfig session) {
         const std::string initialMap = gameClient->initialMapId();
         world::SceneDescription scene = world::MapSceneAdapter(overlay).adapt(world, initialMap);
         world::Scenario scenario(config_, std::move(scene));
-        PlaySession playSession(config_, scenario, *gameClient, characters, npcs, market, inventory,
-                                toolOverlay, resources, banner, digits, cursors, dialogs, font,
-                                prompt, chat, notice, nameplate, settings, worldMap,
-                                // Sin envoltura MockWorldClient: los enemigos
-                                // ahora los manda el server por red, y este
-                                // puntero apagado deja los disparadores de
-                                // prueba (teclas de test) inertes.
-                                hudOverlays, lighting, palettes, nullptr, worldPath, initialMap,
-                                minimapDir);
+        sdl::MusicPlayer music;
+        PlaySession playSession(config_, scenario, *gameClient, assets, music, worldPath,
+                                initialMap, minimapDir);
         if (playSession.run()) {
             return std::nullopt;
         }
         return 0;
     } catch (const world::ConfigError& error) {
         logger.error(error.what());
-        QMessageBox::critical(nullptr, "No se pudo cargar el mundo",
-                              configErrorMessage(error));
+        QMessageBox::critical(nullptr, "No se pudo cargar el mundo", configErrorMessage(error));
         return EXIT_FAILURE;
     } catch (const std::exception& error) {
         logger.error(error.what());
@@ -237,20 +199,22 @@ std::optional<int> Application::runGame(SessionConfig session) {
 QString Application::configErrorMessage(const world::ConfigError& error) const {
     const std::map<world::ConfigErrorKind, QString> messages = {
             {world::ConfigErrorKind::UnreadableInput, "No se pudo leer el mundo indicado"},
-            {world::ConfigErrorKind::MissingStructure, "Falta una estructura requerida en el mundo"},
+            {world::ConfigErrorKind::MissingStructure,
+             "Falta una estructura requerida en el mundo"},
             {world::ConfigErrorKind::WrongType, "Un valor del mundo tiene un tipo incorrecto"},
             {world::ConfigErrorKind::InvalidValue, "El mundo contiene un valor invalido"},
-            {world::ConfigErrorKind::UnmatchedEntry, "Hay una entrada de presentacion sin coincidencia"}};
+            {world::ConfigErrorKind::UnmatchedEntry,
+             "Hay una entrada de presentacion sin coincidencia"}};
     return QString("%1: %2")
             .arg(messages.at(error.kind()))
             .arg(QString::fromStdString(error.path()));
 }
 
 std::unique_ptr<game::NetworkGameClient> Application::createGameClient(
-        Socket&& socket, const world::CharacterCatalog& characters,
+        Socket&& socket, const world::CharacterCatalog& characters, const world::CropCatalog& crops,
         int toolUseDurationTicks, const std::string& characterName) const {
     return std::make_unique<game::NetworkGameClient>(std::move(socket), toolUseDurationTicks,
-                                                     characters, characterName);
+                                                     characters, crops, characterName);
 }
 
 }  // namespace core

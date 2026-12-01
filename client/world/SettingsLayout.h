@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <map>
 #include <optional>
 #include <string>
@@ -135,7 +136,7 @@ struct SettingsLayout {
     // El volumen inicial de cada categoría declarada.
     std::map<SoundCategory, int> defaultVolumes() const;
 
-    SettingsBoxes boxes(const PixelBox& panel) const;
+    SettingsBoxes boxes(const PixelBox& panel, bool multiplayer) const;
 
     // Los dígitos de un porcentaje y su signo dentro del bloque de la
     // fila (alineados a la derecha).
@@ -151,8 +152,7 @@ struct SettingsLayout {
 private:
     bool contains(const PixelBox& box, const PixelPoint& point) const;
 
-    VolumeRowBoxes volumeRowBoxes(const VolumeRow& row, const PixelBox& band,
-                                  int innerRight) const;
+    VolumeRowBoxes volumeRowBoxes(const VolumeRow& row, const PixelBox& band, int innerRight) const;
 };
 
 }  // namespace world

@@ -6,24 +6,24 @@ namespace sdl {
 
 class FrameClock {
 public:
-	using Clock = std::chrono::steady_clock;
-	using TimePoint = Clock::time_point;
-	using Duration = Clock::duration;
+    using Clock = std::chrono::steady_clock;
+    using TimePoint = Clock::time_point;
+    using Duration = Clock::duration;
 
-	explicit FrameClock(int fps);
+    explicit FrameClock(int fps);
 
-	explicit FrameClock(Duration rate);
+    explicit FrameClock(Duration rate);
 
-	void restart(TimePoint now);
+    void restart(TimePoint now);
 
-	int iteration() const;
+    int iteration() const;
 
-	Duration advance(TimePoint now);
+    Duration advance(TimePoint now);
 
 private:
-	Duration rate_;
-	TimePoint t1_;
-	int iteration_;
+    Duration rate_;
+    TimePoint t1_;
+    int iteration_;
 };
 
-}
+}  // namespace sdl

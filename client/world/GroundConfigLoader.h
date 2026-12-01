@@ -1,8 +1,8 @@
 #pragma once
 
-#include <string>
-
+#include "world/ConfigLoader.h"
 #include "world/GroundCatalog.h"
+#include "world/GroundTomlReader.h"
 
 namespace world {
 
@@ -10,11 +10,6 @@ namespace world {
 // Mismo patrón que CropConfigLoader / ResourceConfigLoader:
 // TomlDocument -> reader interno (clase propia) -> datos puros.
 // Lanza ConfigError si el archivo es inválido.
-class GroundConfigLoader {
-public:
-	GroundCatalog loadFromFile(const std::string& path) const;
+using GroundConfigLoader = ConfigLoader<GroundTomlReader>;
 
-	GroundCatalog loadFromString(const std::string& toml) const;
-};
-
-}
+}  // namespace world

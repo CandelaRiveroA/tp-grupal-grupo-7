@@ -6,10 +6,8 @@
 
 namespace world {
 
-Scenario::Scenario(const core::WindowConfig& config, SceneDescription scene)
-	: width_(config.width())
-	, height_(config.height())
-	, scene_(std::move(scene)) {}
+Scenario::Scenario(const core::WindowConfig& config, SceneDescription scene):
+        width_(config.width()), height_(config.height()), scene_(std::move(scene)) {}
 
 int Scenario::width() const { return width_; }
 
@@ -19,4 +17,4 @@ const SceneDescription& Scenario::scene() const { return scene_; }
 
 const Color& Scenario::background() const { return scene_.floorColor; }
 
-}
+}  // namespace world

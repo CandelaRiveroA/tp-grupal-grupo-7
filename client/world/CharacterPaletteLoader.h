@@ -13,15 +13,15 @@ namespace world {
 // color no tiene 3 canales entre 0 y 255.
 class CharacterPaletteLoader {
 public:
-	CharacterPalettes loadFromFile(const std::string& path) const;
+    CharacterPalettes loadFromFile(const std::string& path) const;
 
-	CharacterPalettes loadFromString(const std::string& toml) const;
+    CharacterPalettes loadFromString(const std::string& toml) const;
 
 private:
-	CharacterPalettes read(const tomlcfg::TomlDocument& doc) const;
+    CharacterPalettes read(const tomlcfg::TomlDocument& doc) const;
 
-	std::vector<std::array<int, 3>> readColors(
-		const tomlcfg::TomlDocument& doc, const std::string& table) const;
+    std::vector<std::array<int, 3>> readColors(const tomlcfg::TomlDocument& doc,
+                                               const std::string& table) const;
 };
 
-}
+}  // namespace world

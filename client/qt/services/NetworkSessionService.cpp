@@ -1,59 +1,41 @@
 #include "NetworkSessionService.h"
 
-#include <QTimer>
 #include <exception>
-#include <unordered_map>
+#include <string>
 #include <utility>
 
 #include "common/common_protocol_receiver.h"
 #include "common/common_protocol_sender.h"
 #include "core/Constants.h"
 
-namespace {
-
-constexpr int kLobbyTimeoutSeconds = 5;
-
-ServiceError serviceErrorFor(LobbyStatus status) {
-    static const std::unordered_map<LobbyStatus, ServiceError> statusToError = {
-            {LobbyStatus::NameTaken, ServiceError::GameNameTaken},
-            {LobbyStatus::Full, ServiceError::GameFull},
-            {LobbyStatus::UsernameTaken, ServiceError::UsernameTaken},
-            {LobbyStatus::CharacterNameTaken, ServiceError::CharacterNameTaken}};
-
-    auto it = statusToError.find(status);
-    if (it != statusToError.end()) {
-        return it->second;
-    }
-
-    return ServiceError::InvalidCode;
-}
-
-}  // namespace
-
-NetworkSessionService::NetworkSessionService(QObject* parent): SessionService(parent) {}
-
-NetworkSessionService::~NetworkSessionService() {
-    if (worker_.joinable()) {
-        worker_.join();
-    }
-}
+NetworkSessionService::NetworkSessionService(QObject* parent):
+        SessionService(parent),
+        lobbyErrors_({{LobbyStatus::NameTaken, ServiceError::GameNameTaken},
+                      {LobbyStatus::Full, ServiceError::GameFull},
+                      {LobbyStatus::UsernameTaken, ServiceError::UsernameTaken},
+                      {LobbyStatus::CharacterNameTaken, ServiceError::CharacterNameTaken}}) {}
 
 void NetworkSessionService::createGame(const GameSelection& selection) {
-    sendRequest(MatchRequest{MatchRequestType::Create, selection.gameName, selection.gameName,
-                             selection.worldName, selection.username, selection.characterName,
-                             selection.appearance});
+    sendRequest(MatchRequest{MatchRequestType::Create, selection.gameName, selection.worldName,
+                             selection.username, selection.characterName, selection.appearance});
 }
 
 void NetworkSessionService::joinGame(const std::string& code, const std::string& username,
                                      const std::string& characterName,
                                      const CharacterAppearance& appearance) {
-    sendRequest(MatchRequest{MatchRequestType::Join, code, "", "", username, characterName, appearance});
+    sendRequest(
+            MatchRequest{MatchRequestType::Join, code, "", username, characterName, appearance});
 }
 
-void NetworkSessionService::loadGame(std::uint32_t) {
-    // shortcut: el servidor no guarda partidas todavía, así que cargar siempre
-    // falla; subir cuando el protocolo tenga guardados.
-    QTimer::singleShot(0, this, [this]() { emit sessionFailed(ServiceError::SaveNotFound); });
+void NetworkSessionService::loadGame(const SaveSummary& save, const std::string& username) {
+    if (save.players.empty() || save.codeMatch.empty()) {
+        emit sessionFailed(ServiceError::SaveNotFound);
+        return;
+    }
+    const auto& player = save.players.front();
+    sendRequest(MatchRequest{MatchRequestType::Join, save.codeMatch, "", username, player.name,
+                             player.appearance},
+                true);
 }
 
 std::optional<Socket> NetworkSessionService::takeConnection() {
@@ -63,41 +45,56 @@ std::optional<Socket> NetworkSessionService::takeConnection() {
 }
 
 void NetworkSessionService::discardConnection() {
-    if (worker_.joinable()) {
-        worker_.join();
-    }
+    request_.cancel();
     connection_.reset();
 }
 
-void NetworkSessionService::sendRequest(const MatchRequest& request) {
+void NetworkSessionService::sendRequest(const MatchRequest& request, bool loading) {
     discardConnection();
-    worker_ = std::thread([this, request]() { runRequest(request); });
+    request_.start([this, request, loading]() { runRequest(request, loading); });
 }
 
-void NetworkSessionService::runRequest(const MatchRequest& request) {
+void NetworkSessionService::runRequest(const MatchRequest& request, bool loading) {
     try {
         Socket socket(core::kServerHost, core::kServerPort);
-        socket.set_receive_timeout(kLobbyTimeoutSeconds);
-        ProtocolSender sender(socket);
-        ProtocolReceiver receiver(socket);
-        sender.send_match_request(request);
-        const LobbyStatus status = receiver.receive_lobby_status();
+        LobbyStatus status = LobbyStatus::Ok;
+        {
+            const LobbyRequest::Tracking tracking(request_, socket);
+            socket.set_receive_timeout(core::kLobbyTimeoutSeconds);
+            ProtocolSender sender(socket);
+            ProtocolReceiver receiver(socket);
+            sender.send_match_request(request);
+            status = receiver.receive_lobby_status();
+        }
         if (status != LobbyStatus::Ok) {
-            emit sessionFailed(serviceErrorFor(status));
+            const ServiceError error = errorFor(status, loading);
+            request_.reply(this, [this, error]() { emit sessionFailed(error); });
             return;
         }
         socket.set_receive_timeout(0);
         connection_.emplace(std::move(socket));
     } catch (const std::exception&) {
-        emit sessionFailed(ServiceError::Network);
+        request_.reply(this, [this]() { emit sessionFailed(ServiceError::Network); });
         return;
     }
 
-    if (request.type == MatchRequestType::Create) {
-        emit gameCreated();
+    if (loading) {
+        request_.reply(this, [this]() { emit gameLoaded(); });
+    } else if (request.type == MatchRequestType::Create) {
+        request_.reply(this, [this]() { emit gameCreated(); });
     } else {
         // El worldName real llega en ServerWelcome (leído por NetworkGameClient
         // al crear el cliente); Application::runGame lo prefiere al de session.
-        emit gameJoined(request.codeMatch, "");
+        const std::string code = request.codeMatch;
+        request_.reply(this, [this, code]() { emit gameJoined(code, ""); });
     }
+}
+
+ServiceError NetworkSessionService::errorFor(LobbyStatus status, bool loading) const {
+    // Al retomar, un código desconocido significa que la partida ya no existe.
+    if (loading && status == LobbyStatus::NotFound) {
+        return ServiceError::SaveNotFound;
+    }
+    const auto error = lobbyErrors_.find(status);
+    return error != lobbyErrors_.end() ? error->second : ServiceError::InvalidCode;
 }

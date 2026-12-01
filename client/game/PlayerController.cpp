@@ -9,28 +9,17 @@
 
 namespace game {
 
-namespace {
-
-// Celda alrededor del jugador -> dirección que la enfrenta. Tabla, no
-// switch (convención §4): lo que no está acá está fuera de alcance.
-struct FacingOffset {
-    int dx;
-    int dy;
-    world::Direction direction;
-};
-
-constexpr std::array<FacingOffset, 4> kFacingOffsets = {{
-        {0, -1, world::Direction::Back},
-        {0, 1, world::Direction::Front},
-        {-1, 0, world::Direction::Left},
-        {1, 0, world::Direction::Right},
-}};
-
-}  // namespace
-
 PlayerController::PlayerController(game::GameClient& client, const world::MoveCadence& cadence,
                                    int slotCount):
-        client_(client), walkPacer_(cadence), slotCount_(slotCount) {
+        client_(client),
+        walkPacer_(cadence),
+        slotCount_(slotCount),
+        facingOffsets_{{
+                {0, -1, world::Direction::Back},
+                {0, 1, world::Direction::Front},
+                {-1, 0, world::Direction::Left},
+                {1, 0, world::Direction::Right},
+        }} {
     walkHandlers_ = {
             {game::WalkIntent::None, []() {}},
             {game::WalkIntent::Step, [this]() { stepWalk(); }},
@@ -40,10 +29,6 @@ PlayerController::PlayerController(game::GameClient& client, const world::MoveCa
             {game::InputCommand::Kind::UseTool,
              [this](const game::InputCommand&, const std::optional<world::Direction>& pressed) {
                  handleUseTool(pressed);
-             }},
-            {game::InputCommand::Kind::Collect,
-             [this](const game::InputCommand&, const std::optional<world::Direction>& pressed) {
-                 handleCollect(pressed);
              }},
             {game::InputCommand::Kind::SelectSlot,
              [this](const game::InputCommand& command, const std::optional<world::Direction>&) {
@@ -87,7 +72,7 @@ void PlayerController::useToward(const world::GridCell& target,
     if (state.entities.empty()) {
         return;
     }
-    const ViewEntity& local = state.entities[kLocalPlayerIndex];
+    const ViewEntity& local = *state.localPlayer();
     const int dx = target.column - local.cellX;
     const int dy = target.row - local.cellY;
     if (dx == 0 && dy == 0) {
@@ -103,24 +88,27 @@ void PlayerController::useToward(const world::GridCell& target,
         useTool(walkPacer_.lastDirection());
         return;
     }
-    for (const FacingOffset& offset: kFacingOffsets) {
-        if (offset.dx == dx && offset.dy == dy) {
-            useTool(offset.direction);
-            return;
-        }
+    const auto match = std::find_if(
+            facingOffsets_.begin(), facingOffsets_.end(),
+            [dx, dy](const FacingOffset& offset) { return offset.dx == dx && offset.dy == dy; });
+    if (match != facingOffsets_.end()) {
+        useTool(match->direction);
+        return;
     }
     // Fuera de las celdas alrededor: el click no dispara nada (lo
     // válido es apuntar donde se golpea; el servidor validará la celda
     // exacta cuando el protocolo la lleve).
 }
 
+void PlayerController::place(const world::GridCell& cell, const world::FurnitureFacing facing) {
+    client_.requestPlace(FurniturePlacement{cell, activeSlot(), facing});
+}
+
 void PlayerController::stepWalk() {
     client_.sendCommand(moveCommand_.propose(walkPacer_.lastDirection()));
 }
 
-void PlayerController::walkTo(const world::GridCell& target) {
-    walkTarget_ = target;
-}
+void PlayerController::walkTo(const world::GridCell& target) { walkTarget_ = target; }
 
 std::optional<world::Direction> PlayerController::walkingDirection(
         const std::optional<world::Direction>& pressed) {
@@ -132,7 +120,7 @@ std::optional<world::Direction> PlayerController::walkingDirection(
         walkTarget_.reset();
         return std::nullopt;
     }
-    const ViewEntity& local = state.entities[kLocalPlayerIndex];
+    const ViewEntity& local = *state.localPlayer();
     const int dx = walkTarget_->column - local.cellX;
     const int dy = walkTarget_->row - local.cellY;
     if (dx == 0 && dy == 0) {
@@ -170,19 +158,13 @@ void PlayerController::handleUseTool(const std::optional<world::Direction>& pres
     }
 }
 
-void PlayerController::handleCollect(const std::optional<world::Direction>& pressed) {
-    if (!pressed.has_value()) {
-        client_.sendCommand(moveCommand_.take(walkPacer_.lastDirection(), activeSlot()));
-    }
-}
-
 void PlayerController::handleSelectSlot(const game::InputCommand& command) {
     const int previous = inventorySelector_.active();
     inventorySelector_.select(command.slot, slotCount_);
     if (inventorySelector_.active() != previous) {
         events_.toolSwitched = true;
-        client_.sendCommand(protocol::SelectSlotMessage{
-                static_cast<uint8_t>(inventorySelector_.active())});
+        client_.sendCommand(
+                protocol::SelectSlotMessage{static_cast<uint8_t>(inventorySelector_.active())});
     }
 }
 

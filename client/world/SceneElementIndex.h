@@ -12,17 +12,15 @@ namespace world {
 // cambia la escena y se consulta con el rectángulo visible de la cámara.
 class SceneElementIndex {
 public:
-	SceneElementIndex() = default;
-	SceneElementIndex(const SceneElementIndex&) = delete;
-	SceneElementIndex& operator=(const SceneElementIndex&) = delete;
+    SceneElementIndex() = default;
+    SceneElementIndex(const SceneElementIndex&) = delete;
+    SceneElementIndex& operator=(const SceneElementIndex&) = delete;
 
-	void rebuild(const SceneDescription& scene,
-		     const ScenePixelMapper& mapper);
-	void query(const PixelRect& visibleWorld,
-		   std::vector<ChunkGrid::Index>& out) const;
+    void rebuild(const SceneDescription& scene, const ScenePixelMapper& mapper);
+    void query(const PixelRect& visibleWorld, std::vector<ChunkGrid::Index>& out) const;
 
 private:
-	ChunkGrid grid_;
+    ChunkGrid grid_;
 };
 
 }  // namespace world

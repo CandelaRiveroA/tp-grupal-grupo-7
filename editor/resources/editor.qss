@@ -20,22 +20,38 @@ QListWidget#worldList::item:selected, QListWidget#worldList::item:hover {
 }
 QLabel#welcomeEmpty { color: #7a5230; }
 
-QWidget#workspaceView { background: #5b2b2a; }
-QLabel#worldHeading { font-family: "StardewValley"; font-size: 22px; color: #fff0ba; }
+QMainWindow { min-width: 800px; min-height: 560px; }
+QWidget#welcomePanel { min-width: 460px; max-width: 560px; max-height: 280px; }
 
-QToolButton#editorToolButton, QPushButton#editorButton, QComboBox#editorCombo {
+QWidget#workspaceView { background: #5b2b2a; }
+QFrame#topBar { padding: 4px 8px; }
+QLabel#worldHeading {
+    font-family: "StardewValley";
+    font-size: 22px;
+    color: #fff0ba;
+    qproperty-indent: 4;
+}
+
+QToolButton#editorToolButton, QPushButton#editorButton, QPushButton#addMapButton,
+QComboBox#editorCombo {
     border-image: url(:/editor/ui/editor_button_normal.png) 8 8 8 8 stretch;
     border-width: 8px;
     color: #4a1808;
     padding: 0 4px;
 }
 QToolButton#editorToolButton:hover, QToolButton#editorToolButton:checked,
-QPushButton#editorButton:hover, QComboBox#editorCombo:hover {
+QPushButton#editorButton:hover, QPushButton#addMapButton:hover, QComboBox#editorCombo:hover {
     border-image: url(:/editor/ui/editor_button_hover.png) 8 8 8 8 stretch;
 }
-QPushButton#editorButton:disabled, QToolButton#editorToolButton:disabled {
+QPushButton#editorButton:disabled, QPushButton#addMapButton:disabled,
+QToolButton#editorToolButton:disabled {
     color: #7a5a40;
 }
+QToolButton#editorToolButton, QPushButton#editorButton, QTreeWidget#mapTree {
+    qproperty-iconSize: 32px 32px;
+}
+/* min-width cuenta el contenido: 106 + borde 2x8 + padding 2x4 = 130px de ancho minimo. */
+QPushButton#addMapButton { min-width: 106px; }
 
 QTreeWidget#mapTree { background: #ffd284; color: #4a1808; border: none; }
 QTreeWidget#mapTree::item:selected { background: #e4ae6e; color: #56160c; }
@@ -66,8 +82,7 @@ QListWidget#paletteList::item:selected, QListWidget#portalList::item:selected {
     border-width: 8px;
 }
 
-QDialog#newWorldDialog, QDialog#addExtraMapDialog, QDialog#validationDialog,
-QDialog#editorDialog {
+FramedDialog {
     background: #44121c;
 }
 QLabel#editorDialogText { color: #4a1808; }
@@ -79,6 +94,8 @@ QLineEdit#editorField {
 }
 QLabel#validityHint { color: #8b1e1e; }
 QLabel#validationStatus { font-family: "StardewValley"; font-size: 20px; }
+QLabel#validationStatus[valid="true"] { color: #2f6b1f; }
+QLabel#validationStatus[valid="false"] { color: #8b1e1e; }
 QListWidget#issueList { background: #ffd284; border: none; color: #4a1808; }
 QListWidget#issueList::item {
     border-image: url(:/ui/character/recessed_box.png) 5 5 5 5 stretch;

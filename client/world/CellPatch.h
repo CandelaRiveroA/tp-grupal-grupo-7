@@ -21,18 +21,18 @@ namespace world {
 // las mismas máscaras (§9: geometría separada del pintado).
 class CellPatch {
 public:
-	explicit CellPatch(const std::vector<GridCell>& cells);
+    explicit CellPatch(const std::vector<GridCell>& cells);
 
-	bool contains(const GridCell& cell) const;
+    bool contains(const GridCell& cell) const;
 
-	// Máscara de los vecinos cardinales presentes en el parche
-	// (kNeighborNorth | kNeighborEast | ...). La celda misma no
-	// necesita estar en el parche.
-	std::uint8_t maskAt(const GridCell& cell) const;
+    // Máscara de los vecinos cardinales presentes en el parche
+    // (kNeighborNorth | kNeighborEast | ...). La celda misma no
+    // necesita estar en el parche.
+    std::uint8_t maskAt(const GridCell& cell) const;
 
 private:
-	// Presencia por celda (col, row) para la consulta por vecinos.
-	std::set<std::pair<int, int>> cells_;
+    // Presencia por celda (col, row) para la consulta por vecinos.
+    std::set<std::pair<int, int>> cells_;
 };
 
-}
+}  // namespace world

@@ -1,5 +1,7 @@
 #include "world_model/PrefabCatalogLoader.h"
 
+#include <string>
+
 #include "toml/TomlDocument.h"
 #include "world_model/PrefabCatalogReader.h"
 #include "world_model/SerializerIO.h"

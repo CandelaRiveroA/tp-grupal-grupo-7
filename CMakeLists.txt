@@ -138,9 +138,9 @@ endif()
 # escenarios como datos (ver client/world/scenes.toml) y cargarlos sin
 # recompilar. Se trae con FetchContent igual que SDL2/GoogleTest; tag
 # pinned (no rango abierto) para builds reproducibles. Lo necesitan el
-# cliente (lo dibuja) y los tests (prueban el loader), así que se trae
-# siempre que alguno de los dos esté habilitado.
-if(TALLER_CLIENT OR TALLER_EDITOR OR TALLER_TESTS OR TALLER_QT_HARNESS)
+# cliente (lo dibuja), el servidor y el editor, así que se trae
+# siempre que alguno de ellos esté habilitado.
+if(TALLER_CLIENT OR TALLER_EDITOR OR TALLER_SERVER OR TALLER_QT_HARNESS)
     include(FetchContent)
     FetchContent_Declare(
         tomlplusplus
@@ -165,7 +165,7 @@ endif()
 
 # utf8cpp: helpers UTF-8 header-only (backspace y tope del paste del
 # chat). Mismo criterio de tag pinned que toml++.
-if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
+if(TALLER_CLIENT OR TALLER_QT_HARNESS)
     include(FetchContent)
     FetchContent_Declare(
         utf8cpp
@@ -182,13 +182,22 @@ endif()
 # stderr, no usa SDL), el FrameClock del game loop (cálculo puro de
 # std::chrono, sin SDL ni sleeps), la geometría de TileLayout/ElementLayout,
 # el Viewport y los índices espaciales (solo aritmética; el blit vive en
-# ElementPainter). Al no depender de SDL, los tests la
-# pueden linkear y probar esta lógica sin levantar una ventana. El
-# cliente también la linkea. Se crea acá (raíz) porque la necesitan
-# client y tests.
-if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
+# ElementPainter). Al no depender de SDL es lógica pura, testeable sin
+# levantar una ventana. El cliente también la linkea. Se crea acá (raíz)
+# porque la necesitan client y los harness de Qt.
+if(TALLER_CLIENT OR TALLER_QT_HARNESS)
     add_library(taller_client_world STATIC
         client/world/ConfigError.cpp
+        client/world/AmbienceCatalog.cpp
+        client/world/AmbienceConfigLoader.cpp
+        client/world/HourWindow.cpp
+        client/world/MapIdSet.cpp
+        client/world/MapIdSetReader.cpp
+        client/world/MapIdSetLoader.cpp
+        client/game/NightLight.cpp
+        client/world/ObtainedSoundCatalog.cpp
+        client/world/ObtainedSoundConfigLoader.cpp
+        client/game/AmbienceDirector.cpp
         client/world/SceneConfigLoader.cpp
         client/world/SceneTomlReader.cpp
         client/world/SceneSwitcher.cpp
@@ -203,51 +212,52 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/world/SceneSources.cpp
         client/world/TileLayerLayout.cpp
         client/world/OverlayTomlReader.cpp
-        client/world/OverlayLoader.cpp
         client/world/OverlayAudit.cpp
         client/world/DepthOrder.cpp
         client/world/FurnitureLayout.cpp
+        client/world/FurnitureFootprint.cpp
+        client/world/FurnitureGeometry.cpp
+        client/world/FurnitureViews.cpp
         client/world/SceneDescription.cpp
         client/world/CharacterCatalog.cpp
         client/world/CharacterCatalogLoader.cpp
         client/world/CharacterPaletteLoader.cpp
         client/world/CreatureCatalog.cpp
         client/world/CharacterTomlReader.cpp
+        client/world/CharacterAppearanceTomlReader.cpp
         client/world/ActionNames.cpp
         client/world/ContentIds.cpp
         client/world/CharacterLayout.cpp
         client/world/InventoryTomlReader.cpp
-        client/world/InventoryConfigLoader.cpp
         client/world/InventoryLayout.cpp
         client/world/NpcCatalog.cpp
         client/world/NpcVisuals.cpp
+        client/world/NpcPopupLayout.cpp
         client/world/MarketCatalog.cpp
-        client/world/MarketPopupStyle.cpp
+        client/world/CommunityCatalog.cpp
+        client/world/CommunityPopupStyle.cpp
+        client/world/QualitySlotRow.cpp
+        client/world/MarketPaging.cpp
+        client/world/MarketPopupLayout.cpp
         client/world/MarketSideNames.cpp
         client/world/CropQualityNames.cpp
         client/world/MarketOfferResolver.cpp
         client/world/ContentCatalog.cpp
         client/world/CursorCatalog.cpp
-        client/world/CursorConfigLoader.cpp
         client/world/CursorTomlReader.cpp
         client/world/DialogCatalog.cpp
-        client/world/DialogConfigLoader.cpp
         client/world/DialogTomlReader.cpp
         client/world/DialogLayout.cpp
         client/world/DroppedItemLayout.cpp
         client/world/SpriteVisual.cpp
         client/world/DigitCatalog.cpp
-        client/world/DigitConfigLoader.cpp
         client/world/DigitTomlReader.cpp
         client/world/ToolOverlay.cpp
         client/world/ToolOverlayLayout.cpp
-        client/world/ToolOverlayLoader.cpp
         client/world/ToolOverlayTomlReader.cpp
         client/world/ResourceCatalog.cpp
-        client/world/ResourceConfigLoader.cpp
         client/world/ResourceTomlReader.cpp
         client/world/ObtainedBannerCatalog.cpp
-        client/world/ObtainedBannerConfigLoader.cpp
         client/world/ObtainedBannerTomlReader.cpp
         client/world/ObtainedBannerLayout.cpp
         client/world/AnchorLayout.cpp
@@ -256,11 +266,11 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
 
         # Chatbox: layout como datos y geometría de las cajas.
         client/world/ChatTomlReader.cpp
-        client/world/ChatConfigLoader.cpp
+        client/world/ChatLayout.cpp
         client/world/ChatPanel.cpp
 
         client/world/HudFillLayout.cpp
-        client/world/HudOverlayConfigLoader.cpp
+        client/world/HudSlotLayout.cpp
         client/world/ScenePixelMapper.cpp
         client/world/ElementLayout.cpp
         client/world/ChunkGrid.cpp
@@ -269,15 +279,16 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/game/ViewSpatialIndex.cpp
         client/game/FootstepCue.cpp
         client/game/ResourceAudioCue.cpp
-        client/game/ChatCue.cpp
+        client/game/ValueChangeCue.cpp
         client/game/ObtainedBannerQueue.cpp
         client/game/LocalWorldView.cpp
+        client/game/GameClient.cpp
         client/game/FloorItems.cpp
         client/game/InteractionSession.cpp
         client/game/ObjectPicker.cpp
         client/game/DialogAnimator.cpp
         client/game/SoundCue.cpp
-        client/game/SoundGate.cpp
+        client/game/AmbientSoundScheduler.cpp
         client/game/MoveCommand.cpp
         client/game/PlayerController.cpp
         client/game/ViewMotion.cpp
@@ -285,21 +296,23 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/game/ActionResolver.cpp
         client/game/NpcPlacementResolver.cpp
         client/game/MarketPopupState.cpp
-        client/game/MarketSetCycle.cpp
+        client/game/CommunityBoardResolver.cpp
+        client/game/CommunityPopupState.cpp
+        client/game/PagedModalState.cpp
         client/game/PropAnimator.cpp
+        client/game/FurnitureKey.cpp
+        client/game/SlotStacker.cpp
+        client/game/ContainerSession.cpp
         client/game/InventorySelector.cpp
         # SDL: cultivos, terreno, build-place y contenido en las manos.
         client/world/ContentTraits.cpp
         client/world/CropCatalog.cpp
         client/world/CropTomlReader.cpp
-        client/world/CropConfigLoader.cpp
         client/world/GroundCatalog.cpp
         client/world/GroundTomlReader.cpp
-        client/world/GroundConfigLoader.cpp
         client/world/CellPatch.cpp
         client/world/BuildPlaceCatalog.cpp
         client/world/BuildPlaceTomlReader.cpp
-        client/world/BuildPlaceConfigLoader.cpp
         client/world/BuildPlaceLayout.cpp
         client/world/HeldItemLayout.cpp
         client/world/Grid.cpp
@@ -308,6 +321,7 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/game/FarmSelection.cpp
         client/game/EnterSelection.cpp
         client/game/AreaProximity.cpp
+        client/game/LocalReach.cpp
         client/game/StructureSelection.cpp
         client/game/PopupState.cpp
         client/game/GiftThanks.cpp
@@ -322,20 +336,37 @@ if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
         client/game/NoticeQueue.cpp
         client/world/PromptLayout.cpp
         client/world/SettingsLayout.cpp
+        client/world/SoundCategoryNames.cpp
+        client/world/TomlPath.cpp
+        client/world/SoundTomlReader.cpp
+        client/world/DayStageTomlReader.cpp
         client/world/SliderLayout.cpp
         client/game/SettingsState.cpp
         client/world/WorldMapConfig.cpp
         client/world/WorldMapLayout.cpp
+        client/world/VictoryLayout.cpp
+        client/game/VictoryPopupState.cpp
+        client/world/PagedModal.cpp
+        client/world/PixelBox.cpp
+        client/world/NineSliceBoxes.cpp
+        client/world/WireDirections.cpp
+        client/world/TomlConfigReader.cpp
+        client/world/CreatureKindNames.cpp
         client/game/ToolUseCue.cpp
         client/game/ActionStartCue.cpp
         client/core/ToolUseSounds.cpp
+        client/core/ObtainedSounds.cpp
+        client/core/SessionSounds.cpp
         client/core/ActionSounds.cpp
         client/game/CarrySelection.cpp
         client/game/PlantingSelection.cpp
+        client/game/PlacementSelection.cpp
+        client/game/FurnitureOrientation.cpp
         client/core/StartupSequence.cpp
         client/sdl/log/Logger.cpp
         client/sdl/loop/FrameClock.cpp
         client/sdl/render/Camera.cpp
+        client/sdl/render/CameraZoom.cpp
         client/sdl/render/Viewport.cpp
         client/sdl/render/TileLayout.cpp)
     target_include_directories(taller_client_world PUBLIC client)
@@ -394,6 +425,9 @@ if(TALLER_CLIENT)
         COMMAND ${CMAKE_COMMAND} -E copy_directory
                 ${CMAKE_SOURCE_DIR}/common/qt_theme/resources/fonts
                 ${CMAKE_BINARY_DIR}/assets/fonts
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                ${CMAKE_SOURCE_DIR}/assets/taller_client_icon.png
+                ${CMAKE_BINARY_DIR}/assets/taller_client_icon.png
         COMMENT "Copiando assets del cliente al directorio del build")
 
     add_custom_target(client_sounds ALL
@@ -427,6 +461,7 @@ if(TALLER_TILE_INSPECTOR)
         client/core/Constants.cpp
         client/core/WindowConfig.cpp
         client/sdl/context/SdlContext.cpp
+        client/sdl/log/Logger.cpp
         client/sdl/render/SpriteSheet.cpp)
 
     add_dependencies(taller_tile_inspector taller_common SDL2pp::SDL2pp)
@@ -544,25 +579,6 @@ if(TALLER_TESTS)
     # Change this if you have to.
     target_link_libraries(taller_tests
         taller_common
-        taller_client_world
-        taller_world_model
         GTest::gtest_main
     )
-
-    # Ruta del scenes.toml real (en el árbol de fuentes) para el test de
-    # integración del loader: así se verifica que el archivo que usa el
-    # juego parsea y produce la escena esperada, sin copiarlo a mano.
-    target_compile_definitions(taller_tests PRIVATE
-        TALLER_SCENES_TOML=\"${CMAKE_SOURCE_DIR}/client/sdl/assets/scenes.toml\"
-        TALLER_EDITOR_SCENARIOS_DIR=\"${CMAKE_SOURCE_DIR}/editor/scenarios\"
-        TALLER_OVERLAY_TOML=\"${CMAKE_SOURCE_DIR}/client/sdl/assets/overlay.toml\"
-        TALLER_NPCS_TOML=\"${CMAKE_SOURCE_DIR}/client/sdl/assets/npcs.toml\"
-        TALLER_CHARACTERS_TOML=\"${CMAKE_SOURCE_DIR}/client/sdl/assets/characters.toml\"
-        TALLER_INVENTORY_TOML=\"${CMAKE_SOURCE_DIR}/client/sdl/assets/inventory.toml\"
-        TALLER_CROPS_TOML=\"${CMAKE_SOURCE_DIR}/client/sdl/assets/crops.toml\"
-        TALLER_TOOLS_OVERLAY_TOML=\"${CMAKE_SOURCE_DIR}/client/sdl/assets/tools_overlay.toml\"
-        TALLER_SCENARIO_FIXTURES_DIR=\"${CMAKE_SOURCE_DIR}/tests/fixtures/scenarios\"
-        TALLER_PREFABS_TOML=\"${CMAKE_SOURCE_DIR}/editor/prefabs.toml\"
-        TALLER_DIALOGS_TOML=\"${CMAKE_SOURCE_DIR}/client/sdl/assets/ui/dialogs.toml\"
-        TALLER_WORLDS_DIR=\"${CMAKE_SOURCE_DIR}/worlds\")
 endif()

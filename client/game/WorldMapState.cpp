@@ -12,8 +12,7 @@
 
 namespace game {
 
-void WorldMapState::configure(WorldMapAnchors anchors,
-                              std::vector<std::string> exteriors) {
+void WorldMapState::configure(WorldMapAnchors anchors, std::vector<std::string> exteriors) {
     anchors_ = std::move(anchors);
     exteriors_ = std::move(exteriors);
     if (!exteriors_.empty() && !isExterior(activeExterior_)) {
@@ -21,9 +20,8 @@ void WorldMapState::configure(WorldMapAnchors anchors,
     }
 }
 
-void WorldMapState::configureFromSources(
-        const std::vector<const world::SceneSource*>& sources,
-        std::vector<std::string> exteriors) {
+void WorldMapState::configureFromSources(const std::vector<const world::SceneSource*>& sources,
+                                         std::vector<std::string> exteriors) {
     exteriors_ = std::move(exteriors);
     if (!exteriors_.empty() && !isExterior(activeExterior_)) {
         activeExterior_ = exteriors_.front();
@@ -33,38 +31,39 @@ void WorldMapState::configureFromSources(
     const worldmodel::WorldVocabulary vocabulary;
     const std::string dungeonEntranceKind =
             vocabulary.toText(worldmodel::PortalKind::DungeonEntrance);
-    const std::string interiorExitKind =
-            vocabulary.toText(worldmodel::PortalKind::InteriorExit);
+    const std::string interiorExitKind = vocabulary.toText(worldmodel::PortalKind::InteriorExit);
 
     std::unordered_set<std::string> seen;
-    for (const world::SceneSource* source : sources) {
+    for (const world::SceneSource* source: sources) {
         if (source == nullptr) {
             continue;
         }
-        for (const std::string& id : source->ids()) {
+        for (const std::string& id: source->ids()) {
             if (!seen.insert(id).second || rules_.dungeonLevel(id).has_value()) {
                 continue;
             }
             const world::SceneDescription scene = source->load(id);
             if (isExterior(id)) {
                 anchors.exteriors.emplace(id, scene.grid);
-                for (const world::ScenePortal& portal : scene.portals) {
-                    if (portal.kind == dungeonEntranceKind) {
-                        anchors.dungeonExterior = id;
-                        anchors.dungeonEntrance = portal.cell;
-                        break;
-                    }
+                const auto entrance = std::find_if(scene.portals.begin(), scene.portals.end(),
+                                                   [&](const world::ScenePortal& portal) {
+                                                       return portal.kind == dungeonEntranceKind;
+                                                   });
+                if (entrance != scene.portals.end()) {
+                    anchors.dungeonExterior = id;
+                    anchors.dungeonEntrance = entrance->cell;
                 }
                 continue;
             }
             // Cada mapa interior declara su propio portal interior_exit con
             // la celda exacta de salida en su exterior (incluidas cabin_1..4).
-            for (const world::ScenePortal& portal : scene.portals) {
-                if (portal.kind == interiorExitKind) {
-                    anchors.interiorAnchors.emplace(
-                            id, WorldMapInteriorAnchor{portal.targetMap, portal.targetCell});
-                    break;
-                }
+            const auto exit = std::find_if(scene.portals.begin(), scene.portals.end(),
+                                           [&](const world::ScenePortal& portal) {
+                                               return portal.kind == interiorExitKind;
+                                           });
+            if (exit != scene.portals.end()) {
+                anchors.interiorAnchors.emplace(
+                        id, WorldMapInteriorAnchor{exit->targetMap, exit->targetCell});
             }
         }
     }
@@ -80,17 +79,11 @@ void WorldMapState::toggle(const std::string& localMapId) {
     activeExterior_ = resolveExteriorFor(localMapId);
 }
 
-void WorldMapState::close() {
-    open_ = false;
-}
+void WorldMapState::close() { open_ = false; }
 
-bool WorldMapState::isOpen() const {
-    return open_;
-}
+bool WorldMapState::isOpen() const { return open_; }
 
-const std::string& WorldMapState::activeExterior() const {
-    return activeExterior_;
-}
+const std::string& WorldMapState::activeExterior() const { return activeExterior_; }
 
 void WorldMapState::switchExterior() {
     if (exteriors_.empty()) {
@@ -108,8 +101,8 @@ void WorldMapState::switchExterior() {
 std::vector<WorldMapPin> WorldMapState::pinsForActive(
         const std::vector<ViewMapPlayer>& players) const {
     const auto extIt = anchors_.exteriors.find(activeExterior_);
-    if (extIt == anchors_.exteriors.end() ||
-        extIt->second.columns <= 0 || extIt->second.rows <= 0) {
+    if (extIt == anchors_.exteriors.end() || extIt->second.columns <= 0 ||
+        extIt->second.rows <= 0) {
         return {};
     }
     const float width = static_cast<float>(extIt->second.columns);
@@ -117,7 +110,7 @@ std::vector<WorldMapPin> WorldMapState::pinsForActive(
 
     std::vector<WorldMapPin> pins;
     pins.reserve(players.size());
-    for (const ViewMapPlayer& player : players) {
+    for (const ViewMapPlayer& player: players) {
         const std::optional<ExteriorTarget> target = projectPlayer(player);
         if (!target.has_value() || target->exteriorMapId != activeExterior_) {
             continue;
@@ -130,6 +123,7 @@ std::vector<WorldMapPin> WorldMapState::pinsForActive(
                 std::clamp(rawY, 0.0f, 1.0f),
                 player.appearance,
                 player.isLocal,
+                player.displayName,
         });
     }
     return pins;

@@ -7,24 +7,26 @@
 
 #include "qt_theme/NineSlice.h"
 
+#include "EditorUiConfig.h"
+
 class QPaintEvent;
 class QResizeEvent;
 
 // Marco de madera 9-slice escalado (pixel art nitido) que hace de panel:
 // el que lo crea le pone un layout y sus hijos quedan dentro del borde.
-class NineSliceFrame : public QWidget {
+class NineSliceFrame: public QWidget {
 public:
-	NineSliceFrame(const QString& resource, const QMargins& slice, int scale,
-		       QWidget* parent = nullptr);
+    explicit NineSliceFrame(const FrameSpec& spec, QWidget* parent = nullptr);
 
 protected:
-	void paintEvent(QPaintEvent* event) override;
-	void resizeEvent(QResizeEvent* event) override;
+    void paintEvent(QPaintEvent* event) override;
+    void resizeEvent(QResizeEvent* event) override;
 
 private:
-	NineSlice frame_;
-	int scale_;
-	QPixmap cached_;
+    static NineSlice loadFrame(const QString& resource, const QMargins& slice);
+    void rebuild();
 
-	void rebuild();
+    NineSlice frame_;
+    int scale_;
+    QPixmap cached_;
 };

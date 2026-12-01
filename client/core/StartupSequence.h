@@ -9,4 +9,4 @@ GamePhase phaseForIteration(int it);
 
 int fadeOutAlphaFor(int it);
 
-}
+}  // namespace core

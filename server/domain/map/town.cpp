@@ -6,18 +6,15 @@
 #include <utility>
 
 #include "../inventory/product.h"
+#include "../inventory/tool.h"
 #include "../npc/marnie.h"
 #include "../npc/robin.h"
 
 Town::Town(uint16_t width, uint16_t height): Scene(width, height) {}
 
-void Town::on_new_day(World& /*world*/) {
-    for (Merchant* merchant: merchants) {
-        merchant->on_new_day();
-    }
-}
+static CatalogEntry make_seed_entry(ItemID id) {
+    const uint16_t price = Product::base_price_for(id);
 
-static CatalogEntry make_seed_entry(ItemID id, uint16_t price) {
     return {id, price, [id, price]() {
         return std::make_unique<Product>(id, price, Quality::BASE);
     }};
@@ -25,10 +22,10 @@ static CatalogEntry make_seed_entry(ItemID id, uint16_t price) {
 
 static std::unique_ptr<Merchant> make_pierre(uint16_t x, uint16_t y) {
     std::map<std::string, CatalogEntry> sell = {
-        {"semilla_frutilla", make_seed_entry(ItemID::STRAWBERRY_SEED, 20)},
-        {"semilla_cebolla",  make_seed_entry(ItemID::ONION_SEED, 20)},
-        {"semilla_papa",     make_seed_entry(ItemID::POTATO_SEED, 20)},
-        {"semilla_calabaza", make_seed_entry(ItemID::PUMPKIN_SEED, 20)},
+        {"semilla_frutilla", make_seed_entry(ItemID::STRAWBERRY_SEED)},
+        {"semilla_cebolla",  make_seed_entry(ItemID::ONION_SEED)},
+        {"semilla_papa",     make_seed_entry(ItemID::POTATO_SEED)},
+        {"semilla_calabaza", make_seed_entry(ItemID::PUMPKIN_SEED)},
     };
     std::map<std::string, ItemID> buy = {
         {"frutilla", ItemID::STRAWBERRY},
@@ -38,21 +35,47 @@ static std::unique_ptr<Merchant> make_pierre(uint16_t x, uint16_t y) {
         {"leche",    ItemID::MILK},
         {"huevo",    ItemID::EGG},
     };
-    return std::make_unique<Merchant>(x, y, "Pierre", "pierre", std::move(sell), std::move(buy));
+    std::map<ItemID, uint16_t> buy_prices;
+    for (const ItemID id: {ItemID::STRAWBERRY, ItemID::GREEN_ONION, ItemID::POTATO,
+                           ItemID::PUMPKIN, ItemID::MILK, ItemID::EGG}) {
+        buy_prices[id] = Product::base_price_for(id);
+    }
+    return std::make_unique<Merchant>(x, y, "Pierre", "pierre", std::move(sell), std::move(buy),
+                                      std::move(buy_prices));
+}
+
+// Herramientas de Clint: se entregan gratis (precio 0), por si el jugador perdió una.
+static CatalogEntry make_tool_entry(ItemID id) {
+    return {id, 0, [id]() { return std::make_unique<Tool>(id); }};
 }
 
 static std::unique_ptr<Merchant> make_clint(uint16_t x, uint16_t y) {
+    std::map<std::string, CatalogEntry> sell = {
+        {"pico",     make_tool_entry(ItemID::PICKAXE)},
+        {"pala",     make_tool_entry(ItemID::SHOVEL)},
+        {"regadera", make_tool_entry(ItemID::WATERING_CAN)},
+        {"espada",   make_tool_entry(ItemID::SWORD)},
+    };
     std::map<std::string, ItemID> buy = {
         {"carbon",      ItemID::COAL_ORB},
         {"lapislazuli", ItemID::LAPIS_ORB},
         {"plata",       ItemID::SILVER_ORB},
         {"oro",         ItemID::GOLD_ORB},
     };
-    return std::make_unique<Merchant>(x, y, "Clint", "clint", std::map<std::string, CatalogEntry>{}, std::move(buy));
+
+    std::map<ItemID, uint16_t> buy_prices;
+    for (const auto& entry: buy) {
+        buy_prices[entry.second] = Product::base_price_for(entry.second);
+    }
+
+    return std::make_unique<Merchant>(
+            x, y, "Clint", "clint",
+            std::move(sell),
+            std::move(buy),
+            std::move(buy_prices));
 }
 
 void Town::place_default_merchants() {
-    //TODO: conectar con archivo toml
     place_merchant(std::make_unique<Marnie>(4, 3));
     place_merchant(std::make_unique<Robin>(7, 3));
     place_merchant(make_pierre(10, 3));

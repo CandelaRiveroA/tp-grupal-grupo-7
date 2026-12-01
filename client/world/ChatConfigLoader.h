@@ -1,15 +1,12 @@
 #pragma once
 
-#include <string>
-
 #include "world/ChatLayout.h"
+#include "world/ChatTomlReader.h"
+#include "world/ConfigLoader.h"
 
 namespace world {
 
 // Carga ui/chatbox.toml en un ChatLayout; lanza ConfigError si es inválido.
-class ChatConfigLoader {
-public:
-	ChatLayout loadFromFile(const std::string& path) const;
-};
+using ChatConfigLoader = ConfigLoader<ChatTomlReader>;
 
-}
+}  // namespace world

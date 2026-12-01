@@ -22,17 +22,16 @@ namespace sdl {
 // como todo dibujo de mundo (§9/§11).
 class GroundEffectPainter {
 public:
-	GroundEffectPainter(SheetCache& sheets, const world::GroundCatalog& ground);
+    GroundEffectPainter(SheetCache& sheets, const world::GroundCatalog& ground);
 
-	// Dibuja la capa completa de efectos. El orden del vector es el de
-	// aplicación: una consecuencia se dibuja encima de la anterior.
-	void draw(const std::vector<game::ViewGroundEffect>& effects,
-		  const world::ScenePixelMapper& mapper,
-		  const Viewport& viewport) const;
+    // Dibuja la capa completa de efectos. El orden del vector es el de
+    // aplicación: una consecuencia se dibuja encima de la anterior.
+    void draw(const std::vector<game::ViewGroundEffect>& effects,
+              const world::ScenePixelMapper& mapper, const Viewport& viewport) const;
 
 private:
-	SheetCache& sheets_;
-	const world::GroundCatalog& ground_;
+    SheetCache& sheets_;
+    const world::GroundCatalog& ground_;
 };
 
-}
+}  // namespace sdl

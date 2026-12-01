@@ -2,78 +2,102 @@
 
 #include <map>
 #include <string>
+#include <utility>
+
+#include <SDL2pp/SDL2pp.hh>
 
 #include "core/Constants.h"
 #include "sdl/audio/AudioConfig.h"
 
 namespace sdl {
 
-MusicPlayer::MusicPlayer() : tracks_{}, current_(nullptr), opened_(false) {
-	if (Mix_OpenAudio(AUDIO_FREQUENCY, MIX_DEFAULT_FORMAT, AUDIO_CHANNELS,
-			  AUDIO_CHUNK_SIZE) < 0) {
-		logger_.warning("MusicPlayer: no se pudo abrir el audio, el lobby queda en silencio");
-		logger_.warning(Mix_GetError());
-		return;
-	}
-	opened_ = true;
-	Mix_VolumeMusic(MUSIC_VOLUME);
+MusicPlayer::MusicPlayer(): device_(), tracks_{}, files_{}, current_(nullptr) {
+    try {
+        device_.emplace();
+    } catch (const SDL2pp::Exception&) {
+        logger_.warning(MUSIC_OPEN_FAILED);
+        logger_.warning(Mix_GetError());
+        return;
+    }
+    Mix_VolumeMusic(MUSIC_VOLUME);
+    loadTracks();
+}
 
-	const std::map<core::MusicTrack, std::string> files = {
-		{core::MusicTrack::MenuTheme, MUSIC_MENU_THEME_FILE},
-		{core::MusicTrack::CharacterSelect, MUSIC_CHARACTER_SELECT_FILE},
-	};
-	for (const auto& entry : files) {
-		Mix_Music* music = Mix_LoadMUS(core::soundPath(entry.second).c_str());
-		if (music == nullptr) {
-			logger_.warning("MusicPlayer: una pista no carga y se omite");
-			logger_.warning(Mix_GetError());
-			continue;
-		}
-		tracks_[entry.first] = music;
-	}
+void MusicPlayer::loadTracks() {
+    const std::map<core::MusicTrack, std::string> files = {
+            {core::MusicTrack::MenuTheme, MUSIC_MENU_THEME_FILE},
+            {core::MusicTrack::CharacterSelect, MUSIC_CHARACTER_SELECT_FILE},
+    };
+    for (const auto& entry: files) {
+        MusicPtr music(Mix_LoadMUS(core::soundPath(entry.second).c_str()));
+        if (!music) {
+            logger_.warning(MUSIC_TRACK_LOAD_FAILED);
+            logger_.warning(Mix_GetError());
+            continue;
+        }
+        tracks_[entry.first] = std::move(music);
+    }
 }
 
 MusicPlayer::~MusicPlayer() {
-	if (!opened_) {
-		return;
-	}
-	Mix_HaltMusic();
-	for (const auto& entry : tracks_) {
-		Mix_FreeMusic(entry.second);
-	}
-	Mix_CloseAudio();
+    // Cortar la música ANTES de que los miembros liberen las pistas.
+    if (opened()) {
+        Mix_HaltMusic();
+    }
 }
 
+bool MusicPlayer::opened() const { return device_.has_value(); }
+
 void MusicPlayer::play(core::MusicTrack track) {
-	const auto found = tracks_.find(track);
-	if (!opened_ || found == tracks_.end()) {
-		return;
-	}
-	Mix_Music* music = found->second;
+    const auto found = tracks_.find(track);
+    if (!opened() || found == tracks_.end()) {
+        return;
+    }
+    start(found->second.get());
+}
 
-	const bool alreadyPlaying = music == current_ && Mix_PlayingMusic() == 1 &&
-				    Mix_FadingMusic() != MIX_FADING_OUT;
-	if (alreadyPlaying) {
-		return;
-	}
+void MusicPlayer::playFile(const std::string& file) {
+    if (!opened()) {
+        return;
+    }
+    auto found = files_.find(file);
+    if (found == files_.end()) {
+        MusicPtr loaded(Mix_LoadMUS(core::soundPath(file).c_str()));
+        if (!loaded) {
+            logger_.warning(MUSIC_AMBIENCE_LOAD_FAILED);
+            logger_.warning(Mix_GetError());
+        }
+        found = files_.emplace(file, std::move(loaded)).first;
+    }
+    if (found->second) {
+        start(found->second.get());
+    }
+}
 
-	// Mix_FadeInMusic espera en un bucle de 100 ms si hay un fade out en
-	// curso; cortarlo antes evita trabar la UI al entrar y salir rápido.
-	Mix_HaltMusic();
-	if (Mix_FadeInMusic(music, -1, MUSIC_FADE_IN_MS) < 0) {
-		logger_.warning("MusicPlayer: no se pudo reproducir la pista");
-		logger_.warning(Mix_GetError());
-		current_ = nullptr;
-		return;
-	}
-	current_ = music;
+void MusicPlayer::start(Mix_Music* music) {
+    const bool alreadyPlaying =
+            music == current_ && Mix_PlayingMusic() == 1 && Mix_FadingMusic() != MIX_FADING_OUT;
+    if (alreadyPlaying) {
+        return;
+    }
+
+    // Mix_FadeInMusic espera en un bucle de 100 ms si hay un fade out en
+    // curso; cortarlo antes evita trabar la UI al entrar y salir rápido.
+    Mix_HaltMusic();
+    if (Mix_FadeInMusic(music, -1, MUSIC_FADE_IN_MS) < 0) {
+        logger_.warning(MUSIC_PLAY_FAILED);
+        logger_.warning(Mix_GetError());
+        current_ = nullptr;
+        return;
+    }
+    current_ = music;
 }
 
 void MusicPlayer::stop() {
-	if (!opened_) {
-		return;
-	}
-	Mix_FadeOutMusic(MUSIC_FADE_OUT_MS);
+    if (!opened()) {
+        return;
+    }
+    Mix_FadeOutMusic(MUSIC_FADE_OUT_MS);
 }
 
-}
+}  // namespace sdl

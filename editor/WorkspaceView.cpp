@@ -1,11 +1,9 @@
 #include "WorkspaceView.h"
 
-#include <exception>
-#include <vector>
-
 #include <QAbstractButton>
 #include <QButtonGroup>
 #include <QDialog>
+#include <QFrame>
 #include <QHBoxLayout>
 #include <QIcon>
 #include <QLabel>
@@ -16,591 +14,380 @@
 #include <QTabWidget>
 #include <QToolButton>
 #include <QVBoxLayout>
-#include <algorithm>
+#include <optional>
+#include <ranges>
+#include <string>
 #include <utility>
+#include <vector>
+
+#include "world_model/PrefabCatalog.h"
+#include "world_model/Scenario.h"
+#include "world_model/ValidationIssue.h"
+#include "world_model/WorldRepository.h"
 
 #include "AddExtraMapDialog.h"
-#include "Constants.h"
 #include "EditorDialog.h"
+#include "EditorUiConfig.h"
+#include "EditorWorldDocument.h"
+#include "FramedDialog.h"
 #include "MapCanvasView.h"
 #include "MapTreeWidget.h"
 #include "MinimapGenerator.h"
 #include "PaletteView.h"
 #include "PortalsView.h"
-#include "ScenarioLabel.h"
+#include "TilesetCache.h"
 #include "ValidationPanel.h"
-#include "qt_theme/GameCursor.h"
-#include "world_model/FormatError.h"
-#include "world_model/PrefabCatalogLoader.h"
-#include "world_model/WorldFactory.h"
-#include "world_model/WorldValidator.h"
 
-WorkspaceView::WorkspaceView(const worldmodel::ScenarioLibrary& scenarios,
-			     const worldmodel::WorldRepository& worlds,
-			     QWidget* parent)
-	: QWidget(parent),
-	  scenarios_(scenarios),
-	  worlds_(worlds),
-	  tilesets_(editor::kAssetsDir) {
-	setObjectName("workspaceView");
-	setAttribute(Qt::WA_StyledBackground);
-	try {
-		catalog_ = worldmodel::PrefabCatalogLoader().loadFromFile(
-			editor::kPrefabsTomlPath);
-	} catch (const std::exception& error) {
-		EditorDialog(this).info("No se pudo cargar prefabs",
-					QString::fromStdString(error.what()));
-	}
-	tilesets_.loadTilesets(catalog_.tilesets());
+WorkspaceView::WorkspaceView(EditorWorldDocument& document,
+                             const worldmodel::PrefabCatalog& catalog, const TilesetCache& tilesets,
+                             const MarkerSprites& markerSprites, const EditorUiConfig& uiConfig,
+                             QWidget* parent):
+        QWidget(parent),
+        document_(document),
+        tilesets_(tilesets),
+        uiConfig_(uiConfig),
+        toolState_(this),
+        toolController_(document_, toolState_, this),
+        scenarioLabeler_(uiConfig) {
+    setObjectName("workspaceView");
+    setAttribute(Qt::WA_StyledBackground);
+    const EditorUiLayout::Workspace& layoutSpec = uiConfig_.layout().workspace;
 
-	tree_ = new MapTreeWidget(this);
-	canvas_ = new MapCanvasView(catalog_, tilesets_, this);
-	palette_ = new PaletteView(catalog_, tilesets_, this);
-	portals_ = new PortalsView(catalog_, tilesets_, this);
-	rightTabs_ = new QTabWidget(this);
-	rightTabs_->setObjectName("rightTabs");
-	rightTabs_->addTab(palette_, "Prefabs");
-	rightTabs_->addTab(portals_, "Portales");
+    tree_ = new MapTreeWidget(document_.rules(), uiConfig_, this);
+    canvas_ = new MapCanvasView(document_, toolState_, toolController_, catalog, tilesets_,
+                                markerSprites, uiConfig_, this);
+    palette_ = new PaletteView(catalog, tilesets_, markerSprites, uiConfig_, this);
+    portals_ = new PortalsView(catalog, tilesets_, uiConfig_, this);
+    rightTabs_ = new QTabWidget(this);
+    rightTabs_->setObjectName("rightTabs");
+    rightTabs_->addTab(palette_, uiConfig_.text(UiText::TabPrefabs));
+    rightTabs_->addTab(portals_, uiConfig_.text(UiText::TabPortals));
 
-	// La validacion vive en un dialogio
-	validationDialog_ = new QDialog(this);
-	validationDialog_->setObjectName("validationDialog");
-	validationDialog_->setCursor(GameCursor().cursor());
-	validationDialog_->setWindowTitle("Validacion del mundo");
-	validationPanel_ = new ValidationPanel(validationDialog_);
-	QVBoxLayout* dialogLayout = new QVBoxLayout(validationDialog_);
-	dialogLayout->addWidget(validationPanel_);
-	validationDialog_->resize(editor::kValidationDialogSize);
+    validationDialog_ = new FramedDialog(uiConfig_.text(UiText::ValidationTitle), uiConfig_, this);
+    validationPanel_ =
+            new ValidationPanel(layoutSpec.validate.icon, validationDialog_->frameWidget());
+    validationDialog_->addWidget(validationPanel_);
+    validationDialog_->resize(layoutSpec.validationDialogSize);
+    // Modal sin exec(): FramedDialog::exec() fijaria el tamano al sizeHint y pisaria este resize.
+    validationDialog_->setModal(true);
 
-	QSplitter* bodySplit = new QSplitter(Qt::Horizontal, this);
-	bodySplit->addWidget(tree_);
-	bodySplit->addWidget(canvas_);
-	bodySplit->addWidget(rightTabs_);
-	bodySplit->setStretchFactor(0, 0);
-	bodySplit->setStretchFactor(1, 1);
-	bodySplit->setStretchFactor(2, 0);
-	bodySplit->setSizes(editor::kBodySplitterSizes);
+    auto* bodySplit = new QSplitter(Qt::Horizontal, this);
+    bodySplit->addWidget(tree_);
+    bodySplit->addWidget(canvas_);
+    bodySplit->addWidget(rightTabs_);
+    bodySplit->setStretchFactor(0, 0);
+    bodySplit->setStretchFactor(1, 1);
+    bodySplit->setStretchFactor(2, 0);
+    bodySplit->setSizes(layoutSpec.bodySplitterSizes);
 
-	QVBoxLayout* layout = new QVBoxLayout(this);
-	layout->setContentsMargins(0, 0, 0, 0);
-	layout->addLayout(buildTopBar());
-	layout->addWidget(bodySplit);
+    auto* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->addWidget(buildTopBar());
+    // Stretch 1: la barra (QFrame, vertical Preferred) no debe repartirse la altura con el cuerpo.
+    layout->addWidget(bodySplit, 1);
 
-	connect(tree_, &MapTreeWidget::mapSelected, this,
-		&WorkspaceView::selectMap);
-	connect(tree_, &MapTreeWidget::addExtraMapRequested, this,
-		&WorkspaceView::addExtraMap);
-	connect(tree_, &MapTreeWidget::removeExtraMapRequested, this,
-		&WorkspaceView::removeExtraMap);
-	connect(tree_, &MapTreeWidget::changeScenarioRequested, this,
-		&WorkspaceView::replaceScenario);
-	connect(validationPanel_, &ValidationPanel::mapSelected, this,
-		[this](const std::string& mapId) {
-			// Problemas del mundo (mapId vacio) o de un mapa que falta.
-			if (world_.maps.contains(mapId)) {
-				selectMap(mapId);
-			}
-		});
-	connect(palette_, &PaletteView::prefabSelected, this,
-		&WorkspaceView::onPrefabSelected);
-	connect(palette_, &PaletteView::bedSelected, this,
-		&WorkspaceView::onBedSelected);
-	connect(palette_, &PaletteView::portalPicked, this,
-		&WorkspaceView::onPortalPicked);
-	connect(canvas_, &MapCanvasView::placementRejected, this,
-		[this](const QString& title, const QString& message) {
-			EditorDialog(this).info(title, message);
-		});
-	connect(portals_, &PortalsView::portalPicked, this,
-		&WorkspaceView::onPortalPicked);
-	connect(canvas_, &MapCanvasView::cabinErased, this,
-		[this](int cabinIndex) { pendingErasedCabin_ = cabinIndex; });
-	connect(canvas_, &MapCanvasView::mapEdited, this, [this] {
-		if (world_.maps.contains(activeMapId_)) {
-			for (const auto& obj :
-			     world_.maps.at(activeMapId_).objects) {
-				ensureWorldTileset(obj.tile.tileset);
-			}
-		}
-		if (activeMapId_ == editor::kHomeMapId) {
-			syncFarmCabins(pendingErasedCabin_);
-		}
-		if (rules_.isInteriorHost(activeMapId_)) {
-			worldmodel::WorldFactory().wirePortals(world_);
-		}
-		pendingErasedCabin_.reset();
-		setDirty();
-	});
-	connect(canvas_, &MapCanvasView::portalTargetRequested, this,
-		&WorkspaceView::onPortalTargetRequested);
-	connect(canvas_, &MapCanvasView::targetCellPicked, this,
-		&WorkspaceView::onTargetCellPicked);
-	connect(canvas_, &MapCanvasView::pickTargetCancelled, this,
-		&WorkspaceView::onPickTargetCancelled);
-	connect(canvas_, &MapCanvasView::toolResetToNavigate, this,
-		[this] { navigateButton_->setChecked(true); });
+    connectSignals();
 }
 
-QToolButton* WorkspaceView::makeToolButton(const QString& text,
-					   const QString& icon,
-					   bool checkable) {
-	auto* btn = new QToolButton(this);
-	btn->setText(text);
-	btn->setToolTip(text);
-	btn->setIcon(QIcon(icon));
-	btn->setIconSize(QSize(editor::kToolIconSize, editor::kToolIconSize));
-	btn->setCheckable(checkable);
-	btn->setObjectName("editorToolButton");
-	return btn;
+QToolButton* WorkspaceView::makeToolButton(const LabeledIcon& spec, bool checkable,
+                                           QWidget* parent) {
+    auto* btn = new QToolButton(parent);
+    btn->setText(spec.label);
+    btn->setToolTip(spec.label);
+    btn->setIcon(QIcon(spec.icon));
+    btn->setCheckable(checkable);
+    btn->setObjectName("editorToolButton");
+    return btn;
 }
 
-QHBoxLayout* WorkspaceView::buildTopBar() {
-	heading_ = new QLabel(this);
-	heading_->setObjectName("worldHeading");
-	heading_->setIndent(editor::kHeadingIndent);
-	const QSize iconSize(editor::kToolIconSize, editor::kToolIconSize);
-	QPushButton* backButton = new QPushButton("Volver al inicio", this);
-	backButton->setIcon(QIcon(":/editor/ui/icon_back.png"));
-	backButton->setIconSize(iconSize);
-	backButton->setObjectName("editorButton");
-	QPushButton* validateButton = new QPushButton("Validar", this);
-	validateButton->setIcon(QIcon(":/editor/ui/icon_validate.png"));
-	validateButton->setIconSize(iconSize);
-	validateButton->setObjectName("editorButton");
-	QPushButton* saveButton = new QPushButton("Guardar", this);
-	saveButton->setIcon(QIcon(":/editor/ui/icon_save.png"));
-	saveButton->setIconSize(iconSize);
-	saveButton->setObjectName("editorButton");
-	QToolButton* mapsButton = new QToolButton(this);
-	mapsButton->setText("Mapas");
-	mapsButton->setCheckable(true);
-	mapsButton->setChecked(true);
-	mapsButton->setObjectName("editorToolButton");
-
-	navigateButton_ = makeToolButton("Navegar",
-					 ":/editor/ui/tool_navigate.png", true);
-	navigateButton_->setChecked(true);
-	placeButton_ =
-		makeToolButton("Colocar", ":/editor/ui/tool_place.png", true);
-	eraseButton_ =
-		makeToolButton("Borrar", ":/editor/ui/tool_erase.png", true);
-	moveButton_ =
-		makeToolButton("Mover", ":/editor/ui/tool_move.png", true);
-
-	toolGroup_ = new QButtonGroup(this);
-	toolGroup_->setExclusive(true);
-	toolGroup_->addButton(navigateButton_,
-			      static_cast<int>(EditorTool::Navigate));
-	toolGroup_->addButton(placeButton_,
-			      static_cast<int>(EditorTool::Place));
-	toolGroup_->addButton(eraseButton_,
-			      static_cast<int>(EditorTool::Erase));
-	toolGroup_->addButton(moveButton_,
-			      static_cast<int>(EditorTool::Move));
-
-	QToolButton* collisionButton = makeToolButton(
-		"Colision", ":/editor/ui/icon_collision.png", true);
-	QToolButton* zoomOutButton = makeToolButton(
-		"Alejar", ":/editor/ui/icon_zoom_out.png", false);
-	QToolButton* zoomResetButton = makeToolButton(
-		"100%", ":/editor/ui/icon_zoom_reset.png", false);
-	QToolButton* zoomInButton = makeToolButton(
-		"Acercar", ":/editor/ui/icon_zoom_in.png", false);
-
-	QHBoxLayout* top = new QHBoxLayout;
-	top->setContentsMargins(editor::kTopBarMargins);
-	top->addWidget(mapsButton);
-	top->addWidget(heading_);
-	top->addStretch();
-	top->addWidget(navigateButton_);
-	top->addWidget(placeButton_);
-	top->addWidget(eraseButton_);
-	top->addWidget(moveButton_);
-	top->addSpacing(editor::kTopBarSpacing);
-	top->addWidget(collisionButton);
-	top->addSpacing(editor::kTopBarSpacing);
-	top->addWidget(zoomOutButton);
-	top->addWidget(zoomResetButton);
-	top->addWidget(zoomInButton);
-	top->addSpacing(editor::kTopBarSpacing);
-	top->addWidget(backButton);
-	top->addWidget(validateButton);
-	top->addWidget(saveButton);
-
-	connect(mapsButton, &QToolButton::toggled, tree_, &QWidget::setVisible);
-	connect(toolGroup_, &QButtonGroup::idToggled, this,
-		[this](int id, bool checked) {
-			if (checked) {
-				canvas_->setTool(static_cast<EditorTool>(id));
-			}
-		});
-	connect(collisionButton, &QToolButton::toggled, canvas_,
-		&MapCanvasView::setShowCollision);
-	connect(zoomOutButton, &QToolButton::clicked, canvas_,
-		&MapCanvasView::zoomOut);
-	connect(zoomResetButton, &QToolButton::clicked, canvas_,
-		&MapCanvasView::resetZoom);
-	connect(zoomInButton, &QToolButton::clicked, canvas_,
-		&MapCanvasView::zoomIn);
-	connect(backButton, &QPushButton::clicked, this, [this] {
-		if (dirty_ && !EditorDialog(this).confirm(
-				      "Cambios sin guardar",
-				      "Hay cambios sin guardar. Los "
-				      "descarto y vuelvo al inicio?")) {
-			return;
-		}
-		emit backRequested();
-	});
-	connect(validateButton, &QPushButton::clicked, this,
-		&WorkspaceView::validateNow);
-	connect(saveButton, &QPushButton::clicked, this,
-		&WorkspaceView::saveNow);
-	return top;
+QPushButton* WorkspaceView::makePushButton(const LabeledIcon& spec, QWidget* parent) {
+    auto* btn = new QPushButton(spec.label, parent);
+    btn->setIcon(QIcon(spec.icon));
+    btn->setObjectName("editorButton");
+    return btn;
 }
 
-void WorkspaceView::setWorld(const worldmodel::World& world) {
-	canvas_->setMap(nullptr);
-	pendingErasedCabin_.reset();
-	pendingPortal_.reset();
-	setPickTargetUiLocked(false);
-	world_ = world;
-	dirty_ = false;
-	palette_->clearSelection();
-	portals_->clearSelection();
-	setActivePrefab(nullptr);
-	navigateButton_->setChecked(true);
-	canvas_->setTool(EditorTool::Navigate);
-	tilesets_.loadTilesets(world_.tilesets);
-	tilesets_.loadTilesets(catalog_.tilesets());
-	validationPanel_->showIssues({});
-	updateHeading();
-	tree_->setExtraMaps(world_);
-	selectMap(editor::kHomeMapId);
+QFrame* WorkspaceView::buildTopBar() {
+    const EditorUiLayout::Workspace& spec = uiConfig_.layout().workspace;
+    // Padding, indent e iconSize de la barra salen de editor.qss (QFrame#topBar y sus hijos).
+    auto* bar = new QFrame(this);
+    bar->setObjectName("topBar");
+    heading_ = new QLabel(bar);
+    heading_->setObjectName("worldHeading");
+
+    // Orden de creacion = orden de foco con Tab.
+    QPushButton* backButton = makePushButton(spec.back, bar);
+    QPushButton* validateButton = makePushButton(spec.validate, bar);
+    QPushButton* saveButton = makePushButton(spec.save, bar);
+
+    auto* mapsButton = new QToolButton(bar);
+    mapsButton->setText(spec.maps.label);
+    mapsButton->setCheckable(true);
+    mapsButton->setChecked(true);
+    mapsButton->setObjectName("editorToolButton");
+
+    toolGroup_ = new QButtonGroup(this);
+    toolGroup_->setExclusive(true);
+    for (const ToolButtonSpec& tool: spec.tools) {
+        toolGroup_->addButton(makeToolButton(tool.button, true, bar), static_cast<int>(tool.tool));
+    }
+    syncToolButtons(toolState_.tool());
+
+    QToolButton* collisionButton = makeToolButton(spec.collision, true, bar);
+    QToolButton* zoomOutButton = makeToolButton(spec.zoomOut, false, bar);
+    QToolButton* zoomResetButton = makeToolButton(spec.zoomReset, false, bar);
+    QToolButton* zoomInButton = makeToolButton(spec.zoomIn, false, bar);
+
+    auto* top = new QHBoxLayout(bar);
+    top->setContentsMargins(0, 0, 0, 0);
+    top->addWidget(mapsButton);
+    top->addWidget(heading_);
+    top->addStretch();
+    for (QAbstractButton* button: toolGroup_->buttons()) {
+        top->addWidget(button);
+    }
+    top->addSpacing(spec.topBarSpacing);
+    top->addWidget(collisionButton);
+    top->addSpacing(spec.topBarSpacing);
+    top->addWidget(zoomOutButton);
+    top->addWidget(zoomResetButton);
+    top->addWidget(zoomInButton);
+    top->addSpacing(spec.topBarSpacing);
+    top->addWidget(backButton);
+    top->addWidget(validateButton);
+    top->addWidget(saveButton);
+
+    connect(mapsButton, &QToolButton::toggled, tree_, &QWidget::setVisible);
+    connect(toolGroup_, &QButtonGroup::idToggled, this, [this](int id, bool checked) {
+        if (checked) {
+            toolState_.setTool(static_cast<EditorTool>(id));
+        }
+    });
+    connect(collisionButton, &QToolButton::toggled, canvas_, &MapCanvasView::setShowCollision);
+    connect(zoomOutButton, &QToolButton::clicked, canvas_, &MapCanvasView::zoomOut);
+    connect(zoomResetButton, &QToolButton::clicked, canvas_, &MapCanvasView::resetZoom);
+    connect(zoomInButton, &QToolButton::clicked, canvas_, &MapCanvasView::zoomIn);
+    connect(backButton, &QPushButton::clicked, this, [this] {
+        if (document_.isDirty() && !EditorDialog(this, uiConfig_)
+                                            .confirm(uiConfig_.text(UiText::DiscardChangesTitle),
+                                                     uiConfig_.text(UiText::DiscardChangesText))) {
+            return;
+        }
+        emit backRequested();
+    });
+    connect(validateButton, &QPushButton::clicked, this, &WorkspaceView::validateNow);
+    connect(saveButton, &QPushButton::clicked, this, &WorkspaceView::saveNow);
+    return bar;
 }
 
-void WorkspaceView::selectMap(const std::string& mapId) {
-	activeMapId_ = mapId;
-	tree_->selectMap(mapId);
-	worldmodel::Map* mapPtr =
-		world_.maps.contains(mapId) ? &world_.maps.at(mapId) : nullptr;
-	canvas_->setMap(mapPtr);
+void WorkspaceView::connectSignals() {
+    connect(tree_, &MapTreeWidget::mapSelected, this,
+            [this](const std::string& mapId) { document_.selectMap(mapId); });
+    connect(tree_, &MapTreeWidget::addExtraMapRequested, this, &WorkspaceView::addExtraMap);
+    connect(tree_, &MapTreeWidget::removeExtraMapRequested, this, &WorkspaceView::removeExtraMap);
+    connect(tree_, &MapTreeWidget::changeScenarioRequested, this, &WorkspaceView::replaceScenario);
+    connect(validationPanel_, &ValidationPanel::mapSelected, this,
+            [this](const std::string& mapId) {
+                if (document_.world().maps.contains(mapId)) {
+                    document_.selectMap(mapId);
+                }
+            });
+    connect(palette_, &PaletteView::prefabSelected, this, &WorkspaceView::onPrefabSelected);
+    connect(palette_, &PaletteView::markerSelected, this, &WorkspaceView::onMarkerSelected);
+    connect(palette_, &PaletteView::portalPicked, this, &WorkspaceView::onPortalPicked);
+    connect(portals_, &PortalsView::portalPicked, this, &WorkspaceView::onPortalPicked);
+    connect(&toolController_, &CanvasToolController::placementRejected, this,
+            [this](const worldmodel::PlacementRejection& rejection) {
+                const EditorUiConfig::RejectionMessage message =
+                        uiConfig_.rejectionMessage(rejection);
+                EditorDialog(this, uiConfig_).info(message.title, message.text);
+            });
+    connect(&toolController_, &CanvasToolController::portalTargetRequested, this,
+            &WorkspaceView::onPortalTargetRequested);
+    connect(&toolState_, &CanvasToolState::toolChanged, this, &WorkspaceView::onToolChanged);
+    connect(&document_, &EditorWorldDocument::worldReset, this, &WorkspaceView::onWorldReset);
+    connect(&document_, &EditorWorldDocument::activeMapChanged, this,
+            [this] { tree_->selectMap(document_.activeMapId()); });
+    connect(&document_, &EditorWorldDocument::mapListChanged, this,
+            [this] { tree_->setExtraMaps(document_.world()); });
+    connect(&document_, &EditorWorldDocument::dirtyChanged, this,
+            [this](bool) { updateHeading(); });
+}
+
+void WorkspaceView::onWorldReset() {
+    toolState_.resetAll();
+    palette_->clearSelection();
+    portals_->clearSelection();
+    validationPanel_->showIssues({});
+    validationDialog_->hide();
+    updateHeading();
 }
 
 void WorkspaceView::validateNow() {
-	validationPanel_->showIssues(
-		worldmodel::WorldValidator().validate(world_));
-	validationDialog_->show();
-	validationDialog_->raise();
+    validationPanel_->showIssues(document_.validate());
+    validationDialog_->show();
+    validationDialog_->raise();
 }
 
 void WorkspaceView::saveNow() {
-	std::vector<worldmodel::ValidationIssue> issues;
-	try {
-		issues = worlds_.saveIfValid(world_);
-	} catch (const std::exception& error) {
-		EditorDialog(this).info("No se pudo guardar",
-					QString::fromStdString(error.what()));
-		return;
-	}
-	validationPanel_->showIssues(issues);
-	if (!issues.empty()) {
-		EditorDialog(this).info(
-			"Guardar bloqueado",
-			"No se puede guardar: el validador reporto " +
-				QString::number(issues.size()) +
-				" problema(s). Corregilos antes de guardar.");
-		return;
-	}
-	dirty_ = false;
-	updateHeading();
-	const QString savedPath =
-		QString::fromStdString(worlds_.filePathFor(world_.name));
-	QStringList failedMaps;
-	if (MinimapGenerator().generate(world_, tilesets_, worlds_,
-					failedMaps)) {
-		EditorDialog(this).info("Mundo guardado",
-					"Guardado en " + savedPath);
-	} else {
-		const QString detail =
-			failedMaps.isEmpty()
-				? "no se pudo preparar la carpeta de minimapas."
-				: "fallaron los minimapas: " +
-					  failedMaps.join(", ") + ".";
-		EditorDialog(this).info("Minimapa no generado",
-					"El mundo se guardo en " + savedPath +
-						", pero " + detail);
-	}
+    std::vector<worldmodel::ValidationIssue> issues;
+    QString savedPath;
+    if (!document_.saveIfValid(issues, savedPath)) {
+        if (!issues.empty()) {
+            validationPanel_->showIssues(issues);
+            EditorDialog(this, uiConfig_)
+                    .info(uiConfig_.text(UiText::SaveBlockedTitle),
+                          uiConfig_.text(UiText::SaveBlockedText,
+                                         {QString::number(issues.size())}));
+        }
+        return;
+    }
+    validationPanel_->showIssues(issues);
+    const std::optional<QStringList> failedMaps =
+            MinimapGenerator().generate(document_.world(), tilesets_, document_.repository());
+    if (failedMaps.has_value() && failedMaps->isEmpty()) {
+        EditorDialog(this, uiConfig_)
+                .info(uiConfig_.text(UiText::SavedTitle),
+                      uiConfig_.text(UiText::SavedText, {savedPath}));
+        return;
+    }
+    const QString detail = !failedMaps.has_value() ? uiConfig_.text(UiText::MinimapDirFailed) :
+                                                     uiConfig_.text(UiText::MinimapMapsFailed,
+                                                                    {failedMaps->join(", ")});
+    EditorDialog(this, uiConfig_)
+            .info(uiConfig_.text(UiText::MinimapFailedTitle),
+                  uiConfig_.text(UiText::MinimapFailedText, {savedPath, detail}));
 }
 
 void WorkspaceView::addExtraMap() {
-	AddExtraMapDialog dialog(scenarios_, world_, this);
-	if (dialog.exec() != QDialog::Accepted) {
-		return;
-	}
-	try {
-		worldmodel::WorldFactory().addExtraMap(world_, *dialog.scenario(),
-						       dialog.mapId());
-	} catch (const worldmodel::FormatError& error) {
-		EditorDialog(this).info(
-			"No se pudo agregar el mapa",
-			QString::fromStdString(error.what()));
-		return;
-	}
-	tilesets_.loadTilesets(world_.tilesets);
-	setDirty();
-	tree_->setExtraMaps(world_);
-	selectMap(dialog.mapId());
+    AddExtraMapDialog dialog(document_.scenarios(), document_.world(), document_.rules(),
+                             scenarioLabeler_, uiConfig_, this);
+    if (dialog.exec() != QDialog::Accepted || dialog.scenario() == nullptr) {
+        return;
+    }
+    document_.addExtraMap(*dialog.scenario(), dialog.mapId());
 }
 
 void WorkspaceView::removeExtraMap() {
-	if (!EditorDialog(this).confirm(
-		    "Eliminar mapa extra",
-		    QString::fromStdString("Elimino el mapa " + activeMapId_ +
-					   "? No hay deshacer."))) {
-		return;
-	}
-	canvas_->setMap(nullptr);
-	worldmodel::WorldFactory().removeExtraMap(world_, activeMapId_);
-	setDirty();
-	tree_->setExtraMaps(world_);
-	selectMap(editor::kHomeMapId);
+    if (!EditorDialog(this, uiConfig_)
+                 .confirm(uiConfig_.text(UiText::RemoveExtraMapTitle),
+                          uiConfig_.text(UiText::RemoveExtraMapText,
+                                         {QString::fromStdString(document_.activeMapId())}))) {
+        return;
+    }
+    document_.removeActiveExtraMap();
 }
 
 void WorkspaceView::replaceScenario() {
-	const bool mandatory = rules_.find(activeMapId_) != nullptr;
-	const std::vector<const worldmodel::Scenario*> options =
-		scenarioOptions();
-	if (options.empty()) {
-		EditorDialog(this).info("Cambiar escenario base",
-					"No hay escenarios disponibles.");
-		return;
-	}
-
-	QStringList labels;
-	for (const worldmodel::Scenario* scenario : options) {
-		labels << scenarioLabel(*scenario);
-	}
-	const std::optional<QString> chosen = EditorDialog(this).pickItem(
-		"Cambiar escenario base", "Nuevo escenario:", labels);
-	if (!chosen.has_value()) {
-		return;
-	}
-	const worldmodel::Scenario& scenario =
-		*options[labels.indexOf(*chosen)];
-
-	if (!EditorDialog(this).confirm(
-		    "Cambiar escenario base",
-		    QString::fromStdString(
-			    "Reemplazar el escenario base de " + activeMapId_ +
-			    " por " + scenario.id +
-			    "? Se reinicia el terreno y la colision del mapa" +
-			    (mandatory
-				     ? " y se recolocan sus puntos por defecto"
-				     : "") +
-			    "."))) {
-		return;
-	}
-	canvas_->setMap(nullptr);
-	try {
-		worldmodel::WorldFactory().replaceMapScenario(
-			world_, activeMapId_, scenario);
-	} catch (const worldmodel::FormatError& error) {
-		// replaceMapScenario opera sobre copia, asi que world_ queda intacta.
-		if (world_.maps.contains(activeMapId_)) {
-			canvas_->setMap(&world_.maps.at(activeMapId_));
-		}
-		EditorDialog(this).info(
-			"No se pudo reemplazar",
-			QString::fromStdString(error.what()));
-		return;
-	}
-	tilesets_.loadTilesets(world_.tilesets);
-	tilesets_.loadTilesets(catalog_.tilesets());
-	setDirty();
-	worldmodel::Map* mapPtr = &world_.maps.at(activeMapId_);
-	canvas_->setMap(mapPtr);
-}
-
-// Obligatorio: solo escenarios del tipo del slot. Extra: todos.
-std::vector<const worldmodel::Scenario*> WorkspaceView::scenarioOptions()
-	const {
-	if (rules_.find(activeMapId_) != nullptr) {
-		return scenarios_.byKind(world_.maps.at(activeMapId_).kind);
-	}
-	std::vector<const worldmodel::Scenario*> all;
-	for (const worldmodel::Scenario& scenario : scenarios_.all()) {
-		all.push_back(&scenario);
-	}
-	return all;
+    const QString title = uiConfig_.text(UiText::ReplaceScenarioTitle);
+    const std::vector<const worldmodel::Scenario*> options =
+            document_.scenarioOptionsForActiveMap();
+    if (options.empty()) {
+        EditorDialog(this, uiConfig_).info(title, uiConfig_.text(UiText::NoScenarios));
+        return;
+    }
+    QStringList labels;
+    for (const worldmodel::Scenario* scenario: options) {
+        labels << scenarioLabeler_.label(*scenario);
+    }
+    const std::optional<QString> chosen =
+            EditorDialog(this, uiConfig_)
+                    .pickItem(title, uiConfig_.text(UiText::ReplaceScenarioPrompt), labels);
+    if (!chosen.has_value()) {
+        return;
+    }
+    const worldmodel::Scenario& scenario = *options[labels.indexOf(*chosen)];
+    const bool mandatory = document_.rules().find(document_.activeMapId()) != nullptr;
+    const QString confirmMsg = uiConfig_.text(
+            UiText::ReplaceScenarioConfirm,
+            {QString::fromStdString(document_.activeMapId()), QString::fromStdString(scenario.id),
+             mandatory ? uiConfig_.text(UiText::ReplaceScenarioMandatorySuffix) : QString()});
+    if (!EditorDialog(this, uiConfig_).confirm(title, confirmMsg)) {
+        return;
+    }
+    document_.replaceActiveScenario(scenario);
 }
 
 void WorkspaceView::onPrefabSelected(const worldmodel::PrefabDef* prefab) {
-	canvas_->setPlacingBed(false);
-	setActivePrefab(prefab);
-	if (prefab != nullptr) {
-		placeButton_->setChecked(true);
-		canvas_->setTool(EditorTool::Place);
-	}
+    if (prefab == nullptr) {
+        toolState_.clearPlacement();
+        return;
+    }
+    toolState_.setActivePrefab(prefab);
+    toolState_.setTool(EditorTool::Place);
 }
 
-void WorkspaceView::onBedSelected() {
-	setActivePrefab(nullptr);
-	canvas_->setPlacingBed(true);
-	placeButton_->setChecked(true);
-	canvas_->setTool(EditorTool::Place);
+void WorkspaceView::onMarkerSelected(worldmodel::MarkerKind kind) {
+    toolState_.setPlacingMarker(kind);
+    toolState_.setTool(EditorTool::Place);
 }
 
-void WorkspaceView::setActivePrefab(const worldmodel::PrefabDef* prefab) {
-	activePrefab_ = prefab;
-	canvas_->setActivePrefab(prefab);
-}
-
-void WorkspaceView::onPortalPicked(worldmodel::PortalKind kind, int width,
-				   int height) {
-	uncheckToolButtons();
-	canvas_->setActivePortal(kind, width, height);
+void WorkspaceView::onPortalPicked(worldmodel::PortalKind kind, int width, int height) {
+    toolState_.setActivePortal(kind, width, height);
 }
 
 void WorkspaceView::onPortalTargetRequested(std::size_t portalIndex) {
-	if (!world_.maps.contains(activeMapId_)) {
-		return;
-	}
-	const auto& portals = world_.maps.at(activeMapId_).portals;
-	if (portalIndex >= portals.size()) {
-		return;
-	}
-	const auto& portal = portals[portalIndex];
-	std::optional<std::string> targetMap;
-	if (portal.kind == worldmodel::PortalKind::Link) {
-		QStringList mapIds;
-		for (const auto& [id, map] : world_.maps) {
-			mapIds << QString::fromStdString(id);
-		}
-		const std::optional<QString> chosen = EditorDialog(this).pickItem(
-			"Portal link", "Mapa destino:", mapIds);
-		if (!chosen.has_value() || chosen->isEmpty()) {
-			return;
-		}
-		targetMap = chosen->toStdString();
-	} else {
-		targetMap =
-			rules_.expectedPortalTarget(activeMapId_, portal.kind);
-	}
-	if (!targetMap.has_value() || !world_.maps.contains(*targetMap)) {
-		return;
-	}
-
-	pendingPortal_ = PendingPortalTarget{activeMapId_, portalIndex};
-	setPickTargetUiLocked(true);
-	selectMap(*targetMap);
-	canvas_->setPickTargetSize(portal.width, portal.height);
+    const worldmodel::Map* activeMap = document_.activeMap();
+    if (activeMap == nullptr || portalIndex >= activeMap->portals.size()) {
+        return;
+    }
+    const auto& portal = activeMap->portals[portalIndex];
+    std::optional<std::string> targetMap;
+    if (portal.kind == worldmodel::PortalKind::Link) {
+        QStringList mapIds;
+        for (const std::string& id: std::views::keys(document_.world().maps)) {
+            mapIds << QString::fromStdString(id);
+        }
+        const std::optional<QString> chosen =
+                EditorDialog(this, uiConfig_)
+                        .pickItem(uiConfig_.text(UiText::LinkPortalTitle),
+                                  uiConfig_.text(UiText::LinkPortalPrompt), mapIds);
+        if (!chosen.has_value() || chosen->isEmpty()) {
+            return;
+        }
+        targetMap = chosen->toStdString();
+    } else {
+        targetMap = document_.rules().expectedPortalTarget(activeMap->id, portal.kind);
+    }
+    if (!targetMap.has_value() || !document_.world().maps.contains(*targetMap)) {
+        return;
+    }
+    PickTarget pick{activeMap->id, portalIndex, portal.width, portal.height};
+    document_.selectMap(*targetMap);
+    toolState_.beginPickTarget(std::move(pick));
 }
 
-void WorkspaceView::onTargetCellPicked(worldmodel::TilePos cell) {
-	if (!pendingPortal_.has_value()) {
-		return;
-	}
-	const PendingPortalTarget pending = *pendingPortal_;
-	pendingPortal_.reset();
-	if (world_.maps.contains(pending.originMapId)) {
-		auto& portals = world_.maps.at(pending.originMapId).portals;
-		if (pending.portalIndex < portals.size()) {
-			portals[pending.portalIndex].targetMap = activeMapId_;
-			portals[pending.portalIndex].targetCell = cell;
-			setDirty();
-		}
-	}
-	setPickTargetUiLocked(false);
-	navigateButton_->setChecked(true);
-	canvas_->setTool(EditorTool::Navigate);
-	selectMap(pending.originMapId);
-	updateHeading();
+void WorkspaceView::onToolChanged(EditorTool tool) {
+    syncToolButtons(tool);
+    setPickTargetUiLocked(tool == EditorTool::PickTarget);
 }
 
-void WorkspaceView::onPickTargetCancelled() {
-	if (!pendingPortal_.has_value()) {
-		return;
-	}
-	const std::string originMapId = pendingPortal_->originMapId;
-	pendingPortal_.reset();
-	setPickTargetUiLocked(false);
-	navigateButton_->setChecked(true);
-	canvas_->setTool(EditorTool::Navigate);
-	selectMap(originMapId);
-	updateHeading();
-}
-
-void WorkspaceView::syncFarmCabins(std::optional<int> erasedCabinIndex) {
-	if (erasedCabinIndex.has_value() &&
-	    *erasedCabinIndex >= worldmodel::kMinPlayers &&
-	    *erasedCabinIndex <= worldmodel::kMaxPlayers) {
-		world_.maps.erase(rules_.cabinId(*erasedCabinIndex));
-		for (int k = *erasedCabinIndex + 1;
-		     k <= worldmodel::kMaxPlayers; ++k) {
-			const std::string oldId = rules_.cabinId(k);
-			const std::string newId = rules_.cabinId(k - 1);
-			if (world_.maps.contains(oldId)) {
-				auto node = world_.maps.extract(oldId);
-				node.key() = newId;
-				node.mapped().id = newId;
-				world_.maps.insert(std::move(node));
-			}
-		}
-	}
-
-	const auto& objects = world_.maps.at(editor::kHomeMapId).objects;
-	const int cabinCount = static_cast<int>(std::count_if(
-		objects.begin(), objects.end(), [](const auto& obj) {
-			return obj.role == worldmodel::ObjectRole::Cabin;
-		}));
-	const auto cabinScenarios =
-		scenarios_.byKind(worldmodel::MapKind::Cabin);
-	for (int k = worldmodel::kMinPlayers;
-	     k <= std::min(cabinCount, worldmodel::kMaxPlayers); ++k) {
-		const std::string id = rules_.cabinId(k);
-		if (!world_.maps.contains(id) && !cabinScenarios.empty()) {
-			worldmodel::WorldFactory().addCabinMap(
-				world_, k, *cabinScenarios.front());
-			tilesets_.loadTilesets(world_.tilesets);
-		}
-	}
-	tree_->setExtraMaps(world_);
-}
-
-void WorkspaceView::uncheckToolButtons() {
-	toolGroup_->setExclusive(false);
-	for (QAbstractButton* button : toolGroup_->buttons()) {
-		button->setChecked(false);
-	}
-	toolGroup_->setExclusive(true);
+void WorkspaceView::syncToolButtons(EditorTool tool) {
+    if (QAbstractButton* btn = toolGroup_->button(static_cast<int>(tool))) {
+        btn->setChecked(true);
+        return;
+    }
+    toolGroup_->setExclusive(false);
+    for (QAbstractButton* button: toolGroup_->buttons()) {
+        button->setChecked(false);
+    }
+    toolGroup_->setExclusive(true);
 }
 
 void WorkspaceView::setPickTargetUiLocked(bool locked) {
-	tree_->setEnabled(!locked);
-	rightTabs_->setEnabled(!locked);
-	navigateButton_->setEnabled(!locked);
-	placeButton_->setEnabled(!locked);
-	eraseButton_->setEnabled(!locked);
-	moveButton_->setEnabled(!locked);
-	if (locked) {
-		uncheckToolButtons();
-		heading_->setText("Elegi la celda destino (Esc cancela)");
-	}
-}
-
-void WorkspaceView::setDirty() {
-	dirty_ = true;
-	updateHeading();
+    tree_->setEnabled(!locked);
+    rightTabs_->setEnabled(!locked);
+    for (QAbstractButton* button: toolGroup_->buttons()) {
+        button->setEnabled(!locked);
+    }
+    if (locked) {
+        heading_->setText(uiConfig_.text(UiText::PickTargetHeading));
+    } else {
+        updateHeading();
+    }
 }
 
 void WorkspaceView::updateHeading() {
-	heading_->setText(QString::fromStdString(world_.name +
-						 (dirty_ ? " *" : "")));
-}
-
-void WorkspaceView::ensureWorldTileset(const std::string& tilesetId) {
-	const auto catIt = catalog_.tilesets().find(tilesetId);
-	if (catIt != catalog_.tilesets().end()) {
-		world_.tilesets.insert_or_assign(tilesetId, catIt->second);
-	}
+    heading_->setText(
+            QString::fromStdString(document_.world().name + (document_.isDirty() ? " *" : "")));
 }

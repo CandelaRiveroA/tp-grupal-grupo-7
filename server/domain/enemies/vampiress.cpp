@@ -5,7 +5,7 @@
 // Placeholders de balance (dificultad alta, variante rápida). Ajustables.
 #define kHealth 20
 // Con kMaxHealth = 100, 8 de daño mata al jugador en 13 golpes.
-#define kDamage 8
+#define kDamage 5
 #define kGoldDropPercent 40
 #define kSpeed 2
 // Multiplicador que aplica el frenesí a la habilidad especial.

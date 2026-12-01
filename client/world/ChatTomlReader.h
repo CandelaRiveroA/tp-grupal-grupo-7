@@ -12,12 +12,12 @@ namespace world {
 // geometría es inválida.
 class ChatTomlReader {
 public:
-	explicit ChatTomlReader(const tomlcfg::TomlDocument& doc);
+    explicit ChatTomlReader(const tomlcfg::TomlDocument& doc);
 
-	ChatLayout read() const;
+    ChatLayout read() const;
 
 private:
-	const tomlcfg::TomlDocument& doc_;
+    const tomlcfg::TomlDocument& doc_;
 };
 
-}
+}  // namespace world

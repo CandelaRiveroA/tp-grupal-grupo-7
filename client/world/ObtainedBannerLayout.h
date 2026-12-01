@@ -1,5 +1,7 @@
 #pragma once
 
+#include "world/AnchorLayout.h"
+
 namespace world {
 
 // Caja en píxeles (misma forma que world::PixelBox pero local a esta capa
@@ -23,8 +25,7 @@ public:
     // paneles. iconMargin: margen interior del icono. iconOffsetX/Y: ajuste
     // fino del icono para compensar el aire de su celda.
     ObtainedBannerLayout(int windowWidth, int windowHeight, int panelSide, int marginX,
-                         int stackGap, int iconMargin, int iconOffsetX = 0,
-                         int iconOffsetY = 0);
+                         int stackGap, int iconMargin, int iconOffsetX = 0, int iconOffsetY = 0);
 
     // Caja del panel para un cartel en la posición stackIndex de la pila.
     BannerBox panelBox(int stackIndex) const;
@@ -42,6 +43,10 @@ private:
     int iconMargin_;
     int iconOffsetX_;
     int iconOffsetY_;
+    // Ancla del panel dentro de la ventana. La pila va anclada a la
+    // izquierda y centrada en vertical: un CenterLeft de AnchorLayout (la
+    // misma fórmula de anclaje que overlays e inventario, §9).
+    Anchor panelAnchor_;
 };
 
 }  // namespace world

@@ -1,19 +1,14 @@
 #pragma once
 
-#include <string>
-
+#include "world/ConfigLoader.h"
 #include "world/ObtainedBannerCatalog.h"
+#include "world/ObtainedBannerTomlReader.h"
 
 namespace world {
 
 // Carga obtained_banner.toml hacia un ObtainedBannerCatalog. Misma forma
 // que ResourceConfigLoader: desde archivo o desde string, traduciendo
 // TomlError a ConfigError.
-class ObtainedBannerConfigLoader {
-public:
-    ObtainedBannerCatalog loadFromFile(const std::string& path) const;
-
-    ObtainedBannerCatalog loadFromString(const std::string& toml) const;
-};
+using ObtainedBannerConfigLoader = ConfigLoader<ObtainedBannerTomlReader>;
 
 }  // namespace world

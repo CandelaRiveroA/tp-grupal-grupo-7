@@ -3,7 +3,6 @@
 
 #include "i_movable.h"
 #include "../inventory/tool.h"
-#include "../inventory/product.h"
 #include "../map/world.h"
 
 // Vida máxima del jugador. La baja enemiga es 5-10 por golpe (kDamage de
@@ -15,8 +14,8 @@
 #define kGravelyWoundedPercent 20
 #define kNormalMovementSteps 2
 #define kWoundedMovementSteps 1
-#define kNormalSwordDamage 2
-#define kWoundedSwordDamage 1
+#define kNormalSwordDamage 5
+#define kWoundedSwordDamage 3
 
 Player::Player(uint8_t id, uint16_t x, uint16_t y, SceneId initial_scene):
         Player(id, x, y, initial_scene, initial_scene, x, y) {}
@@ -26,19 +25,13 @@ Player::Player(uint8_t id, uint16_t x, uint16_t y, SceneId initial_scene,
         : IEntity(x, y), player_id(id), current_scene(initial_scene), home_scene(home_scene),
           home_x(home_x), home_y(home_y), facing(Direction::DOWN), selected_slot(0), backpack(9),
           energy(10000), max_energy(10000), hp(kMaxHealth), max_hp(kMaxHealth),
-          walking(false), died_in_combat(false), fainted_by_timeout(false),
+          walking(true), died_in_combat(false), fainted_by_timeout(false),
           fainted_by_energy(false) {
     // Cargamos el inventario inicial del jugador con las herramientas básicas
     this->backpack.add_item(std::make_unique<Tool>(ItemID::PICKAXE));
     this->backpack.add_item(std::make_unique<Tool>(ItemID::SHOVEL));
     this->backpack.add_item(std::make_unique<Tool>(ItemID::WATERING_CAN));
     this->backpack.add_item(std::make_unique<Tool>(ItemID::SWORD));
-        // shortcut: una semilla de cada cultivo fija para probar el ciclo; subir = que
-    // se compren o se cosechen semillas (hoy no hay tienda).
-    this->backpack.add_item(std::make_unique<Product>(ItemID::STRAWBERRY_SEED, 20, Quality::BASE));
-    this->backpack.add_item(std::make_unique<Product>(ItemID::ONION_SEED, 20, Quality::BASE));
-    this->backpack.add_item(std::make_unique<Product>(ItemID::POTATO_SEED, 20, Quality::BASE));
-    this->backpack.add_item(std::make_unique<Product>(ItemID::PUMPKIN_SEED, 20, Quality::BASE));
     this->gold = std::rand() % 101;
 }
 uint8_t Player::get_id() const { return this->player_id; }
@@ -57,15 +50,24 @@ Direction Player::get_facing() const { return this->facing; }
 
 const CharacterAppearance& Player::get_appearance() const { return this->appearance; }
 
+Inventory& Player::get_inventory() { return backpack; }
+
 const Inventory& Player::get_inventory() const { return this->backpack; }
 
 uint16_t Player::get_health() const { return this->hp; }
-void Player::set_health(uint16_t hp) { this->hp = hp; }
+void Player::set_health(uint16_t hp) {
+    if (!this->invincible || hp >= this->hp) this->hp = hp;
+}
+
+bool Player::is_invincible() const { return this->invincible; }
+void Player::set_invincible(bool active) { this->invincible = active; }
 uint16_t Player::get_gold() const { return this->gold; }
 void Player::set_gold(uint16_t g) { this->gold = g; }
 uint16_t Player::get_max_health() const { return this->max_hp; }
 uint16_t Player::get_energy() const { return this->energy; }
-void Player::set_energy(uint16_t e) { this->energy = e; }
+void Player::set_energy(uint16_t e) {
+    if (!this->invincible || e >= this->energy) this->energy = e;
+}
 uint16_t Player::get_max_energy() const { return this->max_energy; }
 void Player::set_max_health(uint16_t value) { this->max_hp = value; }
 void Player::set_max_energy(uint16_t value) { this->max_energy = value; }
@@ -108,6 +110,7 @@ uint8_t Player::get_sword_damage() const {
 }
 
 bool Player::take_damage(uint8_t incoming) {
+    if (this->invincible) return false;
     // shortcut: llegar a 0 vida no tiene consecuencia todavía (el jugador
     // sigue jugando); la muerte y el respawn quedan para cuando exista ese
     // sistema.
@@ -154,9 +157,6 @@ ToolType Player::get_equipped_tool() const {
         return ToolType::HAND;
     }
 
-    // TODO: Separar la validación de herramientas y productos en un método aparte para mantener la
-    // claridad del código.
-
     // Mapeo seguro según el ItemID de las herramientas iniciales
     switch (current_item->get_id()) {
         case ItemID::PICKAXE:
@@ -199,11 +199,11 @@ bool Player::can_extract_items_with_min_quality(
 }
 
 void Player::consume_energy(uint16_t amount) {
+    if (this->invincible) return;
     if (this->energy >= amount) {
         this->energy -= amount;
     } else {
         this->energy = 0;
-        // TODO: Disparar evento de desmayo automático[cite: 1]
     }
 }
 
@@ -223,18 +223,18 @@ void Player::interact(Player& p, ToolType tool, World& w) {
     if (tool != ToolType::HAND) return;
     const Item* item_to_give = p.peek_equipped_item();
     if (!item_to_give || !item_to_give->can_be_traded()) {
-        return; 
+        return;
     }
-    w.notify_gift_request(p.get_id(), this->get_id(), item_to_give->get_id());   
+    w.notify_gift_request(p.get_id(), this->get_id(), item_to_give->get_id());
 }
 
 bool Player::finalize_gift_reception(Player& receiver) {
     const Item* equipped = this->peek_equipped_item();
-    
+
     if (!equipped || !equipped->can_be_traded()) {
-        return false; 
+        return false;
     }
-    
+
     std::unique_ptr<Item> gift = equipped->clone();
     bool success = receiver.pick_up_item(std::move(gift));
 

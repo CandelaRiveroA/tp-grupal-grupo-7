@@ -1,0 +1,123 @@
+# Efectos de sonido del juego: nombre (SoundIdNames), archivo relativo a la
+# carpeta de sonidos y categoría de volumen ("sfx" o "music"). Cada sonido
+# del juego debe estar acá exactamente una vez.
+
+[[sound]]
+id = "step"
+file = "sfx/movement/step.ogg"
+category = "sfx"
+
+[[sound]]
+id = "rooster_crow"
+file = "sfx/farm/rooster.ogg"
+category = "sfx"
+
+[[sound]]
+id = "tool_switch"
+file = "sfx/ui/change_tool.ogg"
+category = "sfx"
+
+[[sound]]
+id = "mineral_hit"
+file = "sfx/tools/hammer.ogg"
+category = "sfx"
+
+[[sound]]
+id = "mineral_crack"
+file = "sfx/mining/brick2.ogg"
+category = "sfx"
+
+[[sound]]
+id = "mineral_obtained"
+file = "sfx/mining/discoverMineral.ogg"
+category = "sfx"
+
+[[sound]]
+id = "chicken_cluck"
+file = "sfx/farm/chicken_cluck.ogg"
+category = "sfx"
+
+[[sound]]
+id = "cow_moo"
+file = "sfx/farm/cow.ogg"
+category = "sfx"
+
+[[sound]]
+id = "shovel_dig"
+file = "sfx/tools/shovel.ogg"
+category = "sfx"
+
+[[sound]]
+id = "watering_can_pour"
+file = "sfx/tools/watering_can.ogg"
+category = "sfx"
+
+[[sound]]
+id = "death"
+file = "sfx/player/death.ogg"
+category = "sfx"
+
+[[sound]]
+id = "sword_swing"
+file = "sfx/tools/sword.ogg"
+category = "sfx"
+
+[[sound]]
+id = "character_hit"
+file = "sfx/combat/characterHit.ogg"
+category = "sfx"
+
+[[sound]]
+id = "enemy_hit"
+file = "sfx/combat/hitEnemy.ogg"
+category = "sfx"
+
+[[sound]]
+id = "monster_dead"
+file = "sfx/combat/monsterdead.ogg"
+category = "sfx"
+
+[[sound]]
+id = "cold_spell"
+file = "sfx/combat/coldSpell.ogg"
+category = "sfx"
+
+[[sound]]
+id = "fireball"
+file = "sfx/combat/fireball.ogg"
+category = "sfx"
+
+[[sound]]
+id = "new_message"
+file = "sfx/ui/new_message.ogg"
+category = "sfx"
+
+[[sound]]
+id = "cancel"
+file = "sfx/ui/cancel.ogg"
+category = "sfx"
+
+[[sound]]
+id = "chest_open"
+file = "sfx/tools/doorCreak.ogg"
+category = "sfx"
+
+[[sound]]
+id = "chest_close"
+file = "sfx/tools/doorCreakReverse.ogg"
+category = "sfx"
+
+[[sound]]
+id = "money"
+file = "sfx/ui/money.ogg"
+category = "sfx"
+
+[[sound]]
+id = "give_gift"
+file = "sfx/ui/give_gift.ogg"
+category = "sfx"
+
+[[sound]]
+id = "victory_won"
+file = "sfx/ui/partidaGanada.ogg"
+category = "sfx"

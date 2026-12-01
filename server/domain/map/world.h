@@ -14,7 +14,7 @@
 
 #include "../animals/animal_purchase.h"
 #include "../community/community_center.h"
-#include "world_model/World.h"
+#include "../common/world_model/World.h"
 #include "../community/community_set_catalog.h"
 #include "../community/community_set_rewards.h"
 #include "../entities/player.h"
@@ -40,6 +40,12 @@ struct GiftOffer {
     ItemID item;
 };
 
+struct OpenContainer {
+    SceneId scene;
+    uint16_t x;
+    uint16_t y;
+};
+
 class World {
 private:
     // Dueño de todos los escenarios de la partida (FARMHOUSE, FARM, TOWN, DUNGEON_1..10).
@@ -59,6 +65,10 @@ private:
 
     // Último comerciante seleccionado por cada jugador al interactuar.
     std::unordered_map<uint8_t, Merchant*> selected_merchants;
+
+    std::map<uint8_t, OpenContainer> open_containers;
+    IEntity* find_container(const SceneId& scene, uint16_t x, uint16_t y) const;
+    bool can_use_container(uint8_t player_id, uint16_t x, uint16_t y) const;
 
     // Contadores globales de IDs (únicos en toda la partida).
     uint16_t next_enemy_id;
@@ -93,6 +103,7 @@ private:
 
     // Centro Comunitario (estado global cooperativo).
     CommunityCenter community_center;
+    std::map<SceneId, std::vector<worldmodel::MapObject>> community_buildings;
     bool community_victory;
     uint8_t current_room;
     bool market_discount_active;
@@ -151,6 +162,17 @@ public:
     void add_player(uint8_t player_id, std::unique_ptr<Player> player);
     void remove_player(uint8_t player_id);
     void move_player(uint8_t player_id, Direction dir);
+    void discard_item(uint8_t player_id, uint8_t slot, uint8_t amount);
+    void open_container(uint8_t player_id, uint16_t x, uint16_t y);
+    void close_container(uint8_t player_id);
+    void validate_containers();
+    IEntity* get_open_container(uint8_t player_id) const;
+    bool container_in_use(const SceneId& scene, uint16_t x, uint16_t y) const;
+    bool container_available(uint8_t player_id, uint16_t x, uint16_t y) const;
+    void transfer_container_item(uint8_t player_id, uint16_t x, uint16_t y,
+                                 bool to_container, uint8_t slot, uint8_t amount);
+    void place_furniture(uint8_t player_id, uint16_t x, uint16_t y, uint8_t slot, uint8_t facing);
+    void grab_furniture(uint8_t player_id, uint16_t x, uint16_t y);
     void toggle_player_walking(uint8_t player_id);
     const Player& get_player(uint8_t player_id) const;
     Player& get_player(uint8_t player_id);
@@ -163,10 +185,13 @@ public:
 
     // --- Animales (delegados al establo) ---
     void add_animal(std::unique_ptr<Animal> animal);
+    std::size_t care_animals();
+    std::size_t care_crops();
     void tick_animals();
     AnimalPurchaseResult buy_animals(Player& player, ItemID type, uint16_t quantity,
                                      uint16_t cost);
     void reward_animals(Player& player, ItemID type, uint16_t quantity);
+    bool try_remove_animals(ItemID type, uint16_t quantity);
 
     // --- Comerciantes (delegados a Town) ---
     void place_merchant(std::unique_ptr<Merchant> merchant);
@@ -212,7 +237,7 @@ public:
     bool try_pick_up_item(Player& player, std::unique_ptr<Item> item);
     void give_item_or_gold(Player& player, std::unique_ptr<Product> item);
     std::set<uint8_t> take_inventory_full();
-    void record_pickup(uint8_t player_id, ItemID item);
+    void record_pickup(uint8_t player_id, ItemID item, uint16_t model_id = 0);
     std::vector<PlayerPickup> take_pickups();
 
     // --- Día y Sueño ---
@@ -240,6 +265,7 @@ public:
     void set_current_room(uint8_t room);
     void leave_dungeon();
     uint8_t get_current_room() const;
+    bool donate_to_community_center(uint8_t player_id, CommunitySet set);
     bool donate_to_community_center(uint8_t player_id, const std::string& set_name,
                                     ItemID item, uint16_t quantity);
     bool complete_set(const std::string& set_name);
@@ -264,6 +290,15 @@ public:
     std::vector<uint8_t> take_gift_answers();
     std::vector<uint8_t> take_accepted_gifts();
     void cancel_gift_request(uint8_t sender_id, uint8_t receiver_id);
+
+    // --- Persistencia ---
+    void set_day(uint8_t d);
+    void set_market_discount_active(bool active);
+    void set_double_sell_active(bool active);
+    void set_community_victory(bool won);
+    bool is_community_victory() const;
+    const Farm& get_farm() const;
+    const SceneId& get_barn_scene_id() const; 
 };
 
 #endif  // WORLD_H

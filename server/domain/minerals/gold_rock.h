@@ -1,4 +1,3 @@
-// TODO: Recordad que el oro solo aparace después del nivel 5 de la mazmorra
 #ifndef GOLD_ROCK_H
 #define GOLD_ROCK_H
 

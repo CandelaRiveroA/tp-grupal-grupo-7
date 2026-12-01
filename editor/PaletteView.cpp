@@ -1,130 +1,69 @@
 #include "PaletteView.h"
 
 #include <QComboBox>
-#include <QIcon>
-#include <QListView>
-#include <QListWidget>
-#include <QListWidgetItem>
-#include <QPixmap>
-#include <QSignalBlocker>
-#include <QSize>
 #include <QString>
-#include <QVBoxLayout>
+#include <algorithm>
+#include <functional>
+#include <iterator>
+#include <string>
+#include <vector>
 
-#include "Constants.h"
-#include "TilesetCache.h"
 #include "world_model/PrefabCatalog.h"
 
-PaletteView::PaletteView(const worldmodel::PrefabCatalog& catalog,
-			 const TilesetCache& tilesets, QWidget* parent)
-	: QWidget(parent), catalog_(catalog), tilesets_(tilesets) {
-	categoryCombo_ = new QComboBox(this);
-	categoryCombo_->setObjectName("editorCombo");
-	for (const auto& [category, label] : catalog_.categories()) {
-		categoryCombo_->addItem(QString::fromStdString(label),
-					QString::fromStdString(category));
-	}
+#include "EditorUiConfig.h"
+#include "MarkerSprites.h"
+#include "PaletteListWidget.h"
+#include "TilesetCache.h"
 
-	list_ = new QListWidget(this);
-	list_->setObjectName("paletteList");
-	list_->setViewMode(QListView::IconMode);
-	list_->setMovement(QListView::Static);
-	list_->setResizeMode(QListView::Adjust);
-	list_->setWrapping(true);
-	list_->setWordWrap(true);
-	list_->setUniformItemSizes(true);
-	list_->setIconSize(
-		QSize(editor::kPaletteIconSize, editor::kPaletteIconSize));
-	list_->setGridSize(editor::kPaletteGridSize);
-	list_->setSpacing(editor::kPaletteItemSpacing);
-
-	QVBoxLayout* layout = new QVBoxLayout(this);
-	layout->setContentsMargins(editor::kPaletteMargins);
-	layout->addWidget(categoryCombo_);
-	layout->addWidget(list_, 1);
-
-	connect(categoryCombo_, &QComboBox::currentIndexChanged, this,
-		[this](int index) {
-			if (index < 0) {
-				const QSignalBlocker blocker(list_);
-				list_->clear();
-				return;
-			}
-			const std::string category =
-				categoryCombo_->itemData(index)
-					.toString()
-					.toStdString();
-			populateCategory(category);
-		});
-
-	connect(list_, &QListWidget::itemClicked, this,
-		[this](QListWidgetItem* item) {
-			if (item == nullptr) {
-				return;
-			}
-			const std::string id =
-				item->data(Qt::UserRole).toString().toStdString();
-			if (id == "__bed__") {
-				emit bedSelected();
-				return;
-			}
-			if (const auto portalKind =
-				    portalPrefabs_.kindForPrefabId(id)) {
-				const worldmodel::PrefabDef* prefab =
-					catalog_.find(id);
-				const int w = prefab != nullptr ? prefab->width : 1;
-				const int h = prefab != nullptr ? prefab->height : 1;
-				emit portalPicked(*portalKind, w, h);
-				return;
-			}
-			if (const worldmodel::PrefabDef* prefab =
-				    catalog_.find(id)) {
-				emit prefabSelected(prefab);
-			}
-		});
-
-	if (categoryCombo_->count() > 0) {
-		categoryCombo_->setCurrentIndex(0);
-		populateCategory(
-			categoryCombo_->itemData(0).toString().toStdString());
-	}
-}
-
-void PaletteView::clearSelection() {
-	const QSignalBlocker blocker(list_);
-	list_->clearSelection();
-	list_->setCurrentItem(nullptr);
+PaletteView::PaletteView(const worldmodel::PrefabCatalog& catalog, const TilesetCache& tilesets,
+                         const MarkerSprites& markerSprites, const EditorUiConfig& uiConfig,
+                         QWidget* parent):
+        ComboPalettePanel("paletteList", uiConfig, parent),
+        catalog_(catalog),
+        tilesets_(tilesets),
+        markerSprites_(markerSprites),
+        uiConfig_(uiConfig) {
+    // Conectado antes de cargar: el primer addItem selecciona el indice 0 y puebla la grilla.
+    connect(combo(), &QComboBox::currentIndexChanged, this, [this](int index) {
+        populateCategory(combo()->itemData(index).toString().toStdString());
+    });
+    for (const auto& [category, label]: catalog_.categories()) {
+        combo()->addItem(QString::fromStdString(label), QString::fromStdString(category));
+    }
 }
 
 void PaletteView::populateCategory(const std::string& category) {
-	const QSignalBlocker blocker(list_);
-	list_->clear();
+    const int iconSize = uiConfig_.layout().palette.iconSize;
+    const std::vector<const worldmodel::PrefabDef*> prefabs = catalog_.byCategory(category);
+    std::vector<PaletteListWidget::Card> cards;
+    std::transform(prefabs.begin(), prefabs.end(), std::back_inserter(cards),
+                   [this](const worldmodel::PrefabDef* prefab) { return prefabCard(*prefab); });
+    for (const EditorUiConfig::MarkerEntry& entry: uiConfig_.markers()) {
+        if (entry.category != category) {
+            continue;
+        }
+        const worldmodel::MarkerKind kind = entry.kind;
+        cards.push_back({
+                tilesets_.centeredIcon(markerSprites_.sprite(kind), iconSize),
+                entry.label,
+                [this, kind] { emit markerSelected(kind); },
+        });
+    }
+    setCards(cards);
+}
 
-	for (const worldmodel::PrefabDef* prefab :
-	     catalog_.byCategory(category)) {
-		if (prefab == nullptr) {
-			continue;
-		}
-		const QPixmap sprite = tilesets_.tilePixmap(
-			prefab->tile, prefab->width, prefab->height);
-		const QString label = QString("%1 (%2x%3)")
-					      .arg(QString::fromStdString(
-						      prefab->name))
-					      .arg(prefab->width)
-					      .arg(prefab->height);
-		auto* item = new QListWidgetItem(
-			tilesets_.centeredIcon(sprite, editor::kPaletteIconSize),
-			label, list_);
-		item->setToolTip(label);
-		item->setData(Qt::UserRole, QString::fromStdString(prefab->id));
-	}
-	if (category == "estructuras_granja") {
-		auto* bedItem = new QListWidgetItem(
-			tilesets_.centeredIcon(
-				QPixmap(":/editor/ui/bed_marker.png"),
-				editor::kPaletteIconSize),
-			"Cama (marcador)", list_);
-		bedItem->setToolTip("Cama (marcador)");
-		bedItem->setData(Qt::UserRole, QString("__bed__"));
-	}
+PaletteListWidget::Card PaletteView::prefabCard(const worldmodel::PrefabDef& prefab) {
+    const worldmodel::PrefabDef* target = &prefab;
+    std::function<void()> onPick = [this, target] { emit prefabSelected(target); };
+    if (prefab.portalKind.has_value()) {
+        onPick = [this, target] {
+            emit portalPicked(*target->portalKind, target->width, target->height);
+        };
+    }
+    return {
+            tilesets_.centeredIcon(tilesets_.prefabPixmap(prefab),
+                                   uiConfig_.layout().palette.iconSize),
+            QString::fromStdString(prefab.name),
+            onPick,
+    };
 }

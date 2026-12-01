@@ -2,7 +2,6 @@
 
 #include <QPixmap>
 #include <QWidget>
-
 #include <string>
 
 class UsernamePlate: public QWidget {

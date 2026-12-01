@@ -6,17 +6,15 @@ namespace game {
 // de slots sin cambiar código (slotCount es parámetro de select()).
 class InventorySelector {
 public:
-	static constexpr int kDefaultSlot = 0;
+    InventorySelector();
 
-	InventorySelector();
+    // Cambia el slot activo; ignora si slot está fuera de [0, slotCount).
+    void select(int slot, int slotCount);
 
-	// Cambia el slot activo; ignora si slot está fuera de [0, slotCount).
-	void select(int slot, int slotCount);
-
-	int active() const;
+    int active() const;
 
 private:
-	int activeSlot_;
+    int activeSlot_;
 };
 
-}
+}  // namespace game

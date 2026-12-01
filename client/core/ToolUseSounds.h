@@ -15,16 +15,15 @@ namespace core {
 // impacto del recurso). Sumar el sonido de una herramienta = una fila.
 class ToolUseSounds {
 public:
-	ToolUseSounds();
+    ToolUseSounds();
 
-	// activeTool = la herramienta en uso este tick. Devuelve el sonido
-	// a reproducir solo en el instante en que empieza el uso.
-	std::optional<sdl::SoundId> update(
-		const std::optional<world::ItemKind>& activeTool);
+    // activeTool = la herramienta en uso este tick. Devuelve el sonido
+    // a reproducir solo en el instante en que empieza el uso.
+    std::optional<sdl::SoundId> update(const std::optional<world::ItemKind>& activeTool);
 
 private:
-	game::ToolUseCue cue_;
-	std::map<world::ItemKind, sdl::SoundId> sounds_;
+    game::ToolUseCue cue_;
+    std::map<world::ItemKind, sdl::SoundId> sounds_;
 };
 
 }  // namespace core

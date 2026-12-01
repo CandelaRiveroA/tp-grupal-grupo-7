@@ -20,3 +20,5 @@ color           = [255, 255, 255, 255]
 # Preview del chat cerrado: alpha de su texto y renglones visibles.
 preview_alpha   = 160
 preview_rows    = 1
+# Firma de los mensajes del servidor (avisos) en el historial.
+system_name     = "Servidor"

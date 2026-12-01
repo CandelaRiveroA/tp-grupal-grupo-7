@@ -17,20 +17,19 @@ namespace game {
 // marcar). Una sola llamada por tick; las consultas no calculan nada.
 class FarmSelection {
 public:
-	explicit FarmSelection(const world::ContentTraits& traits);
+    explicit FarmSelection(const world::ContentTraits& traits);
 
-	// activeSlot = slot activo del inventario; hovered = celda del
-	// mundo bajo el puntero.
-	void observe(const LocalWorldView& view, int activeSlot,
-		     const world::GridCell& hovered);
+    // activeSlot = slot activo del inventario; hovered = celda del
+    // mundo bajo el puntero.
+    void observe(const LocalWorldView& view, int activeSlot, const world::GridCell& hovered);
 
-	const CarrySelection& carry() const;
+    const CarrySelection& carry() const;
 
-	const std::optional<PlantingSpot>& spot() const;
+    const std::optional<PlantingSpot>& spot() const;
 
 private:
-	CarrySelection carry_;
-	PlantingSelection planting_;
+    CarrySelection carry_;
+    PlantingSelection planting_;
 };
 
-}
+}  // namespace game

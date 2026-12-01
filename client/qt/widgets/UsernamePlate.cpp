@@ -2,12 +2,13 @@
 
 #include <QFontMetrics>
 #include <QPainter>
-
+#include <string>
 #include <utility>
 
 #include "qt_theme/TitleSpriteRects.h"
 
-UsernamePlate::UsernamePlate(const QPixmap& plate, QWidget* parent): QWidget(parent), plate_(plate) {
+UsernamePlate::UsernamePlate(const QPixmap& plate, QWidget* parent):
+        QWidget(parent), plate_(plate) {
     setObjectName("usernamePlate");
     setFixedSize(TITLE_PLATE_W, TITLE_PLATE_H);
     setAttribute(Qt::WA_TransparentForMouseEvents);
@@ -41,7 +42,7 @@ void UsernamePlate::paintEvent(QPaintEvent*) {
     painter.setPen(QColor(TITLE_PLATE_TEXT_COLOR));
 
     const QFontMetrics metrics(font);
-    const QString text = metrics.elidedText(QString::fromStdString(username_), Qt::ElideRight,
-                                            textRect.width());
+    const QString text =
+            metrics.elidedText(QString::fromStdString(username_), Qt::ElideRight, textRect.width());
     painter.drawText(textRect, Qt::AlignCenter, text);
 }

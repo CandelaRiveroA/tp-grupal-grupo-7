@@ -1,0 +1,3 @@
+[[sounds]]
+sound    = "mineral_obtained"
+contents = ["silver", "coal", "lapis", "gold"]

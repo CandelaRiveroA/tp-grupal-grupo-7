@@ -1,21 +1,23 @@
 #include "world_model/FieldReader.h"
 
 #include <array>
+#include <limits>
+#include <map>
 #include <optional>
+#include <string>
 #include <utility>
 #include <vector>
 
+#include "world_model/Constants.h"
 #include "world_model/FormatError.h"
-#include "world_model/TileCodec.h"
 
 namespace worldmodel {
 
-FieldReader::FieldReader(const tomlcfg::TomlDocument& doc)
-	: doc_(doc) {}
+FieldReader::FieldReader(const tomlcfg::TomlDocument& doc) : doc_(doc) {}
 
 int FieldReader::readFormatVersion() const {
 	const int version = doc_.getInt("format_version");
-	if (version != 1) {
+	if (version != kFormatVersion) {
 		throw FormatError(FormatErrorKind::InvalidValue,
 				  "format_version");
 	}
@@ -23,12 +25,12 @@ int FieldReader::readFormatVersion() const {
 }
 
 std::string FieldReader::join(const std::string& base,
-				  const std::string& key) const {
+			      const std::string& key) const {
 	return base + "." + key;
 }
 
 std::string FieldReader::idx(const std::string& base,
-				 std::size_t index) const {
+			     std::size_t index) const {
 	return base + "[" + std::to_string(index) + "]";
 }
 
@@ -38,6 +40,28 @@ int FieldReader::readPositiveInt(const std::string& path) const {
 		throw FormatError(FormatErrorKind::InvalidValue, path);
 	}
 	return value;
+}
+
+std::pair<int, int> FieldReader::readPositiveSize(
+	const std::string& path) const {
+	const std::array<int, 2> size = doc_.getIntArray<2>(path);
+	if (size[0] <= 0 || size[1] <= 0) {
+		throw FormatError(FormatErrorKind::InvalidValue, path);
+	}
+	return {size[0], size[1]};
+}
+
+std::size_t FieldReader::checkedCellCount(int width, int height,
+					  const std::string& path) const {
+	if (width <= 0 || height <= 0) {
+		throw FormatError(FormatErrorKind::InvalidValue, path);
+	}
+	const std::size_t cols = static_cast<std::size_t>(width);
+	const std::size_t rows = static_cast<std::size_t>(height);
+	if (cols > std::numeric_limits<std::size_t>::max() / rows) {
+		throw FormatError(FormatErrorKind::InvalidValue, path);
+	}
+	return cols * rows;
 }
 
 TilePos FieldReader::readTilePos(const std::string& path) const {
@@ -50,26 +74,31 @@ std::map<std::string, TilesetDef> FieldReader::readTilesets(
 	std::map<std::string, TilesetDef> tilesets;
 	for (const std::string& name : doc_.subtableKeys(path)) {
 		const std::string tilesetPath = join(path, name);
-		const std::string cellPath = join(tilesetPath, "cell");
-		const std::array<int, 2> cell =
-			doc_.getIntArray<2>(cellPath);
-		if (cell[0] <= 0 || cell[1] <= 0) {
-			throw FormatError(FormatErrorKind::InvalidValue, cellPath);
-		}
+		const auto [cellWidth, cellHeight] =
+			readPositiveSize(join(tilesetPath, "cell"));
 		tilesets.emplace(
 			name,
 			TilesetDef{doc_.getString(join(tilesetPath, "image")),
-				   cell[0], cell[1]});
+				   cellWidth, cellHeight});
 	}
 	return tilesets;
+}
+
+std::vector<bool> FieldReader::readBoolGrid(const std::string& path, int width,
+					    int height) const {
+	const std::size_t cells = checkedCellCount(width, height, path);
+	std::vector<bool> values = doc_.getBoolArray(path);
+	if (values.size() != cells) {
+		throw FormatError(FormatErrorKind::InvalidValue, path);
+	}
+	return values;
 }
 
 TileGrid FieldReader::readGrid(
 	const std::string& path, int width, int height,
 	const std::map<std::string, TilesetDef>& tilesets) const {
 	const std::vector<std::string> texts = doc_.getStringArray(path);
-	const std::size_t cells = static_cast<std::size_t>(width) *
-				  static_cast<std::size_t>(height);
+	const std::size_t cells = checkedCellCount(width, height, path);
 	if (texts.size() != cells) {
 		throw FormatError(FormatErrorKind::InvalidValue, path);
 	}
@@ -79,7 +108,7 @@ TileGrid FieldReader::readGrid(
 	for (std::size_t i = 0; i < texts.size(); ++i) {
 		const std::string cellPath = idx(path, i);
 		const std::optional<TileRef> tile =
-			TileCodec::decode(texts[i], cellPath);
+			codec_.decode(texts[i], cellPath);
 		if (tile.has_value()) {
 			checkTileset(tilesets, *tile, cellPath);
 		}
@@ -88,11 +117,22 @@ TileGrid FieldReader::readGrid(
 	return grid;
 }
 
+TileGrid FieldReader::readOptionalGrid(
+	const std::string& path, int width, int height,
+	const std::map<std::string, TilesetDef>& tilesets) const {
+	if (doc_.hasKey(path)) {
+		return readGrid(path, width, height, tilesets);
+	}
+	TileGrid grid;
+	grid.assign(checkedCellCount(width, height, path), std::nullopt);
+	return grid;
+}
+
 TileRef FieldReader::readTileRef(
 	const std::string& path,
 	const std::map<std::string, TilesetDef>& tilesets) const {
 	const std::optional<TileRef> tile =
-		TileCodec::decode(doc_.getString(path), path);
+		codec_.decode(doc_.getString(path), path);
 	if (!tile.has_value()) {
 		throw FormatError(FormatErrorKind::InvalidValue, path);
 	}
@@ -108,4 +148,4 @@ void FieldReader::checkTileset(
 	}
 }
 
-}
+}  // namespace worldmodel

@@ -5,33 +5,52 @@
 #include <optional>
 #include <string>
 
+#include "core/AmbienceMusic.h"
+#include "core/ChatController.h"
+#include "core/ClientAssets.h"
+#include "core/CursorResolver.h"
+#include "core/DialogLayer.h"
+#include "core/HudComposer.h"
+#include "core/PropInteraction.h"
+#include "core/SessionAudio.h"
+#include "core/SleepFlow.h"
 #include "core/StartupScreens.h"
-#include "core/ActionSounds.h"
-#include "core/ToolUseSounds.h"
+#include "core/StructureRunner.h"
 #include "core/WindowConfig.h"
+#include "core/WorldClickRouter.h"
+#include "core/WorldTargeting.h"
+#include "core/modal/CommunityModal.h"
+#include "core/modal/ContainerModal.h"
+#include "core/modal/MarketModal.h"
+#include "core/modal/NpcModal.h"
+#include "core/modal/PopupStack.h"
+#include "core/modal/SettingsModal.h"
+#include "core/modal/VictoryModal.h"
+#include "core/modal/WorldMapModal.h"
 #include "game/ActionResolver.h"
-#include "game/ChatCue.h"
+#include "game/AmbienceDirector.h"
 #include "game/DayPhase.h"
 #include "game/DialogAnimator.h"
 #include "game/EnterSelection.h"
-#include "game/StructureSelection.h"
 #include "game/FarmSelection.h"
-#include "game/FootstepCue.h"
 #include "game/FractionStat.h"
+#include "game/FurnitureKey.h"
+#include "game/FurnitureOrientation.h"
+#include "game/GiftThanks.h"
 #include "game/InputCommand.h"
-#include "game/ObjectPicker.h"
+#include "game/NightLight.h"
 #include "game/NoticeQueue.h"
+#include "game/NpcPlacementResolver.h"
+#include "game/ObjectPicker.h"
 #include "game/ObtainedBannerQueue.h"
+#include "game/PlacementSelection.h"
 #include "game/PlayerController.h"
 #include "game/PropAnimator.h"
-#include "game/PopupState.h"
-#include "game/GiftThanks.h"
-#include "game/ResourceAudioCue.h"
-#include "game/SettingsState.h"
-#include "game/SceneTransition.h"
 #include "game/SceneSnapshot.h"
+#include "game/SceneTransition.h"
+#include "game/StructureSelection.h"
 #include "game/ViewMotion.h"
-#include "game/WorldMapState.h"
+#include "sdl/audio/AmbienceAudio.h"
 #include "sdl/audio/AudioCatalog.h"
 #include "sdl/audio/AudioMixer.h"
 #include "sdl/audio/AudioPlayer.h"
@@ -40,43 +59,38 @@
 #include "sdl/render/BuildPlacePainter.h"
 #include "sdl/render/ButtonPainter.h"
 #include "sdl/render/Camera.h"
-#include "sdl/render/ChatPainter.h"
 #include "sdl/render/CursorPainter.h"
 #include "sdl/render/DialogPainter.h"
 #include "sdl/render/DigitPainter.h"
+#include "sdl/render/FurnitureGhostPainter.h"
 #include "sdl/render/HudOverlayPainter.h"
 #include "sdl/render/InventoryHud.h"
-#include "sdl/render/MarketPopupPainter.h"
 #include "sdl/render/NameplatePainter.h"
 #include "sdl/render/NoticePainter.h"
-#include "sdl/render/NpcPopupPainter.h"
 #include "sdl/render/ObtainedBannerHud.h"
-#include "sdl/render/PromptPainter.h"
+#include "sdl/render/PanelPainter.h"
 #include "sdl/render/Renderer.h"
-#include "sdl/render/SettingsPainter.h"
 #include "sdl/render/TextRenderer.h"
-#include "sdl/render/WorldMapPainter.h"
-#include "world/CursorCatalog.h"
+#include "world/AmbienceCatalog.h"
+#include "world/CommunityCatalog.h"
 #include "world/CreatureCatalog.h"
+#include "world/CursorCatalog.h"
 #include "world/DialogCatalog.h"
 #include "world/FarmCatalogs.h"
+#include "world/FurnitureGeometry.h"
 #include "world/InventoryLayout.h"
 #include "world/MarketCatalog.h"
-#include "game/MarketPopupState.h"
-#include "game/MarketSetCycle.h"
-#include "game/NpcPlacementResolver.h"
 #include "world/NameplateLayout.h"
 #include "world/NoticeLayout.h"
 #include "world/NpcCatalog.h"
 #include "world/PromptLayout.h"
 #include "world/SceneDescription.h"
-#include "world/SceneSwitcher.h"
-#include "world/SettingsLayout.h"
 #include "world/SceneSources.h"
+#include "world/SceneSwitcher.h"
+#include "world/VictoryLayout.h"
 
 namespace game {
 class GameClient;
-class EnemyTestTrigger;
 struct LocalWorldView;
 }  // namespace game
 
@@ -102,25 +116,9 @@ namespace core {
 class PlaySession {
 public:
     PlaySession(const WindowConfig& config, const world::Scenario& scenario,
-                game::GameClient& gameClient, const world::CharacterCatalog& characters,
-                const world::NpcCatalog& npcs, const world::MarketCatalog& market,
-                const world::InventoryLayout& inventory,
-                const world::ToolOverlayCatalog& toolOverlay,
-                const world::ResourceCatalog& resources, const world::ObtainedBannerCatalog& banner,
-                const world::DigitCatalog& digits, const world::CursorCatalog& cursors,
-                const world::DialogCatalog& dialogs, const world::FontCatalog& font,
-                const world::PromptLayout& prompt, const world::ChatLayout& chat,
-                const world::NoticeLayout& notice,
-                const world::NameplateLayout& nameplate,
-                const world::SettingsLayout& settings,
-                const world::WorldMapConfig& worldMap,
-                const world::HudOverlayCatalog& hudOverlays,
-                const world::HudOverlayCatalog& lighting,
-                const world::CharacterPalettes& palettes,
-                game::EnemyTestTrigger* enemyTestTrigger = nullptr,
-                const std::string& worldPath = "",
-                std::string initialSceneId = "farm",
-                const std::string& minimapDir = "");
+                game::GameClient& gameClient, const ClientAssets& assets,
+                core::AmbienceMusic& music, const std::string& worldPath = "",
+                std::string initialSceneId = "farm", const std::string& minimapDir = "");
 
     // Corre el game loop hasta que se pida salir. Devuelve true si el
     // jugador abandonó la partida y hay que volver al lobby.
@@ -140,64 +138,41 @@ private:
     // Marcador del lugar de plantado sobre la celda que apunta el puntero.
     void drawPlantingMarker(const world::ScenePixelMapper& cells);
 
+    // Vista previa del mueble sostenido sobre la celda apuntada: el
+    // marcador verde/rojo en cada celda de piso y el sprite
+    // semitransparente. QUÉ y dónde lo decidió PlacementSelection.
+    void drawPlacementGhost(const world::ScenePixelMapper& cells);
+
     // Capa frontal del elemento donde está metido el jugador (lo que lo
     // tapa). QUÉ dibujar lo decidió EnterSelection; esto solo lo pinta,
     // sobre las entidades y bajo el HUD.
     void drawEnteredFront(const game::LocalWorldView& view, const world::ScenePixelMapper& cells);
 
-    // El popup del HUD con la figura vacía del inventario y su
-    // contenido (la pregunta o el avance). El cuándo lo dice
-    // PopupState, el dónde InventoryLayout y el cómo los painters;
-    // esto solo compone la llamada.
-    void drawPopup(const world::PixelBox& panel);
+    // Las dos fuentes de la capa frontal (tabla enteredFronts_): las filas
+    // de un elemento de la escena o las de un mueble por piezas.
+    void drawElementFront(const game::LocalWorldView& view, const game::EnteredFront& front,
+                          const world::ScenePixelMapper& cells);
+    void drawFurnitureFront(const game::LocalWorldView& view, const game::EnteredFront& front,
+                            const world::ScenePixelMapper& cells);
 
     // Los nombres bajo los pies de las entidades que traen displayName.
     void drawNameplates(const game::LocalWorldView& view, int iteration);
 
-    // El popup de un NPC: mismo panel que el resto y, adentro, el
-    // retrato y el texto que dicen sus datos.
-    void drawNpcPopup();
+    void syncContainers(const game::LocalWorldView& view, int iteration);
 
-    // Popup del catálogo del mercado. Quien lo pide (hoy la tecla demo,
-    // mañana el mensaje del server) solo llama a open/close; el dibujo
-    // y los datos no cambian.
-    bool canInteractWithMerchant(const std::string& id,
-                                 const game::LocalWorldView& view) const;
-    void openMarketOfSpokenNpc();
-    // DEMO (tecla B): abre el catálogo del comerciante de prueba, o lo
-    // cierra si ya está abierto. No depende de la escena.
-    void toggleDemoCatalog();
+    // Popup del catálogo del mercado: lo abre la oferta que manda el
+    // server (openMarketFromView); el dibujo y los datos no cambian.
     void openMarketFromView(const game::LocalWorldView& view);
-    void drawMarketCatalog();
+
+    // ¿Hay un popup que bloquea el mundo (NPC, catálogo, metas,
+    // configuración, mapa o cofre)?
+    bool isWorldBlocked() const;
 
     // Popup de configuración (ESC): se abre y se cierra con el mismo
     // comando, salvo que otro popup ya tenga el mundo bloqueado. QUÉ
     // contiene lo dicen SettingsLayout/SettingsState; esto solo compone.
     void toggleSettings();
-    // La caja del panel (la grilla que digan sus datos, centrada).
-    world::PixelBox settingsPanel() const;
-    void drawSettings();
-    bool overSettingsControl(const world::PixelPoint& point) const;
-    // Click con el popup abierto: el botón del QR o empezar a arrastrar
-    // un deslizador. El resto no hace nada (el mundo está bloqueado).
-    void handleSettingsClick(const game::PointerClick& click);
-    // Mientras el botón sigue apretado la perilla sigue al mouse; al
-    // soltarlo termina el arrastre y se aplica el volumen al mixer.
-    void dragSettingsSlider();
-    // Fija el volumen de la categoría desde la x del mouse y lo aplica.
-    void setVolumeFromPointer(world::SoundCategory category, int x);
-
-    // Cierra el chat (ESC): descarta lo tipeado y suelta el teclado.
-    void closeChat();
-
-    // Borra el último caracter UTF-8 escrito
-    void eraseLastCodepoint(std::string& text);
-
-    // Corre la acción de un edificio tocado (tabla structureActions_).
-    void runStructureAction(const world::SceneStructure& structure);
-
-    // Abre el popup de un NPC de npcs.toml (su contenido) por id.
-    void openStructurePopup(const std::string& npcId);
+    void drawNightLight();
 
     // Cambia la escena actual (en el negro de la transición): pide la
     // escena al switcher y reconstruye el índice del renderer, las
@@ -210,18 +185,9 @@ private:
     void updateCamera(const game::LocalWorldView& view, const game::ViewMotion& motion,
                       int iteration);
 
-    // ¿El objetivo del pick es interactivo? Lo dice el estado (la fuente
-    // decide); esto solo lo lee para elegir la variante del cursor.
-    bool isInteractive(const game::PickTarget& target, const game::LocalWorldView& view) const;
+    void handleGrabs(const game::LocalWorldView& view, int iteration);
 
-    // ¿El objetivo es OTRO jugador (no el local)? Lo decide la vista:
-    // mismo tipo Player y un índice distinto de kLocalPlayerIndex.
-    // Además exige algo transferible en el casillero activo: con una
-    // herramienta el server no arma el pedido (ver isGiftTarget).
-    bool isGiftTarget(const game::PickTarget& target, const game::LocalWorldView& view) const;
     void toggleWorldMap();
-    void closeWorldMap();
-    std::vector<std::string> worldMapExteriors(const world::WorldMapConfig& config) const;
 
     // La escena actual: intercambiable al cambiar de escenario (la
     // ventana la sigue dando el Scenario). De dónde sale cada escena
@@ -231,45 +197,38 @@ private:
     world::SceneSources sources_;
     world::SceneSwitcher sceneSwitcher_;
     game::GameClient& gameClient_;
-    // ANDAMIAJE TEMPORAL (prueba): disparador de acciones de enemigos
-    // del mundo simulado (null si no hay). Se va con las teclas de
-    // prueba (G/F/H/K/J/L/V).
-    game::EnemyTestTrigger* enemyTestTrigger_;
-    // ANDAMIAJE TEMPORAL (prueba): despacho de esas teclas a la acción
-    // que disparan (una fila por tecla). Se va con el disparador.
-    std::map<game::InputCommand::Kind, world::ActionKind> testActions_;
-    // Las dos teclas del proyectil (avanzar / desaparecer) también por
-    // tabla: Kind -> método del disparador. Se va con el andamiaje.
-    std::map<game::InputCommand::Kind, void (game::EnemyTestTrigger::*)()> projectileTests_;
-    // Tecla de ataque con un proyectil concreto (hoy el fuego verde V):
-    // Kind -> tipo de proyectil. Se va con el andamiaje.
-    std::map<game::InputCommand::Kind, world::CreatureKind> attackProjectiles_;
     const world::CharacterCatalog& characters_;
     const world::NpcCatalog& npcCatalog_;
     game::NpcPlacementResolver npcPlacements_;
     const world::MarketCatalog& marketCatalog_;
+    const world::CommunityCatalog& communityCatalog_;
 
     // El campo (cultivos, terreno, lugar de plantado) y el inventario
     // con los sacos y la cosecha ya registrados. Van ANTES de todo lo
     // que los consume: el HUD y el renderer guardan lo que reciben.
-    world::FarmCatalogs farm_;
+    const world::FarmCatalogs& farm_;
     world::InventoryLayout inventory_;
+    // Geometría única de los muebles (bloque o por piezas, con su ancla):
+    // la comparten el dibujo, el click, la colocación y la cama.
+    world::FurnitureGeometry furnitureGeometry_;
 
     sdl::SdlContext sdlContext_;
     sdl::Camera camera_;
     sdl::Renderer renderer_;
     sdl::DigitPainter digitPainter_;
-    sdl::InventoryHud inventoryHud_;
-    sdl::ObtainedBannerHud bannerHud_;
-    // La herramienta única de texto: la comparten el popup y los HUD
-    // (etiquetas de hud.toml), por eso se declara antes que ellos.
+    // La herramienta única de texto: la comparten el inventario, el popup y los
+    // HUD (etiquetas de hud.toml), por eso se declara antes que ellos.
     sdl::TextRenderer textRenderer_;
-    sdl::HudOverlayPainter hudOverlayPainter_;
+    // La figura del panel (marco y cuadros): la comparten el inventario y
+    // todos los popups.
+    sdl::PanelPainter panel_;
+    sdl::InventoryHud inventoryHud_;
+    HudComposer hud_;
     // Luz nocturna: mismo painter que el HUD fijo, con otro catálogo
     // (ui/lighting.toml) y dibujado antes de los HUD, modulado por la
     // intensidad de DayPhase.
     sdl::HudOverlayPainter lightingPainter_;
-    game::ObtainedBannerQueue bannerQueue_;
+    game::NightLight nightLight_;
     sdl::InputManager input_;
     sdl::AudioPlayer audio_;
     sdl::AudioMixer audioMixer_;
@@ -277,41 +236,22 @@ private:
     StartupScreens screens_;
     game::SceneSnapshot sceneSnapshot_;
     game::ViewMotion motion_;
-    game::FootstepCue footstepCue_;
-    ToolUseSounds toolUseSounds_;
-    ActionSounds actionSounds_;
-    game::ResourceAudioCue resourceAudioCue_;
-    // Avisa con un sonido cuando llega un mensaje de otro jugador.
-    game::ChatCue chatCue_;
+    DialogLayer dialogs_;
+    SessionAudio sessionAudio_;
     game::FarmSelection farmSelection_;
     game::EnterSelection enterSelection_;
+    // De dónde sale la capa frontal -> quién la pinta (tabla, no switch).
+    std::map<game::EnterSource,
+             void (PlaySession::*)(const game::LocalWorldView&, const game::EnteredFront&,
+                                   const world::ScenePixelMapper&)>
+            enteredFronts_;
+    // Hacia dónde mira el mueble por colocar (click derecho) y dónde se
+    // colocaría (vista previa).
+    game::FurnitureOrientation orientation_;
+    game::PlacementSelection placement_;
     // Edificios clickeables del editor (rol con comportamiento en el
     // overlay): qué hacer con cada acción es esta tabla, no un switch.
     game::StructureSelection structureSelection_;
-    std::map<world::StructureAction, void (PlaySession::*)(const std::string&)> structureActions_;
-    game::PopupState popupState_;
-    // NPC con el popup abierto (nullptr = ninguno). El click lo abre y
-    // cualquier click posterior lo cierra.
-    const world::NpcDef* npcPopup_ = nullptr;
-    // Id (npcs.toml) del último NPC con el que se habló: B abre el catálogo
-    // de ESE comerciante. Provisorio hasta que el chat lo pida (validado por
-    // el servidor). Vacío = ninguno.
-    std::string lastNpcId_;
-    // Sueño: último aviso recibido y si el jugador ya votó Sí en esta noche.
-    int lastSleeping_ = 0;
-    int lastTotal_ = 0;
-    bool voted_ = false;
-    // Día terminado: ya apretó OK y espera a que despierten los demás.
-    bool woke_ = false;
-    // Entre ServerDayEnd y ServerDay: el día terminó y se espera el OK de
-    // todos. El sueño ya no cuenta (el popup de espera no puede reabrirse).
-    bool dayEnding_ = false;
-    // Texto tipeado; al Enter sale por gameClient_.sendChat.
-    std::string chatInput_;
-    // Última versión vista del historial: al cambiar, llegó un mensaje y
-    // el preview se muestra hasta chatPreviewUntilTick_.
-    int seenChatVersion_ = 0;
-    int chatPreviewUntilTick_ = -1;
     game::SceneTransition sceneTransition_;
     // El momento del día (filtra los elementos `when` y gradúa la luz) y
     // el reloj del HUD. Entrada: el reloj del server (setClock en cada
@@ -320,7 +260,6 @@ private:
     // Stats simulados del jugador: hoy los simula el cliente y el server
     // los reemplazará. La traducción a las claves del HUD queda en el
     // borde de dibujo, no en el estado.
-    std::map<game::StatKind, game::FractionStat> stats_;
     // Regalo aceptado: el diálogo de agradecimiento es presentación
     // local hasta que el server mande la indicación. El reloj dura lo
     // que la animación (dato del catálogo), así se puede repetir.
@@ -328,51 +267,44 @@ private:
     // Pedido de regalo pendiente de respuesta: el emisor (senderId del
     // ServerGiftRequest que abrió el popup), que viaja en el
     // protocol::GiftResponseMessage. Sin pedido = nullopt.
-    std::optional<std::uint8_t> pendingGiftSenderId_;
     game::ActionResolver actionResolver_;
     game::PlayerController player_;
     game::ObjectPicker picker_;
     sdl::BuildPlacePainter markerPainter_;
+    sdl::FurnitureGhostPainter ghostPainter_;
     world::CursorCatalog cursorCatalog_;
     sdl::CursorPainter cursorPainter_;
-    game::DialogAnimator dialogAnimator_;
-    world::DialogCatalog dialogCatalog_;
-    sdl::DialogPainter dialogPainter_;
     world::PromptLayout promptLayout_;
     sdl::ButtonPainter buttonPainter_;
-    sdl::PromptPainter promptPainter_;
-    sdl::NpcPopupPainter npcPopupPainter_;
-    sdl::MarketPopupPainter marketPopupPainter_;
-    // Popup del catálogo del comerciante: se declara después de
-    // marketCatalog_ y de inventory_ (guarda referencias a ambos).
-    game::MarketPopupState marketPopup_;
-    // PROVISORIO: estilo de catálogo elegido con N (el servidor lo rotará).
-    game::MarketSetCycle marketCycle_;
     // Objetos animados clickeables (cofre): abierto/cerrado por id.
     game::PropAnimator props_;
-    sdl::ChatPainter chatPainter_;
-    game::WorldMapState worldMap_;
-    sdl::WorldMapPainter worldMapPainter_;
+    ChatController chat_;
+    // Modales bloqueantes con el contrato común de ModalPopup.
+    WorldMapModal worldMap_;
+    VictoryModal victory_;
+    SettingsModal settings_;
+    CommunityModal community_;
+    ContainerModal container_;
+    MarketModal market_;
+    NpcModal npc_;
+    PopupStack popups_;
+    SleepFlow sleep_;
+    // Qué hay bajo el puntero y qué se hace con un click o con el cursor.
+    WorldTargeting targeting_;
+    PropInteraction propInteraction_;
+    StructureRunner structureRunner_;
+    WorldClickRouter clickRouter_;
+    CursorResolver cursorResolver_;
     std::map<game::InputCommand::Kind, void (PlaySession::*)()> worldMapActions_;
     // Aviso en pantalla ("Inventario lleno"): la fuente lo pide, la cola
     // cuenta el tiempo y el painter dibuja.
-    game::NoticeQueue noticeQueue_;
-    sdl::NoticePainter noticePainter_;
     // Nombre bajo los pies de cada jugador (ViewEntity::displayName).
     sdl::NameplatePainter nameplatePainter_;
-    // Popup de configuración (ESC): datos, estado (volúmenes incluidos) y
-    // dibujo. Se declaran después de los painters que comparte.
-    world::SettingsLayout settingsLayout_;
-    game::SettingsState settings_;
-    sdl::SettingsPainter settingsPainter_;
 
-    // Sonido por cada evento de recurso confirmado. Es dato: se arma una
-    // vez en el constructor, no por frame.
-    std::map<game::ResourceAudioEvent, sdl::SoundId> resourceSounds_;
-
-    // Sonido de cada comando de input que lo tiene (hoy ESC: abrir/cerrar
-    // la configuración y cerrar el chat). Sumar uno = una fila.
-    std::map<game::InputCommand::Kind, sdl::SoundId> commandSounds_;
+    const world::AmbienceCatalog& ambienceCatalog_;
+    core::AmbienceMusic& music_;
+    sdl::AmbienceAudio ambienceAudio_;
+    game::AmbienceDirector ambience_;
 };
 
 }  // namespace core

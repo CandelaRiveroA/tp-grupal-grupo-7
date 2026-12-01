@@ -9,6 +9,16 @@ namespace game {
 SettingsState::SettingsState(const std::map<world::SoundCategory, int>& initialVolumes):
         volumes_(initialVolumes) {}
 
+void SettingsState::setMultiplayer(bool enabled) {
+    multiplayer_ = enabled;
+    if (!enabled) {
+        qrCode_.clear();
+        qrRequested_ = false;
+    }
+}
+
+bool SettingsState::isMultiplayer() const { return multiplayer_; }
+
 bool SettingsState::isOpen() const { return open_; }
 
 void SettingsState::toggle() {
@@ -50,7 +60,10 @@ void SettingsState::endDrag() { dragging_.reset(); }
 
 const std::optional<world::SoundCategory>& SettingsState::dragging() const { return dragging_; }
 
-void SettingsState::requestQr() { qrRequested_ = true; }
+void SettingsState::requestQr() {
+    if (multiplayer_)
+        qrRequested_ = true;
+}
 
 bool SettingsState::takeQrRequest() {
     const bool requested = qrRequested_;
@@ -66,8 +79,12 @@ bool SettingsState::takeLeaveRequest() {
     return requested;
 }
 
-void SettingsState::setQrCode(const std::string& code) { qrCode_ = code; }
+void SettingsState::setQrCode(const std::string& code) {
+    qrCode_ = multiplayer_ ? code : std::string{};
+}
 
 const std::string& SettingsState::qrCode() const { return qrCode_; }
+
+bool SettingsState::codeShown() const { return !qrCode_.empty(); }
 
 }  // namespace game

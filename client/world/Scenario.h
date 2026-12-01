@@ -12,19 +12,19 @@ namespace world {
 
 class Scenario {
 public:
-	Scenario(const core::WindowConfig& config, SceneDescription scene);
+    Scenario(const core::WindowConfig& config, SceneDescription scene);
 
-	int width() const;
-	int height() const;
+    int width() const;
+    int height() const;
 
-	const SceneDescription& scene() const;
+    const SceneDescription& scene() const;
 
-	const Color& background() const;
+    const Color& background() const;
 
 private:
-	int width_;
-	int height_;
-	SceneDescription scene_;
+    int width_;
+    int height_;
+    SceneDescription scene_;
 };
 
-}
+}  // namespace world

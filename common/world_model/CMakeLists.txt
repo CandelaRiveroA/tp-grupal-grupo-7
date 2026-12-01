@@ -4,6 +4,8 @@ target_sources(taller_world_model
     Geometry.cpp
     Tile.cpp
     TileCodec.cpp
+    MapObject.cpp
+    Portal.cpp
     Map.cpp
     FormatError.cpp
     MapRules.cpp
@@ -40,6 +42,7 @@ target_sources(taller_world_model
     Scenario.h
     FormatError.h
     MapRules.h
+    PlacementRejection.h
     WorldVocabulary.h
     FieldReader.h
     FieldWriter.h

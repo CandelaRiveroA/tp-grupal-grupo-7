@@ -76,10 +76,7 @@ void Crop::update(World& /*w*/) {
     this->times_watered_today = 0;
 
     if (this->days_alive >= this->required_days_to_harvest) {
-        this->is_ready_to_harvest = true;
-        // La calidad se decide al llegar la cosecha (riego + suerte) y mientras
-        // espera se pudre (degrade_quality_over_time).
-        this->current_quality = this->calculate_quality();
+        this->mature();
     }
 }
 
@@ -106,4 +103,24 @@ void Crop::interact(Player& p, ToolType tool, World& w) {
     else if (tool == ToolType::HAND && this->is_ready_to_harvest) {
         this->harvest(p, w);
     }
+}
+
+Crop::CropState Crop::export_state() const {
+    return {days_alive, is_ready_to_harvest, times_watered_today,
+            days_watered_successfully, product_id, current_quality};
+}
+
+void Crop::restore_state(const CropState& state) {
+    days_alive = state.days_alive;
+    is_ready_to_harvest = state.is_ready_to_harvest;
+    times_watered_today = state.times_watered_today;
+    days_watered_successfully = state.days_watered_successfully;
+    current_quality = state.current_quality;
+}
+
+void Crop::mature() {
+    if (this->is_ready_to_harvest) return;
+    this->days_alive = this->required_days_to_harvest;
+    this->is_ready_to_harvest = true;
+    this->current_quality = this->calculate_quality();
 }

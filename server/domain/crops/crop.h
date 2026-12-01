@@ -8,9 +8,6 @@
 class World;
 class Player;
 
-//TODO: Todos los precios de los cultivos deben ser cargados desde
-// el archivo toml para su modificacion de precio base
-
 class Crop : public IEntity {
 protected:
     uint16_t days_alive;
@@ -44,6 +41,7 @@ public:
 
     bool is_walkable() const override;
     bool blocks_placement() const override;
+    void mature();
     void update(World& w) override; 
     void interact(Player& p, ToolType tool, World& w) override;
     // Un Take sobre un cultivo listo lo cosecha (ver World::take_item).
@@ -51,6 +49,19 @@ public:
     std::optional<CropSnapshot> crop_snapshot() const override;
 
     virtual void harvest(Player& p, World& w) = 0;
+
+    //Para persistencia
+    struct CropState {
+        uint16_t days_alive;
+        bool is_ready_to_harvest;
+        uint16_t times_watered_today;
+        uint16_t days_watered_successfully;
+        ItemID product_id;
+        Quality current_quality;
+    };
+
+    CropState export_state() const;
+    void restore_state(const CropState& state);
 };
 
 #endif // CROP_H

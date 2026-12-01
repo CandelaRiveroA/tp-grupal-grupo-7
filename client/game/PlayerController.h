@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <functional>
 #include <optional>
 #include <unordered_map>
@@ -10,6 +11,7 @@
 #include "game/MoveCommand.h"
 #include "game/WalkPacer.h"
 #include "world/CreatureCatalog.h"
+#include "world/FurnitureFacing.h"
 #include "world/Grid.h"
 #include "world/ViewDirection.h"
 
@@ -31,8 +33,7 @@ public:
     // slotCount: cuántos slots tiene el inventario (para validar la
     // selección). Lo pasa quien construye desde los datos del layout
     // (InventoryLayout::count).
-    PlayerController(game::GameClient& client, const world::MoveCadence& cadence,
-                     int slotCount);
+    PlayerController(game::GameClient& client, const world::MoveCadence& cadence, int slotCount);
 
     // Procesa un tick: primero el movimiento sostenido (un paso por
     // cadencia) y después las intenciones one-shot en orden de pulsación.
@@ -49,8 +50,7 @@ public:
     // un eje): lo válido es apuntar donde se golpea. La dirección de la
     // intención la resuelve acá; la fuente de estado decide si se puede
     // (mañana el servidor validará la celda exacta).
-    void useToward(const world::GridCell& target,
-                   const std::optional<world::Direction>& pressed);
+    void useToward(const world::GridCell& target, const std::optional<world::Direction>& pressed);
 
     // Auto-caminata: camina hasta la celda destino con los MISMOS pasos
     // que la caminata manual (un comando de movimiento por cadencia).
@@ -58,12 +58,15 @@ public:
     // termina al llegar o al primer movimiento manual (el jugador manda).
     void walkTo(const world::GridCell& target);
 
+    // Intención de colocar el mueble del slot activo en `cell` (la celda
+    // del mueble para la fuente). La fuente de estado decide si se puede.
+    void place(const world::GridCell& cell, world::FurnitureFacing facing);
+
     int activeSlot() const;
 
 private:
     void stepWalk();
     void handleUseTool(const std::optional<world::Direction>& pressed);
-    void handleCollect(const std::optional<world::Direction>& pressed);
     void handleSelectSlot(const game::InputCommand& command);
 
     // Usa la herramienta activa (el slot seleccionado) hacia una
@@ -83,8 +86,15 @@ private:
 
     using WalkHandler = std::function<void()>;
     using CommandHandler =
-            std::function<void(const game::InputCommand&,
-                               const std::optional<world::Direction>&)>;
+            std::function<void(const game::InputCommand&, const std::optional<world::Direction>&)>;
+
+    // Celda alrededor del jugador -> dirección que la enfrenta. Tabla, no
+    // switch (convención §4): lo que no está acá está fuera de alcance.
+    struct FacingOffset {
+        int dx;
+        int dy;
+        world::Direction direction;
+    };
 
     // Despacho por tabla, inicializada en el ctor y consultada con .at():
     // agregar un caso nuevo es sumar una entrada, no tocar el despacho.
@@ -101,6 +111,8 @@ private:
 
     // Destino de la auto-caminata (walkTo); vacío = caminata manual.
     std::optional<world::GridCell> walkTarget_;
+
+    std::array<FacingOffset, 4> facingOffsets_;
 };
 
 }  // namespace game

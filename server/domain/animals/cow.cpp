@@ -17,22 +17,25 @@ std::optional<AnimalSnapshot> Cow::animal_snapshot() const {
     return AnimalSnapshot{get_id(), kind_name(), is_ready_to_milk, wander_dir};
 }
 
-void Cow::update(World& /*w*/) {
+void Cow::update(World& w) {
     // Se ejecuta con cada día del juego
     this->days_passed++;
-    // TODO: Sacar numeros mágicos a constantes o configuraciones externas
     if (this->days_passed >= 2) {
         // La vaca da leche cada 2 días
-        this->is_ready_to_milk = true;
+        this->produce(w);
     }
 }
 
-void Cow::produce(World& /*w*/) {}
+void Cow::produce(World& /*w*/) {
+    this->days_passed = 2;
+    this->is_ready_to_milk = true;
+}
 
 void Cow::interact(Player& p, ToolType tool, World& w) {
     if (this->is_ready_to_milk && tool == ToolType::HAND) {
 
-        auto milk = std::make_unique<Product>(ItemID::MILK, 30, Quality::BASE);
+        auto milk = std::make_unique<Product>(ItemID::MILK, Product::base_price_for(ItemID::MILK),
+                                              Quality::BASE);
 
         // El jugador intenta guardarla en el inventario
         bool success = w.try_pick_up_item(p, std::move(milk));
@@ -55,3 +58,7 @@ bool Cow::try_hand_action(Player& p, World& w) {
     this->interact(p, ToolType::HAND, w);
     return true;
 }
+
+bool Cow::get_ready_to_milk() const { return is_ready_to_milk; }
+
+void Cow::set_ready_to_milk(bool ready) { is_ready_to_milk = ready; }

@@ -1,20 +1,20 @@
 #include "barn.h"
 
 #include <algorithm>
-#include <cstdlib>
 #include <utility>
 
 #include "../animals/animal.h"
 #include "../entities/player.h"
+#include "world_model/Geometry.h"
 
 Barn::Barn(uint16_t width, uint16_t height): Scene(width, height) {}
 
 Barn::~Barn() = default;
 
 std::size_t Barn::count_kind(const std::string& kind) const {
-    return static_cast<std::size_t>(std::count_if(
-            animals.begin(), animals.end(),
-            [&kind](const Animal* animal) { return animal->kind_name() == kind; }));
+    return static_cast<std::size_t>(
+            std::count_if(animals.begin(), animals.end(),
+                          [&kind](const Animal* animal) { return animal->kind_name() == kind; }));
 }
 
 void Barn::on_entity_removed(IEntity* entity) {
@@ -46,8 +46,7 @@ bool Barn::add_animal(std::unique_ptr<Animal> animal) {
 }
 
 std::vector<std::pair<uint16_t, uint16_t>> Barn::spawn_cells(
-        uint16_t quantity,
-        const std::vector<std::pair<uint16_t, uint16_t>>& occupied) const {
+        uint16_t quantity, const std::vector<std::pair<uint16_t, uint16_t>>& occupied) const {
     std::vector<std::pair<uint16_t, uint16_t>> cells;
     cells.reserve(quantity);
     for (uint16_t y = 0; y < height && cells.size() < quantity; ++y) {
@@ -63,9 +62,9 @@ std::vector<std::pair<uint16_t, uint16_t>> Barn::spawn_cells(
     return cells;
 }
 
-AnimalPurchaseResult Barn::buy_animals(
-        Player& player, ItemID type, uint16_t quantity, uint16_t cost,
-        const std::vector<std::pair<uint16_t, uint16_t>>& occupied) {
+AnimalPurchaseResult Barn::buy_animals(Player& player, ItemID type, uint16_t quantity,
+                                       uint16_t cost,
+                                       const std::vector<std::pair<uint16_t, uint16_t>>& occupied) {
     if (quantity == 0) {
         return AnimalPurchaseResult::InvalidQuantity;
     }
@@ -111,9 +110,9 @@ void Barn::tick_animals(World& world) {
 
 bool Barn::try_hand_action_animals(Player& player, World& world) {
     for (Animal* animal: animals) {
-        const int dx = static_cast<int>(animal->get_x()) - static_cast<int>(player.get_x());
-        const int dy = static_cast<int>(animal->get_y()) - static_cast<int>(player.get_y());
-        if (std::abs(dx) <= 1 && std::abs(dy) <= 1 && animal->try_hand_action(player, world)) {
+        if (worldmodel::TileRect{{player.get_x(), player.get_y()}, 1, 1}.withinRange(
+                    {animal->get_x(), animal->get_y()}, 1) &&
+            animal->try_hand_action(player, world)) {
             return true;
         }
     }
@@ -125,4 +124,31 @@ void Barn::on_new_day(World& world) {
     for (Animal* animal: animals_today) {
         animal->update(world);
     }
+}
+
+bool Barn::try_remove_animals(ItemID type, uint16_t quantity) {
+    const AnimalOffer* offer = animal_catalog.find(type);
+    if (!offer || quantity == 0 || count_kind(offer->kind) < quantity)
+        return false;
+
+    // remove_entity actualiza también animals mediante on_entity_removed.
+    // Iterar una copia evita invalidar el recorrido al borrar del registro.
+    const std::vector<Animal*> available = animals;
+    uint16_t remaining = quantity;
+    for (Animal* animal: available) {
+        if (remaining == 0)
+            break;
+        if (animal->kind_name() == offer->kind) {
+            remove_entity(animal);
+            --remaining;
+        }
+    }
+    return true;
+}
+
+std::size_t Barn::prepare_production(World& world) {
+    for (Animal* animal: animals) {
+        animal->produce(world);
+    }
+    return animals.size();
 }

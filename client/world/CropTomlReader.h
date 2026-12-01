@@ -2,9 +2,11 @@
 
 #include <array>
 #include <string>
+#include <vector>
 
 #include "toml/TomlDocument.h"
 #include "world/CropCatalog.h"
+#include "world/TomlPath.h"
 
 namespace world {
 
@@ -14,32 +16,27 @@ namespace world {
 // funciones libres ni helpers static.
 class CropTomlReader {
 public:
-	explicit CropTomlReader(const tomlcfg::TomlDocument& doc);
+    explicit CropTomlReader(const tomlcfg::TomlDocument& doc);
 
-	CropCatalog read() const;
+    CropCatalog read() const;
 
 private:
-	std::string join(const std::string& base,
-			 const std::string& key) const;
+    // Orden de las calidades en el array del TOML (base -> perfecta).
+    // Tabla, no switch (convención §4).
+    std::array<CropQuality, 5> qualityOrder() const;
 
-	std::string idx(const std::string& base, std::size_t i) const;
+    SpriteVisual readSprite(const std::string& sheet, int cellWidth, int cellHeight,
+                            const std::string& cellPath) const;
 
-	// Orden de las calidades en el array del TOML (base -> perfecta).
-	// Tabla, no switch (convención §4).
-	std::array<CropQuality, 5> qualityOrder() const;
+    std::vector<SpriteVisual> readStages(const std::string& sheet, int cellWidth, int cellHeight,
+                                         const std::string& path) const;
 
-	SpriteVisual readSprite(const std::string& sheet, int cellWidth,
-				int cellHeight,
-				const std::string& cellPath) const;
+    CropDefinition readCrop(const std::string& base, const std::string& sheet, int cellWidth,
+                            int cellHeight) const;
 
-	std::vector<SpriteVisual> readStages(const std::string& sheet,
-					     int cellWidth, int cellHeight,
-					     const std::string& path) const;
-
-	CropDefinition readCrop(const std::string& base, const std::string& sheet,
-				int cellWidth, int cellHeight) const;
-
-	const tomlcfg::TomlDocument& doc_;
+    const tomlcfg::TomlDocument& doc_;
+    // Paths de clave y validación de enteros (compartido por los readers).
+    TomlPath path_;
 };
 
-}
+}  // namespace world

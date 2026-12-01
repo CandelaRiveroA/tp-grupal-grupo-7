@@ -6,19 +6,20 @@
 namespace world {
 
 // El orden del enum es el desempate a igual fila: lo fijo (elementos,
-// muebles) va antes que lo que se mueve (entidades).
+// muebles) va antes que las entidades, y los NPCs encima de ellas.
 enum class DepthKind {
-	Element,
-	Furniture,
-	Entity,
+    Element,
+    Furniture,
+    Entity,
+    Npc,
 };
 
 // Qué dibujar y en qué posición del orden: el índice es el del
 // elemento de la escena o el de la entidad de la vista, según `kind`.
 struct DepthItem {
-	int row;
-	DepthKind kind;
-	std::uint32_t index;
+    int row;
+    DepthKind kind;
+    std::uint32_t index;
 };
 
 // Orden de dibujo en profundidad (vista desde arriba): lo que está más
@@ -29,27 +30,25 @@ struct DepthItem {
 // anteriores queda detrás. Puro: no sabe de SDL ni de qué se dibuja.
 class DepthOrder {
 public:
-	void clear();
+    void clear();
 
-	void addElement(int baseRow, std::uint32_t index);
+    void addElement(int baseRow, std::uint32_t index);
 
-	// Un mueble colocado, por la fila de su base.
-	void addFurniture(int baseRow, std::uint32_t index);
+    // Un mueble colocado, por la fila de su base.
+    void addFurniture(int baseRow, std::uint32_t index);
 
-	void addEntity(int row, std::uint32_t index);
+    void addEntity(int row, std::uint32_t index);
 
-	// ¿Hay elementos o muebles para intercalar? Sin ellos el orden de las
-	// entidades no se toca (el dibujo de siempre).
-	bool hasElements() const;
+    // Un NPC estático (comerciante), por la fila de sus pies.
+    void addNpc(int baseRow, std::uint32_t index);
 
-	// Ordenado por fila (estable: a igual fila y tipo, el orden en que
-	// se agregaron).
-	const std::vector<DepthItem>& sorted();
+    // Ordenado por fila (estable: a igual fila y tipo, el orden en que
+    // se agregaron).
+    const std::vector<DepthItem>& sorted();
 
 private:
-	std::vector<DepthItem> items_;
-	bool hasElements_ = false;
-	bool sortedNow_ = false;
+    std::vector<DepthItem> items_;
+    bool sortedNow_ = false;
 };
 
-}
+}  // namespace world

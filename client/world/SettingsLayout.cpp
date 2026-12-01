@@ -5,27 +5,12 @@
 
 #include "toml/TomlDocument.h"
 #include "world/ConfigError.h"
+#include "world/SoundCategoryNames.h"
 #include "world/WorldConstants.h"
 
 namespace world {
 
-namespace {
-
 using tomlcfg::TomlDocument;
-
-// Nombre de la categoría en el TOML -> categoría. Sumar una categoría =
-// una fila acá (y su valor en SoundCategory).
-struct CategoryName {
-    const char* name;
-    SoundCategory category;
-};
-
-constexpr std::array<CategoryName, 2> kCategoryNames = {{
-        {"sfx", SoundCategory::Sfx},
-        {"music", SoundCategory::Music},
-}};
-
-}  // namespace
 
 SettingsLayout::SettingsLayout(const std::string& path) {
     using Kind = ConfigErrorKind;
@@ -100,16 +85,11 @@ SettingsLayout::SettingsLayout(const std::string& path) {
         for (const TomlDocument& entry: doc.getTableArray("settings.volume")) {
             VolumeRow row;
             const std::string name = entry.getString("category");
-            bool known = false;
-            for (const CategoryName& candidate: kCategoryNames) {
-                if (name == candidate.name) {
-                    row.category = candidate.category;
-                    known = true;
-                }
-            }
-            if (!known) {
+            const std::optional<SoundCategory> category = SoundCategoryNames().find(name);
+            if (!category.has_value()) {
                 throw ConfigError(Kind::InvalidValue, "settings.volume.category");
             }
+            row.category = *category;
             row.label = entry.getString("label");
             row.defaultPercent = entry.getInt("default");
             if (row.defaultPercent < kMinVolumePercent || row.defaultPercent > kMaxVolumePercent) {
@@ -157,7 +137,7 @@ std::map<SoundCategory, int> SettingsLayout::defaultVolumes() const {
     return volumes;
 }
 
-SettingsBoxes SettingsLayout::boxes(const PixelBox& panel) const {
+SettingsBoxes SettingsLayout::boxes(const PixelBox& panel, bool multiplayer) const {
     const int left = panel.x + padding.width;
     const int innerWidth = panel.width - 2 * padding.width;
     const int right = left + innerWidth;
@@ -169,24 +149,26 @@ SettingsBoxes SettingsLayout::boxes(const PixelBox& panel) const {
         return band;
     };
 
-    SettingsBoxes result;
+    SettingsBoxes result{};
     result.tab = PixelBox{panel.x + tab.offset.width, panel.y - tab.size.height + tab.offset.height,
                           tab.size.width, tab.size.height};
     result.title = nextBand(titleHeight);
     y += titleGap;
-    result.multiplayerTitle = nextBand(subtitleHeight);
+    if (multiplayer) {
+        result.multiplayerTitle = nextBand(subtitleHeight);
 
-    const PixelBox qrBand = nextBand(rowHeight);
-    result.qrLabel = PixelBox{qrBand.x, qrBand.y, labelWidth, qrBand.height};
-    // Etiqueta, espacio reservado y botón, uno a continuación del otro.
-    const int areaX = qrBand.x + labelWidth + columnGap;
-    result.qrArea = PixelBox{areaX, qrBand.y, qrAreaWidth, qrBand.height};
-    result.qrButton = PixelBox{areaX + qrAreaWidth + columnGap + qrButtonOffset.width,
-                               qrBand.y + (qrBand.height - qrButtonSize.height) / 2 +
-                                       qrButtonOffset.height,
-                               qrButtonSize.width, qrButtonSize.height};
+        const PixelBox qrBand = nextBand(rowHeight);
+        result.qrLabel = PixelBox{qrBand.x, qrBand.y, labelWidth, qrBand.height};
+        // Etiqueta, espacio reservado y botón, uno a continuación del otro.
+        const int areaX = qrBand.x + labelWidth + columnGap;
+        result.qrArea = PixelBox{areaX, qrBand.y, qrAreaWidth, qrBand.height};
+        result.qrButton = PixelBox{
+                areaX + qrAreaWidth + columnGap + qrButtonOffset.width,
+                qrBand.y + (qrBand.height - qrButtonSize.height) / 2 + qrButtonOffset.height,
+                qrButtonSize.width, qrButtonSize.height};
 
-    y += sectionGap;
+        y += sectionGap;
+    }
     result.audioTitle = nextBand(subtitleHeight);
     for (const VolumeRow& row: volumeRows) {
         result.volume.push_back(volumeRowBoxes(row, nextBand(rowHeight), right));
@@ -196,10 +178,11 @@ SettingsBoxes SettingsLayout::boxes(const PixelBox& panel) const {
     y += sectionGap;
     const PixelBox leaveBand = nextBand(rowHeight);
     result.leaveLabel = PixelBox{leaveBand.x, leaveBand.y, leaveLabelWidth, leaveBand.height};
-    result.leaveButton = PixelBox{leaveBand.x + leaveLabelWidth + columnGap + leaveButtonOffset.width,
-                                  leaveBand.y + (leaveBand.height - leaveButtonSize.height) / 2 +
-                                          leaveButtonOffset.height,
-                                  leaveButtonSize.width, leaveButtonSize.height};
+    result.leaveButton =
+            PixelBox{leaveBand.x + leaveLabelWidth + columnGap + leaveButtonOffset.width,
+                     leaveBand.y + (leaveBand.height - leaveButtonSize.height) / 2 +
+                             leaveButtonOffset.height,
+                     leaveButtonSize.width, leaveButtonSize.height};
     return result;
 }
 
@@ -218,16 +201,16 @@ VolumeRowBoxes SettingsLayout::volumeRowBoxes(const VolumeRow& row, const PixelB
     return result;
 }
 
-PercentBoxes SettingsLayout::percentBoxes(const PixelBox& percentArea,
-                                          const int digitCount) const {
+PercentBoxes SettingsLayout::percentBoxes(const PixelBox& percentArea, const int digitCount) const {
     PercentBoxes result;
     result.sign = PixelBox{percentArea.x + percentArea.width - percent.signWidth, percentArea.y,
                            percent.signWidth, percentArea.height};
     const int y = percentArea.y + (percentArea.height - percent.digitSize) / 2;
     for (int i = 0; i < digitCount; ++i) {
         const int fromEnd = digitCount - 1 - i;
-        result.digits.push_back(PixelBox{result.sign.x - percent.digitSize - fromEnd * percent.digitStep,
-                                         y, percent.digitSize, percent.digitSize});
+        result.digits.push_back(
+                PixelBox{result.sign.x - percent.digitSize - fromEnd * percent.digitStep, y,
+                         percent.digitSize, percent.digitSize});
     }
     return result;
 }
@@ -251,8 +234,7 @@ std::optional<SoundCategory> SettingsLayout::sliderAt(const SettingsBoxes& boxes
 }
 
 bool SettingsLayout::contains(const PixelBox& box, const PixelPoint& point) const {
-    return point.x >= box.x && point.x < box.x + box.width && point.y >= box.y &&
-           point.y < box.y + box.height;
+    return box.contains(point.x, point.y);
 }
 
 }  // namespace world

@@ -147,8 +147,13 @@ names   = ["am", "pm"]
 # crudo: plata (la manda el servidor; mientras no la mande, la inicial).
 text      = "{plata}"
 anchor    = "top_right"
-margin    = [8, 99]
-box       = [104, 28]
-font_size = 22
+margin    = [50, 100]
+box       = [96, 24]
+font_size = 19
 bold      = true
 color     = [128, 0, 32, 255]
+
+[label.slots]
+count = 8
+x     = 0
+width = 12

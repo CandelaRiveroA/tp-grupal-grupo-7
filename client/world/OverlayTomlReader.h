@@ -13,34 +13,37 @@ namespace world {
 // que existan) lo valida quien lo aplica. Todo el archivo es opcional.
 class OverlayTomlReader {
 public:
-	explicit OverlayTomlReader(const tomlcfg::TomlDocument& doc);
+    explicit OverlayTomlReader(const tomlcfg::TomlDocument& doc);
 
-	WorldOverlay read() const;
+    WorldOverlay read() const;
 
 private:
-	// `[world] scale` (entero > 0); sin la key vale el default.
-	void readScale(WorldOverlay& overlay) const;
+    // `[world] scale` (entero > 0); sin la key vale el default.
+    void readScale(WorldOverlay& overlay) const;
 
-	// `[decorations."tileset:col,row"]` -> variantes de noche.
-	void readDecorations(WorldOverlay& overlay) const;
+    // `[decorations."tileset:col,row"]` -> variantes de noche.
+    void readDecorations(WorldOverlay& overlay) const;
 
-	// `[decorations."..."] enter = { rows, facing, marker }`.
-	void readEnter(const std::string& base,
-		       DecorationOverlay& decoration) const;
+    // `[decorations."..."] enter = { rows, facing, marker }`.
+    void readEnter(const std::string& base, DecorationOverlay& decoration) const;
 
-	// `[markers.<kind>] npc = "<id>"` -> NPC por marker.
-	void readMarkerNpcs(WorldOverlay& overlay) const;
+    // `[markers.<kind>] npc = "<id>"` -> NPC por marker.
+    void readMarkerNpcs(WorldOverlay& overlay) const;
 
-	// `[roles.<role>]` -> comportamiento del click por rol.
-	void readRoles(WorldOverlay& overlay) const;
+    // `[roles.<role>]` -> comportamiento del click por rol.
+    void readRoles(WorldOverlay& overlay) const;
 
-	// `[[maps.<id>.elements]]` -> decoraciones iniciales, con la misma
-	// sintaxis (y el mismo lector) que scenes.toml.
-	void readMapElements(WorldOverlay& overlay) const;
+    void readWindows(WorldOverlay& overlay) const;
 
-	const tomlcfg::TomlDocument& doc_;
-	// Nombre de acción del TOML -> vocabulario (diccionario, no switch).
-	std::map<std::string, StructureAction> actionsByName_;
+    WindowArt readWindowArt(const std::string& base, const WorldOverlay& overlay) const;
+
+    // `[[maps.<id>.elements]]` -> decoraciones iniciales, con la misma
+    // sintaxis (y el mismo lector) que scenes.toml.
+    void readMapElements(WorldOverlay& overlay) const;
+
+    const tomlcfg::TomlDocument& doc_;
+    // Nombre de acción del TOML -> vocabulario (diccionario, no switch).
+    std::map<std::string, StructureAction> actionsByName_;
 };
 
-}
+}  // namespace world

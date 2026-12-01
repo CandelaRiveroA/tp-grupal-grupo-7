@@ -18,6 +18,8 @@ public:
     // Una entrada por categoría con volumen propio (el valor inicial en %).
     explicit SettingsState(const std::map<world::SoundCategory, int>& initialVolumes);
 
+    void setMultiplayer(bool enabled);
+    bool isMultiplayer() const;
     bool isOpen() const;
     void toggle();
     void close();
@@ -37,8 +39,7 @@ public:
     void endDrag();
     const std::optional<world::SoundCategory>& dragging() const;
 
-    // Pedido del código QR de la partida (botón OK). Hoy nadie lo atiende:
-    // el servidor lo consumirá y responderá con setQrCode.
+    // El botón pide mostrar el código de unión recibido del servidor.
     void requestQr();
     // Devuelve si había un pedido pendiente y lo limpia.
     bool takeQrRequest();
@@ -53,8 +54,14 @@ public:
     void setQrCode(const std::string& code);
     const std::string& qrCode() const;
 
+    // ¿Ya se ve el código? Es la regla del botón que lo pide: con el
+    // código a la vista deja de estar disponible. Si llegó vacío, se
+    // puede volver a pedir.
+    bool codeShown() const;
+
 private:
     bool open_ = false;
+    bool multiplayer_ = false;
     std::map<world::SoundCategory, int> volumes_;
     std::optional<world::SoundCategory> dragging_;
     bool qrRequested_ = false;

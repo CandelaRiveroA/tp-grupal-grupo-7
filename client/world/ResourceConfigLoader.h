@@ -1,8 +1,8 @@
 #pragma once
 
-#include <string>
-
+#include "world/ConfigLoader.h"
 #include "world/ResourceCatalog.h"
+#include "world/ResourceTomlReader.h"
 
 namespace world {
 
@@ -10,11 +10,6 @@ namespace world {
 // Mismo patrón que InventoryConfigLoader / ToolOverlayLoader:
 // TomlDocument -> reader interno (clase propia) -> datos puros.
 // Lanza ConfigError si el archivo es inválido.
-class ResourceConfigLoader {
-public:
-	ResourceCatalog loadFromFile(const std::string& path) const;
+using ResourceConfigLoader = ConfigLoader<ResourceTomlReader>;
 
-	ResourceCatalog loadFromString(const std::string& toml) const;
-};
-
-}
+}  // namespace world

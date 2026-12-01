@@ -26,6 +26,10 @@ public:
     // La mano solo sirve si la vaca está con leche lista; el mundo no consulta
     // ese estado, le pide a la vaca que actúe.
     bool try_hand_action(Player& p, World& w) override;
+
+    //Para Persistencia
+    bool get_ready_to_milk() const;
+    void set_ready_to_milk(bool ready);
 };
 
 #endif  // COW_H

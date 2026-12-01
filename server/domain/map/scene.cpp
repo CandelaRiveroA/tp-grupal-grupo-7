@@ -35,11 +35,8 @@ bool Scene::can_walk_to(uint16_t x, uint16_t y) const {
         return false;
     }
 
-    // cppcheck-suppress useStlAlgorithm; el loop corta al primer bloqueo y también lee is_wall.
-    for (const auto& entity: target_cell.entities) {
-        if (!entity->is_walkable()) {
-            return false;
-        }
+    for (const IEntity* entity: get_entity_at(x, y)) {
+        if (!entity->is_walkable()) return false;
     }
 
     return true;
@@ -86,6 +83,11 @@ std::vector<IEntity*> Scene::get_entity_at(uint16_t x, uint16_t y) const {
         found_entities.push_back(ent.get());
     }
 
+    for (IEntity* piece: furniture) {
+        if ((piece->get_x() != x || piece->get_y() != y) && piece->occupies(x, y)) {
+            found_entities.push_back(piece);
+        }
+    }
     return found_entities;
 }
 
@@ -95,6 +97,8 @@ void Scene::set_entity_at(uint16_t x, uint16_t y, std::unique_ptr<IEntity> entit
     }
 
     entity->set_position(x, y);
+    const auto snapshot = entity->snapshot();
+    if (snapshot && snapshot->kind == CellSnapshot::Kind::Furniture) furniture.push_back(entity.get());
     this->grid[y][x].entities.push_back(std::move(entity));
 }
 
@@ -112,6 +116,7 @@ void Scene::remove_entity(IEntity* target_entity) {
     auto& cell_entities = this->grid[y][x].entities;
     for (auto it = cell_entities.begin(); it != cell_entities.end(); ++it) {
         if (it->get() == target_entity) {
+            furniture.erase(std::remove(furniture.begin(), furniture.end(), target_entity), furniture.end());
             on_entity_removed(target_entity);
             cell_entities.erase(it);
             break;
@@ -222,7 +227,9 @@ bool Scene::try_plant_seed(Player& /*p*/, uint16_t /*x*/, uint16_t /*y*/) {
     return false;
 }
 
-void Scene::on_new_day(World& /*world*/) {}
+void Scene::on_new_day(World& /*world*/) {
+    for (Merchant* merchant: merchants) merchant->on_new_day();
+}
 
 const std::vector<std::pair<uint16_t, uint16_t>>& Scene::blood_puddle_list() const {
     static const std::vector<std::pair<uint16_t, uint16_t>> empty;

@@ -18,33 +18,32 @@ namespace game {
 //
 // DEMO (borrar cuando el servidor mande etapas, pedidos de agua y
 // cosechas): las reglas de hoy simulan las suyas.
-class CropSystem : public Interactor {
+class CropSystem: public Interactor {
 public:
-	// crops: catálogo PRESTADO (de ahí salen las reglas del ciclo:
-	// la etapa final). nullptr = sin demo.
-	explicit CropSystem(const world::CropCatalog* crops);
+    // crops: catálogo PRESTADO (de ahí salen las reglas del ciclo:
+    // la etapa final). nullptr = sin demo.
+    explicit CropSystem(const world::CropCatalog* crops);
 
-	// Siembra la semilla (stage 0) pidiendo agua, una vez por celda.
-	void plant(int cellX, int cellY, const std::string& cropId);
+    // Siembra la semilla (stage 0) pidiendo agua, una vez por celda.
+    void plant(int cellX, int cellY, const std::string& cropId);
 
-	// El riego que atiende el pedido de agua de un cultivo lo hace
-	// crecer una etapa ("según corresponda": el servidor decidirá el
-	// avance real). En la etapa final queda con la calidad base y
-	// listo para levantar.
-	void waterAt(int cellX, int cellY);
+    // El riego que atiende el pedido de agua de un cultivo lo hace
+    // crecer una etapa ("según corresponda": el servidor decidirá el
+    // avance real). En la etapa final queda con la calidad base y
+    // listo para levantar.
+    void waterAt(int cellX, int cellY);
 
-	// Los cultivos plantados (para la vista).
-	const std::vector<ViewCrop>& planted() const;
+    // Los cultivos plantados (para la vista).
+    const std::vector<ViewCrop>& planted() const;
 
-	// --- Interactor: la cosecha se levanta como el huevo -----------
-	std::optional<InteractionTarget> findTargetNear(
-		int cellX, int cellY) const override;
-	void onInteractionStarted(const InteractionTarget& target) override;
-	void onInteractionFinished(const InteractionTarget& target) override;
+    // --- Interactor: la cosecha se levanta como el huevo -----------
+    std::optional<InteractionTarget> findTargetNear(int cellX, int cellY) const override;
+    void onInteractionStarted(const InteractionTarget& target) override;
+    void onInteractionFinished(const InteractionTarget& target) override;
 
 private:
-	const world::CropCatalog* crops_;
-	std::vector<ViewCrop> planted_;
+    const world::CropCatalog* crops_;
+    std::vector<ViewCrop> planted_;
 };
 
-}
+}  // namespace game

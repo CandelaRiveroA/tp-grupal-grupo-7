@@ -1,17 +1,12 @@
 #pragma once
 
-#include <string>
-
 #include "world/ConfigError.h"
+#include "world/ConfigLoader.h"
 #include "world/InventoryLayout.h"
+#include "world/InventoryTomlReader.h"
 
 namespace world {
 
-class InventoryConfigLoader {
-public:
-	InventoryLayout loadFromFile(const std::string& path) const;
+using InventoryConfigLoader = ConfigLoader<InventoryTomlReader>;
 
-	InventoryLayout loadFromString(const std::string& toml) const;
-};
-
-}
+}  // namespace world

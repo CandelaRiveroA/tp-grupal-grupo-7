@@ -1,401 +1,88 @@
 #include "MapLayerItem.h"
 
-#include <QColor>
 #include <QPainter>
-#include <QPen>
 #include <QStyleOptionGraphicsItem>
 #include <algorithm>
 #include <cmath>
 
-#include "Constants.h"
+#include "world_model/Map.h"
+
+#include "CanvasToolState.h"
+#include "EditorWorldDocument.h"
 #include "TilesetCache.h"
-#include "WorldPainter.h"
-#include "common/world_model/Map.h"
-#include "common/world_model/MapObject.h"
-#include "common/world_model/Marker.h"
-#include "common/world_model/Portal.h"
-#include "common/world_model/PrefabCatalog.h"
 
-MapLayerItem::MapLayerItem(const worldmodel::PrefabCatalog& catalog,
-			   const TilesetCache& tilesets)
-	: catalog_(catalog),
-	  tilesets_(tilesets),
-	  defaultMarkerSprite_(":/editor/ui/spawn_marker.png"),
-	  markerSprites_{
-		  {worldmodel::MarkerKind::Bed,
-		   QPixmap(":/editor/ui/bed_marker.png")},
-	  },
-	  portalSprite_(":/editor/ui/portal_rune.png"),
-	  previewChecks_{
-		  {EditorTool::Place, &MapLayerItem::hasPrefabPreview},
-		  {EditorTool::Move, &MapLayerItem::hasMovePreview},
-		  {EditorTool::PlacePortal, &MapLayerItem::alwaysPreview},
-		  {EditorTool::PickTarget, &MapLayerItem::alwaysPreview},
-	  },
-	  previewDrawers_{
-		  {EditorTool::Place, &MapLayerItem::drawPrefabPreview},
-		  {EditorTool::Move, &MapLayerItem::drawMovePreview},
-		  {EditorTool::PlacePortal,
-		   &MapLayerItem::drawPlacePortalPreview},
-		  {EditorTool::PickTarget,
-		   &MapLayerItem::drawPickTargetPreview},
-	  },
-	  movePreviewDrawers_{
-		  {MoveKind::Object, &MapLayerItem::drawMoveObjectPreview},
-		  {MoveKind::Marker, &MapLayerItem::drawMoveMarkerPreview},
-		  {MoveKind::Portal, &MapLayerItem::drawMovePortalPreview},
-	  } {}
-
-void MapLayerItem::setMap(const worldmodel::Map* map) {
-	prepareGeometryChange();
-	map_ = map;
-	update();
-}
+MapLayerItem::MapLayerItem(const EditorWorldDocument& document, const CanvasToolState& toolState,
+                           const worldmodel::PrefabCatalog& catalog, const TilesetCache& tilesets,
+                           const MarkerSprites& markerSprites, const EditorUiConfig& uiConfig):
+        document_(document),
+        toolState_(toolState),
+        tilesets_(tilesets),
+        overlayPainter_(document.rules(), markerSprites, uiConfig),
+        previewPainter_(catalog, document.rules(), tilesets, markerSprites, uiConfig) {}
 
 void MapLayerItem::setShowCollision(bool show) {
-	if (showCollision_ == show) {
-		return;
-	}
-	showCollision_ = show;
-	update();
+    if (showCollision_ == show) {
+        return;
+    }
+    showCollision_ = show;
+    update();
 }
 
-void MapLayerItem::setTool(EditorTool tool) {
-	if (tool_ == tool) {
-		return;
-	}
-	const bool hadPreview = hasPreview();
-	tool_ = tool;
-	if (hadPreview || hasPreview()) {
-		update();
-	}
+void MapLayerItem::onMapChanged() {
+    prepareGeometryChange();
+    invalidateStaticCache();
 }
 
-void MapLayerItem::setActivePrefab(const worldmodel::PrefabDef* prefab) {
-	if (activePrefab_ == prefab) {
-		return;
-	}
-	const bool hadPreview = hasPreview();
-	activePrefab_ = prefab;
-	if (hadPreview || hasPreview()) {
-		update();
-	}
-}
-
-void MapLayerItem::setPlacingBed(bool placing) {
-	if (placingBed_ == placing) {
-		return;
-	}
-	const bool hadPreview = hasPreview();
-	placingBed_ = placing;
-	if (hadPreview || hasPreview()) {
-		update();
-	}
-}
-
-void MapLayerItem::setMoveTarget(std::optional<MoveTarget> target) {
-	const bool hadPreview = hasPreview();
-	moveTarget_ = target;
-	if (hadPreview || hasPreview()) {
-		update();
-	}
-}
-
-void MapLayerItem::setPortalPreview(worldmodel::PortalKind kind, int width,
-				    int height) {
-	portalPreviewKind_ = kind;
-	portalPreviewW_ = std::max(1, width);
-	portalPreviewH_ = std::max(1, height);
-	if (hasPreview()) {
-		update();
-	}
-}
-
-void MapLayerItem::setHoverCell(std::optional<worldmodel::TilePos> cell) {
-	if (hoverCell_ == cell) {
-		return;
-	}
-	const bool hadPreview = hasPreview();
-	hoverCell_ = cell;
-	if (hadPreview || hasPreview()) {
-		update();
-	}
-}
-
-bool MapLayerItem::hasValidMap() const {
-	return map_ != nullptr && map_->width > 0 && map_->height > 0 &&
-	       map_->tileSize > 0;
+void MapLayerItem::invalidateStaticCache() {
+    staticCacheDirty_ = true;
+    update();
 }
 
 QRectF MapLayerItem::boundingRect() const {
-	if (!hasValidMap()) {
-		return QRectF();
-	}
-	return QRectF(0, 0, map_->width * map_->tileSize,
-		      map_->height * map_->tileSize);
+    const worldmodel::Map* map = document_.activeMap();
+    if (map == nullptr || !map->hasValidDimensions() || map->tileSize <= 0) {
+        return QRectF();
+    }
+    return QRectF(0, 0, map->width * map->tileSize, map->height * map->tileSize);
 }
 
-void MapLayerItem::paint(QPainter* painter, const QStyleOptionGraphicsItem* option,
-			 QWidget*) {
-	if (!hasValidMap()) {
-		return;
-	}
-
-	const int ts = map_->tileSize;
-	const QRectF exposed = option->exposedRect;
-	const int minCol = std::max(0, static_cast<int>(std::floor(exposed.left() / ts)));
-	const int maxCol = std::min(map_->width - 1,
-				    static_cast<int>(std::floor(exposed.right() / ts)));
-	const int minRow = std::max(0, static_cast<int>(std::floor(exposed.top() / ts)));
-	const int maxRow = std::min(map_->height - 1,
-				    static_cast<int>(std::floor(exposed.bottom() / ts)));
-	if (minCol > maxCol || minRow > maxRow) {
-		return;
-	}
-
-	WorldPainter().paintWorldLayers(painter, *map_, tilesets_, minCol,
-					maxCol, minRow, maxRow);
-	drawMarkersAndPortals(painter, ts, minCol, maxCol, minRow, maxRow);
-	drawCellGrid(painter, ts, minCol, maxCol, minRow, maxRow);
-
-	if (showCollision_) {
-		drawCollisionOverlay(painter, ts, minCol, maxCol, minRow, maxRow);
-	}
-	if (hasPreview()) {
-		drawPlacementPreview(painter, ts);
-	}
+void MapLayerItem::ensureStaticCache(const worldmodel::Map& map) {
+    const QSize targetSize(map.width * map.tileSize, map.height * map.tileSize);
+    if (!staticCacheDirty_ && staticCache_.size() == targetSize) {
+        return;
+    }
+    staticCache_ = QPixmap(targetSize);
+    staticCache_.fill(Qt::transparent);
+    QPainter cachePainter(&staticCache_);
+    worldPainter_.paintWorldLayers(&cachePainter, map, tilesets_);
+    staticCacheDirty_ = false;
 }
 
-bool MapLayerItem::hasPreview() const {
-	if (!map_ || !hoverCell_.has_value() || !map_->contains(*hoverCell_)) {
-		return false;
-	}
-	const auto it = previewChecks_.find(tool_);
-	return it != previewChecks_.end() && (this->*(it->second))();
-}
+void MapLayerItem::paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget*) {
+    const worldmodel::Map* map = document_.activeMap();
+    if (map == nullptr || !map->hasValidDimensions() || map->tileSize <= 0) {
+        return;
+    }
 
-bool MapLayerItem::hasPrefabPreview() const {
-	return activePrefab_ != nullptr || placingBed_;
-}
+    const int ts = map->tileSize;
+    const QRectF exposed = option->exposedRect;
+    const int minCol = std::max(0, static_cast<int>(std::floor(exposed.left() / ts)));
+    const int maxCol = std::min(map->width - 1, static_cast<int>(std::floor(exposed.right() / ts)));
+    const int minRow = std::max(0, static_cast<int>(std::floor(exposed.top() / ts)));
+    const int maxRow =
+            std::min(map->height - 1, static_cast<int>(std::floor(exposed.bottom() / ts)));
+    if (minCol > maxCol || minRow > maxRow) {
+        return;
+    }
 
-bool MapLayerItem::hasMovePreview() const {
-	if (!moveTarget_.has_value()) {
-		return false;
-	}
-	if (moveTarget_->kind == MoveKind::Object) {
-		return moveTarget_->index < map_->objects.size();
-	}
-	if (moveTarget_->kind == MoveKind::Marker) {
-		return moveTarget_->index < map_->markers.size();
-	}
-	return moveTarget_->index < map_->portals.size();
-}
+    ensureStaticCache(*map);
+    const QRect blitRect(minCol * ts, minRow * ts, (maxCol - minCol + 1) * ts,
+                         (maxRow - minRow + 1) * ts);
+    painter->drawPixmap(blitRect, staticCache_, blitRect);
 
-bool MapLayerItem::alwaysPreview() const {
-	return true;
-}
-
-void MapLayerItem::drawPlacementPreview(QPainter* painter, int ts) const {
-	const auto it = previewDrawers_.find(tool_);
-	if (it == previewDrawers_.end()) {
-		return;
-	}
-	painter->save();
-	painter->setClipRect(boundingRect());
-	(this->*(it->second))(painter, ts);
-	painter->restore();
-}
-
-void MapLayerItem::drawPrefabPreview(QPainter* painter, int ts) const {
-	if (placingBed_) {
-		const QRect rect(hoverCell_->column * ts, hoverCell_->row * ts,
-				 ts, 2 * ts);
-		painter->setOpacity(editor::kGhostOpacity);
-		painter->drawPixmap(
-			rect, markerSprites_.at(worldmodel::MarkerKind::Bed));
-		painter->setOpacity(1.0);
-		const bool valid =
-			map_->fits(*hoverCell_, 1, 2) &&
-			map_->isWalkable(*hoverCell_) &&
-			map_->isWalkable(
-				{hoverCell_->column, hoverCell_->row + 1});
-		painter->setPen(QPen(
-			valid ? QColor(0, 230, 255) : QColor(240, 60, 60), 0));
-		painter->drawRect(rect);
-		return;
-	}
-	const int x = hoverCell_->column * ts;
-	const int y = hoverCell_->row * ts;
-	const int w = activePrefab_->width * ts;
-	const int h = activePrefab_->height * ts;
-	const bool valid = map_->fits(*hoverCell_, activePrefab_->width,
-				      activePrefab_->height);
-	painter->setOpacity(editor::kGhostOpacity);
-	painter->drawPixmap(
-		x, y,
-		tilesets_.tilePixmap(activePrefab_->tile, activePrefab_->width,
-				     activePrefab_->height));
-	painter->setOpacity(1.0);
-	painter->setPen(QPen(
-		valid ? QColor(40, 210, 80) : QColor(220, 50, 50), 0));
-	painter->setBrush(Qt::NoBrush);
-	painter->drawRect(x, y, w, h);
-}
-
-void MapLayerItem::drawMovePreview(QPainter* painter, int ts) const {
-	const auto it = movePreviewDrawers_.find(moveTarget_->kind);
-	if (it != movePreviewDrawers_.end()) {
-		(this->*(it->second))(painter, ts);
-	}
-}
-
-void MapLayerItem::drawMoveObjectPreview(QPainter* painter, int ts) const {
-	const auto& obj = map_->objects[moveTarget_->index];
-	const int x = hoverCell_->column * ts;
-	const int y = hoverCell_->row * ts;
-	painter->setOpacity(editor::kGhostOpacity);
-	painter->drawPixmap(
-		x, y, tilesets_.tilePixmap(obj.tile, obj.width, obj.height));
-	painter->setOpacity(1.0);
-	painter->setPen(QPen(QColor(255, 255, 255, 220), 0));
-	painter->setBrush(Qt::NoBrush);
-	painter->drawRect(x, y, obj.width * ts, obj.height * ts);
-}
-
-int MapLayerItem::markerHeight(worldmodel::MarkerKind kind) const {
-	return kind == worldmodel::MarkerKind::Bed ? 2 : 1;
-}
-
-void MapLayerItem::drawMoveMarkerPreview(QPainter* painter, int ts) const {
-	const int height =
-		markerHeight(map_->markers[moveTarget_->index].kind);
-	painter->setPen(QPen(QColor(0, 230, 255), 0));
-	painter->setBrush(QColor(0, 210, 230, 140));
-	painter->drawRect(hoverCell_->column * ts, hoverCell_->row * ts, ts,
-			  height * ts);
-}
-
-void MapLayerItem::drawPortalPreviewBox(QPainter* painter, int ts,
-					  worldmodel::PortalKind kind,
-					  int width, int height) const {
-	const int x = hoverCell_->column * ts;
-	const int y = hoverCell_->row * ts;
-	if (const worldmodel::PrefabDef* prefab =
-		    portalPrefabs_.prefabFor(kind, catalog_)) {
-		painter->setOpacity(editor::kGhostOpacity);
-		painter->drawPixmap(
-			x, y,
-			tilesets_.tilePixmap(prefab->tile, prefab->width,
-					     prefab->height));
-		painter->setOpacity(1.0);
-	}
-	painter->setPen(QPen(QColor(190, 100, 255), 0));
-	painter->setBrush(QColor(170, 70, 230, 140));
-	painter->drawRect(x, y, width * ts, height * ts);
-}
-
-void MapLayerItem::drawMovePortalPreview(QPainter* painter, int ts) const {
-	const auto& portal = map_->portals[moveTarget_->index];
-	drawPortalPreviewBox(painter, ts, portal.kind, portal.width,
-			     portal.height);
-}
-
-void MapLayerItem::drawPlacePortalPreview(QPainter* painter, int ts) const {
-	drawPortalPreviewBox(painter, ts, portalPreviewKind_, portalPreviewW_,
-			     portalPreviewH_);
-}
-
-void MapLayerItem::drawPickTargetPreview(QPainter* painter, int ts) const {
-	painter->setPen(QPen(QColor(40, 230, 110), 0));
-	painter->setBrush(QColor(40, 230, 110, 90));
-	painter->drawRect(hoverCell_->column * ts, hoverCell_->row * ts,
-			  portalPreviewW_ * ts, portalPreviewH_ * ts);
-}
-
-void MapLayerItem::drawMarkersAndPortals(QPainter* painter, int ts, int minCol,
-					 int maxCol, int minRow,
-					 int maxRow) const {
-	// shortcut: un sprite para todos los MarkerKind; si hay que distinguirlos, std::map<MarkerKind, QPixmap> miembro (sin switch).
-	painter->setPen(QPen(QColor(0, 230, 255, 200), 0));
-	painter->setBrush(Qt::NoBrush);
-	for (const auto& marker : map_->markers) {
-		const int height = markerHeight(marker.kind);
-		if (marker.cell.column >= minCol &&
-		    marker.cell.column <= maxCol &&
-		    marker.cell.row + height - 1 >= minRow &&
-		    marker.cell.row <= maxRow) {
-			const QRect rect(marker.cell.column * ts,
-					 marker.cell.row * ts, ts, height * ts);
-			const auto it = markerSprites_.find(marker.kind);
-			const QPixmap& sprite = it != markerSprites_.end()
-							? it->second
-							: defaultMarkerSprite_;
-			painter->drawPixmap(rect, sprite);
-			painter->drawRect(rect);
-		}
-	}
-
-	painter->setPen(QPen(QColor(190, 100, 255, 200), 0));
-	painter->setBrush(QColor(170, 70, 230, 60));
-	for (const auto& portal : map_->portals) {
-		if (portal.cell.column + portal.width - 1 < minCol ||
-		    portal.cell.column > maxCol ||
-		    portal.cell.row + portal.height - 1 < minRow ||
-		    portal.cell.row > maxRow) {
-			continue;
-		}
-		painter->drawRect(portal.cell.column * ts,
-				  portal.cell.row * ts, portal.width * ts,
-				  portal.height * ts);
-		for (int r = 0; r < portal.height; ++r) {
-			for (int c = 0; c < portal.width; ++c) {
-				painter->drawPixmap(
-					QRect((portal.cell.column + c) * ts,
-					      (portal.cell.row + r) * ts, ts,
-					      ts),
-					portalSprite_);
-			}
-		}
-	}
-	painter->setBrush(Qt::NoBrush);
-}
-
-void MapLayerItem::drawCellGrid(QPainter* painter, int ts, int minCol, int maxCol,
-				int minRow, int maxRow) const {
-	// Pen cosmetico (ancho 0) para mantener 1px limpio sin importar el zoom.
-	painter->setPen(QPen(QColor(0, 0, 0, 60), 0));
-	const int top = minRow * ts;
-	const int bottom = (maxRow + 1) * ts;
-	const int left = minCol * ts;
-	const int right = (maxCol + 1) * ts;
-
-	for (int col = minCol; col <= maxCol + 1; ++col) {
-		const int x = col * ts;
-		painter->drawLine(x, top, x, bottom);
-	}
-	for (int row = minRow; row <= maxRow + 1; ++row) {
-		const int y = row * ts;
-		painter->drawLine(left, y, right, y);
-	}
-}
-
-void MapLayerItem::drawCollisionOverlay(QPainter* painter, int ts, int minCol,
-					int maxCol, int minRow,
-					int maxRow) const {
-	for (int row = minRow; row <= maxRow; ++row) {
-		for (int col = minCol; col <= maxCol; ++col) {
-			const std::size_t idx = map_->cellIndex({col, row});
-			const bool base = idx < map_->baseCollision.size() &&
-					  map_->baseCollision[idx];
-			const bool total = idx < map_->collision.size() &&
-					   map_->collision[idx];
-			if (base) {
-				painter->fillRect(col * ts, row * ts, ts, ts,
-						  QColor(220, 40, 40, 100));
-			} else if (total) {
-				painter->fillRect(col * ts, row * ts, ts, ts,
-						  QColor(245, 150, 30, 120));
-			}
-		}
-	}
+    const worldmodel::TileRect visibleRect{
+            {minCol, minRow}, maxCol - minCol + 1, maxRow - minRow + 1};
+    overlayPainter_.paintOverlays(painter, *map, document_.doorPortalAreas(),
+                                  document_.arrivalAreas(), visibleRect, showCollision_);
+    previewPainter_.paintPreview(painter, *map, toolState_, boundingRect());
 }

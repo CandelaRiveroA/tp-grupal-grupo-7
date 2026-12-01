@@ -13,8 +13,6 @@
 #include "domain/furniture/bed.h"
 #include "domain/minerals/mine_controller.h"
 
-// TODO: sistema de salas de la caverna: con sala 1 el oro no se genera
-// (ver MineController::make_rock).
 #define kDungeonRooms 10
 
 // Un día de juego dura 14 min reales (840 s). El timeout del sueño sale de
@@ -399,6 +397,7 @@ void Match::handle(const PlayerLeft& left) {
         if (usernames_[left.player_id].empty()) free_cabins_.insert(cabinIt->second);
         player_cabin_.erase(cabinIt);
     }
+    usernames_.erase(left.player_id);
     // Saca al jugador de la votación: nadie queda esperando a un ausente.
     world.remove_player(left.player_id);
     sync_day();

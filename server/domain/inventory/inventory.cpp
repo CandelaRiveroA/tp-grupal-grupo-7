@@ -19,7 +19,6 @@ bool Inventory::add_item(std::unique_ptr<Item> new_item) {
     if (!new_item)
         return false;
 
-    // 1. Intentar APILAR
     for (auto& slot: this->slots) {
         if (!slot.is_empty()) {
             if (slot.item->is_stackable_with(*new_item)) {
@@ -31,18 +30,13 @@ bool Inventory::add_item(std::unique_ptr<Item> new_item) {
         }
     }
 
-    // 2. Buscar slot VACÍO
     for (auto& slot: this->slots) {
-        // cppcheck-suppress useStlAlgorithm
         if (slot.is_empty()) {
             slot.item = std::move(new_item);
             slot.amount = 1;
             return true;
         }
     }
-    // TODO: De no poder apilar ni encontrar un slot vacio,
-    // el item se pierde. Hay que cambiar la logica para que
-    // el item se devuelva al sistema de drop o al jugador.
     return false;
 }
 

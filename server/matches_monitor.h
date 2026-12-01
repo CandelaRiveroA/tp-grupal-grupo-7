@@ -71,7 +71,7 @@ public:
     explicit MatchesMonitor(ServerOutputMonitor& output,
                             const std::string& worldsDir = TALLER_WORLDS_DIR,
                             const std::string& savesDir = "saves");
-    // TODO: CAmbiar por una define el saves
+    
     MatchesMonitor(const MatchesMonitor&) = delete;
     MatchesMonitor& operator=(const MatchesMonitor&) = delete;
 

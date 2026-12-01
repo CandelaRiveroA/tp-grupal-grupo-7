@@ -18,8 +18,7 @@ void Mineral::interact(Player& /*p*/, ToolType tool, World& w) {
             this->hits_remaining--;
             w.record_resource_hit(pos_x, pos_y, hits_remaining == 0);
         }
-        // TODO: Separar responsabilidad de minar el mineral en un método
-        //  o la validacion en otra parte
+
         if (this->hits_remaining == 0) {
             this->mine_mineral(w);
         }

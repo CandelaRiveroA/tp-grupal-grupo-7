@@ -167,6 +167,9 @@ SavedPlayerData MatchPersistence::snapshot_player(const std::string& username,
 
 void MatchPersistence::restore_player(const SavedPlayerData& data, Player& player) {
     player.set_appearance(data.appearance);
+    if (!data.home_scene.empty()) {
+        player.set_home(data.home_scene, data.home_x, data.home_y);
+    }
     player.set_home(data.home_scene, data.home_x, data.home_y);
     player.set_gold(data.gold);
     player.set_max_health(data.max_hp);

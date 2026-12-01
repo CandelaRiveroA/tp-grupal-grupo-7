@@ -162,6 +162,7 @@ MatchSeat MatchesMonitor::join(const std::string& codeMatch, const std::string& 
         }
         worldmodel::World world;
         uint8_t capacity = 0;
+        std::unique_ptr<MatchEntry> entry;
         try {
             const worldmodel::WorldRepository repo(worldsDir);
             world = repo.load(savedWorldName);
@@ -172,11 +173,10 @@ MatchSeat MatchesMonitor::join(const std::string& codeMatch, const std::string& 
             if (capacity == 0) {
                 return MatchSeat{LobbyStatus::Invalid, 0, nullptr, {}};
             }
+            entry = std::make_unique<MatchEntry>(output, std::move(world), codeMatch, savedWorldName, savesDir, true);
         } catch (const std::exception&) {
             return MatchSeat{LobbyStatus::Invalid, 0, nullptr, {}};
         }
-        auto entry = std::make_unique<MatchEntry>(
-                output, std::move(world), codeMatch, savedWorldName, savesDir, true);
         entry->worldName = savedWorldName;
         entry->capacity = capacity;
         it = matches.emplace(codeMatch, std::move(entry)).first;

@@ -5,8 +5,6 @@
 #include <vector>
 #include "../entities/i_entity.h"
 
-//TODO: Una entidad no traspasable no pude vivir con otras entidades
-// Hacer filtra para que si la entidad no es traspasable, no se pueda agregar otra entidad a la celda
 enum class SoilState { 
     NORMAL,    // Pasto/tierra dura
     TILLED,    // Arada (cavada), lista para semilla

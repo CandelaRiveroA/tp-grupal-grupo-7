@@ -20,7 +20,6 @@ std::optional<AnimalSnapshot> Cow::animal_snapshot() const {
 void Cow::update(World& w) {
     // Se ejecuta con cada día del juego
     this->days_passed++;
-    // TODO: Sacar numeros mágicos a constantes o configuraciones externas
     if (this->days_passed >= 2) {
         // La vaca da leche cada 2 días
         this->produce(w);

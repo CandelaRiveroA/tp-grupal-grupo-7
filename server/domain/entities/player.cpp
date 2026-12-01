@@ -157,9 +157,6 @@ ToolType Player::get_equipped_tool() const {
         return ToolType::HAND;
     }
 
-    // TODO: Separar la validación de herramientas y productos en un método aparte para mantener la
-    // claridad del código.
-
     // Mapeo seguro según el ItemID de las herramientas iniciales
     switch (current_item->get_id()) {
         case ItemID::PICKAXE:
@@ -207,7 +204,6 @@ void Player::consume_energy(uint16_t amount) {
         this->energy -= amount;
     } else {
         this->energy = 0;
-        // TODO: Disparar evento de desmayo automático[cite: 1]
     }
 }
 

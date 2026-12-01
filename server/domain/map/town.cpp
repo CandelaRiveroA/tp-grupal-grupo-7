@@ -76,7 +76,6 @@ static std::unique_ptr<Merchant> make_clint(uint16_t x, uint16_t y) {
 }
 
 void Town::place_default_merchants() {
-    //TODO: conectar con archivo toml
     place_merchant(std::make_unique<Marnie>(4, 3));
     place_merchant(std::make_unique<Robin>(7, 3));
     place_merchant(make_pierre(10, 3));

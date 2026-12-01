@@ -19,7 +19,6 @@ public:
     ~Robin() override = default;
     // Para cambiar los items que vende Robin cada día,
     // se hace un shuffle de la lista completa
-    // TODO: --
     void on_new_day() override;
 };
 

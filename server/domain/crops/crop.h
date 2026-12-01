@@ -8,9 +8,6 @@
 class World;
 class Player;
 
-//TODO: Todos los precios de los cultivos deben ser cargados desde
-// el archivo toml para su modificacion de precio base
-
 class Crop : public IEntity {
 protected:
     uint16_t days_alive;

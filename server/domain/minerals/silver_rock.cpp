@@ -14,7 +14,6 @@ SilverRock::SilverRock(uint16_t x, uint16_t y): Mineral(x, y, 3) {}
 void SilverRock::mine_mineral(World& w) {
     uint16_t rx = this->pos_x;
     uint16_t ry = this->pos_y;
-    // TODO: Separar logica de randomizado?
     int chance = std::rand() % 100;
 
     // La roca se rompe siempre; desde acá this queda destruido (solo rx y ry).

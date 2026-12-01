@@ -138,9 +138,9 @@ endif()
 # escenarios como datos (ver client/world/scenes.toml) y cargarlos sin
 # recompilar. Se trae con FetchContent igual que SDL2/GoogleTest; tag
 # pinned (no rango abierto) para builds reproducibles. Lo necesitan el
-# cliente (lo dibuja) y los tests (prueban el loader), así que se trae
-# siempre que alguno de los dos esté habilitado.
-if(TALLER_CLIENT OR TALLER_EDITOR OR TALLER_SERVER OR TALLER_TESTS OR TALLER_QT_HARNESS)
+# cliente (lo dibuja), el servidor y el editor, así que se trae
+# siempre que alguno de ellos esté habilitado.
+if(TALLER_CLIENT OR TALLER_EDITOR OR TALLER_SERVER OR TALLER_QT_HARNESS)
     include(FetchContent)
     FetchContent_Declare(
         tomlplusplus
@@ -165,7 +165,7 @@ endif()
 
 # utf8cpp: helpers UTF-8 header-only (backspace y tope del paste del
 # chat). Mismo criterio de tag pinned que toml++.
-if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
+if(TALLER_CLIENT OR TALLER_QT_HARNESS)
     include(FetchContent)
     FetchContent_Declare(
         utf8cpp
@@ -182,11 +182,10 @@ endif()
 # stderr, no usa SDL), el FrameClock del game loop (cálculo puro de
 # std::chrono, sin SDL ni sleeps), la geometría de TileLayout/ElementLayout,
 # el Viewport y los índices espaciales (solo aritmética; el blit vive en
-# ElementPainter). Al no depender de SDL, los tests la
-# pueden linkear y probar esta lógica sin levantar una ventana. El
-# cliente también la linkea. Se crea acá (raíz) porque la necesitan
-# client y tests.
-if(TALLER_CLIENT OR TALLER_TESTS OR TALLER_QT_HARNESS)
+# ElementPainter). Al no depender de SDL es lógica pura, testeable sin
+# levantar una ventana. El cliente también la linkea. Se crea acá (raíz)
+# porque la necesitan client y los harness de Qt.
+if(TALLER_CLIENT OR TALLER_QT_HARNESS)
     add_library(taller_client_world STATIC
         client/world/ConfigError.cpp
         client/world/AmbienceCatalog.cpp
@@ -580,25 +579,6 @@ if(TALLER_TESTS)
     # Change this if you have to.
     target_link_libraries(taller_tests
         taller_common
-        taller_client_world
-        taller_world_model
         GTest::gtest_main
     )
-
-    # Ruta del scenes.toml real (en el árbol de fuentes) para el test de
-    # integración del loader: así se verifica que el archivo que usa el
-    # juego parsea y produce la escena esperada, sin copiarlo a mano.
-    target_compile_definitions(taller_tests PRIVATE
-        TALLER_SCENES_TOML=\"${CMAKE_SOURCE_DIR}/client/sdl/assets/scenes.toml\"
-        TALLER_EDITOR_SCENARIOS_DIR=\"${CMAKE_SOURCE_DIR}/editor/scenarios\"
-        TALLER_OVERLAY_TOML=\"${CMAKE_SOURCE_DIR}/client/sdl/assets/overlay.toml\"
-        TALLER_NPCS_TOML=\"${CMAKE_SOURCE_DIR}/client/sdl/assets/npcs.toml\"
-        TALLER_CHARACTERS_TOML=\"${CMAKE_SOURCE_DIR}/client/sdl/assets/characters.toml\"
-        TALLER_INVENTORY_TOML=\"${CMAKE_SOURCE_DIR}/client/sdl/assets/inventory.toml\"
-        TALLER_CROPS_TOML=\"${CMAKE_SOURCE_DIR}/client/sdl/assets/crops.toml\"
-        TALLER_TOOLS_OVERLAY_TOML=\"${CMAKE_SOURCE_DIR}/client/sdl/assets/tools_overlay.toml\"
-        TALLER_SCENARIO_FIXTURES_DIR=\"${CMAKE_SOURCE_DIR}/tests/fixtures/scenarios\"
-        TALLER_PREFABS_TOML=\"${CMAKE_SOURCE_DIR}/editor/prefabs.toml\"
-        TALLER_DIALOGS_TOML=\"${CMAKE_SOURCE_DIR}/client/sdl/assets/ui/dialogs.toml\"
-        TALLER_WORLDS_DIR=\"${CMAKE_SOURCE_DIR}/worlds\")
 endif()

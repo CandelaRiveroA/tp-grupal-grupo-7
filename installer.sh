@@ -10,9 +10,18 @@
 #                                              instalo este script
 #
 # Si junto al script hay un CMakeLists.txt se usa esa copia; si no, se clona
-# la rama develop de GitHub.
+# la rama main de GitHub.
 
 set -Eeuo pipefail
+
+# ---------- Locale determinista (UTF-8, mensajes POSIX/ingles) ----------
+if locale -a 2>/dev/null | grep -qiE '^C\.(utf8|utf-8)$'; then
+    export LC_ALL=C.UTF-8
+else
+    export LC_ALL=C
+fi
+export LANG="$LC_ALL"
+export LANGUAGE=C
 
 # ---------- Colores ----------
 GREEN='\033[0;32m'
@@ -27,7 +36,7 @@ APP_NAME="$NAME"
 PREFIX="/opt/taller"                 # directorio de build/instalacion
 TOOLS="/opt/taller-tools"            # cmake / Qt descargados por el script
 REPO_URL="https://github.com/CandelaRiveroA/tp-grupal-grupo-7"
-BRANCH="develop"
+BRANCH="main"
 QT_VERSION="6.5.3"
 CMAKE_VERSION="3.28.3"
 SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -113,7 +122,18 @@ trap cleanup EXIT
 # ---------- Escritorio ----------
 DESKTOP_DIR=""
 if command -v xdg-user-dir >/dev/null 2>&1; then
-    DESKTOP_DIR="$(as_user xdg-user-dir DESKTOP 2>/dev/null || true)"
+    DESKTOP_DIR="$(as_user env HOME="$TARGET_HOME" XDG_CONFIG_HOME="${TARGET_HOME}/.config" \
+        xdg-user-dir DESKTOP 2>/dev/null || true)"
+fi
+if [[ -z "$DESKTOP_DIR" || "$DESKTOP_DIR" == "$TARGET_HOME" || ! -d "$DESKTOP_DIR" ]]; then
+    if [[ -r "${TARGET_HOME}/.config/user-dirs.dirs" ]]; then
+        raw_dir="$(awk -F= '/^XDG_DESKTOP_DIR=/{gsub(/^"|"$/, "", $2); print $2; exit}' \
+            "${TARGET_HOME}/.config/user-dirs.dirs" 2>/dev/null || true)"
+        raw_dir="${raw_dir/\$HOME/$TARGET_HOME}"
+        if [[ -n "$raw_dir" && "$raw_dir" != "$TARGET_HOME" && -d "$raw_dir" ]]; then
+            DESKTOP_DIR="$raw_dir"
+        fi
+    fi
 fi
 if [[ -z "$DESKTOP_DIR" || "$DESKTOP_DIR" == "$TARGET_HOME" || ! -d "$DESKTOP_DIR" ]]; then
     DESKTOP_DIR="${TARGET_HOME}/Desktop"
@@ -152,6 +172,7 @@ uninstall() {
 #                            INSTALACION
 # =====================================================================
 export DEBIAN_FRONTEND=noninteractive
+umask 022
 
 # ---------- Paso 1: verificar sistema ----------
 STEP="1 - verificando sistema"
@@ -185,10 +206,11 @@ info "[2/8] Instalando herramientas basicas (apt update)..."
 retry apt-get update -y
 INSTALLED_NOW=""   # paquetes que instala este script (para desinstalar)
 
-pkg_installed() { dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q "install ok installed"; }
+pkg_installed() { LC_ALL=C LANGUAGE=C dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q "install ok installed"; }
 pkg_available() {
     local c
-    c="$(apt-cache policy "$1" 2>/dev/null | awk '/Candidate:/ {print $2}')"
+    # LC_ALL=C / LANGUAGE=C: con el sistema en espanol apt imprime "Candidato:" y no "Candidate:".
+    c="$(LC_ALL=C LANGUAGE=C apt-cache policy "$1" 2>/dev/null | awk '/Candidate:/ {print $2}' || true)"
     [[ -n "$c" && "$c" != "(none)" ]]
 }
 # Primer paquete disponible de una lista de alternativas.
@@ -209,8 +231,15 @@ apt_install_optional() {
     done
 }
 
-apt_install ca-certificates curl wget git tar xz-utils gzip unzip \
-    software-properties-common gnupg python3 python3-venv python3-pip util-linux
+apt_install ca-certificates curl wget git tar xz-utils gzip unzip gnupg util-linux
+# libxmp-dev, fluidsynth, qt6-base-dev, etc. estan en "universe" (puede venir
+# deshabilitado en instalaciones minimas de Ubuntu).
+if [[ "$DISTRO_ID" == "ubuntu" ]] && ! pkg_available libxmp-dev; then
+    info "Habilitando repositorio universe..."
+    apt_install software-properties-common
+    (add-apt-repository -y -n universe 2>/dev/null || add-apt-repository -y universe) \
+        && retry apt-get update -y || warn "No se pudo habilitar universe."
+fi
 ok "Herramientas basicas listas"
 
 # ---------- Paso 3: chequeos de recursos y red ----------
@@ -233,7 +262,7 @@ if (( mem_avail_kb + swap_free_kb < 4 * 1024 * 1024 )); then need_swap=1; fi
 need_gb=5
 (( need_swap )) && need_gb=$((need_gb + 2))
 mkdir -p "$(dirname "$PREFIX")"
-free_gb=$(( $(df -Pk "$(dirname "$PREFIX")" | awk 'NR==2 {print $4}') / 1024 / 1024 ))
+free_gb=$(( $(df -k --output=avail "$(dirname "$PREFIX")" | awk 'NR==2 {print $1}') / 1024 / 1024 ))
 (( free_gb >= need_gb )) || fail "Poco espacio en disco: hay ${free_gb} GB libres y se necesitan ${need_gb} GB."
 ok "Nucleos: ${cores} | RAM libre: $((mem_avail_kb / 1024)) MB | Disco libre: ${free_gb} GB | Jobs de compilacion: ${JOBS}"
 
@@ -282,12 +311,12 @@ if [[ "$(gcc_major g++)" -lt 11 ]]; then
         warn "g++-11 no disponible: se usa g++-10 (soporta C++20 en su mayoria)."
         apt_install gcc-10 g++-10
     fi
+    for v in 11 10; do
+        if command -v "g++-$v" >/dev/null 2>&1; then
+            CC_BIN="gcc-$v"; CXX_BIN="g++-$v"; break
+        fi
+    done
 fi
-for v in 11 10; do
-    if command -v "g++-$v" >/dev/null 2>&1 && [[ "$(gcc_major g++)" -lt 11 || "$v" -ge 11 ]]; then
-        CC_BIN="gcc-$v"; CXX_BIN="g++-$v"; break
-    fi
-done
 [[ "$(gcc_major "$CXX_BIN")" -ge 10 ]] || fail "No se pudo obtener un compilador C++20 (g++ >= 10)."
 ok "Compilador: $($CXX_BIN --version | head -n1)"
 
@@ -314,31 +343,36 @@ ok "CMake: $($CMAKE_BIN --version | head -n1)"
 STEP="5 - dependencias del sistema"
 info "[5/8] Instalando dependencias..."
 FREETYPE_PKG="$(pick_pkg libfreetype-dev libfreetype6-dev)" || fail "No se encontro libfreetype-dev."
+GL_PKG="$(pick_pkg libgl-dev libgl1-mesa-dev)" || fail "No se encontro libgl-dev."
+EGL_PKG="$(pick_pkg libegl-dev libegl1-mesa-dev)" || fail "No se encontro libegl-dev."
+GLIB_PKG="$(pick_pkg libglib2.0-0t64 libglib2.0-0)" || fail "No se encontro libglib2.0-0."
 # SDL compilado desde fuente solo habilita video/audio si encuentra estos -dev.
 apt_install \
     libsdl2-dev \
     libopus-dev libopusfile-dev libxmp-dev libfluidsynth-dev fluidsynth \
     libwavpack1 libwavpack-dev wavpack "$FREETYPE_PKG" \
-    libgl1-mesa-dev libegl1-mesa-dev libglu1-mesa-dev \
+    "$GL_PKG" "$EGL_PKG" libglu1-mesa-dev \
     libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxinerama-dev \
     libxss-dev libxxf86vm-dev libxfixes-dev libxrender-dev libxkbcommon-dev \
     libasound2-dev libpulse-dev libudev-dev libdbus-1-dev libdrm-dev libgbm-dev \
     libwayland-dev wayland-protocols libxkbcommon-x11-0 \
     libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 \
     libxcb-xinerama0 libxcb-xkb1 libxcb-shape0 libxcb-randr0 libxcb-xfixes0 \
-    libfontconfig1 libfontconfig1-dev libglib2.0-0 libdbus-1-3
-apt_install_optional libxcb-cursor0 libxcb-cursor-dev
+    libfontconfig1 libfontconfig1-dev "$GLIB_PKG" libdbus-1-3
+apt_install_optional libxcb-cursor0 libxcb-cursor-dev libglx-dev libopengl-dev
 
 QT_PREFIX_ARG=""
 if pkg_available qt6-base-dev; then
     info "Qt6 disponible en apt: se instala desde ahi."
     apt_install qt6-base-dev qt6-base-dev-tools
+    apt_install_optional qt6-qpa-plugins
 else
     QT_ROOT="${TOOLS}/Qt/${QT_VERSION}/gcc_64"
     if [[ ! -d "$QT_ROOT" ]]; then
         info "Qt6 no esta en apt: se descarga Qt ${QT_VERSION} con aqtinstall (~1 GB)..."
         curl -fsS --max-time 15 -o /dev/null -I https://download.qt.io || \
             fail "No hay acceso a download.qt.io (necesario para descargar Qt)."
+        apt_install python3 python3-venv python3-pip
         PYBIN="python3"
         if ! "$PYBIN" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)'; then
             apt_install python3.8 python3.8-venv
@@ -448,11 +482,20 @@ while IFS= read -r -d '' config_file; do
     mv -f "$config_file" "$destination"
     ln -s "$destination" "$config_file"
 done < <(find "${DATA_DIR}/assets" -type f -name '*.toml' -print0)
-[[ -d "${SRC_DIR}/editor/scenarios" ]] && cp -r "${SRC_DIR}/editor/scenarios" "${CONFIG_DIR}/editor/"
-[[ -f "${SRC_DIR}/editor/prefabs.toml" ]] && cp "${SRC_DIR}/editor/prefabs.toml" "${CONFIG_DIR}/editor/"
-[[ -d "${SRC_DIR}/worlds" ]] && cp -r "${SRC_DIR}/worlds/." "${DATA_DIR}/worlds/" 2>/dev/null || true
+if [[ -d "${SRC_DIR}/editor/scenarios" ]]; then
+    rm -rf "${CONFIG_DIR}/editor/scenarios"
+    cp -r "${SRC_DIR}/editor/scenarios" "${CONFIG_DIR}/editor/"
+fi
+if [[ -f "${SRC_DIR}/editor/prefabs.toml" ]]; then
+    cp "${SRC_DIR}/editor/prefabs.toml" "${CONFIG_DIR}/editor/"
+fi
+if [[ -d "${SRC_DIR}/worlds" ]]; then
+    cp -r "${SRC_DIR}/worlds/." "${DATA_DIR}/worlds/" 2>/dev/null || true
+fi
 for icon_src in "${SRC_DIR}/assets"/taller_*_icon.png; do
-    [[ -f "$icon_src" ]] && cp "$icon_src" "$DATA_DIR/"
+    if [[ -f "$icon_src" ]]; then
+        cp "$icon_src" "$DATA_DIR/"
+    fi
 done
 chown -R "${TARGET_USER}:${TARGET_GROUP}" "$DATA_DIR" "$CONFIG_DIR"
 
@@ -490,11 +533,13 @@ make_desktop() {
     local name="$1" bin="$2" label="$3" args="${4:-}" terminal="${5:-false}"
     local icon="applications-games"
     [[ -f "${DATA_DIR}/${name}_icon.png" ]] && icon="${DATA_DIR}/${name}_icon.png"
+    local exec_line="${BIN_DIR}/${bin}"
+    [[ -n "$args" ]] && exec_line+=" ${args}"
     local content
     content="[Desktop Entry]
 Type=Application
 Name=${label}
-Exec=${BIN_DIR}/${bin} ${args}
+Exec=${exec_line}
 Path=${DATA_DIR}
 Terminal=${terminal}
 Icon=${icon}
@@ -502,11 +547,18 @@ Categories=Game;"
     local dest
     for dest in "${DESKTOP_DIR}/${name}.desktop" "${APPS_DIR}/${name}.desktop"; do
         printf '%s\n' "$content" > "$dest"
-        chmod +x "$dest"
         chown "${TARGET_USER}:${TARGET_GROUP}" "$dest"
+        chmod 755 "$dest"
     done
-    # Marcar como confiable (GNOME); puede fallar sin sesion grafica.
-    as_user gio set "${DESKTOP_DIR}/${name}.desktop" metadata::trusted true 2>/dev/null || true
+    # Marcar como confiable (GNOME / DING)
+    local target_uid
+    target_uid="$(id -u "$TARGET_USER")"
+    if [[ -S "/run/user/${target_uid}/bus" ]]; then
+        as_user env HOME="$TARGET_HOME" \
+            XDG_RUNTIME_DIR="/run/user/${target_uid}" \
+            DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/${target_uid}/bus" \
+            gio set "${DESKTOP_DIR}/${name}.desktop" metadata::trusted true 2>/dev/null || true
+    fi
 }
 make_desktop "taller_client" "taller_client" "JUP - Client"
 make_desktop "taller_server" "taller_server" "JUP - Server" "" "true"

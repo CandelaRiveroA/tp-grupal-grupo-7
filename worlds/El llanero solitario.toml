@@ -2786,7 +2786,7 @@ collision_grid = [
 cell = [ 13, 0 ]
 kind = 'town_entrance'
 size = [ 2, 2 ]
-target_cell = [ 0, 35 ]
+target_cell = [ 2, 35 ]
 target_map = 'town'
 
 [[maps.farm.portals]]
@@ -3315,5 +3315,5 @@ collision_grid = [
 cell = [ 0, 35 ]
 kind = 'farm_entrance'
 size = [ 2, 2 ]
-target_cell = [ 13, 0 ]
+target_cell = [ 13, 2 ]
 target_map = 'farm'

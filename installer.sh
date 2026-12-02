@@ -533,7 +533,7 @@ make_desktop() {
     local name="$1" bin="$2" label="$3" args="${4:-}" terminal="${5:-false}"
     local icon="applications-games"
     [[ -f "${DATA_DIR}/${name}_icon.png" ]] && icon="${DATA_DIR}/${name}_icon.png"
-    local exec_line="\"${BIN_DIR}/${bin}\""
+    local exec_line="${BIN_DIR}/${bin}"
     [[ -n "$args" ]] && exec_line+=" ${args}"
     local content
     content="[Desktop Entry]
@@ -547,11 +547,18 @@ Categories=Game;"
     local dest
     for dest in "${DESKTOP_DIR}/${name}.desktop" "${APPS_DIR}/${name}.desktop"; do
         printf '%s\n' "$content" > "$dest"
-        chmod +x "$dest"
         chown "${TARGET_USER}:${TARGET_GROUP}" "$dest"
+        chmod 755 "$dest"
     done
-    # Marcar como confiable (GNOME); puede fallar sin sesion grafica.
-    as_user gio set "${DESKTOP_DIR}/${name}.desktop" metadata::trusted true 2>/dev/null || true
+    # Marcar como confiable (GNOME / DING)
+    local target_uid
+    target_uid="$(id -u "$TARGET_USER")"
+    if [[ -S "/run/user/${target_uid}/bus" ]]; then
+        as_user env HOME="$TARGET_HOME" \
+            XDG_RUNTIME_DIR="/run/user/${target_uid}" \
+            DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/${target_uid}/bus" \
+            gio set "${DESKTOP_DIR}/${name}.desktop" metadata::trusted true 2>/dev/null || true
+    fi
 }
 make_desktop "taller_client" "taller_client" "JUP - Client"
 make_desktop "taller_server" "taller_server" "JUP - Server" "" "true"

@@ -10,7 +10,7 @@
 #                                              instalo este script
 #
 # Si junto al script hay un CMakeLists.txt se usa esa copia; si no, se clona
-# la rama develop de GitHub.
+# la rama main de GitHub.
 
 set -Eeuo pipefail
 
@@ -36,7 +36,7 @@ APP_NAME="$NAME"
 PREFIX="/opt/taller"                 # directorio de build/instalacion
 TOOLS="/opt/taller-tools"            # cmake / Qt descargados por el script
 REPO_URL="https://github.com/CandelaRiveroA/tp-grupal-grupo-7"
-BRANCH="develop"
+BRANCH="main"
 QT_VERSION="6.5.3"
 CMAKE_VERSION="3.28.3"
 SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

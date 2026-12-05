@@ -11,18 +11,22 @@
 
 namespace {
 
-using Factory = std::function<std::unique_ptr<Item>(Quality)>;
+using Factory = std::function<std::unique_ptr<Item>(Quality, const GameConfig&)>;
 
-Factory product(ItemID id, uint16_t price) {
-    return [id, price](Quality quality) { return std::make_unique<Product>(id, price, quality); };
+Factory product(ItemID id) {
+    return [id](Quality quality, const GameConfig& config) {
+        return std::make_unique<Product>(id, config.sell_price(id), quality);
+    };
 }
 
 Factory tool(ItemID id) {
-    return [id](Quality) { return std::make_unique<Tool>(id); };
+    return [id](Quality, const GameConfig&) { return std::make_unique<Tool>(id); };
 }
 
 Factory furniture(ItemID id, uint16_t model = 1) {
-    return [id, model](Quality) { return std::make_unique<DecorationItem>(id, model); };
+    return [id, model](Quality, const GameConfig&) {
+        return std::make_unique<DecorationItem>(id, model);
+    };
 }
 
 const std::map<std::string, Quality> qualities = {
@@ -44,23 +48,20 @@ ItemCommands::ItemCommands():
                {"cofre", furniture(ItemID::CHEST)},
                {"decoracion_1", furniture(ItemID::DECORATION, 1)},
                {"decoracion_2", furniture(ItemID::DECORATION, 2)},
-               {"frutilla",
-                product(ItemID::STRAWBERRY, Product::base_price_for(ItemID::STRAWBERRY))},
-               {"cebolla",
-                product(ItemID::GREEN_ONION, Product::base_price_for(ItemID::GREEN_ONION))},
-               {"papa", product(ItemID::POTATO, Product::base_price_for(ItemID::POTATO))},
-               {"calabaza", product(ItemID::PUMPKIN, Product::base_price_for(ItemID::PUMPKIN))},
-               {"semilla_frutilla", product(ItemID::STRAWBERRY_SEED, 20)},
-               {"semilla_cebolla", product(ItemID::ONION_SEED, 20)},
-               {"semilla_papa", product(ItemID::POTATO_SEED, 20)},
-               {"semilla_calabaza", product(ItemID::PUMPKIN_SEED, 20)},
-               {"leche", product(ItemID::MILK, Product::base_price_for(ItemID::MILK))},
-               {"huevo", product(ItemID::EGG, Product::base_price_for(ItemID::EGG))},
-               {"carbon", product(ItemID::COAL_ORB, Product::base_price_for(ItemID::COAL_ORB))},
-               {"lapislazuli",
-                product(ItemID::LAPIS_ORB, Product::base_price_for(ItemID::LAPIS_ORB))},
-               {"plata", product(ItemID::SILVER_ORB, Product::base_price_for(ItemID::SILVER_ORB))},
-               {"oro", product(ItemID::GOLD_ORB, Product::base_price_for(ItemID::GOLD_ORB))}} {
+               {"frutilla", product(ItemID::STRAWBERRY)},
+               {"cebolla", product(ItemID::GREEN_ONION)},
+               {"papa", product(ItemID::POTATO)},
+               {"calabaza", product(ItemID::PUMPKIN)},
+               {"semilla_frutilla", product(ItemID::STRAWBERRY_SEED)},
+               {"semilla_cebolla", product(ItemID::ONION_SEED)},
+               {"semilla_papa", product(ItemID::POTATO_SEED)},
+               {"semilla_calabaza", product(ItemID::PUMPKIN_SEED)},
+               {"leche", product(ItemID::MILK)},
+               {"huevo", product(ItemID::EGG)},
+               {"carbon", product(ItemID::COAL_ORB)},
+               {"lapislazuli", product(ItemID::LAPIS_ORB)},
+               {"plata", product(ItemID::SILVER_ORB)},
+               {"oro", product(ItemID::GOLD_ORB)}} {
     for (const auto& def: FurnitureCatalog::all()) {
         items_[def.content_id] = furniture(def.item, def.model);
     }
@@ -92,14 +93,15 @@ std::string ItemCommands::dar(World& world, uint8_t sender, const std::vector<st
     if (args.size() == 3 && !parse_quantity(args[2], quantity))
         return "cantidad invalida: debe ser de 1 a 65535";
 
-    auto sample = item->second(quality->second);
+    const GameConfig& config = world.config();
+    auto sample = item->second(quality->second, config);
     if (sample->get_quality() != quality->second)
         return "este objeto solo admite calidad 1/base";
     Player& player = world.get_player(sender);
     uint32_t added = 0;
     for (; added < quantity; ++added) {
-        if (!world.try_pick_up_item(player,
-                                    added == 0 ? std::move(sample) : item->second(quality->second)))
+        if (!world.try_pick_up_item(
+                    player, added == 0 ? std::move(sample) : item->second(quality->second, config)))
             break;
     }
     std::string result =

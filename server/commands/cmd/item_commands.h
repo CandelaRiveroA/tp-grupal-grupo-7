@@ -10,13 +10,15 @@
 
 #include "domain/inventory/item.h"
 
+#include "game_config.h"
+
 class World;
 
 namespace commands {
 
 class ItemCommands {
 private:
-    using Factory = std::function<std::unique_ptr<Item>(Quality)>;
+    using Factory = std::function<std::unique_ptr<Item>(Quality, const GameConfig&)>;
     std::map<std::string, Factory> items_;
     static bool parse_quantity(const std::string& text, uint16_t& quantity);
 

@@ -5,15 +5,14 @@
 #include "../map/world.h"
 
 // Placeholders de balance (dificultad baja). Ajustables.
-#define kHealth 15
-// Con kMaxHealth = 100, 5 de daño mata al jugador en 20 golpes.
-#define kDamage 5
 // 15 ticks de CreatureTick (~4 s c/u) ≈ 60 s hasta el revive.
 #define kReviveTicks 15
 // Bajo a propósito: revive, así que con más probabilidad sería granja de oro.
 #define kGoldDropPercent 20
 
-Skeleton::Skeleton(uint16_t x, uint16_t y): Enemy(x, y, kHealth, kDamage, kGoldDropPercent) {}
+Skeleton::Skeleton(uint16_t x, uint16_t y, const GameConfig& config):
+        Enemy(x, y, config.enemies.skeleton.health, config.enemies.skeleton.damage,
+              kGoldDropPercent, config) {}
 
 std::string Skeleton::kind_name() const { return "skeleton"; }
 

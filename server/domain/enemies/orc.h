@@ -1,6 +1,8 @@
 #ifndef ORC_H
 #define ORC_H
 
+#include "../../game_config.h"
+
 #include "enemy.h"
 
 // Enemigo de dificultad media: cuerpo a cuerpo, spawnea en manadas de 3 a 6
@@ -8,9 +10,10 @@
 // común a todos los enemigos). No revive.
 class Orc: public Enemy {
 public:
-    Orc(uint16_t x, uint16_t y);
+    explicit Orc(uint16_t x, uint16_t y, const GameConfig& config = GameConfig::defaults());
     // Probabilidad de plata distinta de la de fábrica (para tests).
-    Orc(uint16_t x, uint16_t y, uint8_t silver_drop_percent);
+    Orc(uint16_t x, uint16_t y, uint8_t silver_drop_percent,
+        const GameConfig& config = GameConfig::defaults());
     ~Orc() override = default;
 
     // Al morir suelta plata con la probabilidad de la especie.

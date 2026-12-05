@@ -9,8 +9,6 @@
 #include "../inventory/product.h"
 #include "../map/world.h"
 
-// Precio del orbe de oro: el mismo que la piedra de oro.
-#define kGoldOrbPrice 750
 // Radio de persecución cuerpo a cuerpo (celdas, distancia de Chebyshev).
 #define kAggroRange 5
 // Escala de los porcentajes de drop (0 a 100).
@@ -33,7 +31,8 @@ static uint8_t rand_ticks(int min, int max) {
     return static_cast<uint8_t>(min + std::rand() % (max - min + 1));
 }
 
-Enemy::Enemy(uint16_t x, uint16_t y, uint8_t health, uint8_t damage, uint8_t gold_drop_percent):
+Enemy::Enemy(uint16_t x, uint16_t y, uint8_t health, uint8_t damage, uint8_t gold_drop_percent,
+             const GameConfig& config):
         IEntity(x, y),
         health(health),
         max_health(health),
@@ -49,7 +48,8 @@ Enemy::Enemy(uint16_t x, uint16_t y, uint8_t health, uint8_t damage, uint8_t gol
         ticks_to_pause(0),
         group_id(0),
         pair_id(0),
-        room(0) {}
+        room(0),
+        config_(config) {}
 
 uint8_t Enemy::get_health() const { return this->health; }
 
@@ -98,16 +98,16 @@ void Enemy::interact(Player& p, ToolType tool, World& w) {
     if (this->take_damage(p.get_sword_damage())) {
         w.record_enemy_killed(this->kind_name(), this->group_id, this->pair_id,
                               this->room == 0 ? w.get_current_room() : this->room);
-        this->drop_orb(w, ItemID::GOLD_ORB, kGoldOrbPrice, this->gold_drop_percent);
+        this->drop_orb(w, ItemID::GOLD_ORB, this->gold_drop_percent);
         this->on_death(w);
     }
 }
 
-void Enemy::drop_orb(World& w, ItemID item, uint16_t price, uint8_t percent) {
+void Enemy::drop_orb(World& w, ItemID item, uint8_t percent) {
     if (std::rand() % kPercentMax >= percent) {
         return;
     }
-    auto orb = std::make_unique<Product>(item, price, Quality::BASE);
+    auto orb = std::make_unique<Product>(item, this->config_.sell_price(item), Quality::BASE);
     w.set_entity_at(this->pos_x, this->pos_y,
                     std::make_unique<DroppedItem>(std::move(orb), this->pos_x, this->pos_y));
 }

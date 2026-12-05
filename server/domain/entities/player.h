@@ -7,6 +7,7 @@
 
 #include "../../../common/common_constants.h"
 #include "../../../common/model/draft/CharacterAppearance.h"
+#include "../../game_config.h"
 #include "../inventory/inventory.h"
 #include "../inventory/item.h"
 #include "../map/scene.h"
@@ -39,11 +40,14 @@ private:
     bool died_in_combat;
     bool fainted_by_timeout;
     bool fainted_by_energy;
+    uint8_t normal_sword_damage;
+    uint8_t wounded_sword_damage;
 
 public:
-    Player(uint8_t id, uint16_t x, uint16_t y, SceneId initial_scene = "farmhouse");
+    Player(uint8_t id, uint16_t x, uint16_t y, SceneId initial_scene = "farmhouse",
+           const GameConfig& config = GameConfig::defaults());
     Player(uint8_t id, uint16_t x, uint16_t y, SceneId initial_scene, SceneId home_scene,
-           uint16_t home_x, uint16_t home_y);
+           uint16_t home_x, uint16_t home_y, const GameConfig& config = GameConfig::defaults());
     ~Player() override = default;
 
     Player(const Player&) = delete;

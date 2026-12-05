@@ -7,23 +7,18 @@
 
 #include "i_movable.h"
 
-// Vida máxima del jugador. La baja enemiga es 5-10 por golpe (kDamage de
-// esqueleto y orco), así que un esqueleto mata en 20 golpes y un orco en 10.
-#define kMaxHealth 100
 // Escala de los porcentajes (0 a 100).
 #define kPercentMax 100
 // Por debajo de este porcentaje de la vida máxima el jugador queda gravemente herido.
 #define kGravelyWoundedPercent 20
 #define kNormalMovementSteps 2
 #define kWoundedMovementSteps 1
-#define kNormalSwordDamage 5
-#define kWoundedSwordDamage 3
 
-Player::Player(uint8_t id, uint16_t x, uint16_t y, SceneId initial_scene):
-        Player(id, x, y, initial_scene, initial_scene, x, y) {}
+Player::Player(uint8_t id, uint16_t x, uint16_t y, SceneId initial_scene, const GameConfig& config):
+        Player(id, x, y, initial_scene, initial_scene, x, y, config) {}
 
 Player::Player(uint8_t id, uint16_t x, uint16_t y, SceneId initial_scene, SceneId home_scene,
-               uint16_t home_x, uint16_t home_y):
+               uint16_t home_x, uint16_t home_y, const GameConfig& config):
         IEntity(x, y),
         player_id(id),
         current_scene(initial_scene),
@@ -33,14 +28,16 @@ Player::Player(uint8_t id, uint16_t x, uint16_t y, SceneId initial_scene, SceneI
         facing(Direction::DOWN),
         selected_slot(0),
         backpack(9),
-        energy(10000),
-        max_energy(10000),
-        hp(kMaxHealth),
-        max_hp(kMaxHealth),
+        energy(config.player.energy),
+        max_energy(config.player.energy),
+        hp(config.player.health),
+        max_hp(config.player.health),
         walking(true),
         died_in_combat(false),
         fainted_by_timeout(false),
-        fainted_by_energy(false) {
+        fainted_by_energy(false),
+        normal_sword_damage(config.player.sword_damage),
+        wounded_sword_damage(config.player.wounded_sword_damage) {
     // Cargamos el inventario inicial del jugador con las herramientas básicas
     this->backpack.add_item(std::make_unique<Tool>(ItemID::PICKAXE));
     this->backpack.add_item(std::make_unique<Tool>(ItemID::SHOVEL));
@@ -122,7 +119,7 @@ void Player::set_walking(bool active) { this->walking = active; }
 bool Player::is_walking() const { return this->walking; }
 
 uint8_t Player::get_sword_damage() const {
-    return this->is_gravely_wounded() ? kWoundedSwordDamage : kNormalSwordDamage;
+    return this->is_gravely_wounded() ? this->wounded_sword_damage : this->normal_sword_damage;
 }
 
 bool Player::take_damage(uint8_t incoming) {

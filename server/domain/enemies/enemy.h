@@ -6,6 +6,7 @@
 #include <string>
 #include <utility>  // cpplint: lo pide por la declaración de move
 
+#include "../../game_config.h"
 #include "../entities/i_attackable.h"
 #include "../entities/i_entity.h"
 #include "../entities/i_movable.h"
@@ -41,9 +42,11 @@ protected:
     uint16_t group_id;
     uint16_t pair_id;
     uint16_t room;
+    const GameConfig& config_;
 
 public:
-    Enemy(uint16_t x, uint16_t y, uint8_t health, uint8_t damage, uint8_t gold_drop_percent);
+    Enemy(uint16_t x, uint16_t y, uint8_t health, uint8_t damage, uint8_t gold_drop_percent,
+          const GameConfig& config = GameConfig::defaults());
     ~Enemy() override = default;
     Enemy(const Enemy&) = delete;
     Enemy& operator=(const Enemy&) = delete;
@@ -115,7 +118,7 @@ protected:
     bool step_toward(World& w, const Player& target);
 
     // Suelta un orbe de `item` en la celda con la probabilidad dada.
-    void drop_orb(World& w, ItemID item, uint16_t price, uint8_t percent);
+    void drop_orb(World& w, ItemID item, uint8_t percent);
 };
 
 #endif  // ENEMY_H

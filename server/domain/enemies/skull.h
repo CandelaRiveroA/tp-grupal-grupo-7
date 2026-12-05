@@ -3,6 +3,8 @@
 
 #include <cstdint>
 
+#include "../../game_config.h"
+
 #include "enemy.h"
 
 // Enemigo invulnerable que tira llamas a distancia al jugador más cercano
@@ -10,7 +12,7 @@
 // kShotDistance para que la línea de tiro casi nunca choque con una pared.
 class Skull: public Enemy {
 public:
-    Skull(uint16_t x, uint16_t y);
+    explicit Skull(uint16_t x, uint16_t y, const GameConfig& config = GameConfig::defaults());
     ~Skull() override = default;
 
     // Invulnerable: el golpe no le hace nada.
@@ -30,6 +32,7 @@ protected:
 
 private:
     uint8_t flame_tick;
+    uint8_t green_flame_damage;
 };
 
 #endif  // SKULL_H

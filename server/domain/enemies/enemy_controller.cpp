@@ -22,7 +22,13 @@
 #define kVampireSlope 10
 
 EnemyController::EnemyController(uint8_t sala, uint32_t seed):
-        EntityController(kEnemyDensityPercent, seed), sala(sala), skull_placed(false) {}
+        EnemyController(sala, GameConfig::defaults(), seed) {}
+
+EnemyController::EnemyController(uint8_t sala, const GameConfig& config, uint32_t seed):
+        EntityController(kEnemyDensityPercent, seed),
+        sala(sala),
+        skull_placed(false),
+        config_(&config) {}
 
 void EnemyController::clear_generation(World& world) {
     // El mundo es el dueño de la lista de enemigos: él los identifica y los
@@ -40,16 +46,19 @@ void EnemyController::spawn_at(World& world, uint16_t x, uint16_t y) {
     // regenerar. set_entity_at solo pondría la entidad en la celda.
     if (!this->skull_placed) {
         this->skull_placed = true;
-        world.add_enemy(std::make_unique<Skull>(x, y));
+        world.add_enemy(std::make_unique<Skull>(x, y, *this->config_));
         return;
     }
 
     const std::array<int, 3> weights = {kSkeletonSlope * (kTotalRooms + 1 - this->sala), kOrcWeight,
                                         kVampireSlope * this->sala};
 
+    const GameConfig& config = *this->config_;
     using EnemySpawner = std::function<void(World&, uint16_t, uint16_t)>;
-    static const std::array<EnemySpawner, 3> spawners = {
-            [](World& w, uint16_t x, uint16_t y) { w.add_enemy(std::make_unique<Skeleton>(x, y)); },
+    const std::array<EnemySpawner, 3> spawners = {
+            [&config](World& w, uint16_t x, uint16_t y) {
+                w.add_enemy(std::make_unique<Skeleton>(x, y, config));
+            },
             [](World& w, uint16_t x, uint16_t y) { w.spawn_orc_pack(x, y); },
             [](World& w, uint16_t x, uint16_t y) { w.spawn_vampire_pair(x, y); }};
 

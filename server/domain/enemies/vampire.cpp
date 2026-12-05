@@ -5,9 +5,6 @@
 #include "../map/world.h"
 
 // Placeholders de balance (dificultad alta). Ajustables.
-#define kHealth 25
-// Con kMaxHealth = 100, 15 de daño mata al jugador en 7 golpes (3 en frenesí).
-#define kDamage 10
 #define kGoldDropPercent 40
 #define kSpeed 1
 // 10 ticks de CreatureTick (~4 s c/u) ≈ 40 s hasta el revive.
@@ -15,8 +12,9 @@
 // Multiplicador que aplica el frenesí a la habilidad especial.
 #define kFrenzyMultiplier 2
 
-Vampire::Vampire(uint16_t x, uint16_t y):
-        Vampire(x, y, kHealth, kDamage, kGoldDropPercent, kSpeed) {}
+Vampire::Vampire(uint16_t x, uint16_t y, const GameConfig& config):
+        Vampire(x, y, config.enemies.vampire.health, config.enemies.vampire.damage,
+                kGoldDropPercent, kSpeed, config) {}
 
 Vampire::~Vampire() {
     if (this->partner != nullptr && this->partner->partner == this) {
@@ -25,8 +23,8 @@ Vampire::~Vampire() {
 }
 
 Vampire::Vampire(uint16_t x, uint16_t y, uint8_t health, uint8_t damage, uint8_t gold_drop_percent,
-                 uint8_t speed):
-        Enemy(x, y, health, damage, gold_drop_percent),
+                 uint8_t speed, const GameConfig& config):
+        Enemy(x, y, health, damage, gold_drop_percent, config),
         speed(speed),
         attack_frenzy(1),
         speed_frenzy(1),

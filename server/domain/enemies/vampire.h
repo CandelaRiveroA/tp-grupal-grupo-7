@@ -1,6 +1,8 @@
 #ifndef VAMPIRE_H
 #define VAMPIRE_H
 
+#include "../../game_config.h"
+
 #include "enemy.h"
 
 // Enemigo de dificultad alta: cuerpo a cuerpo, spawnea en pareja y su
@@ -9,7 +11,7 @@
 // de la pareja, el otro entra en frenesí y duplica su habilidad especial.
 class Vampire: public Enemy {
 public:
-    Vampire(uint16_t x, uint16_t y);
+    explicit Vampire(uint16_t x, uint16_t y, const GameConfig& config = GameConfig::defaults());
     ~Vampire() override;
 
     // Enlaza a esta pareja (el enlace mutuo lo hace cada lado).
@@ -33,7 +35,7 @@ public:
 protected:
     // Ctor para la variante (la vampira): cada especie fija su balance.
     Vampire(uint16_t x, uint16_t y, uint8_t health, uint8_t damage, uint8_t gold_drop_percent,
-            uint8_t speed);
+            uint8_t speed, const GameConfig& config);
 
     // Acciones por tick = speed * speed_frenzy (el frenesí duplica uno de los dos).
     uint8_t speed;

@@ -29,7 +29,10 @@
 #define kGoldFromRoom 5
 
 MineController::MineController(uint8_t sala, uint32_t seed):
-        EntityController(kMineDensityPercent, seed), sala(sala) {}
+        MineController(sala, GameConfig::defaults(), seed) {}
+
+MineController::MineController(uint8_t sala, const GameConfig& config, uint32_t seed):
+        EntityController(kMineDensityPercent, seed), sala(sala), config_(&config) {}
 
 void MineController::clear_generation(World& world) {
     std::vector<IEntity*> to_clear;
@@ -58,13 +61,16 @@ std::unique_ptr<IEntity> MineController::make_rock(uint16_t x, uint16_t y) {
     const std::vector<int> weights = {kWeightRock, kWeightCoal, kWeightLapis, kWeightSilver,
                                       this->sala >= kGoldFromRoom ? kWeightGold : 0};
 
+    const GameConfig& config = *this->config_;
     using RockFactory = std::function<std::unique_ptr<IEntity>(uint16_t, uint16_t)>;
-    static const std::array<RockFactory, 5> rock_factories = {
-            [](uint16_t x, uint16_t y) { return std::make_unique<Rock>(x, y); },
-            [](uint16_t x, uint16_t y) { return std::make_unique<CoalRock>(x, y); },
-            [](uint16_t x, uint16_t y) { return std::make_unique<LapisRock>(x, y); },
-            [](uint16_t x, uint16_t y) { return std::make_unique<SilverRock>(x, y); },
-            [](uint16_t x, uint16_t y) { return std::make_unique<GoldRock>(x, y); }};
+    const std::array<RockFactory, 5> rock_factories = {
+            [&config](uint16_t x, uint16_t y) { return std::make_unique<Rock>(x, y, config); },
+            [&config](uint16_t x, uint16_t y) { return std::make_unique<CoalRock>(x, y, config); },
+            [&config](uint16_t x, uint16_t y) { return std::make_unique<LapisRock>(x, y, config); },
+            [&config](uint16_t x, uint16_t y) {
+                return std::make_unique<SilverRock>(x, y, config);
+            },
+            [&config](uint16_t x, uint16_t y) { return std::make_unique<GoldRock>(x, y, config); }};
 
     std::discrete_distribution<size_t> pick(weights.begin(), weights.end());
     const size_t selected = pick(this->rng);
@@ -73,5 +79,5 @@ std::unique_ptr<IEntity> MineController::make_rock(uint16_t x, uint16_t y) {
         return rock_factories[selected](x, y);
     }
 
-    return std::make_unique<Rock>(x, y);
+    return std::make_unique<Rock>(x, y, config);
 }

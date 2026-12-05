@@ -2,8 +2,8 @@
 
 #include "../map/world.h"
 
-Mineral::Mineral(uint16_t x, uint16_t y, uint8_t hits_remaining):
-        IEntity(x, y), hits_remaining(hits_remaining), max_hits(hits_remaining) {}
+Mineral::Mineral(uint16_t x, uint16_t y, uint8_t hits_remaining, const GameConfig& config):
+        IEntity(x, y), hits_remaining(hits_remaining), max_hits(hits_remaining), config_(config) {}
 
 bool Mineral::is_walkable() const { return false; }
 

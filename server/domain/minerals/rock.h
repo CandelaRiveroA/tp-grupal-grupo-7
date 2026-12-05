@@ -9,7 +9,7 @@ private:
     ItemID visual_id;
 
 public:
-    Rock(uint16_t x, uint16_t y);
+    Rock(uint16_t x, uint16_t y, const GameConfig& config = GameConfig::defaults());
     ~Rock() override = default;
     ItemID get_drop_id() const override;
 

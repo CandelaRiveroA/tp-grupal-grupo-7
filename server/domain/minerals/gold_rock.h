@@ -5,7 +5,7 @@
 
 class GoldRock: public Mineral {
 public:
-    GoldRock(uint16_t x, uint16_t y);
+    GoldRock(uint16_t x, uint16_t y, const GameConfig& config = GameConfig::defaults());
     ~GoldRock() override = default;
     ItemID get_drop_id() const override;
 

@@ -4,8 +4,8 @@
 
 #include "../map/world.h"
 
-Rock::Rock(uint16_t x, uint16_t y):
-        Mineral(x, y, 1),
+Rock::Rock(uint16_t x, uint16_t y, const GameConfig& config):
+        Mineral(x, y, 1, config),
         visual_id(static_cast<ItemID>(static_cast<uint16_t>(ItemID::ROCK) + std::rand() % 6)) {}
 
 void Rock::mine_mineral(World& w) {

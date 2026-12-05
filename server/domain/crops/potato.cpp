@@ -6,8 +6,8 @@
 #include "../inventory/product.h"
 #include "../map/world.h"
 
-Potato::Potato(uint16_t x, uint16_t y):
-        Crop(x, y, 3, 2, ItemID::POTATO, Product::base_price_for(ItemID::POTATO)) {
+Potato::Potato(uint16_t x, uint16_t y, const GameConfig& config):
+        Crop(x, y, 3, 2, ItemID::POTATO, Product::base_price_for(ItemID::POTATO, config)) {
 }  // 3 días, 2 riegos
 
 void Potato::harvest(Player& p, World& w) {

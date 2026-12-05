@@ -6,9 +6,9 @@
 #include "../inventory/product.h"
 #include "../map/world.h"
 
-GreenOnion::GreenOnion(uint16_t x, uint16_t y):
-        Crop(x, y, 2, 3, ItemID::GREEN_ONION, Product::base_price_for(ItemID::GREEN_ONION)) {
-}  // 2 días, 3 riegos
+GreenOnion::GreenOnion(uint16_t x, uint16_t y, const GameConfig& config):
+        Crop(x, y, 2, 3, ItemID::GREEN_ONION,
+             Product::base_price_for(ItemID::GREEN_ONION, config)) {}  // 2 días, 3 riegos
 
 void GreenOnion::harvest(Player& p, World& w) {
     auto product =

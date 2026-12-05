@@ -6,8 +6,8 @@
 #include "../inventory/product.h"
 #include "../map/world.h"
 
-Pumpkin::Pumpkin(uint16_t x, uint16_t y):
-        Crop(x, y, 7, 1, ItemID::PUMPKIN, Product::base_price_for(ItemID::PUMPKIN)) {
+Pumpkin::Pumpkin(uint16_t x, uint16_t y, const GameConfig& config):
+        Crop(x, y, 7, 1, ItemID::PUMPKIN, Product::base_price_for(ItemID::PUMPKIN, config)) {
 }  // 7 días, 1 riego
 
 void Pumpkin::harvest(Player& p, World& w) {

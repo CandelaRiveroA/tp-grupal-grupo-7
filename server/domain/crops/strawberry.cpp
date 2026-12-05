@@ -6,8 +6,8 @@
 #include "../inventory/product.h"
 #include "../map/world.h"
 
-Strawberry::Strawberry(uint16_t x, uint16_t y):
-        Crop(x, y, 4, 2, ItemID::STRAWBERRY, Product::base_price_for(ItemID::STRAWBERRY)) {}
+Strawberry::Strawberry(uint16_t x, uint16_t y, const GameConfig& config):
+        Crop(x, y, 4, 2, ItemID::STRAWBERRY, Product::base_price_for(ItemID::STRAWBERRY, config)) {}
 
 void Strawberry::harvest(Player& p, World& w) {
     auto product =

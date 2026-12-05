@@ -5,7 +5,7 @@
 
 class LapisRock: public Mineral {
 public:
-    LapisRock(uint16_t x, uint16_t y);
+    LapisRock(uint16_t x, uint16_t y, const GameConfig& config = GameConfig::defaults());
     ~LapisRock() override = default;
     ItemID get_drop_id() const override;
 

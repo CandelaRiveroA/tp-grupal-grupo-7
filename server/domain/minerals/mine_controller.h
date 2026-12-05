@@ -3,6 +3,7 @@
 
 #include <memory>
 
+#include "../../game_config.h"
 #include "../entities/entity_controller.h"
 
 class IEntity;
@@ -14,6 +15,7 @@ class MineController: public EntityController {
 public:
     // `sala` = sala actual de la caverna; el oro recién aparece desde la 5ta.
     explicit MineController(uint8_t sala, uint32_t seed = std::random_device{}());
+    MineController(uint8_t sala, const GameConfig& config, uint32_t seed = std::random_device{}());
 
 protected:
     void clear_generation(World& world) override;
@@ -24,6 +26,7 @@ private:
     std::unique_ptr<IEntity> make_rock(uint16_t x, uint16_t y);
 
     uint8_t sala;
+    const GameConfig* config_;
 };
 
 #endif  // MINE_CONTROLLER_H

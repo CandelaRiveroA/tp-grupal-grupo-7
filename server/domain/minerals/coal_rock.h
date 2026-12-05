@@ -5,7 +5,7 @@
 
 class CoalRock: public Mineral {
 public:
-    CoalRock(uint16_t x, uint16_t y);
+    CoalRock(uint16_t x, uint16_t y, const GameConfig& config = GameConfig::defaults());
     ~CoalRock() override = default;
     ItemID get_drop_id() const override;
 

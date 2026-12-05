@@ -12,6 +12,7 @@
 #include <utility>
 #include <vector>
 
+#include "../../game_config.h"
 #include "../animals/animal_purchase.h"
 #include "../common/world_model/World.h"
 #include "../community/community_center.h"
@@ -114,6 +115,7 @@ private:
 
     // Diccionario global de jugadores activos en la partida.
     std::unordered_map<uint8_t, std::unique_ptr<Player>> players;
+    const GameConfig& config_;
 
     void apply_consume_energy(uint8_t player_id, uint16_t amount);
     CommunitySet community_set_from_name(const std::string& set_name) const;
@@ -124,11 +126,13 @@ private:
     const DungeonFloor* active_dungeon_floor() const;
 
 public:
-    World(uint16_t w, uint16_t h);
-    World(const worldmodel::World& wm);
+    World(uint16_t w, uint16_t h, const GameConfig& config = GameConfig::defaults());
+    World(const worldmodel::World& wm, const GameConfig& config = GameConfig::defaults());
     ~World() = default;
     World(const World&) = delete;
     World& operator=(const World&) = delete;
+
+    const GameConfig& config() const { return this->config_; }
 
     // --- Gestión de Escenarios ---
     Scene& get_scene(SceneId id);

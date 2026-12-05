@@ -11,7 +11,8 @@
 #include "../entities/player.h"
 #include "../inventory/item_types.h"
 
-Farm::Farm(uint16_t width, uint16_t height): Scene(width, height) {}
+Farm::Farm(uint16_t width, uint16_t height, const GameConfig& config):
+        Scene(width, height), config_(&config) {}
 
 void Farm::on_entity_removed(IEntity* entity) {
     crops.erase(std::remove(crops.begin(), crops.end(), entity), crops.end());
@@ -46,16 +47,16 @@ bool Farm::try_plant_seed(Player& player, uint16_t tx, uint16_t ty) {
     std::unique_ptr<Crop> new_crop = nullptr;
     switch (active_item->get_id()) {
         case ItemID::STRAWBERRY_SEED:
-            new_crop = std::make_unique<Strawberry>(tx, ty);
+            new_crop = std::make_unique<Strawberry>(tx, ty, *this->config_);
             break;
         case ItemID::ONION_SEED:
-            new_crop = std::make_unique<GreenOnion>(tx, ty);
+            new_crop = std::make_unique<GreenOnion>(tx, ty, *this->config_);
             break;
         case ItemID::POTATO_SEED:
-            new_crop = std::make_unique<Potato>(tx, ty);
+            new_crop = std::make_unique<Potato>(tx, ty, *this->config_);
             break;
         case ItemID::PUMPKIN_SEED:
-            new_crop = std::make_unique<Pumpkin>(tx, ty);
+            new_crop = std::make_unique<Pumpkin>(tx, ty, *this->config_);
             break;
         default:
             return false;

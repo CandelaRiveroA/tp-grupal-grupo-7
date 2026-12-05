@@ -5,6 +5,8 @@
 #include <memory>
 #include <vector>
 
+#include "../../game_config.h"
+
 #include "scene.h"
 
 class Crop;
@@ -14,12 +16,13 @@ class World;
 class Farm: public Scene {
 private:
     std::vector<Crop*> crops;
+    const GameConfig* config_;
 
 protected:
     void on_entity_removed(IEntity* entity) override;
 
 public:
-    Farm(uint16_t width, uint16_t height);
+    Farm(uint16_t width, uint16_t height, const GameConfig& config = GameConfig::defaults());
     ~Farm() override = default;
 
     // --- Suelo y cultivos (Tell, Don't Ask sobre Cell) ---

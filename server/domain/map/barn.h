@@ -6,6 +6,7 @@
 #include <utility>
 #include <vector>
 
+#include "../../game_config.h"
 #include "../animals/animal_catalog.h"
 #include "../animals/animal_purchase.h"
 #include "../inventory/item_types.h"
@@ -28,7 +29,7 @@ protected:
     void on_entity_removed(IEntity* entity) override;
 
 public:
-    Barn(uint16_t width, uint16_t height);
+    Barn(uint16_t width, uint16_t height, const GameConfig& config = GameConfig::defaults());
     ~Barn() override;
 
     // Inserción explícita para cargar entidades y preparar pruebas; no genera animales.

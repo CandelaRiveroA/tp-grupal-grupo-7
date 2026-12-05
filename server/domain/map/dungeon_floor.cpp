@@ -31,6 +31,11 @@ static Direction direction_to(uint16_t x, uint16_t y, uint16_t target_x, uint16_
 
 DungeonFloor::DungeonFloor(uint8_t room_number, uint16_t width, uint16_t height, uint16_t spawn_x,
                            uint16_t spawn_y, const std::string& map_id):
+        DungeonFloor(room_number, width, height, spawn_x, spawn_y, map_id, GameConfig::defaults()) {
+}
+
+DungeonFloor::DungeonFloor(uint8_t room_number, uint16_t width, uint16_t height, uint16_t spawn_x,
+                           uint16_t spawn_y, const std::string& map_id, const GameConfig& config):
         Scene(width, height),
         room_number(room_number),
         map_id(map_id.empty() ? ("dungeon_" + std::to_string(room_number)) : map_id),
@@ -38,7 +43,8 @@ DungeonFloor::DungeonFloor(uint8_t room_number, uint16_t width, uint16_t height,
         spawn_y(spawn_y),
         enemies(),
         flames(),
-        blood_puddles() {}
+        blood_puddles(),
+        config_(&config) {}
 
 void DungeonFloor::on_entity_removed(IEntity* entity) {
     enemies.erase(std::remove(enemies.begin(), enemies.end(), entity), enemies.end());
@@ -98,7 +104,7 @@ void DungeonFloor::spawn_orc_pack(uint16_t x, uint16_t y, uint16_t& next_enemy_i
     for (int i = 0; i < pack_size && static_cast<size_t>(i) < cells.size(); ++i) {
         const auto& [orc_x, orc_y] = cells[(start + i) % cells.size()];
         if (can_spawn_at(orc_x, orc_y)) {
-            auto orc = std::make_unique<Orc>(orc_x, orc_y);
+            auto orc = std::make_unique<Orc>(orc_x, orc_y, *this->config_);
             orc->set_group_id(group_id);
             add_enemy(std::move(orc), next_enemy_id++);
         }
@@ -129,8 +135,8 @@ void DungeonFloor::spawn_vampire_pair(uint16_t x, uint16_t y, uint16_t& next_ene
     const auto& [first_x, first_y] = cells[start];
     const auto& [second_x, second_y] = cells[(start + 1) % cells.size()];
 
-    auto vampire = std::make_unique<Vampire>(first_x, first_y);
-    auto vampiress = std::make_unique<Vampiress>(second_x, second_y);
+    auto vampire = std::make_unique<Vampire>(first_x, first_y, *this->config_);
+    auto vampiress = std::make_unique<Vampiress>(second_x, second_y, *this->config_);
     vampire->set_pair_id(pair_id);
     vampiress->set_pair_id(pair_id);
     Vampire* vampire_ptr = vampire.get();
@@ -228,8 +234,8 @@ void DungeonFloor::on_new_day(World& world) {
     clear_enemies();
     // World::tick_day selecciona esta escena antes de llamar al hook.
     // Limpiar y regenerar aquí evita que el amanecer borre lo recién creado.
-    MineController(room_number).populate(world, spawn_x, spawn_y);
-    EnemyController(room_number).populate(world, spawn_x, spawn_y);
+    MineController(room_number, *this->config_).populate(world, spawn_x, spawn_y);
+    EnemyController(room_number, *this->config_).populate(world, spawn_x, spawn_y);
 }
 
 const std::vector<std::pair<uint16_t, uint16_t>>& DungeonFloor::blood_puddle_list() const {

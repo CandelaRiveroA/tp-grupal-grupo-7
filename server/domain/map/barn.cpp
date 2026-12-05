@@ -7,7 +7,8 @@
 #include "../entities/player.h"
 #include "world_model/Geometry.h"
 
-Barn::Barn(uint16_t width, uint16_t height): Scene(width, height) {}
+Barn::Barn(uint16_t width, uint16_t height, const GameConfig& config):
+        Scene(width, height), animal_catalog(config) {}
 
 Barn::~Barn() = default;
 

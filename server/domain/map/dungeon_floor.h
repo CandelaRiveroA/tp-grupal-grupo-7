@@ -7,6 +7,8 @@
 #include <utility>
 #include <vector>
 
+#include "../../game_config.h"
+
 #include "scene.h"
 
 class Enemy;
@@ -22,6 +24,7 @@ private:
     std::vector<Enemy*> enemies;
     std::vector<Flame> flames;
     std::vector<std::pair<uint16_t, uint16_t>> blood_puddles;
+    const GameConfig* config_;
 
     bool can_spawn_at(uint16_t x, uint16_t y) const;
 
@@ -31,6 +34,8 @@ protected:
 public:
     DungeonFloor(uint8_t room_number, uint16_t width, uint16_t height, uint16_t spawn_x,
                  uint16_t spawn_y, const std::string& map_id = {});
+    DungeonFloor(uint8_t room_number, uint16_t width, uint16_t height, uint16_t spawn_x,
+                 uint16_t spawn_y, const std::string& map_id, const GameConfig& config);
     ~DungeonFloor() override = default;
 
     uint8_t get_room_number() const;

@@ -140,7 +140,7 @@ endif()
 # pinned (no rango abierto) para builds reproducibles. Lo necesitan el
 # cliente (lo dibuja), el servidor y el editor, así que se trae
 # siempre que alguno de ellos esté habilitado.
-if(TALLER_CLIENT OR TALLER_EDITOR OR TALLER_SERVER OR TALLER_QT_HARNESS)
+if(TALLER_CLIENT OR TALLER_EDITOR OR TALLER_SERVER OR TALLER_QT_HARNESS OR TALLER_TESTS)
     include(FetchContent)
     FetchContent_Declare(
         tomlplusplus
@@ -580,5 +580,6 @@ if(TALLER_TESTS)
     target_link_libraries(taller_tests
         taller_common
         GTest::gtest_main
+        tomlplusplus::tomlplusplus
     )
 endif()

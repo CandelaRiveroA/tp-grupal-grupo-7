@@ -45,7 +45,7 @@ static std::string dungeon_scene_id(uint8_t room_number) {
 
 // (is_dungeon_scene ya no se usa; la deteccion de mazmorra va por MapRules::dungeonLevel.)
 
-World::World(uint16_t w, uint16_t h):
+World::World(uint16_t w, uint16_t h, const GameConfig& config):
         scenes(),
         farm(nullptr),
         barn(nullptr),
@@ -78,22 +78,23 @@ World::World(uint16_t w, uint16_t h):
         skull_survived_without_damage(true),
         community_set_catalog(),
         community_set_rewards(),
-        players() {
+        players(),
+        config_(config) {
     auto house_ptr = std::make_unique<Scene>(w, h);
     this->scenes.emplace("farmhouse", std::move(house_ptr));
     this->spawn_map_ = "farmhouse";
     this->spawn_x_ = kBedX;
     this->spawn_y_ = kBedY;
 
-    auto farm_ptr = std::make_unique<Farm>(w, h);
+    auto farm_ptr = std::make_unique<Farm>(w, h, config);
     this->farm = farm_ptr.get();
     this->scenes.emplace("farm", std::move(farm_ptr));
 
-    auto barn_ptr = std::make_unique<Barn>(w, h);
+    auto barn_ptr = std::make_unique<Barn>(w, h, config);
     this->barn = barn_ptr.get();
     this->scenes.emplace("barn", std::move(barn_ptr));
 
-    auto town_ptr = std::make_unique<Town>(w, h);
+    auto town_ptr = std::make_unique<Town>(w, h, config);
     this->town = town_ptr.get();
     this->town->place_default_merchants();
     this->scenes.emplace("town", std::move(town_ptr));
@@ -101,14 +102,14 @@ World::World(uint16_t w, uint16_t h):
     const uint16_t default_spawn_x = w / 2;
     const uint16_t default_spawn_y = h / 2;
     for (uint8_t room = 1; room <= kDungeonFloorCount; ++room) {
-        auto floor_ptr =
-                std::make_unique<DungeonFloor>(room, w, h, default_spawn_x, default_spawn_y);
+        auto floor_ptr = std::make_unique<DungeonFloor>(room, w, h, default_spawn_x,
+                                                        default_spawn_y, std::string{}, config);
         this->dungeon_floors[room] = floor_ptr.get();
         this->scenes.emplace(dungeon_scene_id(room), std::move(floor_ptr));
     }
 }
 
-World::World(const worldmodel::World& wm):
+World::World(const worldmodel::World& wm, const GameConfig& config):
         scenes(),
         farm(nullptr),
         barn(nullptr),
@@ -141,22 +142,23 @@ World::World(const worldmodel::World& wm):
         skull_survived_without_damage(true),
         community_set_catalog(),
         community_set_rewards(),
-        players() {
+        players(),
+        config_(config) {
     // Construir una escena por cada mapa del mundo.
     for (const auto& [id, map]: wm.maps) {
         std::unique_ptr<Scene> scene_ptr;
         if (map.kind == worldmodel::MapKind::Farm) {
             scene_ptr = std::make_unique<Farm>(static_cast<uint16_t>(map.width),
-                                               static_cast<uint16_t>(map.height));
+                                               static_cast<uint16_t>(map.height), config);
         } else if (map.kind == worldmodel::MapKind::Barn) {
             auto barn_ptr = std::make_unique<Barn>(static_cast<uint16_t>(map.width),
-                                                   static_cast<uint16_t>(map.height));
+                                                   static_cast<uint16_t>(map.height), config);
             this->barn = barn_ptr.get();
             this->barn_scene_id_ = id;
             scene_ptr = std::move(barn_ptr);
         } else if (map.kind == worldmodel::MapKind::Town) {
             scene_ptr = std::make_unique<Town>(static_cast<uint16_t>(map.width),
-                                               static_cast<uint16_t>(map.height));
+                                               static_cast<uint16_t>(map.height), config);
         } else if (map.kind == worldmodel::MapKind::Dungeon) {
             // Spawn para poblar rocas/enemigos: celda de llegada del portal que
             // entra a este mapa; si no hay, el centro.
@@ -178,7 +180,7 @@ World::World(const worldmodel::World& wm):
             const uint8_t level = static_cast<uint8_t>(map.level > 0 ? map.level : 1);
             auto floor_ptr = std::make_unique<DungeonFloor>(level, static_cast<uint16_t>(map.width),
                                                             static_cast<uint16_t>(map.height),
-                                                            spawn_x, spawn_y, id);
+                                                            spawn_x, spawn_y, id, config);
             if (level >= 1) {
                 this->dungeon_floors[level] = floor_ptr.get();
             }
@@ -247,7 +249,7 @@ World::World(const worldmodel::World& wm):
                 // Comerciante por marker en su interior.
                 const uint16_t mx = static_cast<uint16_t>(marker.cell.column);
                 const uint16_t my = static_cast<uint16_t>(marker.cell.row + kMerchantFeetOffset);
-                std::unique_ptr<Merchant> merch = Town::make_merchant(marker.kind, mx, my);
+                std::unique_ptr<Merchant> merch = Town::make_merchant(marker.kind, mx, my, config);
                 if (merch) {
                     static_cast<Scene*>(raw)->place_merchant(std::move(merch));
                 }
@@ -636,7 +638,7 @@ void World::tick_animals() {
 }
 
 void World::reward_animals(Player& player, ItemID type, uint16_t quantity) {
-    const AnimalCatalog catalog;
+    const AnimalCatalog catalog(this->config_);
     const AnimalOffer* offer = catalog.find(type);
     if (!offer) {
         return;
@@ -1223,7 +1225,9 @@ CommunitySet World::community_set_from_name(const std::string& set_name) const {
     return this->community_set_catalog.set_for_name(set_name);
 }
 
-void World::apply_set_reward(CommunitySet set) { this->community_set_rewards.apply(*this, set); }
+void World::apply_set_reward(CommunitySet set) {
+    this->community_set_rewards.apply(*this, set, this->config_);
+}
 
 bool World::complete_set(const std::string& set_name) {
     const CommunitySet set = community_set_from_name(set_name);

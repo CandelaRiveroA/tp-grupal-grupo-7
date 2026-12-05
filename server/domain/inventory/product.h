@@ -4,6 +4,8 @@
 #include <cstdint>
 #include <memory>
 
+#include "../../game_config.h"
+
 #include "item.h"
 
 class Product: public Item {
@@ -17,7 +19,7 @@ public:
 
     // Precio base y variantes de calidad de cada producto: fuente única para
     // quién lo produce y para el catálogo que lo muestra.
-    static uint16_t base_price_for(ItemID id);
+    static uint16_t base_price_for(ItemID id, const GameConfig& config = GameConfig::defaults());
     static bool has_quality_variants(ItemID id);
 
     uint16_t get_final_price() const override;

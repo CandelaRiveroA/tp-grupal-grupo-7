@@ -1,22 +1,12 @@
 #include "product.h"
 
-#include <map>
 #include <typeinfo>
 
 Product::Product(ItemID id, uint16_t base_price, Quality quality):
         Item(id, true), base_price(base_price), quality(quality) {}
 
-uint16_t Product::base_price_for(ItemID id) {
-    static const std::map<ItemID, uint16_t> prices = {
-            {ItemID::STRAWBERRY, 25},  {ItemID::GREEN_ONION, 12},     {ItemID::POTATO, 18},
-            {ItemID::PUMPKIN, 50},     {ItemID::STRAWBERRY_SEED, 20}, {ItemID::ONION_SEED, 20},
-            {ItemID::POTATO_SEED, 20}, {ItemID::PUMPKIN_SEED, 20},    {ItemID::EGG, 3},
-            {ItemID::MILK, 30},        {ItemID::COAL_ORB, 10},        {ItemID::LAPIS_ORB, 100},
-            {ItemID::SILVER_ORB, 250}, {ItemID::GOLD_ORB, 750},
-    };
-
-    const auto it = prices.find(id);
-    return it != prices.end() ? it->second : 0;
+uint16_t Product::base_price_for(ItemID id, const GameConfig& config) {
+    return config.sell_price(id);
 }
 
 bool Product::has_quality_variants(ItemID id) {

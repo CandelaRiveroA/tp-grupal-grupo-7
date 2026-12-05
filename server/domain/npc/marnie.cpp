@@ -4,7 +4,7 @@
 #include "../entities/player.h"
 #include "../map/world.h"
 
-Marnie::Marnie(uint16_t x, uint16_t y):
+Marnie::Marnie(uint16_t x, uint16_t y, const GameConfig& config):
         Merchant(x, y, "Marnie", "marnie"),
         purchase_errors{
                 {AnimalPurchaseResult::InvalidQuantity, "La cantidad debe ser mayor que cero."},
@@ -13,7 +13,8 @@ Marnie::Marnie(uint16_t x, uint16_t y):
                  "El establo admite como máximo 5 vacas y 10 gallinas."},
                 {AnimalPurchaseResult::NoSpace, "No hay espacio libre para todos en el establo."},
                 {AnimalPurchaseResult::BarnUnavailable, "No hay un establo disponible."},
-        } {
+        },
+        animal_catalog(config) {
     // Los animales se crean en el establo, no van al inventario.
     for (const auto& [id, offer]: animal_catalog.offers()) {
         sell_catalog[offer.command_name] = {id, offer.price, nullptr};

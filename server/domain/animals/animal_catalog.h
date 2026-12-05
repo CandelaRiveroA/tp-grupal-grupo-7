@@ -8,6 +8,7 @@
 #include <memory>
 #include <string>
 
+#include "../../game_config.h"
 #include "../inventory/item_types.h"
 
 class Animal;
@@ -27,7 +28,7 @@ private:
     std::map<ItemID, AnimalOffer> entries;
 
 public:
-    AnimalCatalog();
+    explicit AnimalCatalog(const GameConfig& config = GameConfig::defaults());
     const std::map<ItemID, AnimalOffer>& offers() const;
     const AnimalOffer* find(ItemID type) const;
 };

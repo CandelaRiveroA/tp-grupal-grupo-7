@@ -3,13 +3,14 @@
 #include "chicken.h"
 #include "cow.h"
 
-AnimalCatalog::AnimalCatalog():
+AnimalCatalog::AnimalCatalog(const GameConfig& config):
         entries{
                 {ItemID::COW,
-                 {"vacas", "cow", 5, 80, 40,
+                 {"vacas", "cow", config.cow.limit, config.cow.buy_price, config.cow.sell_price,
                   [](uint16_t x, uint16_t y) { return std::make_unique<Cow>(x, y); }}},
                 {ItemID::CHICKEN,
-                 {"gallinas", "chicken", 10, 20, 10,
+                 {"gallinas", "chicken", config.chicken.limit, config.chicken.buy_price,
+                  config.chicken.sell_price,
                   [](uint16_t x, uint16_t y) { return std::make_unique<Chicken>(x, y); }}},
         } {}
 

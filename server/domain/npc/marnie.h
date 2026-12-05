@@ -5,6 +5,7 @@
 #include <map>
 #include <string>
 
+#include "../../game_config.h"
 #include "../animals/animal_catalog.h"
 #include "../animals/animal_purchase.h"
 
@@ -22,7 +23,7 @@ protected:
                             World& w) override;
 
 public:
-    Marnie(uint16_t x, uint16_t y);
+    explicit Marnie(uint16_t x, uint16_t y, const GameConfig& config = GameConfig::defaults());
     ~Marnie() override = default;
     std::optional<uint16_t> buy_price(ItemID item, uint8_t quality = 1) const override;
 };

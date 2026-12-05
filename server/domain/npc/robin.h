@@ -7,6 +7,8 @@
 #include <utility>
 #include <vector>
 
+#include "../../game_config.h"
+
 #include "merchant.h"
 
 class Robin: public Merchant {
@@ -15,7 +17,7 @@ private:
     std::size_t current_offset;
 
 public:
-    Robin(uint16_t x, uint16_t y);
+    explicit Robin(uint16_t x, uint16_t y, const GameConfig& config = GameConfig::defaults());
     ~Robin() override = default;
     // Para cambiar los items que vende Robin cada día,
     // se hace un shuffle de la lista completa

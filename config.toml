@@ -1,0 +1,146 @@
+# Configuración del servidor de Taller.
+# Todos los valores son opcionales: si falta una clave se usa el valor por
+# defecto del código. Si el archivo no existe, el servidor arranca igual.
+
+[day]
+# Un día de juego recorre 1200 minutos de juego (de las 06:00 a las 02:00).
+# duration_seconds es cuánto tarda eso en tiempo real.
+#   840 s = 14 min reales  (valor actual)
+#   420 s =  7 min reales  (día más rápido)
+#   1680 s = 28 min reales (día más lento)
+# Cada segundo real equivale a 1200 / duration_seconds minutos de juego.
+duration_seconds = 840
+
+[match]
+# Tope de jugadores por partida (además del límite de cabañas del mapa).
+max_players = 4
+
+[player]
+health = 100
+energy = 10000
+sword_damage = 5
+wounded_sword_damage = 3
+
+[enemies.skeleton]
+health = 15
+damage = 5
+
+[enemies.orc]
+health = 10
+damage = 7
+
+[enemies.vampire]
+health = 25
+damage = 10
+
+[enemies.vampiress]
+health = 20
+damage = 5
+
+[enemies.skull]
+health = 50
+damage = 5
+green_flame_damage = 10
+
+[animals.cow]
+buy_price = 80
+sell_price = 40
+limit = 5
+
+[animals.chicken]
+buy_price = 20
+sell_price = 10
+limit = 10
+
+# Precios de productos, semillas y minerales.
+# buy  = lo que paga el jugador al comprar.
+# sell = lo que recibe el jugador al vender.
+
+[prices.strawberry]
+buy = 25
+sell = 25
+
+[prices.green_onion]
+buy = 12
+sell = 12
+
+[prices.potato]
+buy = 18
+sell = 18
+
+[prices.pumpkin]
+buy = 50
+sell = 50
+
+[prices.strawberry_seed]
+buy = 20
+sell = 20
+
+[prices.onion_seed]
+buy = 20
+sell = 20
+
+[prices.potato_seed]
+buy = 20
+sell = 20
+
+[prices.pumpkin_seed]
+buy = 20
+sell = 20
+
+[prices.egg]
+buy = 3
+sell = 3
+
+[prices.milk]
+buy = 30
+sell = 30
+
+[prices.coal_orb]
+buy = 10
+sell = 10
+
+[prices.lapis_orb]
+buy = 100
+sell = 100
+
+[prices.silver_orb]
+buy = 250
+sell = 250
+
+[prices.gold_orb]
+buy = 750
+sell = 750
+
+# Precios de los muebles que vende Robin.
+[furniture]
+mesa_1 = 200
+mesa_2 = 200
+mesa_3 = 200
+mesa_4 = 200
+mesa_5 = 200
+mesa_6 = 200
+mesa_7 = 200
+mesa_8 = 200
+silla_1 = 90
+silla_2 = 90
+silla_3 = 90
+silla_4 = 90
+cofre = 300
+comoda_1 = 250
+comoda_2 = 250
+comoda_3 = 250
+comoda_4 = 250
+sillon_1 = 400
+sillon_2 = 400
+sillon_3 = 400
+biblioteca_1 = 350
+biblioteca_2 = 350
+biblioteca_3 = 350
+biblioteca_4 = 350
+planta_1 = 60
+planta_2 = 60
+planta_3 = 60
+planta_4 = 60
+planta_5 = 60
+planta_6 = 60

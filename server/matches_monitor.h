@@ -1,10 +1,6 @@
 #ifndef MATCHES_MONITOR_H
 #define MATCHES_MONITOR_H
 
-#ifndef MAX_JUGADORES
-#define MAX_JUGADORES 4
-#endif
-
 #include <cstdint>
 #include <map>
 #include <memory>
@@ -19,6 +15,7 @@
 #include "common_match_request.h"
 #include "common_queue.h"
 #include "common_server_status.h"
+#include "game_config.h"
 #include "match.h"
 #include "match_persistence.h"
 #include "server_output_monitor.h"
@@ -31,15 +28,13 @@ struct MatchSeat {
     uint8_t capacity = 1;
 };
 
-#define MAX_JUGADORES 4
-
 class MatchesMonitor {
 private:
     struct MatchEntry {
         Queue<MatchEvent> events{kMatchEventCapacity};
         Match match;
         uint8_t players = 0;
-        uint8_t capacity = MAX_JUGADORES;
+        uint8_t capacity = GameConfig::defaults().max_players;
         std::string worldName;
         // TODO persistencia: el username identifica al usuario para sus partidas guardadas.
         std::map<uint8_t, std::string> usernames;
@@ -48,15 +43,16 @@ private:
 
         explicit MatchEntry(ServerOutputMonitor& output, worldmodel::World&& world,
                             std::string codeMatch, std::string worldName, std::string savesDir,
-                            bool loadFromSave):
+                            bool loadFromSave, const GameConfig& config):
                 match(events, output, std::move(world), std::move(codeMatch), std::move(worldName),
-                      std::move(savesDir), loadFromSave),
+                      std::move(savesDir), loadFromSave, config),
                 reservations(match.reserved_players()) {}
     };
 
     ServerOutputMonitor& output;
     std::string worldsDir;
     std::string savesDir;
+    const GameConfig& config_;
     std::mutex mtx;
     std::map<std::string, std::unique_ptr<MatchEntry>> matches;
 

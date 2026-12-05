@@ -15,9 +15,7 @@
 
 #define kDungeonRooms 10
 
-// Un día de juego dura 14 min reales (840 s). El timeout del sueño sale de
-// esta misma constante: cambiarlos juntos.
-#define kDayDurationSeconds 840
+// La duración real del día sale de GameConfig (config.toml).
 // Hora de juego: de las 6:00 a las 2:00 del día siguiente (20 h), en saltos de 10 min.
 // (kDayClockMinutes vive en common/common_constants.h)
 #define kClockStepMinutes 10
@@ -28,8 +26,12 @@
 // (4 = 400 ms, el mismo ritmo que da un paso el jugador).
 #define kEnemyTickSteps 4
 
-DayClock::DayClock(Queue<MatchEvent>& events):
-        events(events), restart_requested(false), day_generation(0), start_minutes_(0) {}
+DayClock::DayClock(Queue<MatchEvent>& events, const GameConfig& config):
+        events(events),
+        restart_requested(false),
+        day_generation(0),
+        start_minutes_(0),
+        day_duration_seconds(config.day.duration_seconds) {}
 
 void DayClock::restart(uint16_t start_minutes) {
     // Primero la base de tiempo, luego la generación: los pasos del día viejo
@@ -59,7 +61,7 @@ void DayClock::execute() {
         const auto elapsed_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
                                         std::chrono::steady_clock::now() - day_start)
                                         .count();
-        const auto elapsed_minutes = elapsed_ms * kDayClockMinutes / (kDayDurationSeconds * 1000) /
+        const auto elapsed_minutes = elapsed_ms * kDayClockMinutes / (day_duration_seconds * 1000) /
                                      kClockStepMinutes * kClockStepMinutes;
         const auto minutes = static_cast<uint16_t>(
                 std::min<int64_t>(kDayClockMinutes, base_minutes + elapsed_minutes));
@@ -97,18 +99,19 @@ void Match::place_enemies() {
     for (uint8_t room = 1; room <= kDungeonRooms; ++room) {
         const DungeonFloor& floor = world.get_dungeon_floor(room);
         world.set_active_scene(floor.get_scene_id());
-        EnemyController enemies(room);
+        EnemyController enemies(room, *this->config_);
         enemies.populate(world, floor.get_spawn_x(), floor.get_spawn_y());
     }
 }
 
 Match::Match(Queue<MatchEvent>& events, ServerOutputMonitor& output,
              worldmodel::World&& world_model, std::string code_match, std::string world_name,
-             std::string saves_dir, bool load_from_save):
+             std::string saves_dir, bool load_from_save, const GameConfig& config):
         events(events),
         output(output),
+        config_(&config),
         world(std::move(world_model)),
-        clock(events),
+        clock(events, config),
         sleeping_sent(0),
         total_sent(0),
         clock_minutes_sent(0),
@@ -276,8 +279,8 @@ void Match::handle(const PlayerJoined& joined) {
         const uint16_t home_y = saved.home_scene.empty() ? bed.second.second : saved.home_y;
 
         auto player = std::make_unique<Player>(joined.player_id, home_x, home_y, home_scene,
-                                               home_scene, home_x, home_y);
-        MatchPersistence::restore_player(saved, *player);
+                                               home_scene, home_x, home_y, *this->config_);
+        MatchPersistence::restore_player(saved, *player, *this->config_);
         world.add_player(joined.player_id, std::move(player));
     } else {
         uint8_t cabin_k = joined.cabin_k;
@@ -290,9 +293,9 @@ void Match::handle(const PlayerJoined& joined) {
         player_cabin_[joined.player_id] = cabin_k;
         auto bed = world.cabin_bed(cabin_k);
         world.add_player(joined.player_id,
-                         std::make_unique<Player>(joined.player_id, bed.second.first,
-                                                  bed.second.second, bed.first, bed.first,
-                                                  bed.second.first, bed.second.second));
+                         std::make_unique<Player>(
+                                 joined.player_id, bed.second.first, bed.second.second, bed.first,
+                                 bed.first, bed.second.first, bed.second.second, *this->config_));
         world.set_player_appearance(joined.player_id, joined.appearance);
     }
 

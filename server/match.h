@@ -18,6 +18,7 @@
 #include "common_queue.h"
 #include "common_server_status.h"
 #include "common_worker.h"
+#include "game_config.h"
 #include "match_persistence.h"
 #include "server_output_monitor.h"
 #include "world_view.h"
@@ -77,9 +78,10 @@ private:
     std::atomic<bool> restart_requested;
     std::atomic<uint32_t> day_generation;
     std::atomic<uint16_t> start_minutes_;
+    uint32_t day_duration_seconds;
 
 public:
-    explicit DayClock(Queue<MatchEvent>& events);
+    explicit DayClock(Queue<MatchEvent>& events, const GameConfig& config = GameConfig::defaults());
 
     void restart(uint16_t start_minutes = 0);
     uint32_t generation() const;
@@ -92,6 +94,7 @@ class Match: public Worker {
 private:
     Queue<MatchEvent>& events;
     ServerOutputMonitor& output;
+    const GameConfig* config_;
     World world;
     std::set<uint8_t> free_cabins_;
     std::map<uint8_t, uint8_t> player_cabin_;
@@ -139,7 +142,7 @@ private:
 public:
     Match(Queue<MatchEvent>& events, ServerOutputMonitor& output, worldmodel::World&& world_model,
           std::string code_match = {}, std::string world_name = {}, std::string saves_dir = "saves",
-          bool load_from_save = false);
+          bool load_from_save = false, const GameConfig& config = GameConfig::defaults());
     // Solo antes de start(): el monitor copia las reservas del guardado.
     std::map<std::string, PlayerReservation> reserved_players() const;
 

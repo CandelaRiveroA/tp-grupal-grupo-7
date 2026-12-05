@@ -48,7 +48,8 @@ bool is_decoration_id(ItemID id) {
     return id == ItemID::DECORATION || id == ItemID::CHEST || id == ItemID::BED;
 }
 
-std::unique_ptr<Item> make_item(ItemID id, Quality quality, uint16_t model_id) {
+std::unique_ptr<Item> make_item(ItemID id, Quality quality, uint16_t model_id,
+                                const GameConfig& config) {
     if (id == ItemID::NONE) {
         return nullptr;
     }
@@ -58,19 +59,20 @@ std::unique_ptr<Item> make_item(ItemID id, Quality quality, uint16_t model_id) {
     if (is_decoration_id(id)) {
         return std::make_unique<DecorationItem>(id, model_id);
     }
-    return std::make_unique<Product>(id, Product::base_price_for(id), quality);
+    return std::make_unique<Product>(id, Product::base_price_for(id, config), quality);
 }
 
-std::unique_ptr<Crop> make_crop(ItemID product_id, uint16_t x, uint16_t y) {
+std::unique_ptr<Crop> make_crop(ItemID product_id, uint16_t x, uint16_t y,
+                                const GameConfig& config) {
     switch (product_id) {
         case ItemID::STRAWBERRY:
-            return std::make_unique<Strawberry>(x, y);
+            return std::make_unique<Strawberry>(x, y, config);
         case ItemID::GREEN_ONION:
-            return std::make_unique<GreenOnion>(x, y);
+            return std::make_unique<GreenOnion>(x, y, config);
         case ItemID::POTATO:
-            return std::make_unique<Potato>(x, y);
+            return std::make_unique<Potato>(x, y, config);
         case ItemID::PUMPKIN:
-            return std::make_unique<Pumpkin>(x, y);
+            return std::make_unique<Pumpkin>(x, y, config);
         default:
             return nullptr;
     }
@@ -118,10 +120,11 @@ std::vector<SavedItemSlot> snapshot_inventory(const Inventory& inv) {
     return result;
 }
 
-void restore_inventory(const std::vector<SavedItemSlot>& slots, Inventory& inv) {
+void restore_inventory(const std::vector<SavedItemSlot>& slots, Inventory& inv,
+                       const GameConfig& config) {
     inv.clear();
     for (const auto& s: slots) {
-        auto item = make_item(s.item_id, s.quality, s.model_id);
+        auto item = make_item(s.item_id, s.quality, s.model_id, config);
         if (item && s.amount > 0) {
             inv.set_slot(s.slot_index, std::move(item), s.amount);
         }
@@ -133,7 +136,18 @@ bool is_dungeon_scene(const SceneId& id) { return id.rfind("dungeon_", 0) == 0; 
 }  // namespace
 
 MatchPersistence::MatchPersistence(std::filesystem::path saves_dir):
-        saves_dir_(std::move(saves_dir)) {}
+        saves_dir_(std::move(saves_dir)) {
+    ensure_saves_dir();
+}
+
+void MatchPersistence::ensure_saves_dir() const {
+    std::error_code error;
+    std::filesystem::create_directories(saves_dir_, error);
+    if (error) {
+        throw std::runtime_error("No se pudo crear el directorio de guardado '" +
+                                 saves_dir_.string() + "': " + error.message());
+    }
+}
 
 std::filesystem::path MatchPersistence::save_path_for(const std::string& code_match) const {
     return saves_dir_ / (code_match + ".toml");
@@ -163,7 +177,8 @@ SavedPlayerData MatchPersistence::snapshot_player(const std::string& username,
     return data;
 }
 
-void MatchPersistence::restore_player(const SavedPlayerData& data, Player& player) {
+void MatchPersistence::restore_player(const SavedPlayerData& data, Player& player,
+                                      const GameConfig& config) {
     player.set_appearance(data.appearance);
     if (!data.home_scene.empty()) {
         player.set_home(data.home_scene, data.home_x, data.home_y);
@@ -174,14 +189,12 @@ void MatchPersistence::restore_player(const SavedPlayerData& data, Player& playe
     player.set_health(data.hp);
     player.set_max_energy(data.max_energy);
     player.set_energy(data.energy);
-    restore_inventory(data.inventory, player.get_inventory());
+    restore_inventory(data.inventory, player.get_inventory(), config);
 }
 
 void MatchPersistence::save(const std::string& code_match, const std::string& world_name,
                             const World& world,
                             const std::map<std::string, SavedPlayerData>& players) const {
-    std::filesystem::create_directories(saves_dir_);
-
     toml::table root;
 
     // 1. Metadata
@@ -409,6 +422,7 @@ void MatchPersistence::save(const std::string& code_match, const std::string& wo
 SavedMatchData MatchPersistence::load(const std::string& code_match, World& world) const {
     const auto path = save_path_for(code_match);
     toml::table root = toml::parse_file(path.string());
+    const GameConfig& config = world.config();
 
     SavedMatchData result;
     if (const auto* meta = root["meta"].as_table()) {
@@ -530,7 +544,7 @@ SavedMatchData MatchPersistence::load(const std::string& code_match, World& worl
             const auto x = static_cast<uint16_t>((*ct)["x"].value_or<int64_t>(0));
             const auto y = static_cast<uint16_t>((*ct)["y"].value_or<int64_t>(0));
             const auto prod_id = static_cast<ItemID>((*ct)["product_id"].value_or<int64_t>(0));
-            auto crop = make_crop(prod_id, x, y);
+            auto crop = make_crop(prod_id, x, y, config);
             if (!crop)
                 continue;
             Crop::CropState cs;
@@ -591,7 +605,7 @@ SavedMatchData MatchPersistence::load(const std::string& code_match, World& worl
                     }
                 }
             }
-            restore_inventory(slots, chest->get_inventory());
+            restore_inventory(slots, chest->get_inventory(), config);
             world.get_scene(scene_id).set_entity_at(x, y, std::move(chest));
         }
     }
@@ -626,7 +640,7 @@ SavedMatchData MatchPersistence::load(const std::string& code_match, World& worl
             const auto amount = static_cast<uint8_t>((*dt)["amount"].value_or<int64_t>(1));
             const auto quality = static_cast<Quality>((*dt)["quality"].value_or<int64_t>(1));
             const auto model_id = static_cast<uint16_t>((*dt)["model_id"].value_or<int64_t>(0));
-            auto item = make_item(item_id, quality, model_id);
+            auto item = make_item(item_id, quality, model_id, config);
             if (!item)
                 continue;
             world.get_scene(scene_id).set_entity_at(

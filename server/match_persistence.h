@@ -14,6 +14,8 @@
 #include "domain/map/scene.h"
 #include "domain/map/world.h"
 
+#include "game_config.h"
+
 struct SavedItemSlot {
     uint8_t slot_index = 0;
     ItemID item_id = ItemID::NONE;
@@ -57,9 +59,10 @@ struct SavedMatchData {
 
 class MatchPersistence {
 private:
-    std::filesystem::path saves_dir_;
+    const std::filesystem::path saves_dir_;
 
     std::filesystem::path save_path_for(const std::string& code_match) const;
+    void ensure_saves_dir() const;
 
 public:
     explicit MatchPersistence(std::filesystem::path saves_dir = "saves");
@@ -81,7 +84,8 @@ public:
     static SavedPlayerData snapshot_player(const std::string& username,
                                            const std::string& character_name, uint8_t cabin_k,
                                            const Player& player);
-    static void restore_player(const SavedPlayerData& data, Player& player);
+    static void restore_player(const SavedPlayerData& data, Player& player,
+                               const GameConfig& config = GameConfig::defaults());
 };
 
 #endif  // MATCH_PERSISTENCE_H

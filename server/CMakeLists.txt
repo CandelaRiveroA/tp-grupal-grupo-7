@@ -2,6 +2,7 @@ target_sources(taller_server
     PRIVATE
     # .cpp files
     main.cpp
+    game_config.cpp
     server.cpp
     acceptor.cpp
     client_handler.cpp
@@ -77,6 +78,7 @@ target_sources(taller_server
     PUBLIC
     # .h files
     server.h
+    game_config.h
     acceptor.h
     client_handler.h
     matches_monitor.h

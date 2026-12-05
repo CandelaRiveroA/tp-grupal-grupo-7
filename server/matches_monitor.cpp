@@ -11,7 +11,7 @@
 
 MatchesMonitor::MatchesMonitor(ServerOutputMonitor& output, const std::string& worldsDir,
                                const std::string& savesDir):
-        output(output), worldsDir(worldsDir), savesDir(savesDir) {}
+        output(output), worldsDir(worldsDir), savesDir(savesDir), config_(server_config()) {}
 
 std::optional<LobbyStatus> MatchesMonitor::identityError(const std::string& username,
                                                          const std::string& characterName) const {
@@ -130,7 +130,7 @@ MatchSeat MatchesMonitor::create(const std::string& codeMatch, const std::string
     }
 
     auto entry = std::make_unique<MatchEntry>(output, std::move(world), codeMatch, worldName,
-                                              savesDir, false);
+                                              savesDir, false, config_);
     MatchEntry& created = *entry;
     created.worldName = worldName;
     created.capacity = capacity;
@@ -181,7 +181,7 @@ MatchSeat MatchesMonitor::join(const std::string& codeMatch, const std::string& 
                 return MatchSeat{LobbyStatus::Invalid, 0, nullptr, {}};
             }
             entry = std::make_unique<MatchEntry>(output, std::move(world), codeMatch,
-                                                 savedWorldName, savesDir, true);
+                                                 savedWorldName, savesDir, true, config_);
         } catch (const std::exception&) {
             return MatchSeat{LobbyStatus::Invalid, 0, nullptr, {}};
         }
@@ -210,7 +210,7 @@ uint8_t MatchesMonitor::capacityFor(const worldmodel::World& world) const {
                 ++cabins;
         }
     }
-    return static_cast<uint8_t>(std::min(cabins, static_cast<unsigned>(MAX_JUGADORES)));
+    return static_cast<uint8_t>(std::min(cabins, static_cast<unsigned>(config_.max_players)));
 }
 
 std::vector<WorldSummary> MatchesMonitor::validWorldSummaries() const {

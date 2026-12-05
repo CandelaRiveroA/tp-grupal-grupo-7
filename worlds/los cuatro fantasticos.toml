@@ -1,5 +1,9 @@
 format_version = 1
 
+[tilesets.prefab_arboles_y_vegetacion]
+cell = [ 16, 16 ]
+image = 'World/prefabs/arboles_y_vegetacion.png'
+
 [tilesets.prefab_casas_y_comercios]
 cell = [ 16, 16 ]
 image = 'World/prefabs/casas_y_comercios.png'
@@ -799,7 +803,7 @@ target_map = 'dungeon_2'
 [[maps.dungeon_1.portals]]
 cell = [ 18, 16 ]
 kind = 'dungeon_exit'
-target_cell = [ 55, 6 ]
+target_cell = [ 55, 7 ]
 target_map = 'farm'
 
 [maps.dungeon_10]
@@ -986,7 +990,7 @@ collision_grid = [
 [[maps.dungeon_10.portals]]
 cell = [ 18, 5 ]
 kind = 'dungeon_exit'
-target_cell = [ 55, 6 ]
+target_cell = [ 55, 7 ]
 target_map = 'farm'
 
 [maps.dungeon_2]
@@ -1173,7 +1177,7 @@ target_map = 'dungeon_3'
 [[maps.dungeon_2.portals]]
 cell = [ 33, 17 ]
 kind = 'dungeon_exit'
-target_cell = [ 55, 6 ]
+target_cell = [ 55, 7 ]
 target_map = 'farm'
 
 [maps.dungeon_3]
@@ -1360,7 +1364,7 @@ target_map = 'dungeon_4'
 [[maps.dungeon_3.portals]]
 cell = [ 30, 6 ]
 kind = 'dungeon_exit'
-target_cell = [ 55, 6 ]
+target_cell = [ 55, 7 ]
 target_map = 'farm'
 
 [maps.dungeon_4]
@@ -1527,7 +1531,7 @@ target_map = 'dungeon_5'
 [[maps.dungeon_4.portals]]
 cell = [ 32, 12 ]
 kind = 'dungeon_exit'
-target_cell = [ 55, 6 ]
+target_cell = [ 55, 7 ]
 target_map = 'farm'
 
 [maps.dungeon_5]
@@ -1694,7 +1698,7 @@ target_map = 'dungeon_6'
 [[maps.dungeon_5.portals]]
 cell = [ 23, 24 ]
 kind = 'dungeon_exit'
-target_cell = [ 55, 6 ]
+target_cell = [ 55, 7 ]
 target_map = 'farm'
 
 [maps.dungeon_6]
@@ -1901,7 +1905,7 @@ target_map = 'dungeon_7'
 [[maps.dungeon_6.portals]]
 cell = [ 33, 34 ]
 kind = 'dungeon_exit'
-target_cell = [ 55, 6 ]
+target_cell = [ 55, 7 ]
 target_map = 'farm'
 
 [maps.dungeon_7]
@@ -2088,7 +2092,7 @@ target_map = 'dungeon_8'
 [[maps.dungeon_7.portals]]
 cell = [ 4, 25 ]
 kind = 'dungeon_exit'
-target_cell = [ 55, 6 ]
+target_cell = [ 55, 7 ]
 target_map = 'farm'
 
 [maps.dungeon_8]
@@ -2275,7 +2279,7 @@ target_map = 'dungeon_9'
 [[maps.dungeon_8.portals]]
 cell = [ 19, 30 ]
 kind = 'dungeon_exit'
-target_cell = [ 55, 6 ]
+target_cell = [ 55, 7 ]
 target_map = 'farm'
 
 [maps.dungeon_9]
@@ -2422,7 +2426,7 @@ target_map = 'dungeon_10'
 [[maps.dungeon_9.portals]]
 cell = [ 21, 19 ]
 kind = 'dungeon_exit'
-target_cell = [ 55, 6 ]
+target_cell = [ 55, 7 ]
 target_map = 'farm'
 
 [maps.farm]
@@ -2510,9 +2514,9 @@ collision = [
     true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true,
     true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true,
     true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
-    true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
-    true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
-    true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
+    true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
+    true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
+    true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
 ]
 ground = [
     'scene_farm_a:0,0', 'scene_farm_a:1,0', 'scene_farm_a:2,0', 'scene_farm_a:3,0', 'scene_farm_a:4,0', 'scene_farm_a:5,0', 'scene_farm_a:6,0', 'scene_farm_a:7,0', 'scene_farm_a:8,0', 'scene_farm_a:9,0', 'scene_farm_a:10,0', 'scene_farm_a:11,0', 'scene_farm_a:12,0', 'scene_farm_a:13,0', 'scene_farm_a:14,0', 'scene_farm_a:15,0', 'scene_farm_a:16,0', 'scene_farm_a:17,0', 'scene_farm_a:18,0', 'scene_farm_a:19,0', 'scene_farm_a:20,0', 'scene_farm_a:21,0', 'scene_farm_a:22,0', 'scene_farm_a:23,0', 'scene_farm_a:24,0', 'scene_farm_a:25,0', 'scene_farm_a:26,0', 'scene_farm_a:27,0', 'scene_farm_a:28,0', 'scene_farm_a:29,0', 'scene_farm_a:30,0', 'scene_farm_a:31,0', 'scene_farm_a:32,0', 'scene_farm_a:33,0', 'scene_farm_a:34,0', 'scene_farm_a:35,0', 'scene_farm_a:36,0', 'scene_farm_a:37,0', 'scene_farm_a:38,0', 'scene_farm_a:39,0', 'scene_farm_a:40,0', 'scene_farm_a:41,0', 'scene_farm_a:42,0', 'scene_farm_a:43,0', 'scene_farm_a:44,0', 'scene_farm_a:45,0', 'scene_farm_a:46,0', 'scene_farm_a:47,0', 'scene_farm_a:48,0', 'scene_farm_a:49,0', 'scene_farm_a:50,0', 'scene_farm_a:51,0', 'scene_farm_a:52,0', 'scene_farm_a:53,0', 'scene_farm_a:54,0', 'scene_farm_a:55,0', 'scene_farm_a:56,0', 'scene_farm_a:57,0', 'scene_farm_a:58,0', 'scene_farm_a:59,0', 'scene_farm_a:60,0', 'scene_farm_a:61,0',
@@ -2736,6 +2740,39 @@ collision_grid = [
     true,
 ]
 
+[[maps.farm.objects]]
+blocked = true
+cell = [ 22, 38 ]
+role = 'decoration'
+size = [ 2, 2 ]
+tile = 'prefab_arboles_y_vegetacion:13,0'
+collision_grid = [
+    true, true,
+    true, true,
+]
+
+[[maps.farm.objects]]
+blocked = true
+cell = [ 22, 37 ]
+role = 'decoration'
+size = [ 2, 2 ]
+tile = 'prefab_arboles_y_vegetacion:13,0'
+collision_grid = [
+    true, true,
+    true, true,
+]
+
+[[maps.farm.objects]]
+blocked = true
+cell = [ 22, 38 ]
+role = 'decoration'
+size = [ 2, 2 ]
+tile = 'prefab_arboles_y_vegetacion:13,0'
+collision_grid = [
+    true, true,
+    true, true,
+]
+
 [[maps.farm.portals]]
 cell = [ 13, 1 ]
 kind = 'town_entrance'
@@ -2900,7 +2937,7 @@ front = [
 ]
 
 [[maps.ranch.markers]]
-cell = [ 4, 4 ]
+cell = [ 5, 4 ]
 kind = 'merchant_marnie'
 
 [[maps.ranch.portals]]

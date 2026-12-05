@@ -1,6 +1,12 @@
-# Pandamitos — Taller de Programación I (2C2026)
+<p align="center">
+  <img src="assets/logo.webp" alt="Logo" width="950">
+</p>
 
-Juego de simulación de granja 2D multijugador inspirado en **Stardew Valley**, con arquitectura **cliente-servidor**. El **servidor** es autoritativo: administra las partidas, los mundos, los jugadores, los cultivos, el inventario, los NPC y la persistencia en archivos **TOML**. El **cliente** combina un lobby en **Qt6** con el juego en **SDL2**, y el **editor** permite crear y validar mundos desde una interfaz **Qt6**.
+<p align="center">
+  <em>Pandamitos — Taller de Programación I (2C2026) — FIUBA</em>
+</p>
+
+Juego de simulación de granja 2D multijugador inspirado en **Stardew Valley**, con arquitectura **cliente-servidor**. El **servidor** es autoritativo: administra las partidas, los mundos, los jugadores, los cultivos, el inventario, los NPC y la persistencia en archivos **TOML**. El **cliente** combina un lobby en **Qt6** con el juego en **SDL2**, y el **editor** permite crear y validar mundos desde una interfaz **Qt6**. [Pandamitos Trailer](https://youtu.be/ZyUKnxgsyG8)
 
 ---
 
